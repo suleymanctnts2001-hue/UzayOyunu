@@ -1,0 +1,441 @@
+# Uzay temalı görev çubuğu oyunu: tasarım dokümanı
+
+**Çalışma adı:** Yıldız Şeridi (geçici, oyunun adı henüz seçilmedi)
+**Tür:** Tam otomatik (idle) yatay 2D uzay RPG'si
+**Platform:** Windows, Steam. Görev çubuğunun üstünde duran ince şerit.
+**Diller:** Türkçe ve İngilizce. Hiçbir yazı koda veya görsele gömülmez.
+
+Sayılar iki türdür:
+- **KURAL:** Karar verilmiş tasarım. Değiştirmeden önce sor.
+- **DENEME:** Başlangıç değeri. Denge simülasyonuyla ayarlanır. Hepsi veri dosyalarında durur.
+
+---
+
+## 1. Oyunun özü
+
+Oyuncunun gemisi ekranın altındaki şeritte kendi kendine savaşır. Oyuncu savaşa karışmaz; hazırlık yapar: sınıf, 2 destek gemisi, 10 modül, 2 aktif yetenek, pasifler ve hayat ağacı.
+
+**Döngü:** Savaş → altın, materyal, tecrübe, sandık → gemiyi güçlendir → daha zor bölüm → 5. sektörden sonra istenirse reset → kalıcı hayat ağacı → yeni tur.
+
+**Hedef süre (DENEME):** İlk tur yaklaşık 30 gün, günde ortalama 8 saat açık varsayımıyla.
+
+| Sektör bitişi | Gün | Beklenen seviye |
+|---|---|---|
+| 1 | 2 | 35 |
+| 2 | 6 | 55 |
+| 3 | 12 | 72 |
+| 4 | 20 | 87 |
+| 5 | 30 | 99 |
+
+## 2. İlerleme (KURAL)
+
+- 5 sektör × 3 zorluk × 10 bölüm = **150 bölüm**.
+- Gösterim: `sektör-zorluk-bölüm`, örneğin `1-3-10`.
+- Her zorluğun 10. bölümü boss odasıdır. 1. ve 2. zorlukta **mini boss**, 3. zorlukta **ana boss**.
+- 3. zorluk bitmeden sonraki sektör açılmaz.
+- Normal bölüm 3 dalgadır, toplam 12 düşman.
+- Gemi yenilirse **2 bölüm geri** gider ve oradan devam eder. Bulunduğu zorluğun 1. bölümünden geriye düşmez.
+- Oyuncu açtığı herhangi bir bölümü seçebilir ve "bu bölümde kal" seçeneğini açabilir.
+
+### Kapalıyken kazanç (KURAL)
+- En fazla **8 saat**, normal kazancın **%50**'si. Hayat ağacıyla süre 13 saate çıkabilir, oran hep %50 kalır.
+- Altın, tecrübe ve materyal verir. Sandık ve boss ilerlemesi vermez.
+- Hesap, oyuncunun son kararlı bölümündeki dakikalık kazancına göre yapılır.
+
+## 3. Savaş
+
+### Özellikler
+Saldırı, Can, Savunma, Saldırı Hızı, Kritik Şansı, Kritik Hasarı, Can Yenileme, Yetenek Hasarı, Bekleme Süresi azaltma, Boss Hasarı, Kaçınma.
+
+**Enerji diye bir özellik yoktur.** Örnek ekranlardaki "Enerji" dikkate alınmaz.
+
+### Formüller (DENEME)
+`n` = sıfırdan başlayan genel bölüm numarası (0-149), `r` = yapılan reset sayısı.
+
+```
+dusmanCan(n)     = 40  * 1.030^n * (1 + 0.05*r) * tip.can
+dusmanSaldiri(n) = 3.2 * 1.022^n * (1 + 0.05*r) * tip.saldiri
+K(n)             = 10  * 1.022^n
+alinanHasar      = saldiri * K / (K + savunma)
+kritik           = hasar * kritikHasari
+oldurmeAltini(n) = 5 * 1.030^n * (1 + 0.05*r)
+```
+
+Can artışını %3'ün belirgin üstüne çıkarma: %4,7 denendi, 3. sektörden sonra oyun geçilemez oluyor.
+
+### Hedef süreler
+- Normal bölüm 20-50 sn, mini boss 25-60 sn, ana boss 40-95 sn.
+
+### Düşman tipleri
+Her sektörde aynı 4 görev vardır.
+
+| Tip | Can | Saldırı | Hız | Davranış |
+|---|---|---|---|---|
+| Sürü | 0,5 | 0,6 | 1,0 | Kalabalık gelir |
+| Hızlı | 0,8 | 0,8 | 1,6 | Çok ateş eder |
+| Ağır | 2,0 | 1,3 | 0,6 | Yavaş, zırhlı |
+| Elit | 1,6 | 1,0 | 0,9 | Yanındakilere +%20 hasar veya iyileştirme verir |
+| Mini boss | 15 | 2,0 | 0,8 | 1 mekanik, 2. zorlukta 2 mekanik |
+| Ana boss | 25 | 2,5 | 0,8 | Aşağıdaki mekanikler |
+
+Kovan sektöründe nadir çıkan **Dikenli Av** (`dusmanlar/ozel/dikenli_av.png`) bol materyal bırakır, az saldırır.
+
+## 4. Sektörler
+
+| No | Sektör | Etkisi | Mini boss | Ana boss | Ana boss mekaniği |
+|---|---|---|---|---|---|
+| 1 | Hurda Kuşağı | Yok | Demirdiş | Kara Amiral | 15 sn'de bir 2 drone çağırır |
+| 2 | Buz Halkası | Vuruşlar saldırı hızını %5 düşürür, en fazla 5 kez birikir | Kırağı Muhafızı | Kristal Dev | Buz zırhı hasarı %60 azaltır, 10 kritik vuruş kırar, 12 sn sonra yenilenir |
+| 3 | Kovan Bulutsusu | Zehir: 5 sn boyunca saniyede canın %0,5'i | Dikenli Avcı | Kovan Ana | Yaşayan her yavru için saniyede %0,4 iyileşir |
+| 4 | Güneş Ocağı | Yanma: savaş uzadıkça artan hasar | Kor Taşıyıcı | Alev Titanı | 20 sn'de bir büyük patlama, 2 sn önceden belli olur |
+| 5 | Boşluk Kapısı | Kalkan ve iyileştirme %30 zayıflar | Gölge Yargıç | Boşluk Efendisi | 3 aşama: %100-66 drone, %66-33 zırh, %33-0 büyük patlama |
+
+## 5. Sınıflar (KURAL)
+
+- Temel oyunda **Avcı, Muhafız, Bombacı**. DLC'de **Keskin, Hayalet, Fırtına, Taşıyıcı**.
+- Kod 7 sınıfa göre yazılır, ilk sürümde yalnızca **Avcı** oynanır. Yeni sınıf eklemek veri ve görsel eklemekten ibaret olmalı.
+- Her sınıfın seviyesi, yetenek ağacı ve kuşandığı ekipman ayrıdır. Çanta, altın, materyal ve hayat ağacı ortaktır.
+- En yüksek seviye **99**. Her seviye 1 yetenek puanı ve 1 Yaşam Özü verir.
+
+| Sınıf | Saldırı | Can | Savunma | Hız | Kritik | Not |
+|---|---|---|---|---|---|---|
+| Avcı | 12 | 120 | 5 | 1,0 | %5 | Bossta güçlü |
+| Muhafız | 9 | 190 | 10 | 0,8 | %3 | Dayanıklı |
+| Bombacı | 11 | 110 | 4 | 0,7 | %5 | Atışlar çevreye %40 hasar verir |
+
+Seviye başına Saldırı, Can ve Savunma ×1,025 (DENEME). Kritik hasarı başlangıçta %150.
+
+## 6. Yetenek ağacı (KURAL)
+
+- Sınıf başına 5 aktif, 9 pasif, 3 usta pasif.
+- Aktifler ve pasifler 10 seviyedir, seviye başına 1 puan. Usta pasif 1 puandır ve **3'ünden yalnızca 1'i** seçilir.
+- Kuşanılan aktif sayısı: başlangıçta 1, hayat ağacının köküyle **2**. Pasifler yuva kaplamaz.
+- Puanlar altın karşılığında geri alınabilir.
+- Yetenekler **kendiliğinden** kullanılır: saldırı yetenekleri hazır olunca, savunma yetenekleri can %50'nin altına inince. İkisi hazırsa önce 1. yuva çalışır.
+
+| Kademe | Açılış | İçerik |
+|---|---|---|
+| 1 | Seviye 1 | 1 aktif, 3 pasif |
+| 2 | Seviye 15 | 1 aktif, 3 pasif |
+| 3 | Seviye 30 | 1 aktif, 3 pasif |
+| 4 | Seviye 50 | 2 aktif |
+| 5 | Seviye 75 | 3 usta pasif |
+
+**Ekran:** Ortadaki ağaç **aşağı doğru kayar**, usta pasifler en alttadır. Solda gemi, sağda yetenek kartı, altta 2 yuva sabittir.
+
+Aktif yetenek her seviyede ana etkisinden %8 kazanır. Süreye dayalı olanlarda (S) bunun yerine bekleme süresi %3 kısalır.
+
+### Avcı
+| Kademe | Aktif | Etki | Bekleme |
+|---|---|---|---|
+| 1 | Seri Atış (S) | 3 sn 3 kat saldırı hızı | 12 sn |
+| 2 | Plazma Mızrağı | Tek hedefe %500 | 10 sn |
+| 3 | Kaçış Manevrası (S, savunma) | 2 sn hasar almaz | 20 sn |
+| 4 | Füze Salvosu | 6 füze, her biri %80 | 14 sn |
+| 4 | Aşırı Yük (S) | 8 sn +%30 kritik şansı | 25 sn |
+
+Pasifler: Saldırı, Can, Kritik Şansı / Saldırı Hızı, Savunma, Kritik Hasarı / Boss Hasarı, Can Yenileme, Bekleme Süresi.
+Usta: **Çift Atış** (her 10. atış iki kat), **Külden Doğuş** (bölümde bir kez %30 canla döner), **Zaman Kırıcı** (kritik vuruş beklemeyi 0,2 sn kısaltır).
+
+### Muhafız
+| Kademe | Aktif | Etki | Bekleme |
+|---|---|---|---|
+| 1 | Şok Dalgası | Herkese %200, 2 sn yavaşlatma | 12 sn |
+| 2 | Enerji Kalkanı (savunma) | 4 sn, canın %30'u kadar kalkan | 18 sn |
+| 3 | Acil Onarım (savunma) | 5 sn'de %25 can | 22 sn |
+| 4 | Ayna Zırh (S) | 5 sn gelen hasarın %50'sini yansıtır | 20 sn |
+| 4 | Son Siper (S, savunma) | 6 sn savunma 2 kat | 24 sn |
+
+Pasifler: Can, Savunma, Saldırı / Kalkan Gücü, Can Yenileme, Yansıtma / Boss Hasarı, Bekleme Süresi, Yavaşlatma.
+Usta: **Savaş Zırhı** (savunmanın %20'si saldırıya eklenir), **Son Direniş** (can %30 altındayken hasar %30 azalır), **Patlayan Kalkan** (kalkan bitince %300 hasar).
+
+### Bombacı
+| Kademe | Aktif | Etki | Bekleme |
+|---|---|---|---|
+| 1 | Füze Yağmuru | Herkese 5 kez %70 | 14 sn |
+| 2 | Ağır Bomba | Hedefe %450, çevreye %150 | 12 sn |
+| 3 | Duman Perdesi (S, savunma) | 4 sn düşman isabeti -%60 | 20 sn |
+| 4 | Yakıcı Napalm | 6 sn, saniyede %60 | 16 sn |
+| 4 | Mayın Hattı | Sonraki dalga girerken %250 | 18 sn |
+
+Pasifler: Saldırı, Alan Hasarı, Can / Patlama Genişliği, Savunma, Kritik Şansı / Yanma Hasarı, Kaçınma, Bekleme Süresi.
+Usta: **Zincir Patlama** (ölen düşman %100 hasarla patlar), **Kuşatma** (yaşayan her düşman için %4 hasar azaltma), **Yanan Hedef** (yanan düşman %20 fazla hasar alır).
+
+### Pasif değerleri, seviye başına (DENEME)
+Saldırı %1,5 · Saldırı Hızı %1 · Boss Hasarı %2 · Can %2 · Savunma %1,5 · Can Yenileme %3 · Kritik Şansı 0,5 puan · Kritik Hasarı 2 puan · Bekleme -%1 · Yansıtma 2 puan · Kalkan Gücü %3 · Yavaşlatma 1 puan · Alan Hasarı %2 · Patlama Genişliği %2 · Kaçınma 0,5 puan · Yanma %3
+
+DLC sınıflarının ağaçları daha sonra yazılacak.
+
+## 7. Destek gemileri (KURAL)
+
+3 gemiden **2 farklı** gemi seçilir. Eşya takılmaz, ölmezler, yalnızca seviye alırlar. Seviye resette sıfırlanır.
+
+| Gemi | Etki (seviye 1, DENEME) | Seviye başına |
+|---|---|---|
+| Şifacı | 4 sn'de bir canın %3'ü | +%2 etki |
+| Tank | Gelen hasarın %15'ini emer | +%1 etki |
+| Güçlendirici | Saldırı +%10 | +%2 etki |
+
+En yüksek seviye 99. Seviye maliyeti altın ve Dişli, seviye başına ×1,09.
+
+## 8. Ekipman (KURAL)
+
+**+ basma yoktur.** Örnek ekranlarda "+8" gibi yazılar varsa dikkate alınmaz.
+
+### 10 modül yuvası
+| Yuva | Ana özellik | Kime |
+|---|---|---|
+| Ana silah | Saldırı | Sınıfa özel |
+| Yan silah | Saldırı ve Kritik Hasarı | Sınıfa özel |
+| Kalkan | Savunma | Ortak |
+| Zırh | Can | Ortak |
+| Kalkan Üreteci | Can Yenileme | Ortak |
+| Halka Reaktör | Yetenek Hasarı % | Ortak |
+| Güç Çekirdeği | Saldırı % | Ortak |
+| Devre | Bekleme Süresi % | Ortak |
+| Radar | Kritik Şansı | Ortak |
+| Motor | Saldırı Hızı % | Ortak |
+
+| Sınıf | Ana silah | Yan silah |
+|---|---|---|
+| Avcı | Plazma Topu | Lazer |
+| Muhafız | Ağır Top | Şok Yayıcı |
+| Bombacı | Füze Rampası | Bomba Atar |
+| Keskin (DLC) | Keskin Top | İkiz Railgun |
+| Hayalet (DLC) | İyon Kılıcı | Gölge Torpido |
+| Fırtına (DLC) | Tesla Top | Ark Yayıcı |
+| Taşıyıcı (DLC) | Drone Yuvası | Nabız Yayıcı |
+
+Oyuncunun sahip olmadığı DLC sınıflarının silahları düşmez.
+
+### Seriler
+Sektör 1 **Hurda**, 2 **Buzul**, 3 **Kovan**, 4 **Güneş**, 5 **Boşluk**. İsim: seri + parça, örneğin "Buzul Plazma Topu".
+
+Seri direnci (DENEME, parça başına %2, en fazla %20): Güneş yavaşlatmaya, Buzul yanmaya, Kovan zehre, Boşluk zayıflatmaya karşı. Hurda parça başına %1 altın verir.
+
+### Nadirlik
+| Nadirlik | Renk | Çarpan | Ek özellik yuvası |
+|---|---|---|---|
+| Sıradan | Gri | 1,00 | 0 |
+| Sıra dışı | Yeşil | 1,33 | 1 |
+| Nadir | Mavi | 1,67 | 2 |
+| Epik | Mor | 2,33 | 3 |
+| Efsanevi | Turuncu | 3,00 | 4 |
+
+### Ana özellik değerleri
+Düz değerler her sektörde 2 katına çıkar: `taban * 2^(sektör-1) * çarpan`
+
+| Parça | Taban |
+|---|---|
+| Ana silah saldırı | 3 |
+| Yan silah saldırı | 2 |
+| Kalkan savunma | 3 |
+| Zırh can | 30 |
+| Üreteç can yenileme | 1 / sn |
+
+Yüzdeler **2 katına çıkmaz**, 1. sektör Sıradan'dan 5. sektör Efsanevi'ye doğru yavaş artar:
+
+| Parça | En düşük | En yüksek |
+|---|---|---|
+| Halka Reaktör | %3 | %30 |
+| Güç Çekirdeği | %2 | %20 |
+| Devre | -%1 | -%8 |
+| Radar | %1 | %10 |
+| Motor | %2 | %15 |
+| Yan silah kritik hasarı | %3 | %30 |
+
+Hesap: `t = ((sektör-1) + (çarpan-1)/2) / 5`, değer = en düşük + (en yüksek - en düşük) × t.
+
+### Ek özellik ve Veri Kartı
+- Eşyalar **ek özelliksiz** çıkar.
+- **Veri Kartı** bosslardan düşer: her bossun turdaki ilk yenilişinde kesin (mini 1, ana 2), sonrakilerde %25.
+- 1 kart, boş bir yuvaya 1 rastgele ek özellik basar.
+- Kart basılan eşya **artık Steam'de satılamaz**. Önce açık bir uyarı ve onay gösterilir.
+- **Yeniden İşle:** yalnızca Epik (1 yuva) ve Efsanevi (2 yuva). Değişecek yuva ilk seferde seçilir ve sabitlenir. Ücreti 1 Veri Kartı ve altın. Yeni sonuç beğenilmezse eskisi kalır, ücret iade edilmez.
+- Havuz: Saldırı, Can, Savunma, Kritik Şansı, Kritik Hasarı, Saldırı Hızı, Boss Hasarı, Yetenek Hasarı, Altın, Tecrübe.
+
+### Setler
+Yalnızca 8 ortak parçada, Nadir ve üstünde. Set, eşya çıkarken rastgele belirlenir. 6+2 veya 4+4 karıştırılabilir.
+
+| Set | 2 parça | 4 parça | 6 parça |
+|---|---|---|---|
+| Nova | Saldırı +%10 | Kritik Hasarı +%25 | Kritikler %30 hasarlı küçük patlama yapar |
+| Titan | Can +%10 | Savunma +%20 | Dalga başında %15 kalkan |
+| Kuantum | Yetenek Hasarı +%10 | Bekleme -%15 | %20 şansla yetenek iki kez çalışır |
+| Korsan | Altın +%15 | Materyal +%15 | Bosslar 2 kat materyal bırakır |
+
+### Parçala
+Nadirliğe göre altın ve 1 / 2 / 4 / 8 / 16 rastgele materyal. İyi eşyada kristal çıkma şansı yüksektir.
+
+### Üretim
+Oyuncu parçayı ve sektörü seçer. Nadirlik ve set rastgele gelir. Üretilen eşya **satılamaz**.
+
+| Tarif | Maliyet (DENEME) | Sıradan | Sıra dışı | Nadir | Epik | Efsanevi |
+|---|---|---|---|---|---|---|
+| Temel | 20 sektör cevheri, 10 Dişli, altın | %50 | %30 | %15 | %4,5 | %0,5 |
+| Gelişmiş | 60 sektör cevheri, 10 Mavi Kristal, 3 Mor Kristal, altın | - | - | %75 | %22 | %3 |
+
+## 9. Sandıklar (KURAL)
+
+Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
+
+| | Normal sandık | Boss sandığı |
+|---|---|---|
+| Düşüş | Yaklaşık 10 dakikada bir | Boss yenilince, en sık 2 saatte bir |
+| En fazla birikme | 10 | 5 |
+| İçerik | 1 eşya | 1 eşya ve materyal |
+| Sıradan | %60 | - |
+| Sıra dışı | %25 | - |
+| Nadir | %11 | %75 |
+| Epik | %3,5 | %22 |
+| Efsanevi | %0,5 | %3 |
+
+- Eşyanın sektörü, sandığın düştüğü sektördür.
+- **Elle açma** her an yapılabilir. **Otomatik açma** açılıp kapatılır, 15 dakikada 1 sandık açar, boss sandığına öncelik verir.
+- Stok doluyken yeni sandık düşmez.
+- Çanta 60 yer, hayat ağacıyla 140.
+- Sandık ve anahtar **gerçek parayla satılmaz**.
+- Örnek envanter ekranında sayaçlar ters: normal sandık /10, boss sandığı /5 olmalı.
+
+## 10. Materyaller
+
+| Materyal | Kullanım |
+|---|---|
+| Dişli | Destek seviyesi, temel üretim |
+| Sektör cevheri (5 tür) | O sektörün eşyasını üretme |
+| Mavi Kristal, Mor Kristal | Gelişmiş üretim |
+| Veri Kartı | Ek özellik, Yeniden İşle |
+| Yaşam Özü | Hayat ağacı |
+
+`materyal/yedek` klasöründeki görsellerin şimdilik görevi yok.
+
+## 11. Hayat ağacı (KURAL)
+
+Bütün sınıflar **aynı** ağacı kullanır. **Resette sıfırlanmaz**, puanı geri alınamaz. Açmak **öz ve altın** ister. Doldurmak aylar sürmelidir.
+
+### Yapı
+- Ortada **Kök**, 6 dal, dal başına 6 halka, halka başına 4 küçük (5'er seviye) ve 1 büyük düğüm: 180 düğüm. Sonda **Taç**.
+- Sonraki halka, önceki halkanın büyük düğümü alınınca açılır. Büyük düğüm için o halkada en az 10 küçük seviye gerekir.
+
+| Halka | Küçük seviye başına öz | Küçük seviye başına altın (DENEME) | Büyük düğüm özü |
+|---|---|---|---|
+| 1 | 1 | 1.000 | 5 |
+| 2 | 2 | 5.000 | 10 |
+| 3 | 3 | 25.000 | 15 |
+| 4 | 4 | 125.000 | 20 |
+| 5 | 5 | 600.000 | 25 |
+| 6 | 6 | 3.000.000 | 30 |
+
+Büyük düğümün altını, o halkanın küçük seviye altınının 5 katıdır.
+
+- **Kök:** 10 öz, 5.000 altın. **2. yetenek yuvasını** açar.
+- **Taç:** 140 öz, bütün düğümler dolunca. Bütün özellikler +%10. Ardından **Sonsuz Dal**: her 50 öz ve 10.000.000 altın +%0,5 güç.
+- **Toplam 3.300 öz.**
+
+### Öz kazancı
+Her sınıf seviyesi 1, mini boss 2, ana boss 5 (her biri turda ilk kez), reset 25. Tek sınıfla turda 169, yani yaklaşık 20 tur. 3 sınıfla 367, yaklaşık 9 tur.
+
+### Küçük düğümler, seviye başına
+| Dal | 4 bonus |
+|---|---|
+| Zenginlik | Altın +%2, Materyal +%2, Parçalama altını +%2, Boss altını +%2 |
+| Savaş | Saldırı +%0,6, Saldırı Hızı +%0,4, Kritik Hasarı +1 puan, Boss Hasarı +%1 |
+| Dayanıklılık | Can +%1, Savunma +%0,6, Can Yenileme +%1, Bosstan alınan hasar -%0,4 |
+| Keşif | Tecrübe +%2, Nadir materyal şansı +%1, Üretimde Nadir ve üstü şansı +%1 (göreli), Dalga geçiş hızı +%0,4 |
+| Filo | Şifacı, Tank, Güçlendirici etkisi +%1, Destek maliyeti -%1 |
+| Atölye | Üretim maliyeti -%1, Yeniden İşle maliyeti -%1, Parçalama materyali +%1, Puan iade ücreti -%2 |
+
+### Büyük düğümler, 1. halkadan 6. halkaya
+- **Zenginlik:** çanta +20 / %5 çift altın / çanta +20 / bossta +%50 materyal / çanta +40 / Ustalık
+- **Savaş:** dalganın ilk atışı kritik / canı %25 altındaki düşmana +%15 / yetenek hasarı +%10 / bossun ilk 10 sn'sinde +%20 / bekleme -%10 / Ustalık
+- **Dayanıklılık:** dalga başında %5 kalkan / dalga sonunda %5 can / kalkan %10 olur / yenilince 2 yerine 1 bölüm geri / ölümcül vuruşta 2 sn dayanma / Ustalık
+- **Keşif:** ilk 5 halkada kapalıyken kazanç +1 saat / Ustalık
+- **Filo:** destekler resetten sonra 5 / 10 / 15 / 20 / 25. seviyeden başlar / Ustalık
+- **Atölye:** normal sandık stoğu +2 / otomatik açma 12 dk / boss sandığı stoğu +1 / resetten sonra 5. seviyeden başlama / otomatik açma 10 dk / Ustalık
+
+**Ustalık:** O daldaki bütün küçük bonuslar %10 güçlenir.
+
+Sandıktan çıkan eşyanın oranı ve düşme sıklığı **hiçbir bonusla değişmez**, çünkü bunları Steam belirler.
+
+### Ekran
+Tek ekrana sığmaz. **Sürüklenerek gezilen, yakınlaştırılan büyük bir haritadır.** Küçük harita, dal kısayolları ve "Tümü" düğmesi vardır. Sağda düğüm kartı açılır. Yerleşim (dünya birimi):
+
+```
+aci  = -90° + dalNo*60°
+halka baslangici d = 190 + halka*330          (halka 0-5)
+yan aralik s = 70 + halka*16
+kucuk dugumler: (d+60, ±s), (d+175, ±s*1.35)   (dal ekseninde mesafe, yana kayma)
+buyuk dugum:    (d+275, 0)
+kivrim: noktayi kok etrafinda 0.10*sin(mesafe/420 + dalNo) radyan dondur
+baglantilar: onceki buyuk -> 2 yakin kucuk -> 2 uzak kucuk -> buyuk
+```
+
+Örnek resimdeki dal adları (Saldırı, Savunma, Yaşam, Enerji, Yetenek, Kritik) ve "Sıfırla" düğmesi **yanlıştır**, yalnızca görünüşü örnek al.
+
+## 12. Reset (KURAL)
+
+5. sektörün ana bossu yenilince isteğe bağlı açılır.
+
+**Sıfırlanır:** bölüm ilerlemesi, bütün sınıf seviyeleri ve yetenek puanları, destek seviyeleri, materyaller, bütün eşyalar.
+**Kalır:** hayat ağacı, Yaşam Özü, altın, sahip olunan sınıflar, Özel Depo.
+
+- Çantadaki, gemilerdeki ve açılmamış sandıklardaki **bütün eşyalar altına çevrilir**. Altın hayat ağacında harcanır.
+- Altın karşılığı bilerek düşük tutulur, pazardan ucuz eşya toplayıp ağacı doldurmak kârlı olmamalı.
+- Reset ekranı Steam'de satılabilir eşyaları listeler, "Steam'de satmak için geri dön" seçeneği sunar ve **yazarak onay** ister.
+- **Özel Depo (DLC, 4 yuva):** İçindekiler resette silinmez. Eşya, kendi sektörüne gelinmeden takılamaz.
+- Her resette düşman gücü ve altın/tecrübe ödülü +%5.
+
+## 13. Steam
+
+- Satılabilir eşya: sandıktan çıkan **Nadir ve üstü**, kart basılmamış eşya. Simge: `sembol/steam_damga.png`.
+- Kendi sunucumuz yok. Steam Inventory Service kullanılır; düşme zamanını ve içeriğini Steam belirler, istemci belli bir eşya isteyemez.
+- Sandık açma, Steam tarafında bir takas tarifi olarak tasarlanır. Kart basma, parçalama ve resette Steam eşyası tüketilir; kart basılan eşya oyun içi eşyaya dönüşür.
+- **Önce Steam sonucu, sonra ödül:** Steam tüketimi onaylamadan altın, materyal veya yerel eşya verilmez.
+- Oyunda `EsyaKaynagi` arayüzü olur: `YerelKaynak` (geliştirme) ve `SteamKaynagi`. Oyunun kalanı farkı bilmez.
+- Pazar satışı ilk çıkışta **kapalı** tutulabilir. Benzer oyunda bot trafiği yüzünden ilanlar geçici olarak durdurulmuştu.
+- Mağaza sayfasında **yapay zekâ kullanımı beyan edilir**: görseller yapay zekâ ile üretildi.
+- DLC: 4 ek sınıf, Özel Depo.
+- Uygulamadan önce güncel Steamworks belgeleri okunmalı, buradaki Steam bilgileri ön araştırmadır.
+
+## 14. Ekranlar
+
+1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Tıklayınca ana pencere açılır.
+2. **Envanter:** Ortada geminin üstten görünümü, solda 5 ve sağda 5 yuva, eşya ızgarası, eşya kartı, sandıklar. Kartta kuşanılan eşyayla karşılaştırma.
+3. **Yetenekler:** Aşağı kayan ağaç.
+4. **Hayat Ağacı:** Gezilen harita.
+5. **Harita:** Sektör, zorluk ve bölüm seçimi.
+6. **Destek:** 3 gemi, 2 seçim, seviye.
+7. **Üretim**, **Özel Depo**, **Ayarlar** (ses, dil, şerit konumu, otomatik açma, performans).
+
+Butonlar, çerçeveler, barlar ve kartlar **kodla** çizilir. Görünüş `referans` klasöründeki gibidir: koyu lacivert panel, ince neon mavi kenar, kesik köşe, altın renkli ana düğme.
+
+## 15. Görsel kuralları
+
+- Gemi, düşman ve ikonlar saydam PNG. Haritalar 2172×720, sağ ve sol kenarı birleşir.
+- Şeritte haritanın orta bandı kullanılır (y 150-630), boss odalarında y 60-620. Normal harita yavaş kayar, **boss odası sabittir**.
+- Oyuncu gemisi ve destekler sağa, düşmanlar sola bakar. Mermiler sağa bakar, düşman mermisi ters çevrilir.
+- Koyu düşmanlara 1 piksellik açık dış çizgi eklenir.
+- `_8kare` dosyaları yatay 8 karelik animasyondur, kareler eşit genişliktedir. Patlama 192 px, diğerleri 256 px.
+- Motor alevi, namlu parlaması, geri tepme, beyaz yanıp sönme ve hasar sayıları kodla yapılır.
+
+## 16. Ses listesi
+
+Plazma atışı, lazer, füze, ağır top, bomba, düşman atışı, vuruş, kritik vuruş, küçük patlama, büyük patlama, kalkan, iyileştirme, yetenek kullanımı, boss uyarısı, boss ölümü, sandık düşmesi, normal sandık açılışı, boss sandığı açılışı, efsanevi eşya, eşya kuşanma, parçalama, üretim, kart basma, düğme, seviye atlama, düğüm açma, reset. Müzik: her sektör ve boss için birer kısa döngü.
+
+Sesler varsayılan olarak **kısık** gelir, oyun arka planda çalışır. Kullanılan aracın ticari kullanım izni kontrol edilir.
+
+## 17. Teknik ilkeler
+
+- **Öneri:** TypeScript, Electron, Vite, savaş için Canvas 2D veya PixiJS. Steam için güncel bir Steamworks bağlayıcısı.
+- **Oyun mantığı çizimden ayrı:** Mantık penceresiz de çalışır, denge simülasyonu bunu kullanır.
+- Bütün sayılar veri dosyalarında: `siniflar`, `yetenekler`, `esyalar`, `setler`, `dusmanlar`, `sektorler`, `hayatAgaci`, `ekonomi`.
+- Kayıt sürüm numaralı, otomatik, yedekli. Eski kayıtlar yeni sürüme taşınır.
+- Performans hedefi: arka planda işlemci %2'nin altında, 30 kare/sn yeterli. Tam ekran uygulama açılınca şerit gizlenir.
+
+## 18. Açık konular
+
+- Oyunun adı ve logosu
+- DLC sınıflarının yetenek ağaçları ve gemi görselleri
+- Seri dirençlerinin son hâli
+- Özel Depo'dan 1 yuvanın herkese ücretsiz verilmesi (öneri)
+- Fiyat ve DLC paketleri
