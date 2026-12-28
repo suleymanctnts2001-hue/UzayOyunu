@@ -206,6 +206,22 @@ Klasöre göre dosyalar ve boyutları (piksel).
 - `muhafiz_ust.png` 435×480
 - `muhafiz_yan.png` 520×239
 
+## harita_ekrani
+
+- `dugum_anaboss.png` 256×256
+- `dugum_bos.png` 256×256
+- `dugum_gecildi.png` 256×256
+- `dugum_kilitli.png` 256×256
+- `dugum_miniboss.png` 256×256
+- `dugum_simdiki.png` 256×256
+- `galaksi_arka_plan.png` 1672×940
+- `gemi_isareti.png` 256×256
+- `sektor_1_hurda.png` 256×256
+- `sektor_2_buz.png` 256×256
+- `sektor_3_kovan.png` 256×256
+- `sektor_4_gunes.png` 256×256
+- `sektor_5_bosluk.png` 256×256
+
 ## haritalar
 
 - `1_hurda.png` 2172×720

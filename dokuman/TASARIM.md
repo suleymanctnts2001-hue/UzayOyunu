@@ -417,6 +417,29 @@ baglantilar: onceki buyuk -> 2 yakin kucuk -> 2 uzak kucuk -> buyuk
 
 Butonlar, çerçeveler, barlar ve kartlar **kodla** çizilir. Görünüş `referans` klasöründeki gibidir: koyu lacivert panel, ince neon mavi kenar, kesik köşe, altın renkli ana düğme.
 
+### Harita ekranı
+
+Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritasi.png` ve `referans/sektor_haritasi.png` yalnızca görünüş örneğidir.
+
+1. Sektörlerin galaksi arka planındaki yeri, genişlik ve yüksekliğin yüzdesi olarak aşağıdadır. Sağdaki %25'lik alan bilgi paneline ayrılır.
+
+   | Sektör | X | Y |
+   |---|---|---|
+   | Hurda | 10 | 73 |
+   | Buz | 25 | 57 |
+   | Kovan | 38 | 40 |
+   | Güneş | 53 | 27 |
+   | Boşluk | 68 | 15 |
+
+2. Bölüm numarası düğümün hemen altına kodla yazılır, simgenin üstüne binmez.
+3. Kilitli sektörün simgesi karartılır ve köşesine küçük `dugum_kilitli` konur. Biten sektöre küçük `dugum_gecildi` konur.
+4. `gemi_isareti` şu anki düğümün üstünde yavaşça aşağı yukarı süzülür.
+5. Örnek ekranlarda **doğru olmayanlar**:
+   - Biten sektörde 3 zorluk işaretinin 3'ü de yanmalı, resimde 2 yanıyor.
+   - 14/30 ilerlemede yalnızca 1 işaret yanmalı, resimde 2 yanıyor.
+   - Düşman ve boss resimleri örnektir, gerçekleri `gorseller/dusmanlar` klasöründen gelir.
+   - Altın ödülünde külçe değil `gorseller/materyal/altin.png` kullanılır.
+
 ## 15. Görsel kuralları
 
 - Gemi, düşman ve ikonlar saydam PNG. Haritalar 2172×720, sağ ve sol kenarı birleşir.
