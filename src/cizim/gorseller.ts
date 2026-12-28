@@ -1,18 +1,22 @@
 const adresler = import.meta.glob<string>(
   [
-    '../../gorseller/{gemiler,haritalar,efektler,durum,materyal}/*.png',
+    '../../gorseller/{gemiler,haritalar,efektler,durum,materyal,menu,sandiklar,sembol}/*.png',
     '../../gorseller/efektler/mermi/*.png',
-    '../../gorseller/dusmanlar/*/*.png',
+    '../../gorseller/{dusmanlar,esyalar}/*/*.png',
   ],
   { query: '?url', import: 'default', eager: true },
 );
 
 /** `yol`, `gorseller/` klasörüne göredir, örneğin `gemiler/avci_yan.png`. */
-export async function gorselYukle(yol: string): Promise<HTMLImageElement> {
+export function gorselAdresi(yol: string): string {
   const adres = adresler[`../../gorseller/${yol}`];
   if (!adres) throw new Error(`Görsel bulunamadı: ${yol}`);
+  return adres;
+}
+
+export async function gorselYukle(yol: string): Promise<HTMLImageElement> {
   const resim = new Image();
-  resim.src = adres;
+  resim.src = gorselAdresi(yol);
   await resim.decode();
   return resim;
 }

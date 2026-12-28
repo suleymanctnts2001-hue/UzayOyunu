@@ -80,7 +80,7 @@ export class Savas {
 
   constructor(
     n: number,
-    readonly oyuncu: Ozellikler,
+    public oyuncu: Ozellikler,
     private readonly rastgele: Rastgele,
     readonly destekler: readonly Destek[] = [],
     private readonly reset = 0,
@@ -95,6 +95,12 @@ export class Savas {
     this.dalgaSayisi = this.dalgalar.length;
     this.can = oyuncu.can;
     this.dalgaGetir();
+  }
+
+  /** Savaş sırasında eşya ya da seviye değişince. Can oranı korunur. */
+  ozellikGuncelle(yeni: Ozellikler): void {
+    this.can = (this.can / this.oyuncu.can) * yeni.can;
+    this.oyuncu = yeni;
   }
 
   bitti(sonuc: SavasSonucu): boolean {

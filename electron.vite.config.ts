@@ -26,7 +26,10 @@ export default defineConfig({
     build: {
       outDir: resolve(kok, 'out/renderer'),
       assetsInlineLimit: 0,
-      rollupOptions: { input: { index: resolve(kok, 'src/cizim/index.html') } },
+      rollupOptions: { input: { 
+          index: resolve(kok, 'src/cizim/index.html'),
+          envanter: resolve(kok, 'src/cizim/envanter/index.html'),
+        } },
     },
   },
 });

@@ -3,14 +3,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cevirici, sayiYaz, sureYaz } from '../src/dil';
+import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { oldurmeAltini, sansliYuvarla, seviyeBul, seviyeEsigi, seviyeYolu } from '../src/mantik/ekonomi';
 import { kapaliKazancHesapla } from '../src/mantik/kapaliKazanc';
 import { kayitCoz, surumeTasi, yeniDurum, YeniSurumHatasi, type OyunDurumu } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
-import { rastgeleKur } from '../src/mantik/rastgele';
+import { rastgeleKur, type Rastgele } from '../src/mantik/rastgele';
 import { KayitDosyasi } from '../src/pencere/kayitDosyasi';
 
 const SAAT = 3_600_000;
+const oyunKur = (d: OyunDurumu, r: Rastgele) => new Oyun(d, r, new YerelKaynak(rastgeleKur(2), () => 'x'));
 const oynanmis = (): OyunDurumu => ({
   ...yeniDurum(1000 * SAAT), altin: 500, tecrube: { avci: 1234 }, n: 5, enYuksek: 7,
   materyal: { disli: 3 }, kararli: { n: 5, sure: 90 }, destekler: ['guclendirici', 'tank'],
@@ -27,7 +29,7 @@ describe('seviye', () => {
     expect([seviyeYolu(0), seviyeYolu(1e30)]).toEqual([0, 1]);
   });
   it('seviye atlayınca öz verir, 99da tecrübe birikmez', () => {
-    const o = new Oyun(yeniDurum(0), rastgeleKur(1));
+    const o = oyunKur(yeniDurum(0), rastgeleKur(1));
     const olaylar = o['kazan']({ altin: 0, tecrube: 1e30, materyal: {} });
     expect(olaylar).toEqual([{ tur: 'seviye', seviye: 99 }]);
     expect([o.seviye, o.durum.yasamOzu, o.durum.tecrube.avci]).toEqual([99, 98, seviyeEsigi(99)]);
@@ -46,14 +48,14 @@ describe('kazanç', () => {
     expect(t / 20_000).toBeCloseTo(1.3, 1);
   });
   it('orta ve ana bossun ilk ödülü turda bir kez verilir', () => {
-    const o = new Oyun({ ...yeniDurum(0), n: 9 }, () => 0.99);
+    const o = oyunKur({ ...yeniDurum(0), n: 9 }, () => 0.99);
     o['bossOdulu']('boss');
     expect([o.durum.yasamOzu, o.durum.materyal.veriKarti]).toEqual([2, 1]);
     o['bossOdulu']('boss');
     expect([o.durum.yasamOzu, o.durum.materyal.veriKarti]).toEqual([2, 1]);
   });
   it('savaşarak altın, tecrübe ve kararlı bölüm kazanılır', () => {
-    const o = new Oyun(yeniDurum(0), rastgeleKur(1));
+    const o = oyunKur(yeniDurum(0), rastgeleKur(1));
     while (o.durum.n === 0) o.ilerle(0.05);
     expect(o.durum.altin).toBeCloseTo(15 * 5 + 5 * 5);
     expect(o.durum.kararli).toMatchObject({ n: 0 });
@@ -70,7 +72,7 @@ describe('kapalıyken kazanç', () => {
     expect(hesapla(100)).toMatchObject({ altin: hesapla(8)!.altin, sure: 8 * 3600 });
   });
   it('normal kazancın yarısıdır', () => {
-    const o = new Oyun({ ...yeniDurum(0), n: 0 }, rastgeleKur(1));
+    const o = oyunKur({ ...yeniDurum(0), n: 0 }, rastgeleKur(1));
     while (o.durum.n === 0) o.ilerle(0.05);
     const d = { ...yeniDurum(0), kararli: o.durum.kararli };
     const k = kapaliKazancHesapla(d, SAAT, rastgeleKur(1))!;
@@ -85,7 +87,7 @@ describe('kapalıyken kazanç', () => {
   it('saati ileri geri almak tekrar tekrar kazandırmaz', () => {
     const d = oynanmis();
     const bas = d.sonZaman;
-    const o = new Oyun(d, rastgeleKur(1));
+    const o = oyunKur(d, rastgeleKur(1));
     expect(o.zamaniIsle(bas + 8 * SAAT).at(-1)).toMatchObject({ tur: 'kapaliKazanc' });
     const altin = d.altin;
     expect(o.zamaniIsle(bas)).toEqual([]);
@@ -134,6 +136,10 @@ describe('kayıt', () => {
     for (const ek of [{ altin: null }, { altin: -5 }, { materyal: { disli: 'x' } }, { surum: undefined }]) {
       expect(() => kayitCoz(JSON.stringify({ ...oynanmis(), ...ek }))).toThrow();
     }
+  });
+  it('1. sürüm kaydı eşyasız olarak 2. sürüme taşınır', () => {
+    const { canta, kusanilan, sandiklar, sayac, otomatikAcma, ...eski } = oynanmis();
+    expect(kayitCoz(JSON.stringify({ ...eski, surum: 1 }))).toEqual({ ...oynanmis(), canta, kusanilan, sandiklar, sayac, otomatikAcma });
   });
   it('eski sürüm adım adım taşınır, yeni sürüm reddedilir ama saklanır', () => {
     const gocler = { 1: (e: object) => ({ ...e, a: 1 }), 2: (e: object) => ({ ...e, b: 2 }) };

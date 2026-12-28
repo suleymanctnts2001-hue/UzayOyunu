@@ -3,8 +3,12 @@ import veri from '../veri/savas.json';
 import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI, bolumBul, yenilgiBolumu } from './bolum';
 import type { DestekSecimi } from './destek';
+import { Depo } from './depo';
 import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
-import { beklenenSeviye, oyuncuOzellikleri } from './gelisimProfili';
+import { esyalariEkle, type SandikTuru } from './esya';
+import type { EsyaKaynagi } from './esyaKaynagi';
+import { seviyeOzellikleri, type Ozellikler } from './formuller';
+import { beklenenSeviye } from './gelisimProfili';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
@@ -27,29 +31,48 @@ export interface Goruntu {
   seviye: number;
   seviyeYolu: number;
   altin: number;
+  sandiklar: Record<SandikTuru, number>;
 }
 
 export type OyunOlayi =
   | SavasOlayi
   | { tur: 'altin'; miktar: number }
   | { tur: 'seviye'; seviye: number }
+  | { tur: 'sandik'; sandik: SandikTuru }
   | { tur: 'kapaliKazanc'; kazanc: KapaliKazanc };
 
 /** Savaşları arka arkaya yürütür, kazancı ve ilerlemeyi `durum` içinde tutar. */
 export class Oyun {
   savas!: Savas;
+  readonly depo: Depo;
+  private depoOlaylari: OyunOlayi[] = [];
   private savasNo = 0;
   private ara = 0;
 
   constructor(
     readonly durum: OyunDurumu,
     private readonly rastgele: Rastgele,
+    kaynak: EsyaKaynagi,
   ) {
+    this.depo = new Depo(durum, kaynak, rastgele, (o) => this.depoOlaylari.push(o));
     this.savasBaslat(durum.n);
   }
 
   get seviye(): number {
     return seviyeBul(this.durum.tecrube[this.durum.sinif] ?? 0);
+  }
+
+  get ozellikler(): Ozellikler {
+    const { durum } = this;
+    return esyalariEkle(
+      seviyeOzellikleri(siniflar[durum.sinif].temel, this.seviye),
+      durum.kusanilan[durum.sinif] ?? {},
+    );
+  }
+
+  /** Eşya değişince süren savaşa hemen yansır. */
+  gucuYenile(): void {
+    this.savas.ozellikGuncelle(this.ozellikler);
   }
 
   bolumeGit(n: number): void {
@@ -77,20 +100,28 @@ export class Oyun {
   }
 
   ilerle(dt: number): OyunOlayi[] {
-    const { savas, durum } = this;
+    const { savas, durum, depo } = this;
+    depo.ilerle(dt);
+    const depodan = this.depoOlaylari;
+    this.depoOlaylari = [];
     if (savas.sonuc !== 'suruyor') {
       this.ara += dt;
       if (this.ara >= veri.bolumArasi) {
         this.bolumeGit(savas.sonuc === 'kazandi' ? durum.n + 1 : yenilgiBolumu(durum.n, veri.yenilgideGeri));
       }
-      return [];
+      return depodan;
     }
-    const olaylar: OyunOlayi[] = savas.ilerle(dt);
-    for (const olay of [...olaylar]) {
+    const savastan = savas.ilerle(dt);
+    const olaylar: OyunOlayi[] = [...depodan, ...savastan];
+    for (const olay of savastan) {
       if (olay.tur !== 'olum' || !olay.tip) continue;
       const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele);
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
-      if (olay.tip === 'ortaboss' || olay.tip === 'boss') this.bossOdulu(olay.tip);
+      if (olay.tip === 'ortaboss' || olay.tip === 'boss') {
+        this.bossOdulu(olay.tip);
+        depo.sandikDene('boss');
+      }
+      depo.sandikDene('normal');
     }
     if (this.savas.bitti('kazandi')) durum.kararli = { n: durum.n, sure: savas.sure + veri.bolumArasi };
     return olaylar;
@@ -114,6 +145,7 @@ export class Oyun {
       seviye: this.seviye,
       seviyeYolu: seviyeYolu(durum.tecrube[durum.sinif] ?? 0),
       altin: durum.altin,
+      sandiklar: { normal: durum.sandiklar.normal.length, boss: durum.sandiklar.boss.length },
     };
   }
 
@@ -129,6 +161,7 @@ export class Oyun {
     const sonra = this.seviye;
     if (sonra === once) return [];
     durum.yasamOzu += (sonra - once) * ekonomi.seviyeOzu;
+    this.gucuYenile();
     return [{ tur: 'seviye', seviye: sonra }];
   }
 
@@ -151,7 +184,6 @@ export class Oyun {
     durum.enYuksek = Math.max(durum.enYuksek, n);
     this.ara = 0;
     this.savasNo++;
-    const temel = siniflar[durum.sinif].temel;
-    this.savas = new Savas(n, oyuncuOzellikleri(temel, this.seviye), this.rastgele, durum.destekler);
+    this.savas = new Savas(n, this.ozellikler, this.rastgele, durum.destekler);
   }
 }

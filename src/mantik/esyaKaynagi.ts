@@ -1,0 +1,34 @@
+import veri from '../veri/esyalar.json';
+import { esyaUret, type Esya, type SandikTuru } from './esya';
+import type { Rastgele } from './rastgele';
+
+/**
+ * Sandıkların ne zaman düştüğüne ve içinden ne çıktığına bu arayüz karar verir.
+ * Oyunun kalanı yerel mi Steam mi olduğunu bilmez. İşlemler ağ üzerinden sürebileceği için hepsi beklenir.
+ */
+export interface EsyaKaynagi {
+  /** Sandık düşme zamanı geldi mi? `gecen`: aynı türden son sandıktan beri oynanan saniye. */
+  sandikIste(tur: SandikTuru, gecen: number): Promise<boolean>;
+  /** Sandığı tüketir ve içindeki eşyayı verir. Olmazsa null, o zaman sandık harcanmaz. */
+  sandikAc(tur: SandikTuru, sektor: number): Promise<Esya | null>;
+  /** Parçalama gibi eşyayı yok eden işlemler. Ödül ancak bu `true` dönünce verilir. */
+  tuket(esya: Esya): Promise<boolean>;
+}
+
+/** Geliştirme sırasında Steam yerine geçer. */
+export class YerelKaynak implements EsyaKaynagi {
+  constructor(
+    private readonly rastgele: Rastgele,
+    private readonly kimlikUret: () => string,
+  ) {}
+
+  async sandikIste(tur: SandikTuru, gecen: number): Promise<boolean> {
+    return gecen >= veri.sandiklar[tur].aralik;
+  }
+  async sandikAc(tur: SandikTuru, sektor: number): Promise<Esya | null> {
+    return esyaUret(this.kimlikUret(), tur, sektor, this.rastgele);
+  }
+  async tuket(): Promise<boolean> {
+    return true;
+  }
+}

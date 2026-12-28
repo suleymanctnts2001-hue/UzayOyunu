@@ -58,7 +58,7 @@ async function resimleriYukle(olcek: number) {
     return [tip, { resim, beyaz: siluet(resim, '#ffffff') }];
   };
   const kucuk = async (yol: string, boy: number, ters = false) => boyutlandir(await gorselYukle(yol), boy * olcek, ters);
-  const [dusmanlar, plazma, dusmanMermisi, vurusMavi, vurusTuruncu, kritik, namlu, sifaMermisi, sifaIsigi, kalkan, altin, isilti, patlama, ofke, hurdaZirhi] =
+  const [dusmanlar, plazma, dusmanMermisi, vurusMavi, vurusTuruncu, kritik, namlu, sifaMermisi, sifaIsigi, kalkan, altin, isilti, normalSandik, bossSandik, patlama, ofke, hurdaZirhi] =
     await Promise.all([
       Promise.all(DOSYA.map(dusman)),
       kucuk('efektler/mermi/plazma.png', 34),
@@ -72,13 +72,15 @@ async function resimleriYukle(olcek: number) {
       kucuk('efektler/kalkan.png', 92),
       kucuk('materyal/altin.png', 18),
       kucuk('efektler/guc.png', 110),
+      kucuk('sandiklar/normal_kapali.png', 24),
+      kucuk('sandiklar/boss_kapali.png', 24),
       gorselYukle('efektler/patlama_8kare.png'),
       kucuk(DURUM_IKONU.ofke, 16),
       kucuk(DURUM_IKONU.hurdaZirhi, 16),
     ]);
   return {
     dusman: Object.fromEntries(dusmanlar) as Record<DusmanTipi, DusmanResmi>,
-    plazma, dusmanMermisi, vurusMavi, vurusTuruncu, kritik, namlu, sifaMermisi, sifaIsigi, kalkan, altin, isilti, patlama,
+    plazma, dusmanMermisi, vurusMavi, vurusTuruncu, kritik, namlu, sifaMermisi, sifaIsigi, kalkan, altin, isilti, sandik: { normal: normalSandik, boss: bossSandik }, patlama,
     durum: { ofke, hurdaZirhi } satisfies Record<BossDurumu, HTMLCanvasElement>,
   };
 }
@@ -124,6 +126,11 @@ export class SavasCizimi {
     }
     for (const olay of olaylar) {
       if (olay.tur === 'altin') continue; // Sayaç görüntüden okunur
+      if (olay.tur === 'sandik') {
+        this.efektEkle(this.r.isilti, { x: 640 * this.olcek, y: 108 * this.olcek }, 0.9);
+        this.yaziEkle(this.t('sandik.dustu'), '#ffd34d', 13, { x: 630 * this.olcek, y: 104 * this.olcek }, 2);
+        continue;
+      }
       if (olay.tur === 'seviye') {
         const yer = this.filo.gemiler.avci.merkez(saniye);
         this.efektEkle(this.r.isilti, yer, 0.9);
@@ -250,6 +257,14 @@ export class SavasCizimi {
     const altin = this.r.altin;
     c.drawImage(altin, en - 28 * o, 137 * o - altin.height / 2);
     this.yaz(c, sayiYaz(g.altin, this.dil), en - 33 * o, 137 * o, 12, '#ffd34d', 'right');
+    (['boss', 'normal'] as const).forEach((tur, i) => {
+      const resim = this.r.sandik[tur];
+      const x = en - (128 + i * 50) * o;
+      c.globalAlpha = g.sandiklar[tur] > 0 ? 1 : 0.4;
+      c.drawImage(resim, x, 137 * o - resim.height / 2);
+      this.yaz(c, String(g.sandiklar[tur]), x + 28 * o, 138 * o, 12, '#dff3ff', 'left');
+      c.globalAlpha = 1;
+    });
     if (this.duyuru) {
       if (saniye > this.duyuru.bitis) this.duyuru = null;
       else this.yaz(c, this.duyuru.metin, en / 2, 44 * o, 13, '#ffe9a8');

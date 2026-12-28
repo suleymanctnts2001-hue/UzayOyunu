@@ -2,8 +2,9 @@ import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI } from './bolum';
 import { destekSecimiCoz, type DestekSecimi } from './destek';
 import type { Materyaller } from './ekonomi';
+import { SETLER, YUVALAR, type Esya, type Kusanilan, type SandikTuru } from './esya';
 
-export const KAYIT_SURUMU = 1;
+export const KAYIT_SURUMU = 2;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 
@@ -24,7 +25,23 @@ export interface OyunDurumu {
   /** Son kazanılan bölüm ve ne kadar sürdüğü, kapalıyken kazanç için. */
   kararli: { n: number; sure: number } | null;
   destekler: DestekSecimi;
+  canta: Esya[];
+  kusanilan: Partial<Record<Sinif, Kusanilan>>;
+  /** Açılmamış sandıklar, her biri düştüğü sektörle. */
+  sandiklar: Record<SandikTuru, number[]>;
+  otomatikAcma: boolean;
+  /** Oyun açıkken geçen saniyeler. Bilgisayar saatine bağlı değildir. */
+  sayac: { oynanan: number; sonOtomatik: number; sonSandik: Record<SandikTuru, number> };
 }
+
+const bosDepo = () => ({
+  canta: [],
+  kusanilan: {},
+  sandiklar: { normal: [], boss: [] },
+  otomatikAcma: true,
+  // İlk boss sandığı beklemeden, ilk normal sandık 10 dakikada gelir.
+  sayac: { oynanan: 0, sonOtomatik: 0, sonSandik: { normal: 0, boss: -1e9 } },
+});
 
 export const yeniDurum = (simdi: number): OyunDurumu => ({
   surum: KAYIT_SURUMU,
@@ -39,12 +56,16 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   yenilenBosslar: [],
   kararli: null,
   destekler: destekSecimiCoz(null),
+  ...bosDepo(),
 });
 
 type Ham = Record<string, unknown>;
 /** `gocler[1]`, 1. sürüm kaydı 2. sürüme taşır. Kayıt biçimi değişince buraya bir adım eklenir. */
 export type Gocler = Record<number, (eski: Ham) => Ham>;
-const GOCLER: Gocler = {};
+const GOCLER: Gocler = {
+  // 2. sürüm: eşyalar ve sandıklar
+  1: (eski) => ({ ...eski, ...bosDepo() }),
+};
 
 export class YeniSurumHatasi extends Error {}
 
@@ -75,6 +96,36 @@ export function kayitCoz(metin: string): OyunDurumu {
     for (const d of Object.values(deger)) sayi(d, ad);
     return deger as T;
   };
+  const tamSayi = (deger: unknown, enAz: number, enCok: number, ad: string) => {
+    const s = sayi(deger, ad);
+    if (!Number.isInteger(s) || s < enAz || s > enCok) throw new Error(`Kayıtta bozuk değer: ${ad}`);
+    return s;
+  };
+  const esya = (deger: unknown): Esya => {
+    const e = deger as Esya;
+    if (typeof e?.id !== 'string' || typeof e.model !== 'string' || !YUVALAR.includes(e.yuva)) {
+      throw new Error('Kayıtta bozuk eşya');
+    }
+    return {
+      id: e.id,
+      yuva: e.yuva,
+      model: e.model,
+      sektor: tamSayi(e.sektor, 1, 5, 'esya'),
+      nadirlik: tamSayi(e.nadirlik, 0, 4, 'esya'),
+      set: e.set !== null && SETLER.includes(e.set) ? e.set : null,
+      satilabilir: e.satilabilir === true,
+    };
+  };
+  const { canta, kusanilan, sandiklar, sayac } = k as unknown as OyunDurumu;
+  if (!Array.isArray(canta) || !Array.isArray(sandiklar?.normal) || !Array.isArray(sandiklar.boss)) {
+    throw new Error('Kayıtta çanta ya da sandık bozuk');
+  }
+  const sandik = (liste: unknown[]) => liste.map((s) => tamSayi(s, 1, 5, 'sandik'));
+  const takili = Object.entries(kusanilan ?? {}).map(([sinif, yuvalar]) => [
+    sinif,
+    Object.fromEntries(Object.entries(yuvalar).map(([yuva, e]) => [yuva, esya(e)])),
+  ]);
+  const sayacSayisi = (deger: unknown) => (Number.isFinite(deger) ? (deger as number) : 0);
   const bolum = (deger: unknown, ad: string) => Math.min(Math.floor(sayi(deger, ad)), BOLUM_SAYISI - 1);
   const kararli = k['kararli'] as OyunDurumu['kararli'];
   return {
@@ -90,5 +141,14 @@ export function kayitCoz(metin: string): OyunDurumu {
     yenilenBosslar: Object.values(sayilar<number[]>(k['yenilenBosslar'], 'yenilenBosslar')),
     kararli: kararli ? { n: bolum(kararli.n, 'kararli'), sure: Math.max(1, sayi(kararli.sure, 'kararli')) } : null,
     destekler: destekSecimiCoz(k['destekler']),
+    canta: canta.map(esya),
+    kusanilan: Object.fromEntries(takili),
+    sandiklar: { normal: sandik(sandiklar.normal), boss: sandik(sandiklar.boss) },
+    otomatikAcma: k['otomatikAcma'] !== false,
+    sayac: {
+      oynanan: sayacSayisi(sayac?.oynanan),
+      sonOtomatik: sayacSayisi(sayac?.sonOtomatik),
+      sonSandik: { normal: sayacSayisi(sayac?.sonSandik?.normal), boss: sayacSayisi(sayac?.sonSandik?.boss) },
+    },
   };
 }

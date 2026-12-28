@@ -16,14 +16,14 @@ npm run dev
 | `npm run dev` | Oyunu geliştirme modunda açar |
 | `npm test` | Mantık testlerini çalıştırır |
 | `npm run tip` | TypeScript tip kontrolü |
-| `npm run denge` | Denge simülasyonu: bölüm bölüm süre, kalan can, ölüm oranı |
+| `npm run denge` | Denge simülasyonu: gerçek ilerleme hızı, bölüm süreleri, ölüm oranı |
 | `npm run paket` | `dist/` içine Windows zip'i üretir |
 
 ## Klasörler
 
 - `src/mantik`: çizimden ve Electron'dan bağımsız kurallar, testleri `test/` içinde
-- `src/cizim`: Canvas 2D ile şerit
-- `src/pencere`: Electron penceresi, tepsi, sürükleme
+- `src/cizim`: Canvas 2D ile şerit, `envanter/` içinde ana pencere
+- `src/pencere`: Electron pencereleri, tepsi, sürükleme, kayıt dosyası
 - `arac`: denge simülasyonu
 - `src/veri`: ayarlanabilir bütün sayılar
 - `src/dil`: Türkçe ve İngilizce yazılar

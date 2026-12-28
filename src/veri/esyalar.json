@@ -1,0 +1,35 @@
+{
+  "parcalar": {
+    "anaSilah": { "duz": { "saldiri": 3 } },
+    "yanSilah": { "duz": { "saldiri": 2 }, "oran": { "kritikHasari": [0.03, 0.3] } },
+    "kalkan": { "model": "kalkan", "duz": { "savunma": 3 } },
+    "zirh": { "model": "zirh", "duz": { "can": 30 } },
+    "uretec": { "model": "uretec", "duz": { "canYenileme": 1 } },
+    "halkaReaktor": { "model": "halka_reaktor", "oran": { "yetenekHasari": [0.03, 0.3] } },
+    "gucCekirdegi": { "model": "guc_cekirdegi", "oran": { "saldiriOrani": [0.02, 0.2] } },
+    "devre": { "model": "devre", "oran": { "beklemeAzaltma": [0.01, 0.08] } },
+    "radar": { "model": "radar", "oran": { "kritikSansi": [0.01, 0.1] } },
+    "motor": { "model": "motor", "oran": { "hizOrani": [0.02, 0.15] } }
+  },
+  "seriler": ["hurda", "buzul", "kovan", "gunes", "bosluk"],
+  "setler": ["nova", "titan", "kuantum", "korsan"],
+  "setEnAzNadirlik": 2,
+  "nadirlikler": [
+    { "ad": "siradan", "renk": "#9aa7b8", "carpan": 1.0, "ekYuva": 0 },
+    { "ad": "siradisi", "renk": "#4fd66b", "carpan": 1.33, "ekYuva": 1 },
+    { "ad": "nadir", "renk": "#3fa9ff", "carpan": 1.67, "ekYuva": 2 },
+    { "ad": "epik", "renk": "#b56bff", "carpan": 2.33, "ekYuva": 3 },
+    { "ad": "efsanevi", "renk": "#ffa52e", "carpan": 3.0, "ekYuva": 4 }
+  ],
+  "sandiklar": {
+    "normal": { "sinir": 10, "aralik": 600, "oranlar": [0.6, 0.25, 0.11, 0.035, 0.005], "materyal": 0 },
+    "boss": { "sinir": 5, "aralik": 7200, "oranlar": [0, 0, 0.75, 0.22, 0.03], "materyal": 8 }
+  },
+  "otomatikAcma": 900,
+  "cantaYeri": 60,
+  "parcala": {
+    "altin": [20, 50, 150, 600, 3000],
+    "materyal": [1, 2, 4, 8, 16],
+    "kristalSansi": [0.02, 0.05, 0.12, 0.25, 0.4]
+  }
+}

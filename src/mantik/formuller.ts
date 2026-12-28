@@ -14,6 +14,8 @@ export interface Ozellikler {
   canYenileme: number;
   bossHasari: number;
   kacinma: number;
+  yetenekHasari: number;
+  beklemeAzaltma: number;
 }
 export type DusmanTipi = keyof typeof dusmanVerisi.tipler;
 

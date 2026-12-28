@@ -3,7 +3,7 @@
     "canTaban": 40,
     "canArtis": 1.03,
     "saldiriTaban": 3.0,
-    "saldiriArtis": 1.042,
+    "saldiriArtis": 1.056,
     "kTaban": 10,
     "kArtis": 1.022,
     "resetArtisi": 0.05
@@ -23,8 +23,8 @@
     ["SSH", "SSA", "SHH", "SSE", "SSS", "SHA", "SSH"],
     ["SHH", "SSA", "SSH", "SSE", "HHH", "SSA", "SSS", "SHE"],
     ["SSH", "HHH", "SSE", "SHA", "SSS", "SSE", "SHH", "SSA"],
-    ["SHH", "SSE", "SSA", "HHH", "SSS", "SHE", "SHA", "SSH", "SSE"],
-    ["SS", "SHH", "SSA", "SS", "SSE", "HH", "SHA", "SS", "SSE"]
+    ["SHH", "SSE", "SS", "SSA", "SSS", "SHE", "SS", "SSH", "SSE"],
+    ["SS", "SHH", "SA", "SS", "SSE", "HH", "SA", "SS", "SE"]
   ],
   "hedefSureler": {
     "normal": [45, 110],

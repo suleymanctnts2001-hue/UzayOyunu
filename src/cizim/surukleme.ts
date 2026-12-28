@@ -27,7 +27,10 @@ export function surukleyiciKur(alan: HTMLElement, kopru: SeritKoprusu): void {
     surukleniyor = false;
     alan.classList.remove('suruklenen');
   };
-  alan.addEventListener('pointerup', bitir);
+  alan.addEventListener('pointerup', () => {
+    if (baslangic && !surukleniyor) kopru.tikla();
+    bitir();
+  });
   alan.addEventListener('lostpointercapture', bitir);
   alan.addEventListener('contextmenu', (olay) => {
     olay.preventDefault();

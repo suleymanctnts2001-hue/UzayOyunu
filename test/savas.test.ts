@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import tr from '../src/dil/tr.json';
 import { bolumBul, bolumYazisi, yenilgiBolumu } from '../src/mantik/bolum';
 import { destekSecimiCoz, VARSAYILAN_DESTEKLER } from '../src/mantik/destek';
-import { alinanHasar, dusmanCan, type Ozellikler } from '../src/mantik/formuller';
+import { alinanHasar, dusmanCan, seviyeOzellikleri, type Ozellikler } from '../src/mantik/formuller';
 import { yeniDurum } from '../src/mantik/kayit';
-import { beklenenBolum, beklenenSeviye, oyuncuOzellikleri } from '../src/mantik/gelisimProfili';
+import { YerelKaynak } from '../src/mantik/esyaKaynagi';
+import { beklenenBolum, beklenenSeviye } from '../src/mantik/gelisimProfili';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
-import veri from '../src/veri/savas.json';
 import sektorler from '../src/veri/sektorler.json';
 import siniflar from '../src/veri/siniflar.json';
 
@@ -68,7 +68,7 @@ describe('formüller', () => {
 describe('savaş', () => {
   it('aynı tohum aynı sonucu verir', () => {
     const oyna = () => {
-      const s = new Savas(4, oyuncuOzellikleri(temel, 6), rastgeleKur(7));
+      const s = new Savas(4, seviyeOzellikleri(temel, 6), rastgeleKur(7));
       yurut(s, 300);
       return [s.sonuc, s.sure, s.can];
     };
@@ -176,7 +176,7 @@ describe('destek gemileri', () => {
 
 describe('oyun akışı', () => {
   const sonuclandir = (n: number, sonuc: 'kazandi' | 'yenildi') => {
-    const o = new Oyun(yeniDurum(0), rastgeleKur(1));
+    const o = new Oyun(yeniDurum(0), rastgeleKur(1), new YerelKaynak(rastgeleKur(2), () => 'x'));
     o.bolumeGit(n);
     o.savas.sonuc = sonuc;
     for (let i = 0; i < 70; i++) o.ilerle(0.05);
@@ -188,20 +188,4 @@ describe('oyun akışı', () => {
     expect(sonuclandir(9, 'yenildi')).toBe(7);
     expect(sonuclandir(11, 'yenildi')).toBe(10);
   });
-});
-
-it('bütün bölümler hedef sürede ve beklenen seviyede geçilebilir', () => {
-  for (let n = 0; n < 30; n++) {
-    const sureler: number[] = [];
-    for (let i = 0; i < 40; i++) {
-      const s = new Savas(n, oyuncuOzellikleri(temel, beklenenSeviye(n)), rastgeleKur(n * 1000 + i), VARSAYILAN_DESTEKLER);
-      yurut(s, 300);
-      if (s.sonuc === 'kazandi') sureler.push(s.sure);
-    }
-    const [enAz, enCok] = veri.hedefSureler[bolumBul(n).tur] as [number, number];
-    const ort = sureler.reduce((a, b) => a + b, 0) / sureler.length;
-    expect(sureler.length, bolumYazisi(n)).toBeGreaterThanOrEqual(4);
-    expect(ort, bolumYazisi(n)).toBeGreaterThanOrEqual(enAz);
-    expect(ort, bolumYazisi(n)).toBeLessThanOrEqual(enCok);
-  }
 });

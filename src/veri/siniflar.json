@@ -1,13 +1,33 @@
 {
   "avci": {
+    "anaSilah": "plazma_topu",
+    "yanSilah": "lazer",
+    "gorselUst": "gemiler/avci_ust.png",
     "temel": {
-      "saldiri": 12, "can": 120, "savunma": 5, "saldiriHizi": 1.0, "kritikSansi": 0.05,
-      "kritikHasari": 1.5, "canYenileme": 0, "bossHasari": 0, "kacinma": 0
+      "saldiri": 12,
+      "can": 120,
+      "savunma": 5,
+      "saldiriHizi": 1.0,
+      "kritikSansi": 0.05,
+      "kritikHasari": 1.5,
+      "canYenileme": 0,
+      "bossHasari": 0,
+      "kacinma": 0,
+      "yetenekHasari": 0,
+      "beklemeAzaltma": 0
     },
     "gorselYan": "gemiler/avci_yan.png",
     "motorlar": [
-      { "x": 0.012, "y": 0.379, "kalinlik": 0.13 },
-      { "x": 0.012, "y": 0.652, "kalinlik": 0.13 }
+      {
+        "x": 0.012,
+        "y": 0.379,
+        "kalinlik": 0.13
+      },
+      {
+        "x": 0.012,
+        "y": 0.652,
+        "kalinlik": 0.13
+      }
     ],
     "alevRengi": "#38b6ff"
   }

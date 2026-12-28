@@ -1,13 +1,15 @@
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, Tray } from 'electron';
 import { cevirici, dilSec } from '../dil';
 import { bolumYazisi } from '../mantik/bolum';
-import { DESTEKLER, type DestekSecimi } from '../mantik/destek';
+import { YerelKaynak } from '../mantik/esyaKaynagi';
 import { kistir, varsayilanKonum, yapistir, type Nokta } from '../mantik/konum';
 import { yeniDurum } from '../mantik/kayit';
 import { Oyun } from '../mantik/oyun';
 import { rastgeleKur } from '../mantik/rastgele';
 import ayar from '../veri/serit.json';
+import { EnvanterPenceresi } from './envanterPenceresi';
 import { KANAL, type Kare } from './kanallar';
 import { KayitDosyasi } from './kayitDosyasi';
 import { konumOku, konumYaz } from './konumKaydi';
@@ -21,7 +23,7 @@ function baslat(): void {
   const dil = dilSec(app.getLocale());
   const t = cevirici(dil);
   const kayit = new KayitDosyasi(join(app.getPath('userData'), 'kayit.json'));
-  const oyun = new Oyun(kayit.oku() ?? yeniDurum(Date.now()), rastgeleKur(Date.now()));
+  const oyun = new Oyun(kayit.oku() ?? yeniDurum(Date.now()), rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
   let denemeModu = false; // Deneme menüsü kullanılınca gerçek kayda dokunulmaz
   const kaydet = () => {
     if (!denemeModu) kayit.yaz(oyun.durum);
@@ -71,11 +73,13 @@ function baslat(): void {
 
   // GEÇİCİ: harita ekranı gelene kadar bossları denemek için (bölüm numaraları sıfırdan başlar).
   const denemeBolumleri = [0, 4, 9, 14, 19, 24, 29];
-  // GEÇİCİ: gerçek seçim envanterdeki Düzen bölümünde olacak.
-  const ikililer = DESTEKLER.flatMap((a, i) => DESTEKLER.slice(i + 1).map((b): DestekSecimi => [a, b]));
+
+  const envanter = new EnvanterPenceresi(oyun, dil, t('oyun.ad'), kaydet);
+  ipcMain.on(KANAL.tikla, () => envanter.acKapat());
 
   const menu = () =>
     Menu.buildFromTemplate([
+      { label: t('tepsi.envanter'), click: () => envanter.acKapat() },
       p.isVisible()
         ? { label: t('tepsi.gizle'), click: () => p.hide() }
         : { label: t('tepsi.goster'), click: () => p.showInactive() },
@@ -93,18 +97,6 @@ function baslat(): void {
           denemeModu = true;
           oyun.denemeBolumu(n);
         } })),
-      },
-      {
-        label: t('tepsi.destekler'),
-        submenu: ikililer.map((secim) => ({
-          label: secim.map((d) => t(`destek.${d}`)).join(' + '),
-          type: 'radio' as const,
-          checked: secim.every((d) => oyun.durum.destekler.includes(d)),
-          click: () => {
-            oyun.destekSec(secim);
-            menuyuYenile();
-          },
-        })),
       },
       { type: 'separator' },
       { label: t('tepsi.cikis'), click: () => app.quit() },

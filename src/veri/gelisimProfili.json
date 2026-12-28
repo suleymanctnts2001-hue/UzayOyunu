@@ -1,7 +1,11 @@
 {
-  "aciklama": "GEÇİCİ. Seviye (3. adım) ve eşya (4. adım) gelene kadar oyuncunun bölüme göre beklenen gücü. Seviye TASARIM.md 1. bölümdeki tablodan, modüller 8. bölümdeki 1. sektör tabanlarından gelir.",
+  "aciklama": "TASARIM.md 1. bölümdeki tablo: oyuncunun sektör sonunda beklenen seviyesi.",
   "ilkSeviye": 1,
-  "sektorSonuSeviye": [35, 55, 72, 87, 99],
-  "modul": { "saldiri": 5, "can": 30, "savunma": 3, "canYenileme": 1 },
-  "sektorSonuModulCarpani": 1.5
+  "sektorSonuSeviye": [
+    35,
+    55,
+    72,
+    87,
+    99
+  ]
 }
