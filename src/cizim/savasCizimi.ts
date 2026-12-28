@@ -12,7 +12,8 @@ import ayar from '../veri/serit.json';
 import { agac, type Aktif } from '../mantik/yetenek';
 import type { Filo } from './filo';
 import { boyutlandir, gorselYukle, parlat } from './gorseller';
-import { sektorSahnesiYukle, type SektorSahnesi } from './sektorSahnesi';
+import { Bar } from './barlar';
+import { BOSS_BARI, sektorSahnesiYukle, type SektorSahnesi } from './sektorSahnesi';
 
 interface Nokta {
   x: number;
@@ -42,6 +43,7 @@ interface DusmanIzi {
   parlama: number;
   tepme: number;
   can: number; // Yumuşak azalan can barı
+  hayalet: number; // Az önce kaybedilen canın beyaz izi
 }
 
 const DURUM_IKONU: Record<BossDurumu | SektorEtkisi, string> = {
@@ -54,6 +56,9 @@ const YETENEK_MERMISI: Partial<Record<Aktif, [string, number]>> = {
   fuze_salvosu: ['efektler/mermi/fuze.png', 46],
 };
 const YAZI_SURESI = 0.8;
+const AZ_CAN = 0.3; // Altında bar kırmızıya döner
+/** Beyaz iz canın arkasından yavaşça gelir. */
+const izle = (iz: number, can: number, dt: number) => (iz <= can ? can : iz + (can - iz) * Math.min(1, dt * 2.5));
 /** Yeteneklerin rengi: normal atış beyaz ve mavi, kritik sarı, yetenek pembedir. */
 const YETENEK_RENGI = '#ff6bf2';
 const YETENEK_BOYU = 36;
@@ -82,7 +87,15 @@ async function resimleriYukle(olcek: number) {
   const yetenekMermisi = await Promise.all(
     Object.entries(YETENEK_MERMISI).map(async ([id, [yol, en]]) => [id, parlat(await kucuk(yol, en), YETENEK_RENGI, 5 * olcek)] as const),
   );
+  const [oyuncuBari, destekBari, dusmanBari, elitBari, minibossBari] = await Promise.all([
+    Bar.yukle('cerceve_oyuncu', [['yesil', 'kirmizi'], ['mavi']], 200 * olcek),
+    Bar.yukle('cerceve_destek', [['yesil', 'kirmizi']], 66 * olcek),
+    Bar.yukle('cerceve_dusman', [['kirmizi']], 56 * olcek, 8 * olcek),
+    Bar.yukle('cerceve_elit', [['turuncu']], 84 * olcek, 11 * olcek),
+    Bar.yukle('cerceve_miniboss', [['turuncu']], BOSS_BARI * 0.88 * olcek),
+  ]);
   return {
+    bar: { oyuncu: oyuncuBari, destek: destekBari, dusman: dusmanBari, elit: elitBari, miniboss: minibossBari },
     yetenek: Object.fromEntries(yetenekler) as Partial<Record<Aktif, HTMLCanvasElement>>,
     yetenekMermisi: Object.fromEntries(yetenekMermisi) as Partial<Record<Aktif, HTMLCanvasElement>>,
     plazma, seriPlazma: parlat(plazma, YETENEK_RENGI, 4 * olcek), yetenekVurusu: parlat(kritik, YETENEK_RENGI, 8 * olcek), vurusMavi, vurusTuruncu, kritik, namlu, sifaMermisi, sifaIsigi, kalkan, altin, isilti, sandik: { normal: normalSandik, boss: bossSandik }, patlama,
@@ -100,6 +113,7 @@ export class SavasCizimi {
   private efektler: Efekt[] = [];
   private yazilar: Yazi[] = [];
   private oyuncuCani = 1;
+  private oyuncuIzi = 1;
   private duyuru: { metin: string; bitis: number } | null = null;
 
   private constructor(
@@ -136,7 +150,7 @@ export class SavasCizimi {
   al({ goruntu, olaylar }: Kare, saniye: number): void {
     if (this.g?.savasNo !== goruntu.savasNo) {
       this.izler.clear();
-      this.oyuncuCani = 1;
+      this.oyuncuCani = this.oyuncuIzi = 1;
       this.filo.gir(saniye);
     } else if (this.g.sonuc === 'suruyor' && goruntu.sonuc !== 'suruyor') this.filo.cik(saniye, goruntu.sonuc);
     this.g = goruntu;
@@ -144,7 +158,7 @@ export class SavasCizimi {
     this.gelisAni = saniye;
     for (const d of goruntu.dusmanlar) {
       if (this.izler.has(d.id)) continue;
-      this.izler.set(d.id, { yer: this.yuvaYeri(d.yuva), parlama: 0, tepme: 0, can: 1 });
+      this.izler.set(d.id, { yer: this.yuvaYeri(d.yuva), parlama: 0, tepme: 0, can: 1, hayalet: 1 });
       if (d.tip === 'dikenliAv') this.yaziEkle(this.t('serit.dikenliAv'), '#ffd34d', 13, { x: this.yuvaYeri(d.yuva).x, y: 40 * this.olcek }, 2);
     }
     for (const olay of olaylar) {
@@ -206,12 +220,12 @@ export class SavasCizimi {
           break;
         case 'yetenek':
           this.efektEkle(olay.id === 'kacis' ? this.r.kalkan : this.r.isilti, yer, 0.6);
-          this.yaziEkle(this.t(`yetenek.${olay.id}`), YETENEK_RENGI, 14, { x: yer.x, y: yer.y - 34 * this.olcek }, 1.2);
+          this.yaziEkle(this.t(`yetenek.${olay.id}`), YETENEK_RENGI, 14, { x: yer.x, y: yer.y - 14 * this.olcek }, 1.2);
           break;
         case 'dayanma':
         case 'dogus':
           this.efektEkle(olay.tur === 'dogus' ? this.r.isilti : this.r.kalkan, yer, 1.2);
-          this.yaziEkle(this.t(olay.tur === 'dogus' ? 'yetenek.kulden_dogus' : 'serit.dayanma'), '#ffd34d', 15, { x: yer.x, y: yer.y - 34 * this.olcek }, 1.6);
+          this.yaziEkle(this.t(olay.tur === 'dogus' ? 'yetenek.kulden_dogus' : 'serit.dayanma'), '#ffd34d', 15, { x: yer.x, y: yer.y - 14 * this.olcek }, 1.6);
           break;
         case 'kacinma':
           this.yaziEkle(this.t('serit.kacindi'), '#9be7ff', 11, yer);
@@ -250,9 +264,11 @@ export class SavasCizimi {
         c.globalAlpha = 1;
       }
       iz.can += (d.can / d.enCokCan - iz.can) * Math.min(1, dt * 12);
+      iz.hayalet = izle(iz.hayalet, iz.can, dt);
       if (!dusmanVerisi.tipler[d.tip].boss && d.can < d.enCokCan) {
-        const en = Math.min(resim.width * 0.8, 56 * olcek);
-        this.bar(c, iz.yer.x - en / 2, ust - 6 * olcek, en, 3 * olcek, iz.can, '#ff5a4d');
+        const elit = d.tip === 'elit';
+        const bar = this.r.bar[elit ? 'elit' : 'dusman'];
+        bar.ciz(c, iz.yer.x - bar.en / 2, Math.max(1, ust - bar.boy - olcek), [{ oran: iz.can, iz: iz.hayalet, renk: elit ? 'turuncu' : 'kirmizi' }]);
       }
     }
 
@@ -261,7 +277,8 @@ export class SavasCizimi {
       const oran = g.destekCanlari[i]!;
       if (oran <= 0 || oran >= 1) return;
       const { x, y } = this.filo.gemiler[d].merkez(saniye);
-      this.bar(c, x - 18 * olcek, y - 24 * olcek, 36 * olcek, 3 * olcek, oran, oran < 0.3 ? '#ff5a4d' : '#3ddc84');
+      const bar = this.r.bar.destek;
+      bar.ciz(c, x - bar.en / 2, y - 27 * olcek, [{ oran, renk: oran < AZ_CAN ? 'kirmizi' : 'yesil' }]);
     });
     const { avci: oyuncu } = this.filo.gemiler;
     const seri = g.yetenekler.some((y) => y.id === 'seri_atis' && y.etkin);
@@ -296,14 +313,15 @@ export class SavasCizimi {
     const o = this.olcek;
     const en = c.canvas.width;
     this.oyuncuCani += (g.can / g.enCokCan - this.oyuncuCani) * Math.min(1, dt * 12);
-    this.bar(c, 124 * o, 139 * o, 108 * o, 6 * o, this.oyuncuCani, this.oyuncuCani < 0.3 ? '#ff5a4d' : '#3ddc84');
-
-    if (g.kalkan > 0) this.bar(c, 124 * o, 136 * o, 108 * o, 2 * o, Math.min(1, g.kalkan / g.enCokCan / 0.1), '#8fd8ff');
-    this.bar(c, 124 * o, 148 * o, 108 * o, 3 * o, g.seviyeYolu, '#b98cff');
+    this.oyuncuIzi = izle(this.oyuncuIzi, this.oyuncuCani, dt);
+    this.r.bar.oyuncu.ciz(c, 5 * o, 3 * o, [
+      { oran: this.oyuncuCani, iz: this.oyuncuIzi, renk: this.oyuncuCani < AZ_CAN ? 'kirmizi' : 'yesil', kalkan: g.kalkan / g.enCokCan / 0.1 },
+      { oran: g.seviyeYolu, renk: 'mavi' },
+    ]);
     g.yetenekler.forEach((y, i) => {
       const resim = this.r.yetenek[y.id];
       if (!resim) return;
-      const x = (242 + i * (YETENEK_BOYU + 8)) * o;
+      const x = (128 + i * (YETENEK_BOYU + 8)) * o;
       const ust = (155 - YETENEK_BOYU) * o;
       const boy = YETENEK_BOYU * o;
       c.fillStyle = '#071025';
@@ -319,7 +337,7 @@ export class SavasCizimi {
       if (y.saniye > 0 && !y.etkin) this.yaz(c, String(Math.ceil(y.saniye)), x + boy / 2, ust + boy / 2, 16, '#ffffff');
     });
     g.oyuncuDurumlari.forEach(({ ad, kat }, i) => {
-      const x = (246 + g.yetenekler.length * (YETENEK_BOYU + 8) + i * 24) * o;
+      const x = (130 + g.yetenekler.length * (YETENEK_BOYU + 8) + i * 24) * o;
       c.drawImage(this.r.durum[ad], x, 135 * o);
       if (kat > 1) this.yaz(c, String(kat), x + 15 * o, 149 * o, 9, '#ffffff');
     });
@@ -336,15 +354,15 @@ export class SavasCizimi {
     });
     if (this.duyuru) {
       if (saniye > this.duyuru.bitis) this.duyuru = null;
-      else this.yaz(c, this.duyuru.metin, en / 2, 44 * o, 13, '#ffe9a8');
+      else this.yaz(c, this.duyuru.metin, en / 2, 62 * o, 13, '#ffe9a8');
     }
 
-    this.yaz(c, bolumYazisi(g.n), 22 * o, 15 * o, 13, '#dff3ff', 'left');
+    this.yaz(c, bolumYazisi(g.n), 372 * o, 149 * o, 13, '#dff3ff', 'right');
     if (g.dalgaSayisi > 1) {
       for (let i = 0; i < g.dalgaSayisi; i++) {
         const renk = i === g.dalgaSayisi - 1 ? '#ff6a5a' : '#4cc3ff';
         c.fillStyle = i <= g.dalga ? renk : `${renk}40`;
-        c.fillRect((74 + i * 11) * o, 12.5 * o, 8 * o, 5 * o);
+        c.fillRect((380 + i * 11) * o, 146.5 * o, 8 * o, 5 * o);
       }
     }
 
@@ -352,15 +370,18 @@ export class SavasCizimi {
     const boss = g.dusmanlar.find((d) => dusmanVerisi.tipler[d.tip].boss);
     if (boss) {
       const kunye = sektorler[oda.sektor - 1]![oda.tur === 'normal' ? 'miniboss' : oda.tur];
-      const x = en / 2 - 130 * o;
-      this.bar(c, x, 20 * o, 260 * o, 7 * o, this.izler.get(boss.id)!.can, '#ff5a4d');
-      this.yaz(c, this.t(`dusman.${kunye.ad}` as Anahtar), en / 2, 12 * o, 11, '#ffd9d2');
+      const ana = oda.tur === 'boss';
+      const bar = ana ? this.sektor!.bossBari : this.r.bar.miniboss;
+      const { can, hayalet } = this.izler.get(boss.id)!;
+      const x = en / 2 - bar.en / 2;
+      bar.ciz(c, x, 2 * o, [{ oran: can, iz: hayalet, renk: ana ? this.sektor!.bossRengi : 'turuncu' }]);
+      this.yaz(c, this.t(`dusman.${kunye.ad}` as Anahtar), en / 2, 45 * o, 11, '#ffd9d2');
       if (g.bossDurumlari.includes('patlama')) {
         c.globalAlpha = 0.65 + 0.35 * Math.sin(saniye * 14);
-        this.yaz(c, this.t('serit.patlamaGeliyor'), en / 2, 40 * o, 13, '#ff7a4d');
+        this.yaz(c, this.t('serit.patlamaGeliyor'), en / 2, 60 * o, 13, '#ff7a4d');
         c.globalAlpha = 1;
       }
-      g.bossDurumlari.forEach((durum, i) => c.drawImage(this.r.durum[durum], x + (266 + i * 18) * o, 15 * o));
+      g.bossDurumlari.forEach((durum, i) => c.drawImage(this.r.durum[durum], x + bar.en - (40 + i * 18) * o, 38 * o));
     }
     if (g.sonuc !== 'suruyor') {
       const kazandi = g.sonuc === 'kazandi';
@@ -398,15 +419,6 @@ export class SavasCizimi {
   }
   private yaziEkle(metin: string, renk: string, boy: number, yer: Nokta, sure = YAZI_SURESI): void {
     this.yazilar.push({ metin, renk, boy, ...yer, gecen: 0, sure });
-  }
-  private bar(c: CanvasRenderingContext2D, x: number, y: number, en: number, boy: number, oran: number, renk: string): void {
-    const p = this.olcek;
-    c.fillStyle = '#4cc3ff80';
-    c.fillRect(x - p, y - p, en + 2 * p, boy + 2 * p);
-    c.fillStyle = '#050b1c';
-    c.fillRect(x, y, en, boy);
-    c.fillStyle = renk;
-    c.fillRect(x, y, en * Math.max(0, Math.min(1, oran)), boy);
   }
   private yaz(c: CanvasRenderingContext2D, metin: string, x: number, y: number, boy: number, renk: string, hiza: CanvasTextAlign = 'center'): void {
     c.font = `700 ${boy * this.olcek}px "Segoe UI", system-ui, sans-serif`;

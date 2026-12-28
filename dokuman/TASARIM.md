@@ -473,6 +473,8 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - Oyuncu gemisi ve destekler sağa, düşmanlar sola bakar. Mermiler sağa bakar, düşman mermisi ters çevrilir.
 - Koyu düşmanlara 1 piksellik açık dış çizgi eklenir.
 - `_8kare` dosyaları yatay 8 karelik animasyondur, kareler eşit genişliktedir. Patlama 192 px, diğerleri 256 px.
+- Can barları `gorseller/bar/` içindedir, pencere ve dilim ölçüleri `bar.json`'dadır. Dolgu pencereye kesilir, çerçeve üstüne çizilir. Oyuncu çerçevesinin altı tecrübedir. Ana boss kendi sektörünün çerçevesini, mini ve orta boss altın çerçeveyi kullanır. Az önce kaybedilen can beyaz iz bırakır. Örnek: `referans/can_barlari.png`.
+- Yetenek vuruşları pembe, normal vuruş beyaz, kritik sarıdır. Seviye yazısı şeritte değil envanterdedir.
 - Motor alevi, namlu parlaması, geri tepme, beyaz yanıp sönme ve hasar sayıları kodla yapılır.
 
 ## 16. Ses listesi
@@ -491,7 +493,6 @@ Sesler varsayılan olarak **kısık** gelir, oyun arka planda çalışır. Kulla
 
 ## 18. Açık konular
 
-- Can barlarının görünüşü beğenilmedi, yenilenecek
 - Yeni boss düzeninde ödüller (şimdilik uygulanan): turda ilk yenilişte orta boss 1 öz, ana boss 2 öz ve 1 Veri Kartı; tekrarlarda ikisi de %25 kart. Toplam öz aynı kalır (15×1 + 15×2 = 45). 11. bölümdeki "mini boss 2, ana boss 5" bunun yerine geçmeli mi, onay bekliyor
 - Oyunun adı ve logosu
 - DLC sınıflarının yetenek ağaçları ve gemi görselleri

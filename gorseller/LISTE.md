@@ -2,6 +2,26 @@
 
 Klasöre göre dosyalar ve boyutları (piksel).
 
+## bar
+
+- `bar.json` pencere ve dilim ölçüleri
+- `cerceve_boss_1_hurda.png` 1454×209
+- `cerceve_boss_2_buz.png` 1462×227
+- `cerceve_boss_3_kovan.png` 1462×200
+- `cerceve_boss_4_gunes.png` 1454×203
+- `cerceve_boss_5_bosluk.png` 1449×200
+- `cerceve_destek.png` 1228×125
+- `cerceve_dusman.png` 1205×91
+- `cerceve_elit.png` 1206×131
+- `cerceve_miniboss.png` 1318×213
+- `cerceve_oyuncu.png` 1205×247
+- `dolgu_kirmizi.png` 1024×72
+- `dolgu_mavi.png` 1024×72
+- `dolgu_mor.png` 1024×72
+- `dolgu_turuncu.png` 1024×72
+- `dolgu_yesil.png` 1024×72
+- `dolgu_zehir.png` 1024×72
+
 ## durum
 
 - `buz_zirhi.png` 128×128

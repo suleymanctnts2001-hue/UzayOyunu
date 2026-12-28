@@ -16,15 +16,15 @@
     },
     "destekler": [
       {
-        "x": 66,
-        "y": 45,
+        "x": 52,
+        "y": 73,
         "genislik": 74,
         "salinim": 3,
         "periyot": 3.4
       },
       {
-        "x": 66,
-        "y": 115,
+        "x": 52,
+        "y": 126,
         "genislik": 74,
         "salinim": 3,
         "periyot": 3.9
@@ -33,7 +33,7 @@
     "yuvalar": [
       {
         "x": 430,
-        "y": 58
+        "y": 66
       },
       {
         "x": 450,
