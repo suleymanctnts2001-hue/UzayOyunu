@@ -99,7 +99,7 @@
     },
     "sembol": "sembol/sinif_muhafiz.png",
     "seviyeArtisi": {
-      "saldiri": 1.035,
+      "saldiri": 1.04,
       "can": 1.025,
       "savunma": 1.025
     }
@@ -149,9 +149,9 @@
     },
     "sembol": "sembol/sinif_bombaci.png",
     "seviyeArtisi": {
-      "saldiri": 1.0255,
-      "can": 1.0275,
-      "savunma": 1.025
+      "saldiri": 1.033,
+      "can": 1.031,
+      "savunma": 1.031
     }
   }
 }

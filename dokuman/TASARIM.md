@@ -163,13 +163,13 @@ Her zorluğun 10. bölümünde kendi bossu çıkar, toplam 15 boss. Görseller `
 | Muhafız | 9 | 190 | 10 | 0,8 | %3 | Dayanıklı |
 | Bombacı | 11 | 110 | 4 | 0,7 | %5 | Atışlar çevreye %40 hasar verir |
 
-Seviye başına Saldırı, Can ve Savunma ×1,025; Muhafız saldırısı ×1,035, Bombacı saldırısı ×1,0255 ve canı ×1,0275 (DENEME, `siniflar.json`). Kritik hasarı başlangıçta %150.
+Seviye başına Saldırı, Can ve Savunma ×1,025; Muhafız saldırısı ×1,04, Bombacı saldırısı ×1,033, canı ve savunması ×1,031 (DENEME, `siniflar.json`). Kritik hasarı başlangıçta %150.
 
 Uygulama kararları (11. adım, DENEME):
 - Sınıf, Düzen bölümünde seçilir. Her sınıf kaldığı bölümden devam eder, ilk kez oynanan sınıf seviyesine uygun bölümden başlar.
 - Sınıf değişince kapalıyken kazanç, yeni gemi bir bölüm geçene kadar durur.
 - Sandıktan üç sınıfın silahı da düşer, üretim ve birleştirme oynanan sınıfın silahını verir.
-- Simülasyonda ilk tur: Avcı 334, Muhafız 309, Bombacı 343 saat, 3 denemenin ortalaması (hedef: fark %15'i geçmesin). Ölçmek için `SINIF=muhafiz npm run denge`.
+- Simülasyonda ilk tur: Avcı 328, Muhafız 358, Bombacı 314 saat (27, 30 ve 26 gün; 28.12.2026, 15 bosslu düzen), 3 denemenin ortalaması (hedef: fark %15'i geçmesin). Ölçmek için `SINIF=muhafiz npm run denge`.
 
 ## 6. Yetenek ağacı (KURAL)
 

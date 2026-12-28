@@ -34,7 +34,7 @@ siniflar[SINIF].acik = true; // Seçimi kapalı sınıf da denenebilsin
 const PLAN: Record<Sinif, { aktif: Aktif[]; usta: Usta }> = {
   avci: { aktif: ['plazma_mizragi', 'seri_atis'], usta: 'cift_atis' },
   muhafiz: { aktif: ['sok_dalgasi', 'ayna_zirh'], usta: 'savas_zirhi' },
-  bombaci: { aktif: ['agir_bomba', 'napalm'], usta: 'yanan_hedef' },
+  bombaci: { aktif: ['agir_bomba', 'zirh_kiran'], usta: 'yanan_hedef' },
 };
 const plan = { ...PLAN[SINIF], ...(JSON.parse(process.env.PLAN ?? '{}') as object) };
 /** URETIM=0 üretimi ve kartları kapatır, etkileri karşılaştırılabilir. */
