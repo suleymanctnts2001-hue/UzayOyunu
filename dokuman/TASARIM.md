@@ -169,7 +169,7 @@ Uygulama kararları (11. adım, DENEME):
 - Sınıf, Düzen bölümünde seçilir. Her sınıf kaldığı bölümden devam eder, ilk kez oynanan sınıf seviyesine uygun bölümden başlar.
 - Sınıf değişince kapalıyken kazanç, yeni gemi bir bölüm geçene kadar durur.
 - Sandıktan üç sınıfın silahı da düşer, üretim ve birleştirme oynanan sınıfın silahını verir.
-- Simülasyonda ilk tur: Avcı 328, Muhafız 358, Bombacı 314 saat (27, 30 ve 26 gün; 28.12.2026, 15 bosslu düzen), 3 denemenin ortalaması (hedef: fark %15'i geçmesin). Ölçmek için `SINIF=muhafiz npm run denge`.
+- Simülasyonda ilk tur: Avcı 295, Muhafız 266, Bombacı 285 saat (25, 22 ve 24 gün; 28.12.2026, sabit özelliklerle), 10 / 5 / 5 oyuncunun ortancası (hedef: fark %15'i geçmesin). Ölçmek için `SINIF=muhafiz npm run denge`.
 
 ## 6. Yetenek ağacı (KURAL)
 

@@ -120,7 +120,7 @@ async function birlestirVeParcala(oyun: Oyun): Promise<void> {
       const sonuc = await depo.birlestir(adaylar);
       if (adaylar.length === 9) zaman.deneme[nadirlik] = (zaman.deneme[nadirlik] ?? 0) + 1;
       if (!sonuc.tamam) break;
-      zaman.tutan[nadirlik] = (zaman.tutan[nadirlik] ?? 0) + 1;
+      if (sonuc.esya.nadirlik > nadirlik) zaman.tutan[nadirlik] = (zaman.tutan[nadirlik] ?? 0) + 1;
       dereceGoruldu(sonuc.esya.nadirlik);
       birlesen++;
       if (sonuc.esya.nadirlik > 4) ustDerece[sonuc.esya.nadirlik - 5]!++;
