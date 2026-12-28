@@ -1,0 +1,10 @@
+{
+  "avci": {
+    "gorselYan": "gemiler/avci_yan.png",
+    "motorlar": [
+      { "x": 0.012, "y": 0.379, "kalinlik": 0.13 },
+      { "x": 0.012, "y": 0.652, "kalinlik": 0.13 }
+    ],
+    "alevRengi": "#38b6ff"
+  }
+}

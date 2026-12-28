@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { kistir, konumCoz, varsayilanKonum, yapistir } from '../src/mantik/konum';
+
+const alan = { x: 0, y: 0, width: 1920, height: 1040 }; // 1080p, altta 40 px görev çubuğu
+const boyut = { width: 720, height: 160 };
+
+describe('şerit konumu', () => {
+  it('ilk açılışta sağ altta, görev çubuğunun üstündedir', () => {
+    expect(varsayilanKonum(alan, boyut, 8)).toEqual({ x: 1192, y: 880 });
+  });
+  it('ekran dışına çıkmaz', () => {
+    expect(kistir({ x: -500, y: 5000 }, alan, boyut)).toEqual({ x: 0, y: 880 });
+  });
+  it('soldaki ikinci monitörde eksi koordinatla çalışır', () => {
+    const sol = { x: -1280, y: 0, width: 1280, height: 680 };
+    expect(kistir({ x: -2000, y: 100 }, sol, boyut)).toEqual({ x: -1280, y: 100 });
+    expect(varsayilanKonum(sol, boyut, 8)).toEqual({ x: -728, y: 520 });
+  });
+  it('yalnızca görev çubuğuna yakınken yapışır', () => {
+    expect(yapistir({ x: 300, y: 860 }, alan, boyut, 24)).toEqual({ x: 300, y: 880 });
+    expect(yapistir({ x: 300, y: 1000 }, alan, boyut, 24)).toEqual({ x: 300, y: 880 });
+    expect(yapistir({ x: 300, y: 500 }, alan, boyut, 24)).toEqual({ x: 300, y: 500 });
+  });
+  it('ekran şeritten darsa sol üst köşe görünür kalır', () => {
+    expect(kistir({ x: 50, y: 50 }, { x: 0, y: 0, width: 600, height: 100 }, boyut)).toEqual({ x: 0, y: 0 });
+  });
+  it('bozuk kaydı reddeder', () => {
+    for (const ham of [null, 3, {}, { x: '1', y: 2 }, { x: 1, y: null }]) expect(konumCoz(ham)).toBeNull();
+    expect(konumCoz({ x: -5, y: 7 })).toEqual({ x: -5, y: 7 });
+  });
+});

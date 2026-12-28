@@ -1,0 +1,17 @@
+{
+  "sifaci": {
+    "gorselYan": "gemiler/destek_sifaci.png",
+    "motorlar": [{ "x": 0.02, "y": 0.525, "kalinlik": 0.2 }],
+    "alevRengi": "#3dff7a"
+  },
+  "tank": {
+    "gorselYan": "gemiler/destek_tank.png",
+    "motorlar": [{ "x": 0.02, "y": 0.597, "kalinlik": 0.2 }],
+    "alevRengi": "#38b6ff"
+  },
+  "guclendirici": {
+    "gorselYan": "gemiler/destek_guclendirici.png",
+    "motorlar": [{ "x": 0.02, "y": 0.641, "kalinlik": 0.17 }],
+    "alevRengi": "#ffa62e"
+  }
+}

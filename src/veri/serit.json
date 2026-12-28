@@ -1,0 +1,16 @@
+{
+  "genislik": 720,
+  "yukseklik": 160,
+  "kareHizi": 30,
+  "haritaHizi": 10,
+  "yapismaMesafesi": 24,
+  "kenarBoslugu": 8,
+  "kesikKose": 12,
+  "yerlesim": {
+    "oyuncu": { "x": 176, "y": 80, "genislik": 124, "salinim": 2.5, "periyot": 4.2 },
+    "destekler": [
+      { "x": 66, "y": 45, "genislik": 74, "salinim": 3, "periyot": 3.4 },
+      { "x": 66, "y": 115, "genislik": 74, "salinim": 3, "periyot": 3.9 }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "uzay-oyunu",
+  "productName": "Yildiz Seridi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Görev çubuğunun üstünde duran otomatik uzay RPG'si",
+  "author": "UzayOyunu",
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "test": "vitest run",
+    "tip": "tsc --noEmit",
+    "paket": "electron-vite build && electron-builder --win zip --x64 --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

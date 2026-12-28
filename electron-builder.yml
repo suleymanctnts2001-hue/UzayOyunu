@@ -1,0 +1,15 @@
+# appId ve productName geçicidir: oyunun adı henüz seçilmedi.
+appId: com.uzayoyunu.gelistirme
+productName: Yildiz Seridi
+directories:
+  output: dist
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: gorseller/sembol/sinif_avci.png
+    to: tepsi.png
+electronLanguages: [en-US, tr]
+win:
+  # Linux'ta paketlenebilsin diye exe'ye simge basma ve imzalama kapalı.
+  signAndEditExecutable: false
