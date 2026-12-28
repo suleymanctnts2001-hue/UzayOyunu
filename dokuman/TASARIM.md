@@ -419,6 +419,22 @@ Yüzdeler **2 katına çıkmaz**, 1. sektör Sıradan'dan 5. sektör Efsanevi'ye
 
 Hesap: `t = ((sektör-1) + (çarpan-1)/2) / 5`, değer = en düşük + (en yüksek - en düşük) × t.
 
+### Sabit özellikler (28.12.2026)
+Eşyanın kendiliğinden gelen özellikleri Efsanevi'den sonra artar: Sıradan-Epik **1**, Efsanevi **2**, Kadim **3**, Kozmik **4**. Yan silahın ana özelliği zaten iki tane olduğu için onda 2 / 3 / 4 / 5'tir. Bunlar Veri Kartı yuvalarından ayrıdır, kart istemez. Hangi parçaya sırayla ne geldiği bellidir, rastgele değildir (değerler DENEME, `esyalar.json` içinde `sabitOzellikler`):
+
+| Parça | Efsanevi | Kadim | Kozmik |
+|---|---|---|---|
+| Ana silah | Kritik Hasarı | Saldırı Hızı | Boss Hasarı |
+| Yan silah | Kritik Şansı | Saldırı % | Boss Hasarı |
+| Kalkan | Can % | Savunma % | Bekleme Süresi |
+| Zırh | Savunma % | Can % | Saldırı % |
+| Kalkan Üreteci | Can % | Savunma % | Yetenek Hasarı |
+| Halka Reaktör | Bekleme Süresi | Saldırı % | Kritik Hasarı |
+| Güç Çekirdeği | Kritik Hasarı | Boss Hasarı | Saldırı Hızı |
+| Devre | Yetenek Hasarı | Saldırı Hızı | Can % |
+| Radar | Kritik Hasarı | Boss Hasarı | Saldırı % |
+| Motor | Saldırı % | Kritik Şansı | Can % |
+
 ### Ek özellik ve Veri Kartı
 - Eşyalar **ek özelliksiz** çıkar.
 - **Veri Kartı** bosslardan düşer: her bossun turdaki ilk yenilişinde kesin (mini 1, ana 2), sonrakilerde %25.

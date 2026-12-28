@@ -44,7 +44,7 @@ const SANDIK: Record<SandikTuru, { kapali: string; acilis: string }> = {
 };
 const SUZGECLER = ['tumu', 'silah', 'modul', 'materyal', 'depo'] as const;
 const ORAN_MI: ReadonlySet<EsyaOzelligi> = new Set([
-  'kritikHasari', 'yetenekHasari', 'saldiriOrani', 'beklemeAzaltma', 'kritikSansi', 'hizOrani',
+  'kritikHasari', 'yetenekHasari', 'saldiriOrani', 'beklemeAzaltma', 'kritikSansi', 'hizOrani', 'canOrani', 'savunmaOrani', 'bossHasari',
 ]);
 
 let d: PencereDurumu | null = null;
@@ -214,6 +214,9 @@ function izgara(): HTMLElement {
     el('div', { className: 'izgara' }, ...hucreler), el('nav', { className: 'sayfalar' }, ...sayfalar));
 }
 
+/** Takılı eşyada olup yenisinde olmayan özellikler de farkıyla görünsün. */
+const sifirla = (o: object | null) => Object.fromEntries(Object.keys(o ?? {}).map((ad) => [ad, 0]));
+
 function kart(): HTMLElement {
   const s = esyaBul(secili);
   if (!s) return el('div', { className: 'kart kutu' }, el('div', { className: 'bosyazi' }, t(d!.canta.length ? 'kart.sec' : 'kart.bos')));
@@ -221,9 +224,12 @@ function kart(): HTMLElement {
   const erken = e.sektor > bolumBul(d!.enYuksek).sektor;
   const yeni = esyaOzellikleri(e);
   const eski = takili ? null : d!.kusanilan[e.yuva] ? esyaOzellikleri(d!.kusanilan[e.yuva]!) : {};
-  const degerler = (Object.entries(yeni) as [EsyaOzelligi, number][]).map(([ad, x]) => {
+  const degerler = (Object.entries({ ...sifirla(eski), ...yeni }) as [EsyaOzelligi, number][])
+    .sort(([a], [b]) => Number(b in yeni) - Number(a in yeni)).map(([ad, x]) => {
     const fark = eski ? x - (eski[ad] ?? 0) : 0;
     const isaret = fark > 0 ? '+' : '−';
+    // Yalnızca birinde olan özellik tek sayıyla yazılır: gelen yeşil, giden kırmızı
+    if (eski && !(ad in eski && ad in yeni)) return el('div', { className: 'deger' }, `${t(`ozellik.${ad}`)} `, el('span', { className: fark > 0 ? 'arti' : 'eksi' }, `${isaret}${ozellikYaz(ad, Math.abs(fark))}`));
     return el('div', { className: 'deger' }, `${t(`ozellik.${ad}`)} +${ozellikYaz(ad, x)} `,
       Math.abs(fark) > 1e-9 && el('span', { className: fark > 0 ? 'arti' : 'eksi' }, `(${isaret}${ozellikYaz(ad, Math.abs(fark))})`));
   });
@@ -250,7 +256,7 @@ function kart(): HTMLElement {
       !takilabilir(e, siniflar[d!.sinif]) && el('p', { className: 'erken' }, t('kart.sinifi', { sinif: silahSinifi(e) })),
       el('span', { className: 'etiket', stil: `color:${renk(e)}` }, t(`nadirlik.${nadirlik}` as Anahtar)),
       e.set && el('span', { className: 'etiket setli', stil: 'color:#8fd8ff' }, t('kart.set', { set: t(`set.${e.set}`) }), setListesi(ortakKur(), e.set)),
-      ...degerler),
+      el('div', { className: `degerler${degerler.length > 2 ? ' cok' : ''}` }, ...degerler)),
     el('div', { className: `ekler${ekYuva > 4 ? ' cok' : ''}` }, ...Array.from({ length: ekYuva }, (_, i) => {
       const ek = e.ekler?.[i];
       return ek ? el('span', {}, ekYaz({ t, yuzde }, ek)) : el('span', { className: 'bos' }, t('isleme.bosYuva'));

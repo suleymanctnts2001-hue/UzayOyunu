@@ -9,7 +9,7 @@ export type Yuva = keyof typeof veri.parcalar;
 export type SandikTuru = keyof typeof veri.sandiklar;
 export type EsyaOzelligi =
   | 'saldiri' | 'can' | 'savunma' | 'canYenileme' | 'kritikHasari' | 'yetenekHasari'
-  | 'saldiriOrani' | 'beklemeAzaltma' | 'kritikSansi' | 'hizOrani';
+  | 'saldiriOrani' | 'beklemeAzaltma' | 'kritikSansi' | 'hizOrani' | 'canOrani' | 'savunmaOrani' | 'bossHasari';
 export type SetAdi = (typeof SETLER)[number];
 
 export const YUVALAR = Object.keys(veri.parcalar) as Yuva[];
@@ -70,14 +70,19 @@ interface SinifSilahi {
 }
 const parca = (yuva: Yuva) => veri.parcalar[yuva] as Parca;
 
-/** Eşyanın verdiği özellikler. Düz değerler sektörde 2 katına çıkar, oranlar yavaş artar. */
+/**
+ * Eşyanın kendiliğinden verdiği özellikler, önce ana özelliği. Düz değerler sektörde 2 katına çıkar, oranlar yavaş artar.
+ * Efsanevi ve üstünde ana özelliğe parçaya göre belli sabit özellikler eklenir.
+ */
 export function esyaOzellikleri(e: Pick<Esya, 'yuva' | 'sektor' | 'nadirlik'>): Partial<Record<EsyaOzelligi, number>> {
   const { carpan } = veri.nadirlikler[e.nadirlik]!;
   const { duz = {}, oran = {} } = parca(e.yuva);
   const t = (e.sektor - 1 + (carpan - 1) / 2) / 5;
+  const { adet, sira, deger } = veri.sabitOzellikler;
+  const sabit = sira[e.yuva].slice(0, adet[e.nadirlik]).map((ad) => [ad, deger[ad as keyof typeof deger]] as const);
   return {
     ...Object.fromEntries(Object.entries(duz).map(([ad, taban]) => [ad, taban * 2 ** (e.sektor - 1) * carpan])),
-    ...Object.fromEntries(Object.entries(oran).map(([ad, [az, cok]]) => [ad, az! + (cok! - az!) * t])),
+    ...Object.fromEntries([...Object.entries(oran), ...sabit].map(([ad, [az, cok]]) => [ad, az! + (cok! - az!) * t])),
   };
 }
 

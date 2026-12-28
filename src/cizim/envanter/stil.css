@@ -56,12 +56,13 @@ header img { width: 30px; } header h1 { margin: 0; font-size: 19px; }
 .hucre .damga { position: absolute; width: 17px; height: 17px; right: 4px; top: 4px; }
 .hucre .ok { position: absolute; left: 6px; bottom: 2px; color: #67f09a; font-weight: 800; text-shadow: 0 0 3px #000; }
 
-.kart { padding: 11px 16px; display: grid; grid-template: 1fr 38px / 92px 1fr 190px; gap: 8px 16px; min-width: 0; }
+.kart { padding: 11px 16px; display: grid; grid-template: 1fr 38px / 92px minmax(0, 1fr) 150px; gap: 8px 16px; min-width: 0; }
 .kart .resim { --k: 10px; width: 88px; height: 88px; display: grid; place-items: center; }
 .kart .resim img { width: 72px; height: 72px; }
 .kart h3 { margin: 0 0 4px; font-size: 18px; }
 .kart .etiket { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 10px; border: 1px solid; border-radius: 9px; margin-right: 6px; }
 .kart .deger { margin-top: 5px; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.kart .degerler.cok { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 1px 14px; margin-top: 4px; } .kart .cok .deger { margin-top: 0; font-size: 12.5px; white-space: nowrap; }
 .arti { color: #67f09a; } .eksi { color: #ff8a7a; }
 .kart .ek { display: flex; gap: 6px; justify-content: end; align-items: start; }
 .kart .ek i { width: 40px; height: 40px; border: 1.5px dashed #4a6c97; border-radius: 6px; display: grid; place-items: center; font-style: normal; color: #4a6c97; }

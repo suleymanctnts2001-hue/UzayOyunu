@@ -29,6 +29,14 @@ describe('eşya özellikleri', () => {
     expect(lazer.saldiri).toBe(96);
     expect(lazer.kritikHasari).toBeCloseTo(0.3);
   });
+  it('Efsanevi ve üstünde sabit özellik sayısı artar', () => {
+    for (const yuva of YUVALAR) {
+      const adet = (nadirlik: number) => Object.keys(esyaOzellikleri(esya({ yuva, nadirlik }))).length;
+      const taban = yuva === 'yanSilah' ? 2 : 1;
+      expect([0, 1, 2, 3, 4, 5, 6].map(adet)).toEqual([0, 0, 0, 0, 1, 2, 3].map((n) => n + taban));
+    }
+    expect(esyaBonuslari({ motor: esya({ yuva: 'motor', nadirlik: 5 }) })).toMatchObject({ saldiriOrani: expect.any(Number), kritikSansi: expect.any(Number) });
+  });
   it('kuşanınca özelliklere eklenir', () => {
     const o = bonuslariUygula(siniflar.avci.temel, esyaBonuslari({ anaSilah: esya(), gucCekirdegi: esya({ yuva: 'gucCekirdegi' }), zirh: esya({ yuva: 'zirh' }) }));
     expect(o.saldiri).toBeCloseTo(15 * 1.02);

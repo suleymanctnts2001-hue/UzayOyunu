@@ -80,6 +80,32 @@
       }
     }
   },
+  "sabitOzellikler": {
+    "adet": [0, 0, 0, 0, 1, 2, 3],
+    "sira": {
+      "anaSilah": ["kritikHasari", "hizOrani", "bossHasari"],
+      "yanSilah": ["kritikSansi", "saldiriOrani", "bossHasari"],
+      "kalkan": ["canOrani", "savunmaOrani", "beklemeAzaltma"],
+      "zirh": ["savunmaOrani", "canOrani", "saldiriOrani"],
+      "uretec": ["canOrani", "savunmaOrani", "yetenekHasari"],
+      "halkaReaktor": ["beklemeAzaltma", "saldiriOrani", "kritikHasari"],
+      "gucCekirdegi": ["kritikHasari", "bossHasari", "hizOrani"],
+      "devre": ["yetenekHasari", "hizOrani", "canOrani"],
+      "radar": ["kritikHasari", "bossHasari", "saldiriOrani"],
+      "motor": ["saldiriOrani", "kritikSansi", "canOrani"]
+    },
+    "deger": {
+      "saldiriOrani": [0.01, 0.06],
+      "canOrani": [0.02, 0.08],
+      "savunmaOrani": [0.02, 0.08],
+      "kritikSansi": [0.005, 0.03],
+      "kritikHasari": [0.02, 0.12],
+      "hizOrani": [0.01, 0.05],
+      "bossHasari": [0.02, 0.1],
+      "yetenekHasari": [0.02, 0.1],
+      "beklemeAzaltma": [0.005, 0.02]
+    }
+  },
   "seriler": [
     "hurda",
     "buzul",
