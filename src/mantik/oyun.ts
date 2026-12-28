@@ -17,7 +17,7 @@ import {
   agac, artirmaEngeli, bosYetenek, geriAlmaBedeli, geriAlmaKilitli, harcananPuan, pasifBonuslari, savasYetenekleri, YETENEK_YUVASI,
   type Aktif, type Yetenek, type YetenekDurumu,
 } from './yetenek';
-import { Savas, type YetenekGoruntusu, type BossDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
+import { Savas, type YetenekGoruntusu, type BossDurumu, type OyuncuDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
 
 /** Çizim tarafına giden anlık görüntü. Düz veridir, süreçler arasında kopyalanabilir. */
 export interface Goruntu {
@@ -36,6 +36,7 @@ export interface Goruntu {
   dusmanlar: Pick<Dusman, 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'>[];
   mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol' | 'yetenek'>[];
   bossDurumlari: BossDurumu[];
+  oyuncuDurumlari: OyuncuDurumu[];
   yetenekler: YetenekGoruntusu[];
   seviye: number;
   seviyeYolu: number;
@@ -266,6 +267,7 @@ export class Oyun {
       dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris }) => ({ id, tip, yuva, can, enCokCan, giris })),
       mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek }) => ({ id, kaynak, hedef, yol, yetenek })),
       bossDurumlari: s.bossDurumlari,
+      oyuncuDurumlari: s.oyuncuDurumlari,
       yetenekler: s.yetenekGoruntusu,
       seviye: this.seviye,
       seviyeYolu: seviyeYolu(durum.tecrube[durum.sinif] ?? 0),

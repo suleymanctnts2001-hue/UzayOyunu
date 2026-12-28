@@ -19,3 +19,28 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 export const resim = (yol: string, sinif = '') => el('img', { src: gorselAdresi(yol), alt: '', className: sinif });
+
+const BASILI_BEKLEME = 350;
+const BASILI_ARALIK = 70;
+/**
+ * Düğmeye tıklayınca bir kez, basılı tutunca bırakana ya da `islem` boş dönene kadar yineler.
+ * Panel her seferinde yeniden çizildiği için bırakma düğmede değil pencerede dinlenir.
+ */
+export function basiliTut(islem: () => Promise<unknown>): Pick<HTMLButtonElement, 'onclick' | 'onpointerdown'> {
+  let tekrarlandi = false;
+  return {
+    onclick: () => void (tekrarlandi || islem()),
+    onpointerdown: (olay) => {
+      if (olay.button !== 0) return;
+      tekrarlandi = false;
+      const birak = new AbortController();
+      for (const ad of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ad, () => birak.abort(), { signal: birak.signal });
+      const yinele = async () => {
+        if (birak.signal.aborted) return;
+        tekrarlandi = true;
+        if (await islem()) setTimeout(yinele, BASILI_ARALIK);
+      };
+      setTimeout(yinele, BASILI_BEKLEME);
+    },
+  };
+}

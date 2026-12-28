@@ -148,6 +148,96 @@ describe('boss mekanikleri', () => {
   });
 });
 
+describe('sektör etkileri ve bosslar', () => {
+  const zayif = { ...olumsuz, saldiri: 1e-9, canYenileme: 0 };
+  const boss = (sektor: number) => bossDalgasi(sektor * 30 - 1, zayif);
+  const ilk = (sektor: number) => new Savas((sektor - 1) * 30, zayif, rastgeleKur(1));
+  it('buz: vuruşlar hızı düşürür, en fazla 5 birikir ve sonra geçer', () => {
+    const s = ilk(2);
+    let enCok = 0;
+    for (let i = 0; i < 400; i++) {
+      s.ilerle(0.05);
+      enCok = Math.max(enCok, s.oyuncuDurumlari[0]?.kat ?? 0);
+    }
+    expect(enCok).toBe(5);
+    s.dusmanlar.forEach((d) => (d.atisaKalan = 1e9));
+    yurut(s, 5);
+    expect(s.oyuncuDurumlari).toEqual([]);
+  });
+  it('kovan: zehir 5 saniyede canın %2,5ini alır', () => {
+    const s = ilk(3);
+    s['zehirKalan'] = 5;
+    s.dusmanlar.forEach((d) => (d.atisaKalan = 1e9));
+    yurut(s, 6);
+    expect(s.can / s.oyuncu.can).toBeCloseTo(0.975, 2);
+  });
+  it('güneş: yanma savaş uzadıkça artar', () => {
+    const s = ilk(4);
+    s.dusmanlar.forEach((d) => (d.atisaKalan = 1e9));
+    const kayip = () => { const once = s.can; yurut(s, 10); return once - s.can; };
+    const [a, b] = [kayip(), kayip()];
+    expect(b / a).toBeCloseTo(3, 0);
+  });
+  it('boşluk: iyileştirme %30 zayıflar', () => {
+    const s = ilk(5);
+    s.can = 0.5 * s.oyuncu.can;
+    s['gemiyiIyilestir'](0.1 * s.oyuncu.can);
+    expect(s.can / s.oyuncu.can).toBeCloseTo(0.57);
+  });
+  it('Kristal Dev: 10 kritik zırhı kırar, 12 saniye sonra yenilenir', () => {
+    const s = boss(2);
+    yurut(s, 2);
+    const vur = () => {
+      const once = s.boss!.can;
+      s['dusmaniVur']({ id: 1, kaynak: 0, hedef: s.boss!.id, yol: 1, hasar: 1, kritik: true });
+      return once - s.boss!.can;
+    };
+    for (let i = 0; i < 10; i++) expect(vur()).toBeCloseTo(0.4);
+    expect(vur()).toBeCloseTo(1);
+    yurut(s, 11);
+    expect(s.bossDurumlari).toEqual([]);
+    yurut(s, 1.2);
+    expect(s.bossDurumlari).toEqual(['buzZirhi']);
+  });
+  it('Kovan Ana yaşayan yavru başına iyileşir', () => {
+    const s = boss(3);
+    yurut(s, 4);
+    expect(s.dusmanlar).toHaveLength(3);
+    s.boss!.can = 0.5 * s.boss!.enCokCan;
+    yurut(s, 5);
+    expect(s.boss!.can / s.boss!.enCokCan).toBeCloseTo(0.54, 2);
+  });
+  it('Alev Titanı 20 saniyede bir patlar, 2 saniye önce uyarır', () => {
+    const s = boss(4);
+    let uyari = 0;
+    const patlamalar: number[] = [];
+    for (let i = 0; i < 850; i++) {
+      if (s.bossDurumlari.includes('patlama')) uyari ||= s.sure;
+      if (s.ilerle(0.05).some((o) => o.tur === 'patlama')) patlamalar.push(s.sure);
+    }
+    expect(patlamalar).toHaveLength(2);
+    expect(patlamalar[1]! - patlamalar[0]!).toBeCloseTo(20, 0);
+    expect(patlamalar[0]! - uyari).toBeCloseTo(2, 0);
+  });
+  it('Boşluk Efendisi 3 aşamalıdır', () => {
+    const s = boss(5);
+    yurut(s, 4);
+    expect(s.dusmanlar.length).toBeGreaterThan(1);
+    expect(s.bossDurumlari).toEqual([]);
+    s.boss!.can = 0.5 * s.boss!.enCokCan;
+    expect(s.bossDurumlari).toEqual(['hurdaZirhi']);
+    s.boss!.can = 0.3 * s.boss!.enCokCan;
+    expect(yurut(s, 9).some((o) => o.tur === 'patlama')).toBe(true);
+    expect(s.bossDurumlari).not.toContain('hurdaZirhi');
+  });
+  it('Dikenli Av yalnızca kovanda, nadiren çıkar', () => {
+    const say = (n: number) => Array.from({ length: 400 }, (_, i) => new Savas(n, zayif, rastgeleKur(i))['dalgalar'].flat().filter((t) => t === 'dikenliAv').length).reduce((a, b) => a + b);
+    expect([say(0), say(30), say(120)]).toEqual([0, 0, 0]);
+    expect(say(60) / 400).toBeGreaterThan(0.08);
+    expect(say(60) / 400).toBeLessThan(0.35);
+  });
+});
+
 describe('destek gemileri', () => {
   it('her destek ölebilir, etkisi durur, savaş sürer, sonraki bölümde döner', () => {
     const s = new Savas(0, { ...temel, can: 100, saldiri: 1e-9, kacinma: 1 }, rastgeleKur(1), ['sifaci', 'tank']);
@@ -204,7 +294,8 @@ describe('oyun akışı', () => {
   };
   it('kazanınca ilerler, son bölümde kalır, yenilince geri gider', () => {
     expect(sonuclandir(3, 'kazandi')).toBe(4);
-    expect(sonuclandir(29, 'kazandi')).toBe(29);
+    expect(sonuclandir(29, 'kazandi')).toBe(30);
+    expect(sonuclandir(149, 'kazandi')).toBe(149);
     expect(sonuclandir(9, 'yenildi')).toBe(7);
     expect(sonuclandir(11, 'yenildi')).toBe(10);
   });

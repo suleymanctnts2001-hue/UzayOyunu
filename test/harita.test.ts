@@ -38,6 +38,10 @@ describe('harita', () => {
     expect([bolumGecildi(i, 28), bolumGecildi(i, 29), gecilenSayisi(i, 0, 30)]).toEqual([true, false, 29]);
     expect(gecilenSayisi({ ...i, yenilenBosslar: [29] }, 20, 10)).toBe(10);
   });
+  it('eski sürümde son bossu geçen kayıtta 2. sektör açılır', () => {
+    const coz = (yenilenBosslar: number[]) => kayitCoz(JSON.stringify({ ...yeniDurum(0), n: 29, enYuksek: 29, yenilenBosslar })).enYuksek;
+    expect([coz([9, 29]), coz([9]), coz([])]).toEqual([30, 29, 29]);
+  });
   it('harita verisi sektörlerle uyuşur, adlar dil dosyasındadır', () => {
     expect(harita).toHaveLength(5);
     for (const h of harita) for (const ad of [`sektor.${h.ad}`, `dusman.${h.boss}`]) expect(tr).toHaveProperty([ad]);

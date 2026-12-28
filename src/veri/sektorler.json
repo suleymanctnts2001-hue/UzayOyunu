@@ -14,19 +14,187 @@
     "dusmanKlasoru": "dusmanlar/1_hurda",
     "miniboss": {
       "ad": "devriyeLideri",
+      "can": 1,
       "mekanikler": []
     },
     "boss": {
       "ad": "karaAmiral",
+      "can": 1,
       "mekanikler": [
         "droneCagir"
       ]
     },
     "ortaboss": {
       "ad": "demirdis",
+      "can": 1,
       "mekanikler": [
         "ofke",
         "hurdaZirhi"
+      ]
+    },
+    "mermi": "dusman",
+    "etki": {}
+  },
+  {
+    "no": 2,
+    "harita": "haritalar/2_buz.png",
+    "bant": {
+      "ust": 150,
+      "alt": 630
+    },
+    "bossHaritasi": "haritalar/2_buz_boss.png",
+    "bossBandi": {
+      "ust": 100,
+      "alt": 580
+    },
+    "dusmanKlasoru": "dusmanlar/2_buz",
+    "mermi": "buz",
+    "etki": {
+      "yavaslama": {
+        "azalma": 0.05,
+        "enCok": 5,
+        "sure": 4
+      }
+    },
+    "miniboss": {
+      "ad": "buzDevriyesi",
+      "can": 1,
+      "mekanikler": []
+    },
+    "ortaboss": {
+      "ad": "kiragiMuhafizi",
+      "can": 1,
+      "mekanikler": [
+        "hurdaZirhi",
+        "ofke"
+      ]
+    },
+    "boss": {
+      "ad": "kristalDev",
+      "can": 0.35,
+      "mekanikler": [
+        "buzZirhi"
+      ]
+    }
+  },
+  {
+    "no": 3,
+    "harita": "haritalar/3_kovan.png",
+    "bant": {
+      "ust": 150,
+      "alt": 630
+    },
+    "bossHaritasi": "haritalar/3_kovan_boss.png",
+    "bossBandi": {
+      "ust": 100,
+      "alt": 580
+    },
+    "dusmanKlasoru": "dusmanlar/3_kovan",
+    "mermi": "asit",
+    "etki": {
+      "zehir": {
+        "oran": 0.005,
+        "sure": 5
+      }
+    },
+    "miniboss": {
+      "ad": "zehirliKesif",
+      "can": 1,
+      "mekanikler": []
+    },
+    "ortaboss": {
+      "ad": "dikenliAvci",
+      "can": 0.9,
+      "mekanikler": [
+        "ofke",
+        "droneCagir"
+      ]
+    },
+    "boss": {
+      "ad": "kovanAna",
+      "can": 0.6,
+      "mekanikler": [
+        "yavruCagir"
+      ]
+    }
+  },
+  {
+    "no": 4,
+    "harita": "haritalar/4_gunes.png",
+    "bant": {
+      "ust": 150,
+      "alt": 630
+    },
+    "bossHaritasi": "haritalar/4_gunes_boss.png",
+    "bossBandi": {
+      "ust": 100,
+      "alt": 580
+    },
+    "dusmanKlasoru": "dusmanlar/4_gunes",
+    "mermi": "agir_mermi",
+    "etki": {
+      "yanma": {
+        "dakikadaOran": 0.002
+      }
+    },
+    "miniboss": {
+      "ad": "gunesRahibi",
+      "can": 1,
+      "mekanikler": []
+    },
+    "ortaboss": {
+      "ad": "korTasiyici",
+      "can": 0.7,
+      "mekanikler": [
+        "buyukPatlama",
+        "ofke"
+      ]
+    },
+    "boss": {
+      "ad": "alevTitani",
+      "can": 0.6,
+      "mekanikler": [
+        "buyukPatlama"
+      ]
+    }
+  },
+  {
+    "no": 5,
+    "harita": "haritalar/5_bosluk.png",
+    "bant": {
+      "ust": 150,
+      "alt": 630
+    },
+    "bossHaritasi": "haritalar/5_bosluk_boss.png",
+    "bossBandi": {
+      "ust": 100,
+      "alt": 580
+    },
+    "dusmanKlasoru": "dusmanlar/5_bosluk",
+    "mermi": "bosluk",
+    "etki": {
+      "zayiflama": {
+        "azalma": 0.3
+      }
+    },
+    "miniboss": {
+      "ad": "boslukGozcusu",
+      "can": 1,
+      "mekanikler": []
+    },
+    "ortaboss": {
+      "ad": "golgeYargic",
+      "can": 0.6,
+      "mekanikler": [
+        "hurdaZirhi",
+        "buyukPatlama"
+      ]
+    },
+    "boss": {
+      "ad": "boslukEfendisi",
+      "can": 0.5,
+      "mekanikler": [
+        "ucAsama"
       ]
     }
   }

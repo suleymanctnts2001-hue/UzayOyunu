@@ -4,11 +4,8 @@ import { VARSAYILAN_AYARLAR } from '../mantik/ayarlar';
 import { SEKMELER, type SeritKoprusu } from '../pencere/kanallar';
 import { el, resim } from './envanter/el';
 import { SEKME_IKONU } from './sekmeler';
-import sektorler from '../veri/sektorler.json';
 import ayar from '../veri/serit.json';
 import { Filo } from './filo';
-import { gorselYukle } from './gorseller';
-import { kayanHarita, sabitHarita } from './harita';
 import { SavasCizimi } from './savasCizimi';
 import { surukleyiciKur } from './surukleme';
 
@@ -46,16 +43,7 @@ function menuKur(): void {
   window.serit.acikSekmeGelince((acik) => dugmeler.forEach(([s, d]) => d.classList.toggle('acik', s === acik)));
 }
 
-async function sahneKur(olcek: number) {
-  const sektor = sektorler[0]!;
-  const boy = ayar.yukseklik * olcek;
-  const [harita, bossHaritasi, filo] = await Promise.all([
-    gorselYukle(sektor.harita).then((r) => kayanHarita(r, sektor.bant, boy, ayar.haritaHizi * olcek)),
-    gorselYukle(sektor.bossHaritasi).then((r) => sabitHarita(r, sektor.bossBandi, boy)),
-    Filo.yukle(olcek),
-  ]);
-  return { harita, bossHaritasi, savas: await SavasCizimi.yukle(filo, olcek, t, dil) };
-}
+const sahneKur = async (olcek: number) => SavasCizimi.yukle(await Filo.yukle(olcek), olcek, t, dil);
 
 async function basla(): Promise<void> {
   const tuval = document.querySelector<HTMLCanvasElement>('#tuval')!;
@@ -83,7 +71,7 @@ async function basla(): Promise<void> {
   };
   window.addEventListener('resize', () => void boyutla());
   await boyutla();
-  window.serit.kareGelince((kare) => sahne?.savas.al(kare, performance.now() / 1000));
+  window.serit.kareGelince((kare) => sahne?.al(kare, performance.now() / 1000));
 
   let onceki = performance.now() / 1000;
   let oncekiOda = false;
@@ -96,18 +84,18 @@ async function basla(): Promise<void> {
     c.clearRect(0, 0, tuval.width, tuval.height);
     c.save();
     c.clip(dis);
-    const oda = sahne.savas.bossOdasi;
+    const oda = sahne.bossOdasi;
     if (oda !== oncekiOda) {
       oncekiOda = oda;
       odaDegisimi = saniye;
     }
-    (oda ? sahne.bossHaritasi : sahne.harita).ciz(c, saniye);
+    sahne.zeminCiz(c, saniye);
     const karartma = 1 - (saniye - odaDegisimi) / 0.6; // Harita değişimi sert görünmesin
     if (karartma > 0) {
       c.fillStyle = `rgba(3, 8, 20, ${karartma})`;
       c.fillRect(0, 0, tuval.width, tuval.height);
     }
-    sahne.savas.ciz(c, saniye, dt);
+    sahne.ciz(c, saniye, dt);
     c.restore();
     c.lineWidth = 5 * olcek;
     c.strokeStyle = '#2aa8ff30';

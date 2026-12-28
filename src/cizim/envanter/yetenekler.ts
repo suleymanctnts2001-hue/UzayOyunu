@@ -8,7 +8,7 @@ import {
 } from '../../mantik/yetenek';
 import siniflar from '../../veri/siniflar.json';
 import veri from '../../veri/yetenekler.json';
-import { el, resim } from './el';
+import { basiliTut, el, resim } from './el';
 
 export interface PanelOrtak {
   d: PencereDurumu;
@@ -94,7 +94,7 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
       el('div', { className: 'alt' },
         engel && el('p', { className: 'eksi' }, engel === 'hata.oncekiGerek'
           ? t('yetenekEkrani.onceki', { adlar: onKosullar(agaci, id).map((o) => t(`yetenek.${o}`)).join(', ') }) : t(engel)),
-        el('button', { className: 'dugme ana kutu', disabled: !!engel, onclick: () => void gonder({ tur: 'yetenekArtir', id }) }, t('dugme.gelistir')),
+        el('button', { className: 'dugme ana kutu', disabled: !!engel, title: t('dugme.basiliTut'), ...basiliTut(() => gonder({ tur: 'yetenekArtir', id })) }, t('dugme.gelistir')),
         tur === 'aktif' && sv > 0 && el('div', { className: 'takma' }, ...Array.from({ length: d.acikYuva }, (_, i) =>
           el('button', { className: 'dugme kutu', onclick: () => kusan(i, takili === i ? null : (id as Aktif)) },
             takili === i ? t('dugme.yetenekCikar') : d.acikYuva === 1 ? t('dugme.yetenekKusan') : t('dugme.yuvayaTak', { no: i + 1 })))),

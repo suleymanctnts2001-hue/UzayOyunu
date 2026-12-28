@@ -152,6 +152,8 @@ export function kayitCoz(metin: string): OyunDurumu {
   ]);
   const sayacSayisi = (deger: unknown) => (Number.isFinite(deger) ? (deger as number) : 0);
   const bolum = (deger: unknown, ad: string) => Math.min(Math.floor(sayi(deger, ad)), BOLUM_SAYISI - 1);
+  const enYuksek = bolum(k['enYuksek'], 'enYuksek');
+  const yenilenBosslar = Object.values(sayilar<number[]>(k['yenilenBosslar'], 'yenilenBosslar'));
   const kararli = k['kararli'] as OyunDurumu['kararli'];
   const tecrube = sayilar<OyunDurumu['tecrube']>(k['tecrube'], 'tecrube');
   const yetenekler = Object.entries((k['yetenek'] ?? {}) as object)
@@ -166,8 +168,9 @@ export function kayitCoz(metin: string): OyunDurumu {
     yasamOzu: sayi(k['yasamOzu'], 'yasamOzu'),
     materyal: sayilar(k['materyal'], 'materyal'),
     n: bolum(k['n'], 'n'),
-    enYuksek: bolum(k['enYuksek'], 'enYuksek'),
-    yenilenBosslar: Object.values(sayilar<number[]>(k['yenilenBosslar'], 'yenilenBosslar')),
+    // Son bölümü geçmiş eski kayıtta, sonradan eklenen sektör hemen açılır.
+    enYuksek: bolum(enYuksek + (yenilenBosslar.includes(enYuksek) ? 1 : 0), 'enYuksek'),
+    yenilenBosslar,
     kararli: kararli ? { n: bolum(kararli.n, 'kararli'), sure: Math.max(1, sayi(kararli.sure, 'kararli')) } : null,
     destekler: destekSecimiCoz(k['destekler']),
     destekSeviye: Object.fromEntries(

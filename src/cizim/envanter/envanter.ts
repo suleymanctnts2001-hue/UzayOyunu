@@ -7,7 +7,7 @@ import { ayarPaneli } from './ayarlar';
 import { hayatAlinabilir, hayatPaneli, type HayatArayuzu } from './hayat';
 import { haritaPaneli, yeniHaritaArayuzu } from './harita';
 import { yetenekPaneli, type YetenekArayuzu } from './yetenekler';
-import { el, materyalGorseli, resim } from './el';
+import { basiliTut, el, materyalGorseli, resim } from './el';
 import { surukleKur } from './surukle';
 import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
@@ -242,8 +242,8 @@ function duzenPaneli(): HTMLElement {
         el('p', {}, etki[x]),
         el('button', { className: 'dugme kutu', ariaPressed: String(secilen), onclick: () => degistir(x) }, t(secilen ? 'duzen.secili' : 'dugme.destekSec')),
         el('button', {
-          className: 'dugme gelistir kutu', disabled: !yeter || seviye >= DESTEK_EN_YUKSEK, title: t('dugme.destekGelistir'),
-          onclick: () => void gonder({ tur: 'destekGelistir', destek: x }),
+          className: 'dugme gelistir kutu', disabled: !yeter || seviye >= DESTEK_EN_YUKSEK,
+          title: t('dugme.basiliTut'), ...basiliTut(() => gonder({ tur: 'destekGelistir', destek: x })),
         }, ...(seviye >= DESTEK_EN_YUKSEK ? [t('dugme.enYuksek')] : [
           t('dugme.destekGelistir'), resim('materyal/altin.png'), sayiYaz(bedel.altin, dil), resim('materyal/disli.png'), sayiYaz(bedel.disli, dil)])));
     })),

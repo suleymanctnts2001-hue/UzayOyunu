@@ -1,13 +1,14 @@
 /**
- * Denge simülasyonu: `npm run denge -- [deneme] [destek1,destek2]`. Oyunun kendi kodunu penceresiz çalıştırır.
+ * Denge simülasyonu: `npm run denge -- [deneme] [destek1,destek2] [tohum]`. Oyunun kendi kodunu penceresiz çalıştırır.
  * 1) Sıfırdan başlayan bir oyuncu sektörü bitirene kadar oynar, sandık açar, iyi eşyayı takar.
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
-import { BOLUM_SAYISI, bolumBul, bolumYazisi } from '../src/mantik/bolum';
+import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU } from '../src/mantik/bolum';
 import { destekBedeli, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
 import { esyaOzellikleri, YUVALAR } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { DAL_DUGUMLERI, DALLAR, seviyesi, type HayatBonusu } from '../src/mantik/hayat';
+import { beklenenSeviye } from '../src/mantik/gelisimProfili';
 import type { Ozellikler } from '../src/mantik/formuller';
 import { yeniDurum } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
@@ -15,11 +16,18 @@ import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
 import { agac, bosPuan, savasYetenekleri, type SavasYetenekleri, type Yetenek } from '../src/mantik/yetenek';
 import veri from '../src/veri/savas.json';
+import sektorler from '../src/veri/sektorler.json';
 
 const DENEME = Number(process.argv[2] ?? 200);
 const destekler = (process.argv[3]?.split(',') ?? VARSAYILAN_DESTEKLER) as unknown as DestekSecimi;
 const ADIM = 0.05;
-const EN_COK_SAAT = 80;
+const EN_COK_SAAT = Number(process.env.SAAT ?? 480);
+const tohumlar = process.argv[4] ? [Number(process.argv[4])] : [1, 2, 3];
+/** Günde 8 saat açık, kalanında en çok 8 saat %50 kazanç. */
+const GUNLUK_SAAT = 12;
+// Farklı saldırı artışlarını denemek için: SALDIRI=1.097,1.03,1.03,1.03,1.03
+if (process.env.BOSS) process.env.BOSS.split(',').forEach((x, i) => (sektorler[i]!.boss.can = Number(x)));
+if (process.env.SALDIRI) veri.formul.saldiriArtis = process.env.SALDIRI.split(',').map(Number);
 const yuzde = (x: number) => `%${(x * 100).toFixed(0)}`;
 
 /** Aynı yuvada iki eşyadan iyisi: tek ana özelliği büyük olan. */
@@ -96,7 +104,7 @@ async function oyna(tohum: number) {
 const hayatOzu = (oyun: Oyun) => DAL_DUGUMLERI.reduce((t, d) => t + d.oz * seviyesi(oyun.durum.hayat, d.id), 0);
 
 console.log('Destekler:', destekler.join(' + '));
-const oyunlar = await Promise.all([1, 2, 3].map(oyna));
+const oyunlar = await Promise.all(tohumlar.map(oyna));
 const { gecis } = oyunlar[0]!;
 
 let hedefDisi = 0;
@@ -123,12 +131,27 @@ for (const [n, { saat, seviye, guc, yetenek, destekSeviye, hayat }] of gecis) {
     'kalan can': kazanan ? yuzde(kalan / kazanan) : '-', ölüm: yuzde(1 - kazanan / DENEME), sonuç: uygun ? 'uygun' : 'HEDEF DIŞI',
   });
 }
-console.table(satirlar);
+if (DENEME > 0) console.table(satirlar);
 console.log(`Hedef süre dışında kalan bölüm: ${hedefDisi}/${BOLUM_SAYISI}`);
+const HEDEF_GUN = [2, 6, 12, 20, 30];
+console.table(HEDEF_GUN.map((hedef, i) => {
+  const son = (i + 1) * SEKTOR_BOLUMU - 1;
+  const goster = (f: (g: { saat: number; seviye: number }) => number) => oyunlar.map((o) => (o.gecis.has(son) ? f(o.gecis.get(son)!) : '-')).join(' / ');
+  // Bir bölümde en çok kaç saat takılındı ve hangisinde
+  const takilma = oyunlar.map(({ gecis }) => {
+    let [enUzun, yer] = [0, 0];
+    for (let n = i * SEKTOR_BOLUMU; n <= son && gecis.has(n); n++) {
+      const fark = gecis.get(n)!.saat - (gecis.get(n - 1)?.saat ?? 0);
+      if (fark > enUzun) [enUzun, yer] = [fark, n];
+    }
+    return `${enUzun.toFixed(0)} (${bolumYazisi(yer)})`;
+  });
+  return { sektör: i + 1, 'takılma sa': takilma.join(' / '), 'hedef gün': hedef, gün: goster((g) => +(g.saat / GUNLUK_SAAT).toFixed(1)), 'hedef seviye': beklenenSeviye(son), seviye: goster((g) => g.seviye) };
+}));
 for (const { oyun, gecis: g, sure, yenilgi } of oyunlar) {
   const { altin, yasamOzu, materyal } = oyun.durum;
   console.log(
-    `Sektör ${g.has(BOLUM_SAYISI - 1) ? 'bitti' : 'BİTMEDİ'}: ${(sure / 3600).toFixed(1)} saat (hedef 24 saatlik kazanç = 2 gün), ` +
-      `seviye ${oyun.seviye} (hedef 35), ${yenilgi} yenilgi, altın ${Math.round(altin)}, öz ${yasamOzu}, ağaçta ${hayatOzu(oyun)} öz, ${JSON.stringify(materyal)}`,
+    `Tur ${g.has(BOLUM_SAYISI - 1) ? 'bitti' : `BİTMEDİ (${bolumYazisi(oyun.durum.enYuksek)})`}: ${(sure / 3600).toFixed(1)} saat, ` +
+      `seviye ${oyun.seviye}, ${yenilgi} yenilgi, altın ${Math.round(altin)}, öz ${yasamOzu}, ağaçta ${hayatOzu(oyun)} öz, ${JSON.stringify(materyal)}`,
   );
 }

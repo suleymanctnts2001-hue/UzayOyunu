@@ -21,6 +21,15 @@ export async function gorselYukle(yol: string): Promise<HTMLImageElement> {
   return resim;
 }
 
+/** Görselin arkasına renkli parıltı ekler, yetenek mermileri normal atıştan böyle ayrılır. */
+export function parlat(kaynak: HTMLCanvasElement, renk: string, kalinlik: number): HTMLCanvasElement {
+  const [tuval, c] = tuvalAc(kaynak.width + kalinlik * 4, kaynak.height + kalinlik * 4);
+  c.shadowColor = renk;
+  c.shadowBlur = kalinlik * 2;
+  for (let i = 0; i < 3; i++) c.drawImage(kaynak, kalinlik * 2, kalinlik * 2);
+  return tuval;
+}
+
 export function tuvalAc(genislik: number, yukseklik: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const tuval = document.createElement('canvas');
   tuval.width = Math.max(1, Math.round(genislik));

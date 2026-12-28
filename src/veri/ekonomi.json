@@ -6,9 +6,10 @@
     "saniyedeBirim": 0.31
   },
   "altin": { "taban": 5, "artis": 1.03 },
-  "odul": { "suru": 1, "hizli": 1, "agir": 1, "elit": 2, "miniboss": 5, "ortaboss": 10, "boss": 20 },
+  "odul": { "suru": 1, "hizli": 1, "agir": 1, "elit": 2, "dikenliAv": 3, "miniboss": 5, "ortaboss": 10, "boss": 20 },
   "materyal": {
     "normal": { "disli": 0.08, "cevher": 0.1, "kristalMavi": 0.01, "kristalMor": 0.003 },
+    "dikenliAv": { "disli": 3, "cevher": 4, "kristalMavi": 0.3, "kristalMor": 0.1 },
     "miniboss": { "disli": 1, "cevher": 1, "kristalMavi": 0.05, "kristalMor": 0.015 },
     "ortaboss": { "disli": 2, "cevher": 3, "kristalMavi": 0.5, "kristalMor": 0.1 },
     "boss": { "disli": 4, "cevher": 5, "kristalMavi": 1, "kristalMor": 0.4 }

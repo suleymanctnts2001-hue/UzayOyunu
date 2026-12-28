@@ -4,6 +4,7 @@ import { bolumKazanci } from '../../mantik/ekonomi';
 import type { DusmanTipi } from '../../mantik/formuller';
 import { bolumDalgalari } from '../../mantik/savas';
 import dusmanVerisi from '../../veri/dusmanlar.json';
+import sektorler from '../../veri/sektorler.json';
 import harita from '../../veri/harita.json';
 import { gorselAdresi } from '../gorseller';
 import { anahtar } from './ayarlar';
@@ -68,6 +69,7 @@ function galaksiEkrani({ d, t, ciz }: PanelOrtak, a: HaritaArayuzu): HTMLElement
   const panel = el('aside', { className: `hpanel kutu${acik(secili) ? '' : ' kilitli'}` },
     el('h2', {}, t(`sektor.${h.ad}` as Anahtar)),
     el('div', { className: 'boss' }, resim(`${h.dusmanKlasoru}/boss.png`)),
+    ...Object.keys(sektorler[secili - 1]!.etki).map((e) => el('p', { className: 'etki' }, resim(`durum/${e === 'zayiflama' ? 'kirik_kalkan' : e}.png`), t(`etki.${e}` as Anahtar))),
     el('div', {}, el('p', {}, t('harita.anaBoss')), el('b', {}, t(`dusman.${h.boss}` as Anahtar))),
     el('div', { className: 'ilerleme' }, el('div', {}, el('i', { stil: `width:${(gecilen(secili) / SEKTOR_BOLUMU) * 100}%` })), `${gecilen(secili)} / ${SEKTOR_BOLUMU}`),
     !acik(secili) && el('p', {}, t(hazir(secili) ? 'harita.kilitli' : 'harita.yakinda')),

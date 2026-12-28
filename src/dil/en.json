@@ -428,5 +428,20 @@
   "hata.sayfaDolu": "This page is full",
   "hata.oncekiGerek": "Unlock the node before it first",
   "hata.ustuAcik": "Refund the skill that depends on it first",
-  "yetenekEkrani.onceki": "Unlock one first: {adlar}"
+  "yetenekEkrani.onceki": "Unlock one first: {adlar}",
+  "dusman.buzDevriyesi": "Ice Patrol",
+  "dusman.kiragiMuhafizi": "Frost Warden",
+  "dusman.zehirliKesif": "Toxic Medusa",
+  "dusman.dikenliAvci": "Thorn Hunter",
+  "dusman.gunesRahibi": "Sun Priest",
+  "dusman.korTasiyici": "Ember Carrier",
+  "dusman.boslukGozcusu": "Void Watcher",
+  "dusman.golgeYargic": "Shadow Judge",
+  "etki.yavaslama": "Hits slow your attack speed",
+  "etki.zehir": "Hits poison you over time",
+  "etki.yanma": "Burn damage grows as the fight drags on",
+  "etki.zayiflama": "Shields and healing are 30% weaker",
+  "serit.patlamaGeliyor": "Big blast incoming!",
+  "serit.dikenliAv": "Thorned Prey!",
+  "dugme.basiliTut": "Hold to upgrade repeatedly"
 }

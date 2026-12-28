@@ -56,7 +56,8 @@ Saldırı, Can, Savunma, Saldırı Hızı, Kritik Şansı, Kritik Hasarı, Can Y
 
 ```
 dusmanCan(n)     = 52  * 1.030^n * (1 + 0.05*r) * tip.can
-dusmanSaldiri(n) = 3.0 * 1.097^n * (1 + 0.05*r) * tip.saldiri
+dusmanSaldiri(n) = 3.0 * artis(n) * (1 + 0.05*r) * tip.saldiri
+artis(n)         = her sektörün 30 bölümü kendi oranıyla: 1.097 / 1.022 / 1.019 / 1.017 / 1.000
 K(n)             = 10  * 1.022^n
 alinanHasar      = saldiri * K / (K + savunma)
 kritik           = hasar * kritikHasari
@@ -93,6 +94,14 @@ Kovan sektöründe nadir çıkan **Dikenli Av** (`dusmanlar/ozel/dikenli_av.png`
 | 3 | Kovan Bulutsusu | Zehir: 5 sn boyunca saniyede canın %0,5'i | Dikenli Avcı | Kovan Ana | Yaşayan her yavru için saniyede %0,4 iyileşir |
 | 4 | Güneş Ocağı | Yanma: savaş uzadıkça artan hasar | Kor Taşıyıcı | Alev Titanı | 20 sn'de bir büyük patlama, 2 sn önceden belli olur |
 | 5 | Boşluk Kapısı | Kalkan ve iyileştirme %30 zayıflar | Gölge Yargıç | Boşluk Efendisi | 3 aşama: %100-66 drone, %66-33 zırh, %33-0 büyük patlama |
+
+Uygulama kararları (9. adım, DENEME):
+- Buz yavaşlatması son vuruştan 4 sn sonra geçer. Zehir ve yanma yalnızca ana gemiyi etkiler, savunma ve kalkan karşılamaz. Yanma saniyede canın (dakika × %0,2)'sidir.
+- Orta bosslar (1. mekanik / 2. zorluktan sonra eklenen): Kırağı Muhafızı Hurda Zırhı / Öfke, Dikenli Avcı Öfke / drone, Kor Taşıyıcı büyük patlama / Öfke, Gölge Yargıç Hurda Zırhı / büyük patlama.
+- Büyük patlama bütün gemilere vurur (bossun saldırısının 3 katı). Kovan Ana 15 sn'de bir 2 yavru çağırır. Boşluk Efendisi zırh aşamasında sürekli %50 az hasar alır, son aşamada 8 sn'de bir patlatır.
+- Zırhlı ve iyileşen bossların canı çarpanla azaltılır (`sektorler.json` içindeki `can`), yoksa oyuncu günlerce takılıyor.
+- Dikenli Av, 3. sektörde her dalgada %3 şansla ilk düşmanın yerine gelir.
+- Denge, 8. adımın kart, üretim ve setleri olmadan ayarlandı. Onlar gelince 2-5. sektörler yeniden ayarlanır.
 
 **Demirdiş mekanikleri:** Öfke (can %50 altında %30 hızlı ateş), 2. zorluktan sonra ayrıca Hurda Zırhı (12 sn'de bir 3 sn, %50 az hasar).
 

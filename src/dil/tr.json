@@ -428,5 +428,20 @@
   "hata.sayfaDolu": "Bu sayfa dolu",
   "hata.oncekiGerek": "Önce buna bağlı önceki düğümü aç",
   "hata.ustuAcik": "Önce buna bağlı sonraki yeteneği geri al",
-  "yetenekEkrani.onceki": "Önce birini aç: {adlar}"
+  "yetenekEkrani.onceki": "Önce birini aç: {adlar}",
+  "dusman.buzDevriyesi": "Buz Devriyesi",
+  "dusman.kiragiMuhafizi": "Kırağı Muhafızı",
+  "dusman.zehirliKesif": "Zehirli Medüz",
+  "dusman.dikenliAvci": "Dikenli Avcı",
+  "dusman.gunesRahibi": "Güneş Rahibi",
+  "dusman.korTasiyici": "Kor Taşıyıcı",
+  "dusman.boslukGozcusu": "Boşluk Gözcüsü",
+  "dusman.golgeYargic": "Gölge Yargıç",
+  "etki.yavaslama": "Vuruşlar saldırı hızını düşürür",
+  "etki.zehir": "Vuruşlar zehirler, can azar azar düşer",
+  "etki.yanma": "Savaş uzadıkça yanma hasarı artar",
+  "etki.zayiflama": "Kalkan ve iyileştirme %30 zayıflar",
+  "serit.patlamaGeliyor": "Büyük patlama geliyor!",
+  "serit.dikenliAv": "Dikenli Av!",
+  "dugme.basiliTut": "Basılı tutunca art arda geliştirir"
 }
