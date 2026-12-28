@@ -480,8 +480,13 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - Oyuncu gemisi ve destekler sağa, düşmanlar sola bakar. Mermiler sağa bakar, düşman mermisi ters çevrilir.
 - Koyu düşmanlara 1 piksellik açık dış çizgi eklenir.
 - `_8kare` dosyaları yatay 8 karelik animasyondur, kareler eşit genişliktedir. Patlama 192 px, diğerleri 256 px.
-- Can barları `gorseller/bar/` içindedir, pencere ve dilim ölçüleri `bar.json`'dadır. Dolgu pencereye kesilir, çerçeve üstüne çizilir. Oyuncu çerçevesinin altı tecrübedir. Ana boss kendi sektörünün çerçevesini, mini ve orta boss altın çerçeveyi kullanır. Az önce kaybedilen can beyaz iz bırakır. Örnek: `referans/can_barlari.png`.
-- Yetenek vuruşları pembe, normal vuruş beyaz, kritik sarıdır. Seviye yazısı şeritte değil envanterdedir.
+- Can barları `gorseller/bar/` içindedir, pencere ve dilim ölçüleri `bar.json`'dadır. Dolgu pencereye kesilir, çerçeve üstüne çizilir. Bunlar yalnızca düşman ve bosslar içindir. Ana boss kendi sektörünün çerçevesini, mini ve orta boss altın çerçeveyi kullanır. Az önce kaybedilen can beyaz iz bırakır. Örnek: `referans/can_barlari.png`.
+- Yetenek vuruşları pembe, normal vuruş beyaz, kritik sarıdır. Seviye oyuncu panelindedir.
+- Şerit 1180×176, menü çubuğu 44 pikseldir (ana pencereyle aynı en). Ekran daha darsa hepsi aynı oranda küçülür. Yerleşim `serit.json` içindedir.
+- **Oyuncu paneli** sol alttadır (`gorseller/panel/`, ölçüler `panel.json`, örnek `referans/sol_alt_panel.png`): portre, can (%30 altında kırmızı ve yanıp söner), kalkan, tecrübe, seviye. Dolgular soldan kırpılır. Kalkan dolgusu, o savaşta aldığı en yüksek kalkana göredir. Ana geminin üstünde bar olmaz.
+- **Skill kutusu** panelin sağındadır: hazır yetenek altın kenarlı, süresi süren pembe kenarlı, bekleyen kararmış ve saniyeli. 2. yuva açılana kadar kilit, boş yuvada soluk artı. Tıklayınca Yetenekler açılır.
+- Destek gemilerinin üstünde yalnızca 54×4 yeşil bar vardır, %30 altında kırmızıdır.
+- Gemiler skill kutusunun sağında durur, hiçbiri panelin ya da boss barının altında kalmaz.
 - Motor alevi, namlu parlaması, geri tepme, beyaz yanıp sönme ve hasar sayıları kodla yapılır.
 
 ## 16. Ses listesi

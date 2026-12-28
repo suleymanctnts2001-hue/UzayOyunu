@@ -11,17 +11,21 @@
       body { display: flex; flex-direction: column; }
       canvas { display: block; width: 100%; flex: 1; min-height: 0; cursor: grab; touch-action: none; }
       canvas.suruklenen { cursor: grabbing; }
-      #menu { height: 34px; padding: 3px 10px 0; display: flex; gap: 4px; font: 600 12px 'Segoe UI', system-ui, sans-serif; }
-      #menu button { flex: 1 1 auto; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 5px; font: inherit; color: #b9cde6; cursor: pointer;
+      #menu { height: 44px; padding: 4px 10px 0; display: flex; gap: 6px; font: 600 15px 'Segoe UI', system-ui, sans-serif; }
+      #menu button { flex: 1 1 auto; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; color: #b9cde6; cursor: pointer;
         background: linear-gradient(#0f2148, #070f22); border: 1px solid #2a6ea8; border-radius: 3px; }
-      #menu img { width: 18px; height: 18px; }
+      #menu img { width: 26px; height: 26px; }
       #menu button:hover { color: #fff; border-color: #4cc3ff; }
       #menu button.acik { color: #ffe6b0; border-color: #ffb638; background: linear-gradient(#4a3108, #1f1303); }
+      #menu, #menu * { box-sizing: border-box; }
+      #ipucu { position: absolute; left: 240px; bottom: 104px; max-width: 330px; padding: 7px 11px; pointer-events: none; background: #050b1cf2; border: 1px solid #4cc3ff; border-radius: 4px; color: #cfe6ff; font: 12.5px/1.35 'Segoe UI', system-ui, sans-serif; }
+      #ipucu b { color: #fff; } #ipucu p { margin: 3px 0 0; }
     </style>
   </head>
   <body>
     <canvas id="tuval"></canvas>
     <nav id="menu"></nav>
+    <div id="ipucu" hidden></div>
     <script type="module" src="./serit.ts"></script>
   </body>
 </html>

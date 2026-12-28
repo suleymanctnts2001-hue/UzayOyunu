@@ -196,3 +196,13 @@ it('ek özellikler kayıtta korunur, bozuk olanlar atılır', () => {
   expect(b!.ekler).toEqual([{ ad: 'altin', deger: 0.06 }, { ad: 'canOrani', deger: 0.02 }]);
   expect(b!.islemeYuvalari).toBeUndefined();
 });
+
+it('şerit görüntüsü yetenek yuvalarını kilitli, boş ya da dolu bildirir', () => {
+  const oyun = kur();
+  oyun.yetenek.yuvalar = [null, null];
+  expect(oyun.goruntu().yuvalar).toEqual([null, 'kilitli']);
+  oyun.durum.hayat = { kok: 1 };
+  oyun.yetenek.puan.seri_atis = 2;
+  oyun.yetenek.yuvalar = [null, 'seri_atis'];
+  expect(oyun.goruntu().yuvalar).toEqual([null, { id: 'seri_atis', seviye: 2 }]);
+});

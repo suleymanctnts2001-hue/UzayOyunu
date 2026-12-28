@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ayarCoz, VARSAYILAN_AYARLAR } from '../src/mantik/ayarlar';
-import { hazirKonum, bitisikYer, kistir, konumCoz, varsayilanKonum, yapistir } from '../src/mantik/konum';
+import { hazirKonum, bitisikYer, kistir, konumCoz, sigdir, varsayilanKonum, yapistir } from '../src/mantik/konum';
 
 const alan = { x: 0, y: 0, width: 1920, height: 1040 }; // 1080p, altta 40 px görev çubuğu
 const boyut = { width: 720, height: 160 };
@@ -24,6 +24,10 @@ describe('şerit konumu', () => {
   });
   it('ekran şeritten darsa sol üst köşe görünür kalır', () => {
     expect(kistir({ x: 50, y: 50 }, { x: 0, y: 0, width: 600, height: 100 }, boyut)).toEqual({ x: 0, y: 0 });
+  });
+  it('ekrandan geniş şerit oranını koruyarak küçülür', () => {
+    expect(sigdir({ width: 1180, height: 220 }, alan)).toEqual({ width: 1180, height: 220 });
+    expect(sigdir({ width: 1180, height: 220 }, { ...alan, width: 590 })).toEqual({ width: 590, height: 110 });
   });
   it('bozuk kaydı reddeder', () => {
     for (const ham of [null, 3, {}, { x: '1', y: 2 }, { x: 1, y: null }]) expect(konumCoz(ham)).toBeNull();

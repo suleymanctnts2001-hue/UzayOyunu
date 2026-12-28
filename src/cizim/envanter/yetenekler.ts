@@ -1,13 +1,14 @@
-import type { Anahtar, Cevir, Dil } from '../../dil';
+import type { Cevir, Dil } from '../../dil';
 import { sayiYaz } from '../../dil';
 import type { Komut, KomutSonucu } from '../../mantik/komut';
 import type { PencereDurumu } from '../../pencere/kanallar';
 import {
-  agac, geriAlmaKilitli, onKosullar, aktifDegerleri, aktifTanimi, artirmaEngeli, bosPuan, geriAlmaBedeli, harcananPuan, yetenekYeri, YETENEK_YUVASI,
-  type Aktif, type Pasif, type Usta, type Yetenek,
+  agac, geriAlmaKilitli, onKosullar, aktifTanimi, artirmaEngeli, bosPuan, geriAlmaBedeli, harcananPuan, yetenekYeri, YETENEK_YUVASI,
+  type Aktif, type Usta, type Yetenek,
 } from '../../mantik/yetenek';
 import siniflar from '../../veri/siniflar.json';
 import veri from '../../veri/yetenekler.json';
+import { beklemeYazisi, yetenekAciklamasi } from '../yetenekYazisi';
 import { basiliTut, el, resim } from './el';
 
 export interface PanelOrtak {
@@ -23,8 +24,6 @@ export interface YetenekArayuzu {
   sifirlaOnayi: boolean;
 }
 
-/** Yüzde olarak değil, düz sayı olarak yazılan değerler. */
-const DUZ_SAYI = new Set(['sure', 'adet', 'hizCarpani', 'savunmaCarpani', 'aralik', 'kat']);
 const KADEME_RENGI = ['#38b6ff', '#ff6a4a', '#4ade80', '#c58bff'];
 const USTA_RENGI = '#ffb638';
 
@@ -63,14 +62,7 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
       el('div', { className: 'sira' }, ...agaci.usta.map((id) => dugum(id, USTA_RENGI))),
     ]));
 
-  const aciklama = (id: Yetenek, sv: number): string => {
-    const tur = yetenekYeri(agaci, id)!.tur;
-    const degerler: Record<string, number> = tur === 'aktif' ? aktifDegerleri(id as Aktif, sv).etki
-      : tur === 'usta' ? veri.ustalar[id as Usta] : { deger: veri.pasifler[id as Pasif].deger * sv };
-    const yazi = Object.fromEntries(Object.entries(degerler).map(([ad, x]) =>
-      [ad, DUZ_SAYI.has(ad) ? x.toLocaleString(dil, { maximumFractionDigits: 1 }) : yuzde(x)]));
-    return t(`yetenek.${id}.aciklama` as Anahtar, yazi);
-  };
+  const aciklama = (id: Yetenek, sv: number) => yetenekAciklamasi(t, dil, sinif, id, sv);
 
   const kart = (): HTMLElement => {
     const id = a.secili;
@@ -78,7 +70,7 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
     const { tur } = yetenekYeri(agaci, id)!;
     const sv = puan(id);
     const engel = artirmaEngeli(agaci, y, id, seviye);
-    const bekleme = (s: number) => t('yetenekEkrani.bekleme', { sn: aktifDegerleri(id as Aktif, s).bekleme.toLocaleString(dil, { maximumFractionDigits: 1 }) });
+    const bekleme = (s: number) => beklemeYazisi(t, dil, id as Aktif, s);
     const satirlar = (s: number) => [
       el('p', {}, aciklama(id, s)), tur === 'aktif' && el('p', { className: 'bekleme' }, bekleme(s))];
     const takili = y.yuvalar.indexOf(id as Aktif);

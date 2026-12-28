@@ -2,7 +2,7 @@ import type { SeritKoprusu } from '../pencere/kanallar';
 
 const ESIK = 4; // Bu kadar pikselden az oynayan basış tıklama sayılır.
 
-export function surukleyiciKur(alan: HTMLElement, kopru: SeritKoprusu): void {
+export function surukleyiciKur(alan: HTMLElement, kopru: SeritKoprusu, tikla: (olay: PointerEvent) => void): void {
   let baslangic: { x: number; y: number } | null = null;
   let surukleniyor = false;
 
@@ -27,8 +27,8 @@ export function surukleyiciKur(alan: HTMLElement, kopru: SeritKoprusu): void {
     surukleniyor = false;
     alan.classList.remove('suruklenen');
   };
-  alan.addEventListener('pointerup', () => {
-    if (baslangic && !surukleniyor) kopru.tikla();
+  alan.addEventListener('pointerup', (olay) => {
+    if (baslangic && !surukleniyor) tikla(olay);
     bitir();
   });
   alan.addEventListener('lostpointercapture', bitir);

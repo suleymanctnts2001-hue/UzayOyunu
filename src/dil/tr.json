@@ -499,5 +499,7 @@
   "direnc.zehir": "Kovan serisi: zehir direnci",
   "direnc.yanma": "Buzul serisi: yanma direnci",
   "direnc.zayiflama": "Boşluk serisi: zayıflatma direnci",
-  "admin.set": "{set} seti"
+  "admin.set": "{set} seti",
+  "serit.tecrube": "Tecrübe: {oran}",
+  "serit.bosYuva": "Boş yetenek yuvası"
 }

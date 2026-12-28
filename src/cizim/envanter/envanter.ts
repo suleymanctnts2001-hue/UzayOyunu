@@ -1,4 +1,4 @@
-import { cevirici, dilSec, sayiYaz, type Anahtar } from '../../dil';
+import { cevirici, dilSec, sayiYaz, yuzdeYaz, type Anahtar } from '../../dil';
 import { DESTEK_EN_YUKSEK, destekBedeli, destekCarpani, DESTEKLER, type Destek } from '../../mantik/destek';
 import type { Materyal, Materyaller } from '../../mantik/ekonomi';
 import { esyaOzellikleri, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
@@ -69,7 +69,7 @@ const esyaResmi = (e: Esya) => resim(`esyalar/${ESYA_KLASORU[e.sektor - 1]}/${e.
 const esyaAdi = (e: Esya) => t('esya.ad', {
   seri: t(`seri.${veri.seriler[e.sektor - 1]}` as Anahtar), parca: t(`parca.${e.model}` as Anahtar),
 });
-const yuzde = (x: number) => (dil === 'tr' ? '%' : '') + (x * 100).toLocaleString(dil, { maximumFractionDigits: 1 }) + (dil === 'tr' ? '' : '%');
+const yuzde = (x: number) => yuzdeYaz(x, dil);
 const ozellikYaz = (ad: EsyaOzelligi, x: number) =>
   ORAN_MI.has(ad) ? yuzde(x) : x.toLocaleString(dil, { maximumFractionDigits: 1 });
 

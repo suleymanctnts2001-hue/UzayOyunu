@@ -499,5 +499,7 @@
   "direnc.zehir": "Hive series: poison resistance",
   "direnc.yanma": "Glacier series: burn resistance",
   "direnc.zayiflama": "Void series: weaken resistance",
-  "admin.set": "{set} set"
+  "admin.set": "{set} set",
+  "serit.tecrube": "Experience: {oran}",
+  "serit.bosYuva": "Empty skill slot"
 }

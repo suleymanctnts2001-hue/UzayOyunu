@@ -8,7 +8,8 @@ import { Gemi } from './gemi';
 const GIRIS = 0.9; // Soldan sahneye giriş süresi
 const TOPLANMA = 0.8; // Zaferden sonra kalkışa kadar bekleme
 const KALKIS = 1.3; // Sağdan çıkış süresi
-const YOL = 760; // Sahnenin dışına kadar olan yol
+const YOL = 900; // Sahnenin sağından çıkana kadar olan yol
+const GERI = 640; // Sahnenin solundan görünmez olana kadar olan yol
 
 const sinirla = (x: number) => Math.max(0, Math.min(1, x));
 const yumusak = (x: number) => x * x * (3 - 2 * x);
@@ -41,14 +42,14 @@ export class Filo {
 
   ciz(c: CanvasRenderingContext2D, saniye: number, secim: DestekSecimi, canlar: readonly number[], anaGemi: boolean): void {
     const gecen = saniye - this.girisAni;
-    let kayma = -300 * (1 - yumusak(sinirla(gecen / GIRIS)));
+    let kayma = -GERI * (1 - yumusak(sinirla(gecen / GIRIS)));
     let one = yumusak(sinirla((gecen - GIRIS * 0.7) / 0.7)); // Tankın öne geçişi
     if (this.cikis) {
       const t = saniye - this.cikis.an;
       one *= 1 - yumusak(sinirla(t / 0.7));
       // Kazanınca hızlanarak sağdan çıkarlar, yenilince destekler sola çekilir.
       kayma +=
-        this.cikis.sonuc === 'kazandi' ? YOL * sinirla((t - TOPLANMA) / KALKIS) ** 2 : -300 * sinirla((t - 0.3) / 1) ** 2;
+        this.cikis.sonuc === 'kazandi' ? YOL * sinirla((t - TOPLANMA) / KALKIS) ** 2 : -GERI * sinirla((t - 0.3) / 1) ** 2;
     }
     const [ilk, ikinci] = ayar.yerlesim.destekler;
     secim.forEach((d, i) => {

@@ -32,8 +32,10 @@ export function kayanHarita(kaynak: HTMLImageElement, bant: Bant, yukseklik: num
   };
 }
 
-/** Boss odası kaymaz, ortalanır. */
-export function sabitHarita(kaynak: HTMLImageElement, bant: Bant, yukseklik: number): Zemin {
-  const [tuval] = bandiKes(kaynak, bant, yukseklik);
+/** Boss odası kaymaz, ortalanır. Şeritten dar kalıyorsa bandın ortası büyütülür. */
+export function sabitHarita(kaynak: HTMLImageElement, bant: Bant, yukseklik: number, genislik: number): Zemin {
+  const boy = Math.min(bant.alt - bant.ust, (kaynak.width * yukseklik) / genislik);
+  const orta = (bant.ust + bant.alt) / 2;
+  const [tuval] = bandiKes(kaynak, { ust: orta - boy / 2, alt: orta + boy / 2 }, yukseklik);
   return { ciz: (hedef) => hedef.drawImage(tuval, Math.round((hedef.canvas.width - tuval.width) / 2), 0) };
 }

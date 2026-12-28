@@ -39,6 +39,9 @@ export interface Goruntu {
   bossDurumlari: BossDurumu[];
   oyuncuDurumlari: OyuncuDurumu[];
   yetenekler: YetenekGoruntusu[];
+  sinif: OyunDurumu['sinif'];
+  /** 2 yetenek yuvası, boş olan null. */
+  yuvalar: ({ id: Aktif; seviye: number } | null | 'kilitli')[];
   seviye: number;
   seviyeYolu: number;
   altin: number;
@@ -274,6 +277,11 @@ export class Oyun {
       bossDurumlari: s.bossDurumlari,
       oyuncuDurumlari: s.oyuncuDurumlari,
       yetenekler: s.yetenekGoruntusu,
+      sinif: durum.sinif,
+      yuvalar: Array.from({ length: YETENEK_YUVASI }, (_, i) => {
+        const id = this.yetenek.yuvalar[i];
+        return i >= this.acikYuva ? 'kilitli' : id ? { id, seviye: this.yetenek.puan[id] ?? 0 } : null;
+      }),
       seviye: this.seviye,
       seviyeYolu: seviyeYolu(durum.tecrube[durum.sinif] ?? 0),
       altin: durum.altin,

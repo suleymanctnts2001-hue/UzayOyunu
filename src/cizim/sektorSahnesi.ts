@@ -35,13 +35,13 @@ export async function sektorSahnesiYukle(no: number, olcek: number): Promise<Sek
   const boy = ayar.yukseklik * olcek;
   const dusman = async (tip: DusmanTipi) => {
     const kaynak = await gorselYukle(dusmanGorseli(s.dusmanKlasoru, tip));
-    const en = Math.min(dusmanVerisi.tipler[tip].genislik, (EN_COK_BOY * kaynak.width) / kaynak.height);
+    const en = Math.min(dusmanVerisi.tipler[tip].genislik * ayar.yerlesim.dusmanOlcegi, (EN_COK_BOY * kaynak.width) / kaynak.height);
     const resim = disCizgi(boyutlandir(kaynak, en * olcek), olcek, '#a9b8d8');
     return [tip, { resim, beyaz: siluet(resim, '#ffffff') }] as const;
   };
   const [harita, bossHaritasi, mermi, bossBari, ...dusmanlar] = await Promise.all([
     gorselYukle(s.harita).then((r) => kayanHarita(r, s.bant, boy, ayar.haritaHizi * olcek)),
-    gorselYukle(s.bossHaritasi).then((r) => sabitHarita(r, s.bossBandi, boy)),
+    gorselYukle(s.bossHaritasi).then((r) => sabitHarita(r, s.bossBandi, boy, ayar.genislik * olcek)),
     gorselYukle(`efektler/mermi/${s.mermi}.png`).then((r) => boyutlandir(r, 26 * olcek, true)),
     Bar.yukle(`cerceve_boss_${s.dusmanKlasoru.split('/')[1]}` as BarCercevesi, [[s.barRengi as Dolgu]], BOSS_BARI * olcek),
     ...TIPLER.map(dusman),

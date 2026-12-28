@@ -18,6 +18,9 @@ export function cevirici(dil: Dil): Cevir {
     sozlukler[dil][anahtar].replace(/\{(\w+)\}/g, (tam, ad: string) => String(degerler[ad] ?? tam));
 }
 
+export const yuzdeYaz = (x: number, dil: Dil) =>
+  (dil === 'tr' ? '%' : '') + (x * 100).toLocaleString(dil, { maximumFractionDigits: 1 }) + (dil === 'tr' ? '' : '%');
+
 const EKLER = ['', 'K', 'M', 'B', 'T'];
 
 /** Büyük sayıları kısaltır: 1234 → 1,23K. */

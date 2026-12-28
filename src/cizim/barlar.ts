@@ -62,12 +62,12 @@ export class Bar {
     return new Bar(cerceve, pencereler, dolgular);
   }
 
-  /** `iz`, az önce kaybedilen canı beyaz gösterir. `kalkan` can penceresinin üstünde ince şerittir. */
-  ciz(c: CanvasRenderingContext2D, sol: number, ust: number, degerler: { oran: number; renk: Dolgu; iz?: number; kalkan?: number }[]): void {
+  /** `iz`, az önce kaybedilen canı beyaz gösterir. */
+  ciz(c: CanvasRenderingContext2D, sol: number, ust: number, degerler: { oran: number; renk: Dolgu; iz?: number }[]): void {
     const x = Math.round(sol);
     const y = Math.round(ust);
     this.pencereler.forEach((p, i) => {
-      const { oran, renk, iz = 0, kalkan = 0 } = degerler[i]!;
+      const { oran, renk, iz = 0 } = degerler[i]!;
       const en = (o: number) => Math.round(p.en * Math.max(0, Math.min(1, o)));
       c.fillStyle = '#050b1ce0';
       c.fillRect(x + p.x, y + p.y, p.en, p.boy);
@@ -75,8 +75,6 @@ export class Bar {
       if (iz > oran) c.fillRect(x + p.x, y + p.y, en(iz), p.boy);
       const dolu = oran > 0 ? Math.max(1, en(oran)) : 0;
       if (dolu > 0) c.drawImage(this.dolgular[i]![renk]!, 0, 0, dolu, p.boy, x + p.x, y + p.y, dolu, p.boy);
-      c.fillStyle = '#9be7ff';
-      if (kalkan > 0) c.fillRect(x + p.x, y + p.y, en(kalkan), Math.max(1, Math.round(p.boy * 0.3)));
     });
     c.drawImage(this.cerceve, x, y);
   }

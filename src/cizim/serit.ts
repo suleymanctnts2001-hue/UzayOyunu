@@ -1,4 +1,7 @@
-import { cevirici, dilSec } from '../dil';
+import { cevirici, dilSec, yuzdeYaz } from '../dil';
+import type { Goruntu } from '../mantik/oyun';
+import type { PanelParcasi } from './oyuncuPaneli';
+import { beklemeYazisi, yetenekAciklamasi } from './yetenekYazisi';
 import { ADMIN_ACIK } from '../mantik/admin';
 import { VARSAYILAN_AYARLAR } from '../mantik/ayarlar';
 import { SEKMELER, type SeritKoprusu } from '../pencere/kanallar';
@@ -43,22 +46,36 @@ function menuKur(): void {
   window.serit.acikSekmeGelince((acik) => dugmeler.forEach(([s, d]) => d.classList.toggle('acik', s === acik)));
 }
 
+/** İlk satır başlıktır. */
+function ipucuYazisi(parca: PanelParcasi, g: Goruntu): string[] {
+  if (parca === 'tecrube') return [t('serit.tecrube', { oran: yuzdeYaz(g.seviyeYolu, dil) })];
+  if (parca === 'yetenekler') return [t('sekme.yetenek')];
+  const y = g.yuvalar[parca === 'yetenek0' ? 0 : 1];
+  if (y === 'kilitli') return [t('yetenekEkrani.yuvaKilitli')];
+  if (!y) return [t('serit.bosYuva')];
+  return [t(`yetenek.${y.id}`), yetenekAciklamasi(t, dil, g.sinif, y.id, y.seviye), beklemeYazisi(t, dil, y.id, y.seviye)];
+}
+
 const sahneKur = async (olcek: number) => SavasCizimi.yukle(await Filo.yukle(olcek), olcek, t, dil);
 
 async function basla(): Promise<void> {
   const tuval = document.querySelector<HTMLCanvasElement>('#tuval')!;
   const c = tuval.getContext('2d')!;
+  const menu = document.querySelector<HTMLElement>('#menu')!;
+  const ipucu = document.querySelector<HTMLElement>('#ipucu')!;
   menuKur();
-  surukleyiciKur(tuval, window.serit);
-
   let olcek = 0;
   let sahne: Awaited<ReturnType<typeof sahneKur>> | null = null;
   let dis = new Path2D();
   let cizgi = new Path2D();
 
   // Ekran ölçeği (%100, %150...) değişirse görseller yeni piksel boyutuna göre yeniden hazırlanır.
+  // Şeritten dar ekranda pencere küçülür, içerik de onunla aynı oranda küçülür.
   const boyutla = async () => {
-    const yeni = window.devicePixelRatio;
+    const daralma = innerWidth / ayar.genislik;
+    const oran = Math.abs(daralma - 1) < 0.01 ? 1 : daralma;
+    for (const e of [menu, ipucu]) e.style.zoom = String(oran);
+    const yeni = window.devicePixelRatio * oran;
     if (yeni === olcek) return;
     olcek = yeni;
     const yeniSahne = await sahneKur(yeni);
@@ -72,6 +89,29 @@ async function basla(): Promise<void> {
   window.addEventListener('resize', () => void boyutla());
   await boyutla();
   window.serit.kareGelince((kare) => sahne?.al(kare, performance.now() / 1000));
+
+  const parcaBul = (olay: PointerEvent) =>
+    sahne?.parca((olay.offsetX * tuval.width) / tuval.clientWidth, (olay.offsetY * tuval.height) / tuval.clientHeight) ?? null;
+  surukleyiciKur(tuval, window.serit, (olay) => window.serit.tikla(parcaBul(olay)?.startsWith('yetenek') ? 'yetenek' : undefined));
+  let ustunde: PanelParcasi | null = null;
+  const ipucunuYenile = () => {
+    const g = sahne?.goruntu;
+    const satirlar = ustunde && g ? ipucuYazisi(ustunde, g) : [];
+    ipucu.hidden = satirlar.length === 0;
+    const metin = satirlar.join('\n');
+    if (ipucu.dataset['metin'] === metin) return;
+    ipucu.dataset['metin'] = metin;
+    ipucu.replaceChildren(...satirlar.map((s, i) => el(i === 0 ? 'b' : 'p', {}, s)));
+  };
+  tuval.addEventListener('pointermove', (olay) => {
+    ustunde = parcaBul(olay);
+    tuval.style.cursor = ustunde?.startsWith('yetenek') ? 'pointer' : '';
+    ipucunuYenile();
+  });
+  tuval.addEventListener('pointerleave', () => {
+    ustunde = null;
+    ipucunuYenile();
+  });
 
   let onceki = performance.now() / 1000;
   let oncekiOda = false;
@@ -96,6 +136,7 @@ async function basla(): Promise<void> {
       c.fillRect(0, 0, tuval.width, tuval.height);
     }
     sahne.ciz(c, saniye, dt);
+    if (ustunde) ipucunuYenile();
     c.restore();
     c.lineWidth = 5 * olcek;
     c.strokeStyle = '#2aa8ff30';

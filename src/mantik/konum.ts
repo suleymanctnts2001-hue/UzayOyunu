@@ -28,6 +28,12 @@ export function hazirKonum(yer: SeritYeri, alan: Dikdortgen, boyut: Boyut, boslu
   return kistir({ x: yer === 'sol' ? alan.x + bosluk : alan.x + (alan.width - boyut.width) / 2, y: sag.y }, alan, boyut);
 }
 
+/** Ekrandan geniş pencere aynı oranda küçülür. */
+export function sigdir(boyut: Boyut, alan: Dikdortgen): Boyut {
+  const oran = Math.min(1, alan.width / boyut.width);
+  return { width: Math.floor(boyut.width * oran), height: Math.floor(boyut.height * oran) };
+}
+
 /** Şeridi alanın içinde tutar. Alan şeritten küçükse sol üst köşe görünür kalır. */
 export function kistir(konum: Nokta, alan: Dikdortgen, boyut: Boyut): Nokta {
   const sinirla = (deger: number, enAz: number, enCok: number) => Math.round(Math.max(enAz, Math.min(deger, enCok)));

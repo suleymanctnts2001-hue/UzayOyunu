@@ -4,7 +4,7 @@ import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, session, Tray }
 import { cevirici, dilSec } from '../dil';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
-import { hazirKonum, kistir, konumCoz, varsayilanKonum, yapistir, type Nokta } from '../mantik/konum';
+import { hazirKonum, konumCoz, sigdir, varsayilanKonum, yapistir, type Nokta } from '../mantik/konum';
 import { yeniDurum } from '../mantik/kayit';
 import { Oyun } from '../mantik/oyun';
 import { rastgeleKur } from '../mantik/rastgele';
@@ -15,7 +15,7 @@ import { KayitDosyasi } from './kayitDosyasi';
 import { oku, yaz } from './kucukKayit';
 import { sayfaYukle } from './sayfa';
 
-const boyut = { width: ayar.genislik, height: ayar.yukseklik + ayar.menuBoyu };
+const TAM_BOYUT = { width: ayar.genislik, height: ayar.yukseklik + ayar.menuBoyu };
 
 let pencere: BrowserWindow | null = null;
 let tepsi: Tray | null = null; // Referans tutulmazsa simge bir süre sonra kaybolur.
@@ -32,18 +32,25 @@ function baslat(): void {
   };
   const kayitDosyasi = join(app.getPath('userData'), 'serit-konumu.json');
 
-  const varsayilan = () => varsayilanKonum(screen.getPrimaryDisplay().workArea, boyut, ayar.kenarBoslugu);
-  const alanBul = (konum: Nokta) => screen.getDisplayMatching({ ...konum, ...boyut }).workArea;
+  const alanBul = (konum: Nokta) => screen.getDisplayMatching({ ...konum, ...TAM_BOYUT }).workArea;
+  const varsayilan = () => {
+    const alan = screen.getPrimaryDisplay().workArea;
+    return varsayilanKonum(alan, sigdir(TAM_BOYUT, alan), ayar.kenarBoslugu);
+  };
+  const yapisik = (konum: Nokta) => {
+    const alan = alanBul(konum);
+    return yapistir(konum, alan, sigdir(TAM_BOYUT, alan), ayar.yapismaMesafesi);
+  };
 
   const kayitli = oku(kayitDosyasi, konumCoz);
-  const ilk = kayitli ? kistir(kayitli, alanBul(kayitli), boyut) : varsayilan();
+  const ilk = kayitli ? yapisik(kayitli) : varsayilan();
 
   // Pencere açılmadan önce kapatılmazsa sözlük indirmeye başlar.
   session.defaultSession.setSpellCheckerLanguages([]);
   session.defaultSession.setSpellCheckerEnabled(false);
   const p = new BrowserWindow({
     ...ilk,
-    ...boyut,
+    ...sigdir(TAM_BOYUT, alanBul(ilk)),
     show: false,
     frame: false,
     transparent: true,
@@ -70,7 +77,7 @@ function baslat(): void {
   // Boyut her seferinde birlikte verilir: Windows'ta %125 gibi ölçeklerde yalnızca konum
   // değiştirmek pencereyi her adımda biraz büyütür.
   const tasi = (konum: Nokta) => {
-    p.setBounds({ ...konum, ...boyut });
+    p.setBounds({ ...konum, ...sigdir(TAM_BOYUT, alanBul(konum)) });
     envanter.yerles();
   };
   const tasiVeKaydet = (konum: Nokta) => {
@@ -105,7 +112,8 @@ function baslat(): void {
   const seridiYukle = () => sayfaYukle(p, 'index.html', { dil: dilBul(), kare: String(ayarlar.kareHizi) });
   ipcMain.on(KANAL.ayar, (_olay, istek: AyarIstegi) => {
     if (istek?.konum && SERIT_YERLERI.includes(istek.konum)) {
-      tasiVeKaydet(hazirKonum(istek.konum, alanBul(p.getBounds()), boyut, ayar.kenarBoslugu));
+      const alan = alanBul(p.getBounds());
+      tasiVeKaydet(hazirKonum(istek.konum, alan, sigdir(TAM_BOYUT, alan), ayar.kenarBoslugu));
     }
     const yeni = ayarCoz(istek, ayarlar);
     if (yeni.dil === ayarlar.dil && yeni.kareHizi === ayarlar.kareHizi) return;
@@ -147,14 +155,14 @@ function baslat(): void {
     if (!tutma) return;
     tutma = null;
     const { x, y } = p.getBounds();
-    tasiVeKaydet(yapistir({ x, y }, alanBul({ x, y }), boyut, ayar.yapismaMesafesi));
+    tasiVeKaydet(yapisik({ x, y }));
   });
   ipcMain.on(KANAL.menu, () => menu().popup({ window: p }));
 
   // Çözünürlük, görev çubuğu ya da monitör değişince şerit ekran dışında kalmasın.
   const ekranaSigdir = () => {
     const { x, y } = p.getBounds();
-    tasi(yapistir({ x, y }, alanBul({ x, y }), boyut, ayar.yapismaMesafesi));
+    tasi(yapisik({ x, y }));
   };
   screen.on('display-metrics-changed', ekranaSigdir);
   screen.on('display-removed', ekranaSigdir);
