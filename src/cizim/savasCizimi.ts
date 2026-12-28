@@ -1,19 +1,21 @@
-import { bolumYazisi, bolumBul } from '../mantik/bolum';
+import { bolumBul } from '../mantik/bolum';
 import { salinim } from '../mantik/hareket';
 import { DESTEKLER, type Destek } from '../mantik/destek';
 import type { Goruntu } from '../mantik/oyun';
 import { DESTEK_KIMLIGI, OYUNCU, SIFACI, TANK, type BossDurumu, type SektorEtkisi } from '../mantik/savas';
 import { sayiYaz, sureYaz, type Anahtar, type Cevir, type Dil } from '../dil';
 import type { Kare } from '../pencere/kanallar';
+import destekVerisi from '../veri/destekler.json';
 import dusmanVerisi from '../veri/dusmanlar.json';
 import savasVerisi from '../veri/savas.json';
 import sektorler from '../veri/sektorler.json';
 import ayar from '../veri/serit.json';
 import { agac, type Aktif } from '../mantik/yetenek';
 import type { Filo } from './filo';
-import { boyutlandir, gorselYukle, parlat } from './gorseller';
+import { boyutlandir, cerceveYolu, gorselYukle, parlat } from './gorseller';
 import { Bar } from './barlar';
-import { OyuncuPaneli, type PanelParcasi } from './oyuncuPaneli';
+import { BolumGostergesi } from './bolumGostergesi';
+import { OyuncuPaneli, type PanelParcasi, type Yaz } from './oyuncuPaneli';
 import { BOSS_BARI, sektorSahnesiYukle, type SektorSahnesi } from './sektorSahnesi';
 
 interface Nokta {
@@ -58,9 +60,9 @@ const YETENEK_MERMISI: Partial<Record<Aktif, [string, number]>> = {
 };
 const YAZI_SURESI = 0.8;
 /** Alt sıradaki sandık, altın ve bölüm yazısının yüksekliği, şerit pikseli. */
-const SAYAC_Y = 204;
-const BOLUM_X = 460; // Dalga kutularının başladığı yer
+const SAYAC_Y = 202;
 const YAZI_X = 470; // Bizim gemilerle düşmanların arasındaki boşluk
+const DESTEK_BARI = 60; // Destek gemisinin can barının eni
 const AZ_CAN = 0.3; // Altında bar kırmızıya döner
 /** Beyaz iz canın arkasından yavaşça gelir. */
 const izle = (iz: number, can: number, dt: number) => (iz <= can ? can : iz + (can - iz) * Math.min(1, dt * 2.5));
@@ -118,14 +120,15 @@ export class SavasCizimi {
     private readonly r: Awaited<ReturnType<typeof resimleriYukle>>,
     private readonly filo: Filo,
     private readonly panel: OyuncuPaneli,
+    private readonly bolum: BolumGostergesi,
     private readonly olcek: number,
     private readonly t: Cevir,
     private readonly dil: Dil,
   ) {}
 
   static async yukle(filo: Filo, olcek: number, t: Cevir, dil: Dil): Promise<SavasCizimi> {
-    const [r, panel] = await Promise.all([resimleriYukle(olcek), OyuncuPaneli.yukle(olcek, YETENEKLER)]);
-    return new SavasCizimi(r, filo, panel, olcek, t, dil);
+    const [r, panel, bolum] = await Promise.all([resimleriYukle(olcek), OyuncuPaneli.yukle(olcek, YETENEKLER), BolumGostergesi.yukle(olcek, t)]);
+    return new SavasCizimi(r, filo, panel, bolum, olcek, t, dil);
   }
 
   /** Yeni sektörün görselleri gelene kadar eskisi çizilir. */
@@ -178,7 +181,7 @@ export class SavasCizimi {
       }
       if (olay.tur === 'sandik') {
         this.efektEkle(this.r.isilti, { x: (ayar.genislik - 90) * this.olcek, y: SAYAC_Y * this.olcek }, 0.9);
-        this.yaziEkle(this.t('sandik.dustu'), '#ffd34d', 13, { x: (ayar.genislik - 100) * this.olcek, y: (SAYAC_Y - 26) * this.olcek }, 2);
+        this.yaziEkle(this.t('sandik.dustu'), '#ffd34d', 13, { x: (ayar.genislik - 100) * this.olcek, y: (SAYAC_Y - 32) * this.olcek }, 2);
         continue;
       }
       if (olay.tur === 'seviye') {
@@ -293,12 +296,7 @@ export class SavasCizimi {
       const oran = g.destekCanlari[i]!;
       if (oran <= 0) return;
       const { x, y } = this.filo.gemiler[d].merkez(saniye);
-      const [en, boy, kenar] = [54 * olcek, 4 * olcek, Math.max(1, Math.round(olcek))].map(Math.round) as [number, number, number];
-      const [sol, ust] = [Math.round(x - en / 2), Math.round(y - 29 * olcek)];
-      c.fillStyle = '#050b1c';
-      c.fillRect(sol - kenar, ust - kenar, en + 2 * kenar, boy + 2 * kenar);
-      c.fillStyle = oran < AZ_CAN ? '#ff4d42' : '#4fe07c';
-      c.fillRect(sol, ust, Math.max(1, Math.round(en * oran)), boy);
+      this.destekBari(c, x - (DESTEK_BARI / 2) * olcek, y - 35 * olcek, oran, destekVerisi[d].alevRengi);
     });
     const { avci: oyuncu } = this.filo.gemiler;
     const seri = g.yetenekler.some((y) => y.id === 'seri_atis' && y.etkin);
@@ -329,10 +327,33 @@ export class SavasCizimi {
     this.arayuz(c, g, dt, saniye);
   }
 
+  /** Kesik köşeli küçük çerçeve, kenarı destek gemisinin rengindedir. */
+  private destekBari(c: CanvasRenderingContext2D, x: number, y: number, oran: number, renk: string): void {
+    const o = this.olcek;
+    const [en, boy, ic] = [DESTEK_BARI, 10, 2.5].map((n) => Math.round(n * o)) as [number, number, number];
+    const cerceve = cerceveYolu(en, boy, 3 * o, 0.5 * o);
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    c.fillStyle = '#050b1ce6';
+    c.fill(cerceve);
+    c.strokeStyle = renk;
+    c.lineWidth = Math.max(1, o);
+    c.stroke(cerceve);
+    const dolgu = c.createLinearGradient(0, ic, 0, boy - ic);
+    const [acik, koyu] = oran < AZ_CAN ? ['#ff9a8c', '#c9241c'] : ['#a4ffc2', '#1fa858'];
+    dolgu.addColorStop(0, acik!);
+    dolgu.addColorStop(1, koyu!);
+    c.fillStyle = dolgu;
+    c.fillRect(ic, ic, Math.max(1, Math.round((en - 2 * ic) * oran)), boy - 2 * ic);
+    c.restore();
+  }
+
   private arayuz(c: CanvasRenderingContext2D, g: Goruntu, dt: number, saniye: number): void {
     const o = this.olcek;
     const en = c.canvas.width;
-    this.panel.ciz(c, g, saniye, dt, (metin, x, y, boy, renk, hiza) => this.yaz(c, metin, x, y, boy, renk, hiza));
+    const yaz: Yaz = (metin, x, y, boy, renk, hiza) => this.yaz(c, metin, x, y, boy, renk, hiza);
+    this.panel.ciz(c, g, saniye, dt, yaz);
+    this.bolum.ciz(c, g, saniye, yaz);
     const kose = this.panel.durumYeri;
     g.oyuncuDurumlari.forEach(({ ad, kat }, i) => {
       const [x, y] = [kose.x + (6 + i * 24) * o, kose.y];
@@ -353,15 +374,6 @@ export class SavasCizimi {
     if (this.duyuru) {
       if (saniye > this.duyuru.bitis) this.duyuru = null;
       else this.yaz(c, this.duyuru.metin, ayar.genislik / 2 * o, 24 * o, 14, '#ffe9a8');
-    }
-
-    this.yaz(c, bolumYazisi(g.n), (BOLUM_X - 8) * o, SAYAC_Y * o, 14, '#dff3ff', 'right');
-    if (g.dalgaSayisi > 1) {
-      for (let i = 0; i < g.dalgaSayisi; i++) {
-        const renk = i === g.dalgaSayisi - 1 ? '#ff6a5a' : '#4cc3ff';
-        c.fillStyle = i <= g.dalga ? renk : `${renk}40`;
-        c.fillRect((BOLUM_X + i * 12) * o, (SAYAC_Y - 3) * o, 9 * o, 5 * o);
-      }
     }
 
     const oda = bolumBul(g.n);

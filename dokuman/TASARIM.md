@@ -495,12 +495,13 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - `_8kare` dosyaları yatay 8 karelik animasyondur, kareler eşit genişliktedir. Patlama 192 px, diğerleri 256 px.
 - Can barları `gorseller/bar/` içindedir, pencere ve dilim ölçüleri `bar.json`'dadır. Dolgu pencereye kesilir, çerçeve üstüne çizilir. Bunlar yalnızca düşman ve bosslar içindir. Ana boss kendi sektörünün çerçevesini, mini ve orta boss altın çerçeveyi kullanır. Az önce kaybedilen can beyaz iz bırakır. Örnek: `referans/can_barlari.png`.
 - Yetenek vuruşları pembe, normal vuruş beyaz, kritik sarıdır. Seviye oyuncu panelindedir.
-- Şerit 885×220, menü çubuğu 42 pikseldir. Gemiler panelin hemen üstünde durur. Ekran daha darsa hepsi aynı oranda küçülür. Yerleşim `serit.json` içindedir.
-- **Oyuncu paneli** sol altta 282×48'lik tek bir ince çubuktur ve kodla çizilir: portre, can (%30 altında kırmızı), can barının altında parlak çizgi olarak kalkan, seviye, tecrübe ve 2 yetenek yuvası. Ana geminin üstünde bar olmaz. `gorseller/panel/` artık kullanılmıyor.
+- Şerit 885×220, menü çubuğu 42 pikseldir. Gemiler alt çubuğun üstünde durur. Ekran daha darsa hepsi aynı oranda küçülür. Yerleşim `serit.json` içindedir.
+- **Alt çubuk:** Şeridin altı boydan boya koyu mavi cam bir çubuktur, üst kenarı neon ışıklıdır, sol yanı biraz yükselir. Kodla çizilir. Soldan sağa: seviye, eğik can barı (%30 altında kırmızı, kalkan altında parlak çizgi), tecrübe, 2 yetenek, bölüm göstergesi, sandıklar, altın. Ana geminin üstünde bar olmaz. `gorseller/panel/` artık kullanılmıyor.
+- **Bölüm göstergesi:** "1-3-5" yazısı yerine gezegen simgesi, sektör adı, zorluk için 3 elmas, "Bölüm 5" ve eğik dalga kutuları. Son dalga (boss) kırmızıdır.
 - **Yetenek yuvaları:** hazır yetenek altın kenarlı, süresi süren pembe kenarlı, bekleyen kararmış ve saniyeli. 2. yuva açılana kadar kilit, boş yuvada artı. Tıklayınca Yetenekler açılır.
 - Şerit ve ana pencere Ayarlar'dan ayrı ayrı %80, %100, %125, %150 yapılır. Ekrana sığmayan küçülür.
-- Destek gemilerinin üstünde yalnızca 54×4 yeşil bar vardır, %30 altında kırmızıdır.
-- Hiçbir gemi panelin ya da boss barının altında kalmaz.
+- Destek gemilerinin üstünde 60×10 kesik köşeli küçük bir bar vardır. Çerçevesi geminin rengindedir, can %30 altında kırmızıdır.
+- Hiçbir gemi alt çubuğun ya da boss barının altında kalmaz.
 - Motor alevi, namlu parlaması, geri tepme, beyaz yanıp sönme ve hasar sayıları kodla yapılır.
 
 ## 16. Ses listesi

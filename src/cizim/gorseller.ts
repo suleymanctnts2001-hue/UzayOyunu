@@ -82,3 +82,14 @@ export function cerceveYolu(w: number, h: number, kose: number, ic: number): Pat
   yol.closePath();
   return yol;
 }
+
+/** Sağa yatık dörtgen. Ölçüler şerit pikselidir, `kayma` üst kenarın sağa kaymasıdır. */
+export function egik(olcek: number, x: number, y: number, en: number, boy: number, kayma: number): Path2D {
+  const yol = new Path2D();
+  yol.moveTo((x + kayma) * olcek, y * olcek);
+  yol.lineTo((x + en + kayma) * olcek, y * olcek);
+  yol.lineTo((x + en) * olcek, (y + boy) * olcek);
+  yol.lineTo(x * olcek, (y + boy) * olcek);
+  yol.closePath();
+  return yol;
+}
