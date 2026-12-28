@@ -192,14 +192,14 @@ Savaş başlayınca **Tank ana geminin önüne geçer**, Şifacı ve Güçlendir
 |---|---|---|
 | Şifacı | 4 sn'de bir bütün filonun canının %3'ü | +%2 etki |
 | Tank | Gelen atışların %35'i ona gelir | +%1 etki |
-| Güçlendirici | Saldırı +%20 | +%2 etki |
+| Güçlendirici | Saldırı +%30 | +%2 etki |
 
 **Desteklerin canı vardır ve ölebilirler.** Canı biten destek patlar, etkisi durur ve sonraki bölümde dolu canla döner. Savaşı yalnızca ana geminin ölümü kaybettirir. Değerler ana geminin o anki özelliklerine göredir (DENEME):
 
 | Gemi | Can | Savunma | Atışlardan payı |
 |---|---|---|---|
 | Şifacı | ×0,5 | ×1 | %6 |
-| Tank | ×1,1 | ×1,5 | %35 |
+| Tank | ×0,8 | ×1,5 | %35 |
 | Güçlendirici | ×0,5 | ×1 | %6 |
 
 En yüksek seviye 99. Seviye maliyeti altın ve Dişli, ilk seviye 1.500 altın ve 12 Dişli (DENEME), seviye başına ×1,09.
@@ -409,7 +409,7 @@ Uygulama kararları (7. adım, DENEME):
 - Boss bonusları mini boss dahil bütün bosslarda geçerlidir. "Ölümcül vuruşta dayanma" bölümde bir kez çalışır.
 - Taç bütün özellikleri 1,10 ile çarpar. Sonsuz Dal'ın "güç"ü saldırı, can ve savunmadır.
 - Tacın altın bedeli yoktur, yalnızca öz ister.
-- Reset bonusları alınabilir ama reset gelince işler, kartta yazar. Listesi `hayatAgaci.json` içindeki `bekleyen`.
+- Reset bonusları (destek ve başlangıç seviyesi) bir sonraki resette işler.
 
 Örnek resimdeki dal adları (Saldırı, Savunma, Yaşam, Enerji, Yetenek, Kritik) ve "Sıfırla" düğmesi **yanlıştır**, yalnızca görünüşü örnek al.
 
@@ -425,6 +425,15 @@ Uygulama kararları (7. adım, DENEME):
 - Reset ekranı Steam'de satılabilir eşyaları listeler, "Steam'de satmak için geri dön" seçeneği sunar ve **yazarak onay** ister.
 - **Özel Depo (DLC, 4 yuva):** İçindekiler resette silinmez. Eşya, kendi sektörüne gelinmeden takılamaz.
 - Her resette düşman gücü ve altın/tecrübe ödülü +%5.
+
+Uygulama (DENEME):
+- Giriş Harita'da, sol üstteki **tur düğmesidir**. Son boss yenilince altın renge döner, şeritte de yazı çıkar.
+- Onay için "SIFIRLA" yazılır (İngilizcede "RESET"). Büyük küçük harf ve i/ı fark etmez.
+- Eşya altını, parçalama altınının **yarısıdır** ve hayat ağacıyla artmaz. Açılmamış sandık, içinden çıkabileceklerin ortalamasını verir.
+- Bir eşyanın tüketimi onaylanmazsa reset durur: o ana kadar çevrilenlerin altını verilmiştir, ilerleme silinmez, tekrar denenebilir.
+- Resetten hemen önce kayıt `kayit.json.reset-1`, `-2`... olarak yedeklenir. Yedek alınamazsa reset yapılmaz.
+- Destek ve sınıf seçimi kalır. Ağaçtan 5. seviyede başlanırsa atlanan seviyelerin özü resette verilir.
+- Özel Depo envanterde ayrı sekmedir. DLC yoksa içindekiler geri alınabilir ama yenisi konamaz. Geliştirmede Ayarlar'dan açılır.
 
 ## 13. Steam
 
@@ -511,5 +520,5 @@ Sesler varsayılan olarak **kısık** gelir, oyun arka planda çalışır. Kulla
 - Seri dirençlerinin son hâli
 - Özel Depo'dan 1 yuvanın herkese ücretsiz verilmesi (öneri)
 - Fiyat ve DLC paketleri
-- Tanksız düzen (Güçlendirici + Şifacı) set ve Yeniden İşle kullanmayan simülasyon oyuncusunda 5-3-8'de takılıyor. Tanklı düzen turu 18-19 günde bitiriyor (hedef 30). 10. adımda reset ile birlikte ayarlanacak.
+- Tur süresi (hedef 30 gün), set ve Yeniden İşle kullanmayan simülasyon oyuncusuyla: Tank + Şifacı 24, Güçlendirici + Şifacı 26-30, Tank + Güçlendirici 19 gün. Resetten sonraki 2. tur 18 gün (Tank + Şifacı). Şifacısız düzenin hızlı olması 11. adımda sınıflarla birlikte gözden geçirilecek.
 - Admin paneli geçicidir. Steam sürümünden önce `src/mantik/admin.ts` içindeki `ADMIN_ACIK` kapatılır.

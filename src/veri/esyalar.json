@@ -318,5 +318,7 @@
         0.03
       ]
     }
-  }
+  },
+  "resetAltinOrani": 0.5,
+  "ozelDepoYeri": 4
 }

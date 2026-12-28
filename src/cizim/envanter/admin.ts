@@ -25,7 +25,7 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
   return el('section', { className: 'adminKutu kutu' }, el('div', { className: 'admin' },
     el('p', { className: 'auyari' }, t('admin.uyari'), admin.kullanildi && el('b', {}, ` ${t('admin.kayitDurdu')}`)),
     el('div', { className: 'aikili' },
-      grup(t('admin.savas'), ...(['dalgayiGec', 'bossaGit', 'bolumuGec', 'beklemeSifirla'] as const).map((is) => dugme(t(`admin.${is}`), { is }))),
+      grup(t('admin.savas'), ...(['dalgayiGec', 'bossaGit', 'bolumuGec', 'beklemeSifirla', 'turuBitir'] as const).map((is) => dugme(t(`admin.${is}`), { is }))),
       grup(t('admin.hiz'), ...ADMIN_HIZLARI.map((kat) => dugme(`${kat}×`, { is: 'hiz', kat }, admin.hiz === kat)))),
     el('div', { className: 'agrup' }, el('h3', {}, t('admin.bolum')), ...zorluklar),
     el('div', { className: 'aikili' },

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, session, Tray } from 'electron';
 import { cevirici, dilSec } from '../dil';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
+import { ADMIN_ACIK } from '../mantik/admin';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
 import { hazirKonum, konumCoz, sigdir, varsayilanKonum, yapistir, type Nokta } from '../mantik/konum';
 import { yeniDurum } from '../mantik/kayit';
@@ -27,6 +28,9 @@ function baslat(): void {
   let t = cevirici(dilBul());
   const kayit = new KayitDosyasi(join(app.getPath('userData'), 'kayit.json'));
   const oyun = new Oyun(kayit.oku() ?? yeniDurum(Date.now()), rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
+  // Steam gelince (13. adım) gerçek DLC denetimi buraya bağlanır.
+  const dlcDenetle = () => (oyun.depo.ozelDepoAcik = ADMIN_ACIK && ayarlar.ozelDepoDeneme);
+  dlcDenetle();
   const kaydet = () => {
     if (!oyun.admin.kullanildi) kayit.yaz(oyun.durum); // Admin paneli gerçek kaydı bozmasın
   };
@@ -85,7 +89,8 @@ function baslat(): void {
     yaz(kayitDosyasi, konum);
   };
 
-  const envanter = new EnvanterPenceresi(p, oyun, () => ({ dil: dilBul(), ayarlar }), t('oyun.ad'), kaydet);
+  const envanter = new EnvanterPenceresi(p, oyun, () => ({ dil: dilBul(), ayarlar }), t('oyun.ad'), kaydet,
+    () => oyun.admin.kullanildi || kayit.resetYedegi(oyun.durum)); // Admin denemesinin yedeği alınmaz
   ipcMain.on(KANAL.tikla, (_olay, sekme?: Sekme) => envanter.sec(sekme));
   p.on('hide', () => envanter.kapat());
 
@@ -116,10 +121,12 @@ function baslat(): void {
       tasiVeKaydet(hazirKonum(istek.konum, alan, sigdir(TAM_BOYUT, alan), ayar.kenarBoslugu));
     }
     const yeni = ayarCoz(istek, ayarlar);
-    if (yeni.dil === ayarlar.dil && yeni.kareHizi === ayarlar.kareHizi) return;
     const dilDegisti = yeni.dil !== ayarlar.dil;
+    const kareDegisti = yeni.kareHizi !== ayarlar.kareHizi;
     ayarlar = yeni;
     yaz(ayarDosyasi, ayarlar);
+    dlcDenetle();
+    if (!dilDegisti && !kareDegisti) return;
     seridiYukle();
     if (!dilDegisti) return;
     t = cevirici(dilBul());

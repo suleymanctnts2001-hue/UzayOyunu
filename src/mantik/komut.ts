@@ -8,6 +8,7 @@ import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
 import type { OyunDurumu } from './kayit';
 import { TARIFLER, type Tarif } from './uretim';
+import { resetBilgisi, type ResetBilgisi } from './reset';
 import type { Oyun } from './oyun';
 
 /** Envanter penceresinin oyundan isteyebileceği her şey. */
@@ -21,6 +22,9 @@ export type Komut =
   | { tur: 'yenidenIsle'; id: string; yuva: number }
   | { tur: 'islemeSec'; id: string; yeni: boolean }
   | { tur: 'uret'; tarif: Tarif; yuva: Yuva; sektor: number }
+  | { tur: 'depoyaKoy'; id: string; yer?: number }
+  | { tur: 'depodanAl'; id: string }
+  | { tur: 'reset'; onay: true }
   | { tur: 'otomatikAcma'; acik: boolean }
   | { tur: 'yetenekArtir'; id: Yetenek }
   | { tur: 'yetenekGeriAl'; id?: Yetenek }
@@ -62,6 +66,8 @@ export interface EnvanterGoruntusu {
   yenilenBosslar: number[];
   kal: boolean;
   destekSeviye: OyunDurumu['destekSeviye'];
+  ozelDepo: { acik: boolean; esyalar: (Esya | null)[] };
+  reset: ResetBilgisi;
   /** Admin paneli kapalıysa null. */
   admin: AdminDurumu | null;
 }
@@ -92,6 +98,8 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     yenilenBosslar: durum.yenilenBosslar,
     kal: durum.kal,
     destekSeviye: durum.destekSeviye,
+    ozelDepo: { acik: oyun.depo.ozelDepoAcik, esyalar: durum.ozelDepo },
+    reset: resetBilgisi(durum, oyun.hayat),
     admin: ADMIN_ACIK ? oyun.admin : null,
   };
 }
@@ -107,6 +115,12 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       return depo.tasi(String(k.id), k.goz);
     case 'parcala':
       return depo.parcala(String(k.id));
+    case 'depoyaKoy':
+      return depo.depoyaKoy(String(k.id), k.yer);
+    case 'depodanAl':
+      return depo.depodanAl(String(k.id));
+    case 'reset':
+      return k.onay === true ? oyun.resetle() : gecersiz;
     case 'uret':
       return TARIFLER.includes(k.tarif) && YUVALAR.includes(k.yuva) ? depo.uret(k.tarif, k.yuva, k.sektor) : gecersiz;
     case 'yenidenIsle':

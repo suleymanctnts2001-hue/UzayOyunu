@@ -1,6 +1,6 @@
 import { sayiYaz, type Anahtar } from '../../dil';
 import {
-  bekleyenBonus, DAL_DUGUMLERI, DALLAR, doluMu, dugumBedeli, dugumBul, halkaPuani, HALKA_SAYISI, kosulEngeli, seviyesi, SONSUZ, ustaMi,
+  DAL_DUGUMLERI, DALLAR, doluMu, dugumBedeli, dugumBul, halkaPuani, HALKA_SAYISI, kosulEngeli, seviyesi, SONSUZ, ustaMi,
   type HayatBonusAdi, type HayatDurumu,
 } from '../../mantik/hayat';
 import veri from '../../veri/hayatAgaci.json';
@@ -81,7 +81,6 @@ export function hayatPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: Ha
       cokSeviye && seviye > 0 && el('div', {}, el('h4', {}, t('hayat.simdi')), el('p', {}, aciklama(seviye))),
       cokSeviye && !dolu && el('div', {}, el('h4', {}, t('hayat.sonraki')), el('p', { className: 'arti' }, aciklama(seviye + 1))),
       !cokSeviye && el('p', {}, aciklama(1)),
-      bonus && bekleyenBonus(bonus) && el('p', { className: 'bekleyen' }, t('hayat.bekleyen')),
       el('div', { className: 'alt' },
         !dolu && dugum.tur === 'buyuk' && el('p', { className: 'not' }, t('hayat.kucukSayisi', { simdi: halkaPuani(h, dugum.dal, dugum.halka), gereken: veri.buyukIcinKucuk })),
         !dolu && engel && el('p', { className: 'eksi' }, t(engel)),

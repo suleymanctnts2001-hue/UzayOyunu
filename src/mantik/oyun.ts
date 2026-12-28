@@ -14,6 +14,7 @@ import { dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu 
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
+import { resetAcik, yeniTur } from './reset';
 import {
   agac, artirmaEngeli, bosYetenek, geriAlmaBedeli, geriAlmaKilitli, harcananPuan, pasifBonuslari, savasYetenekleri, YETENEK_YUVASI,
   type Aktif, type Yetenek, type YetenekDurumu,
@@ -53,7 +54,9 @@ export type OyunOlayi =
   | { tur: 'altin'; miktar: number }
   | { tur: 'seviye'; seviye: number }
   | { tur: 'sandik'; sandik: SandikTuru }
-  | { tur: 'kapaliKazanc'; kazanc: KapaliKazanc };
+  | { tur: 'kapaliKazanc'; kazanc: KapaliKazanc }
+  /** Son boss bu turda ilk kez yenildi, reset açıldı. */
+  | { tur: 'turBitti' };
 
 /** Savaşları arka arkaya yürütür, kazancı ve ilerlemeyi `durum` içinde tutar. */
 export class Oyun {
@@ -191,6 +194,19 @@ export class Oyun {
     return { tamam: true };
   }
 
+  /** Yeni tur: eşyalar altına çevrilir, ilerleme sıfırlanır. Geri alınamaz. */
+  async resetle(): Promise<Sonuc<{ altin: number }>> {
+    const { durum } = this;
+    if (!resetAcik(durum)) return { tamam: false, hata: 'hata.resetKilitli' };
+    const sonuc = await this.depo.hepsiniBozdur(() => {
+      yeniTur(durum, this.hayat);
+      this.hayatiHesapla();
+      this.savasBaslat(0);
+    });
+    if (!sonuc.tamam) this.gucuYenile(); // Yarıda kaldıysa giden eşyaların gücü de gider
+    return sonuc;
+  }
+
   bolumeGit(n: number): void {
     this.savasBaslat(Math.max(0, Math.min(n, BOLUM_SAYISI - 1)));
   }
@@ -246,10 +262,12 @@ export class Oyun {
     const olaylar: OyunOlayi[] = [...depodan, ...savastan];
     for (const olay of savastan) {
       if (olay.tur !== 'olum' || !olay.tip) continue;
-      const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, 0, this.hayat);
+      const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, durum.reset, this.hayat);
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
       if (olay.tip === 'ortaboss' || olay.tip === 'boss') {
+        const acikti = resetAcik(durum);
         this.bossOdulu(olay.tip);
+        if (!acikti && resetAcik(durum)) olaylar.push({ tur: 'turBitti' });
         depo.sandikDene('boss');
       }
       depo.sandikDene('normal');
@@ -324,7 +342,7 @@ export class Oyun {
     durum.enYuksek = Math.max(durum.enYuksek, n);
     this.ara = 0;
     this.savasNo++;
-    this.savas = new Savas(n, this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri());
+    this.savas = new Savas(n, this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri(), durum.reset);
     this.savasiAyarla();
   }
 

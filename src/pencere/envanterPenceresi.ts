@@ -2,7 +2,8 @@ import { join } from 'node:path';
 import { BrowserWindow, ipcMain, screen } from 'electron';
 import type { Dil } from '../dil';
 import type { Ayarlar } from '../mantik/ayarlar';
-import { envanterGoruntusu, komutUygula, type Komut } from '../mantik/komut';
+import { envanterGoruntusu, komutUygula, type Komut, type KomutSonucu } from '../mantik/komut';
+import { resetAcik } from '../mantik/reset';
 import { bitisikYer } from '../mantik/konum';
 import type { Oyun } from '../mantik/oyun';
 import { sayfaYukle } from './sayfa';
@@ -23,9 +24,11 @@ export class EnvanterPenceresi {
     private readonly ayarlar: () => { dil: Dil; ayarlar: Ayarlar },
     private readonly baslik: string,
     kaydet: () => void,
+    resetYedegi: () => boolean,
   ) {
     ipcMain.handle(KANAL.komut, async (_olay, komut: Komut) => {
       if (komut?.tur === 'admin') kaydet(); // Admin kullanılınca kayıt durur, önce gerçek ilerleme yazılsın
+      if (komut?.tur === 'reset' && resetAcik(oyun.durum) && !resetYedegi()) return { tamam: false, hata: 'hata.yedekYazilamadi' } satisfies KomutSonucu;
       const sonuc = await komutUygula(oyun, komut);
       if (sonuc.tamam) kaydet();
       this.gonder();

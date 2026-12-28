@@ -13,6 +13,8 @@ export interface EsyaKaynagi {
   sandikAc(tur: SandikTuru, sektor: number): Promise<Esya | null>;
   /** Parçalama gibi eşyayı yok eden işlemler. Ödül ancak bu `true` dönünce verilir. */
   tuket(esya: Esya): Promise<boolean>;
+  /** Resette açılmamış sandığı yok eder. */
+  sandikTuket(tur: SandikTuru): Promise<boolean>;
 }
 
 /** Geliştirme sırasında Steam yerine geçer. */
@@ -29,6 +31,9 @@ export class YerelKaynak implements EsyaKaynagi {
     return esyaUret(this.kimlikUret(), tur, sektor, this.rastgele);
   }
   async tuket(): Promise<boolean> {
+    return true;
+  }
+  async sandikTuket(): Promise<boolean> {
     return true;
   }
 }

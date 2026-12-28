@@ -148,9 +148,6 @@ export const hayatOzellikleri = (b: HayatBonusu): Bonus => ({
   yetenekHasari: b.yetenekHasari, beklemeAzaltma: b.beklemeAzaltma,
 });
 
-/** Karşılığı henüz oyunda olmayan bonus. Alınır, saklanır, özelliği gelince işler. */
-export const bekleyenBonus = (ad: HayatBonusAdi) => veri.bekleyen.includes(ad);
-
 /** Kayıttan gelen durum: tanınmayan düğüm atılır, seviye sınıra çekilir. */
 export function hayatCoz(ham: unknown): HayatDurumu {
   const sonuc: HayatDurumu = {};

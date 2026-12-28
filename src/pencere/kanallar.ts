@@ -46,5 +46,7 @@ export interface EnvanterKoprusu {
   sekmeGelince(dinleyici: (sekme: Sekme) => void): void;
   komut(komut: Komut): Promise<KomutSonucu>;
   ayarla(istek: AyarIstegi): void;
+  /** Ana pencerede başka bölüme geçer. */
+  sekmeAc(sekme: Sekme): void;
   kapat(): void;
 }

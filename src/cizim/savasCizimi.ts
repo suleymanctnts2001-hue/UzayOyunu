@@ -187,6 +187,10 @@ export class SavasCizimi {
         this.yaziEkle(this.t('serit.seviyeAtladi', { seviye: olay.seviye }), '#ffd34d', 15, { x: yer.x, y: yer.y - 30 * this.olcek }, 1.6);
         continue;
       }
+      if (olay.tur === 'turBitti') {
+        this.duyuru = { metin: this.t('serit.turBitti'), bitis: saniye + 10 };
+        continue;
+      }
       if (olay.tur === 'kapaliKazanc') {
         const { sure, altin, tecrube } = olay.kazanc;
         const degerler = { sure: sureYaz(sure, this.t), altin: sayiYaz(altin, this.dil), tecrube: sayiYaz(tecrube, this.dil) };

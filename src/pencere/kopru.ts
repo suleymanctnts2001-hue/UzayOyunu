@@ -23,6 +23,7 @@ const envanter: EnvanterKoprusu = {
   },
   komut: (komut) => ipcRenderer.invoke(KANAL.komut, komut),
   ayarla: (istek) => ipcRenderer.send(KANAL.ayar, istek),
+  sekmeAc: (sekme) => ipcRenderer.send(KANAL.tikla, sekme),
   kapat: () => ipcRenderer.send(KANAL.kapat),
 };
 

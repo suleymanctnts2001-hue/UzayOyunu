@@ -28,7 +28,7 @@
       }
     ],
     "alevRengi": "#38b6ff",
-    "can": 1.1,
+    "can": 0.8,
     "savunma": 1.5,
     "hedefPayi": 0.35,
     "seviyeArtisi": 0.01
@@ -44,7 +44,7 @@
     ],
     "alevRengi": "#ffa62e",
     "etki": {
-      "saldiri": 0.2
+      "saldiri": 0.3
     },
     "can": 0.5,
     "savunma": 1,

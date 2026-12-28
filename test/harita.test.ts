@@ -3,7 +3,7 @@ import tr from '../src/dil/tr.json';
 import { bolumGecildi, gecilenSayisi } from '../src/mantik/bolum';
 import { destekBedeli, destekCarpani } from '../src/mantik/destek';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
-import { kayitCoz, yeniDurum, type OyunDurumu } from '../src/mantik/kayit';
+import { KAYIT_SURUMU, kayitCoz, yeniDurum, type OyunDurumu } from '../src/mantik/kayit';
 import { komutUygula } from '../src/mantik/komut';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
@@ -71,7 +71,7 @@ describe('destek seviyesi', () => {
     const d = { ...yeniDurum(0), kal: true, destekSeviye: { sifaci: 4, tank: 7, guclendirici: 1 } };
     expect(kayitCoz(JSON.stringify(d))).toEqual(d);
     const { destekSeviye, kal, ...eski } = { ...d, surum: 3 };
-    expect(kayitCoz(JSON.stringify(eski))).toMatchObject({ surum: 5, kal: false, destekSeviye: { sifaci: 1, tank: 1, guclendirici: 1 } });
+    expect(kayitCoz(JSON.stringify(eski))).toMatchObject({ surum: KAYIT_SURUMU, kal: false, destekSeviye: { sifaci: 1, tank: 1, guclendirici: 1 } });
     expect(() => kayitCoz(JSON.stringify({ ...d, destekSeviye: { ...destekSeviye, tank: 500 }, kal }))).toThrow();
   });
 });

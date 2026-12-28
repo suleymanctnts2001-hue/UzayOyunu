@@ -9,7 +9,7 @@ import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type Sandik
 import { hayatCoz, type HayatDurumu } from './hayat';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 5;
+export const KAYIT_SURUMU = 6;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 
@@ -41,6 +41,10 @@ export interface OyunDurumu {
   yetenek: Partial<Record<Sinif, YetenekDurumu>>;
   /** Hayat ağacı, bütün sınıflarda ortak ve kalıcı. */
   hayat: HayatDurumu;
+  /** Yapılan reset sayısı. Her biri düşmanı ve ödülü %5 artırır. */
+  reset: number;
+  /** Resette silinmeyen 4 göz (DLC), boş göz null. */
+  ozelDepo: (Esya | null)[];
   /** Oyun açıkken geçen saniyeler. Bilgisayar saatine bağlı değildir. */
   sayac: { oynanan: number; sonOtomatik: number; sonSandik: Record<SandikTuru, number> };
 }
@@ -53,6 +57,8 @@ const bosDepo = () => ({
   // İlk boss sandığı beklemeden, ilk normal sandık 10 dakikada gelir.
   sayac: { oynanan: 0, sonOtomatik: 0, sonSandik: { normal: 0, boss: -1e9 } },
 });
+
+const bosOzelDepo = (): (Esya | null)[] => Array.from({ length: esyaVerisi.ozelDepoYeri }, () => null);
 
 export const yeniDurum = (simdi: number): OyunDurumu => ({
   surum: KAYIT_SURUMU,
@@ -72,6 +78,8 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   ...bosDepo(),
   yetenek: {},
   hayat: {},
+  reset: 0,
+  ozelDepo: bosOzelDepo(),
 });
 
 type Ham = Record<string, unknown>;
@@ -90,6 +98,8 @@ const GOCLER: Gocler = {
     hayat: kokAcik === true ? { kok: 1 } : {},
     tecrube: Object.fromEntries(Object.entries((eski['tecrube'] ?? {}) as object).map(([s, t]) => [s, typeof t === 'number' ? Math.ceil((t * 0.31) / 0.24) : t])),
   }),
+  // 6. sürüm: reset ve Özel Depo
+  5: (eski) => ({ ...eski, reset: 0, ozelDepo: [] }),
 };
 
 export class YeniSurumHatasi extends Error {}
@@ -162,7 +172,7 @@ export function kayitCoz(metin: string): OyunDurumu {
       ...ekleriCoz(e),
     };
   };
-  const { canta, kusanilan, sandiklar, sayac } = k as unknown as OyunDurumu;
+  const { canta, kusanilan, sandiklar, sayac, ozelDepo } = k as unknown as OyunDurumu;
   if (!Array.isArray(canta) || !Array.isArray(sandiklar?.normal) || !Array.isArray(sandiklar.boss)) {
     throw new Error('Kayıtta çanta ya da sandık bozuk');
   }
@@ -203,6 +213,8 @@ export function kayitCoz(metin: string): OyunDurumu {
     sandiklar: { normal: sandik(sandiklar.normal), boss: sandik(sandiklar.boss) },
     yetenek: Object.fromEntries(yetenekler),
     hayat: hayatCoz(k['hayat']),
+    reset: tamSayi(k['reset'], 0, Number.MAX_SAFE_INTEGER, 'reset'),
+    ozelDepo: bosOzelDepo().map((_, i) => (ozelDepo?.[i] ? esya(ozelDepo[i]) : null)),
     otomatikAcma: k['otomatikAcma'] !== false,
     sayac: {
       oynanan: sayacSayisi(sayac?.oynanan),

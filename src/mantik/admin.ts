@@ -16,7 +16,7 @@ export const ADMIN_HIZLARI = [1, 2, 5, 10] as const;
 
 export type AdminIslemi =
   | { is: 'bolum'; n: number }
-  | { is: 'bolumuGec' | 'dalgayiGec' | 'bossaGit' | 'altin' | 'oz' | 'agacDoldur' | 'agacBosalt' | 'materyal' | 'sandik' | 'esya' | 'beklemeSifirla' }
+  | { is: 'bolumuGec' | 'dalgayiGec' | 'bossaGit' | 'altin' | 'oz' | 'agacDoldur' | 'agacBosalt' | 'materyal' | 'sandik' | 'esya' | 'beklemeSifirla' | 'turuBitir' }
   | { is: 'seviye'; seviye: number }
   | { is: 'hiz'; kat: number }
   | { is: 'set'; set: SetAdi }
@@ -89,6 +89,11 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
         durum.canta.unshift({ ...esya, set: k.set });
       }
       oyun.depo.duzelt();
+      break;
+    case 'turuBitir':
+      // Son bossu yenmiş say: reset açılır
+      if (!durum.yenilenBosslar.includes(BOLUM_SAYISI - 1)) durum.yenilenBosslar.push(BOLUM_SAYISI - 1);
+      oyun.bolumeGit(BOLUM_SAYISI - 1);
       break;
     case 'beklemeSifirla':
       savas.adminBeklemeSifirla();

@@ -1,4 +1,4 @@
-import { closeSync, copyFileSync, existsSync, fsyncSync, openSync, readFileSync, renameSync, writeSync } from 'node:fs';
+import { closeSync, copyFileSync, existsSync, fsyncSync, openSync, readFileSync, renameSync, writeFileSync, writeSync } from 'node:fs';
 import { kayitCoz, YeniSurumHatasi, type OyunDurumu } from '../mantik/kayit';
 
 /**
@@ -27,6 +27,19 @@ export class KayitDosyasi {
       }
     }
     return null;
+  }
+
+  /** Resetten hemen önce. Yazılamazsa false döner, o zaman reset yapılmaz. */
+  resetYedegi(durum: OyunDurumu): boolean {
+    try {
+      const dosya = `${this.yol}.reset-${durum.reset + 1}`;
+      writeFileSync(`${dosya}.gecici`, JSON.stringify(durum), { flush: true });
+      renameSync(`${dosya}.gecici`, dosya);
+      return true;
+    } catch (hata) {
+      console.error('Reset yedeği yazılamadı:', hata);
+      return false;
+    }
   }
 
   yaz(durum: OyunDurumu): void {

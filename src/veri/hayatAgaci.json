@@ -1,5 +1,5 @@
 {
-  "aciklama": "TASARIM.md 11. bölüm. bekleyen: karşılığı daha sonraki bir adımda gelecek bonuslar.",
+  "aciklama": "TASARIM.md 11. bölüm.",
   "kucukSeviye": 5,
   "buyukIcinKucuk": 10,
   "kucukOz": [1, 2, 3, 4, 5, 6],
@@ -12,7 +12,6 @@
   "ustalik": 0.1,
   "zayifEsigi": 0.25,
   "bossBaslangicSuresi": 10,
-  "bekleyen": ["destekBaslangic", "baslangicSeviyesi"],
   "dallar": [
     {
       "ad": "zenginlik", "renk": "#ffc23d",

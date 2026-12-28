@@ -9,6 +9,7 @@ import type { EsyaKaynagi } from './esyaKaynagi';
 import { bosHayatBonusu, type HayatBonusu } from './hayat';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
+import { esyaAltini, sandikAltini } from './reset';
 
 export type Sonuc<T = object> = ({ tamam: true } & T) | { tamam: false; hata: Anahtar };
 const hata = (anahtar: Anahtar): { tamam: false; hata: Anahtar } => ({ tamam: false, hata: anahtar });
@@ -17,6 +18,9 @@ const hata = (anahtar: Anahtar): { tamam: false; hata: Anahtar } => ({ tamam: fa
 export class Depo {
   /** Kaynaktan cevap beklenen işlem. Aynı anda tek işlem yürür, böylece hiçbir şey iki kez harcanmaz. */
   islem: Promise<unknown> | null = null;
+
+  /** Özel Depo DLC'si var mı? Yoksa içindekiler geri alınabilir ama yenisi konamaz. */
+  ozelDepoAcik = false;
 
   /** Hayat ağacından gelen ekler, `Oyun` günceller. */
   hayat: HayatBonusu = bosHayatBonusu();
@@ -96,6 +100,8 @@ export class Depo {
     const esya = durum.canta[i];
     if (!esya) return hata('hata.esyaYok');
     if (!takilabilir(esya, siniflar[durum.sinif])) return hata('hata.baskaSinif');
+    // Özel Depo'dan ya da pazardan gelen eşya, kendi sektörünü bekler.
+    if (esya.sektor > bolumBul(durum.enYuksek).sektor) return hata('hata.sektoreGel');
     const takili = (durum.kusanilan[durum.sinif] ??= {});
     const eski = takili[esya.yuva];
     // Çıkan eşya, takılanın boşalttığı göze girer.
@@ -133,6 +139,69 @@ export class Depo {
     durum.canta.push(goz === undefined ? esya : { ...esya, goz });
     this.duzelt();
     return { tamam: true };
+  }
+
+  /** Çantadaki eşyayı Özel Depo'ya koyar. `yer` verilmezse ilk boş göze. */
+  depoyaKoy(id: string, yer?: number): Sonuc {
+    const { durum } = this;
+    if (this.islem) return hata('hata.bekle');
+    if (!this.ozelDepoAcik) return hata('hata.ozelDepoKilitli');
+    const esya = durum.canta.find((e) => e.id === id);
+    if (!esya) return hata('hata.esyaYok');
+    const i = yer ?? durum.ozelDepo.indexOf(null);
+    if (durum.ozelDepo[i] !== null) return hata('hata.ozelDepoDolu');
+    const { goz: _, ...gozsuz } = esya;
+    durum.ozelDepo[i] = gozsuz;
+    durum.canta = durum.canta.filter((e) => e !== esya);
+    return { tamam: true };
+  }
+
+  depodanAl(id: string): Sonuc {
+    const { durum } = this;
+    if (this.islem) return hata('hata.bekle');
+    const i = durum.ozelDepo.findIndex((e) => e?.id === id);
+    const esya = durum.ozelDepo[i];
+    if (!esya) return hata('hata.esyaYok');
+    if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
+    durum.ozelDepo[i] = null;
+    durum.canta.push(esya);
+    this.duzelt();
+    return { tamam: true };
+  }
+
+  /**
+   * Resetin ilk adımı: Özel Depo dışındaki bütün eşya ve sandıkları altına çevirir, sonra `bitince` çalışır.
+   * Her parça ancak tüketimi onaylanınca silinir ve altını verilir. Biri olmazsa durulur, kalanlar yerinde kalır.
+   */
+  async hepsiniBozdur(bitince: () => void): Promise<Sonuc<{ altin: number }>> {
+    const { durum, kaynak } = this;
+    return this.sirayla(async () => {
+      let altin = 0;
+      const ver = (miktar: number) => {
+        altin += miktar;
+        durum.altin += miktar;
+      };
+      for (const esya of [...durum.canta]) {
+        if (!(await kaynak.tuket(esya))) return hata('hata.resetYarim');
+        durum.canta = durum.canta.filter((e) => e !== esya);
+        ver(esyaAltini(esya));
+      }
+      for (const takili of Object.values(durum.kusanilan)) {
+        for (const [yuva, esya] of Object.entries(takili) as [Yuva, Esya][]) {
+          if (!(await kaynak.tuket(esya))) return hata('hata.resetYarim');
+          delete takili[yuva];
+          ver(esyaAltini(esya));
+        }
+      }
+      for (const tur of ['normal', 'boss'] as const) {
+        while (durum.sandiklar[tur].length > 0) {
+          if (!(await kaynak.sandikTuket(tur))) return hata('hata.resetYarim');
+          ver(sandikAltini(tur, durum.sandiklar[tur].shift()!));
+        }
+      }
+      bitince();
+      return { tamam: true, altin };
+    });
   }
 
   async parcala(id: string): Promise<Sonuc<{ altin: number; materyal: Materyaller }>> {

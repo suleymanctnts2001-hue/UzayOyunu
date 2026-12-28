@@ -1,4 +1,5 @@
 import { DIL_SECENEKLERI, KARE_HIZLARI, SERIT_YERLERI, type Ayarlar } from '../../mantik/ayarlar';
+import { ADMIN_ACIK } from '../../mantik/admin';
 import { el } from './el';
 import type { PanelOrtak } from './yetenekler';
 
@@ -24,5 +25,7 @@ export function ayarPaneli({ d, t, gonder }: PanelOrtak, ayarlar: Ayarlar): HTML
       ...KARE_HIZLARI.map((n) => dugme(t('ayar.kare.deger', { n }), ayarlar.kareHizi === n, () => ayarla({ kareHizi: n })))),
     satir(t('ayar.sandik'), null,
       anahtar(t('sandik.otomatik', { dk: d.otomatikAralik / 60 }), d.otomatikAcma, (acik) => void gonder({ tur: 'otomatikAcma', acik }))),
+    ADMIN_ACIK && satir(t('ayar.ozelDepo'), t('ayar.ozelDepo.aciklama'),
+      anahtar(t(ayarlar.ozelDepoDeneme ? 'ayar.acik' : 'ayar.kapali'), ayarlar.ozelDepoDeneme, (acik) => ayarla({ ozelDepoDeneme: acik }))),
     satir(t('ayar.ses'), t('ayar.ses.aciklama'), anahtar(t('ayar.kapali'), false, () => {}, true)));
 }

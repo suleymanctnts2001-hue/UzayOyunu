@@ -59,6 +59,6 @@ describe('ayarlar', () => {
   });
   it('bozuk değer yerine eskisi kalır', () => {
     for (const ham of [null, 3, { dil: 'xx', kareHizi: 1e9 }]) expect(ayarCoz(ham)).toEqual(VARSAYILAN_AYARLAR);
-    expect(ayarCoz({ kareHizi: 60 }, { dil: 'en', kareHizi: 30 })).toEqual({ dil: 'en', kareHizi: 60 });
+    expect(ayarCoz({ kareHizi: 60 }, { dil: 'en', kareHizi: 30, ozelDepoDeneme: true })).toEqual({ dil: 'en', kareHizi: 60, ozelDepoDeneme: true });
   });
 });

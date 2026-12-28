@@ -252,7 +252,7 @@ describe('destek gemileri', () => {
   });
   it('ölen güçlendirici saldırıyı artırmaz, şifa desteklere de ulaşır', () => {
     const s = new Savas(0, { ...olumsuz, canYenileme: 0 }, rastgeleKur(1), ['guclendirici', 'sifaci']);
-    expect(s['vurusGucu'](false)).toBeCloseTo(12 * 1.2);
+    expect(s['vurusGucu'](false)).toBeCloseTo(12 * 1.3);
     s['destekCani'].guclendirici = 0.5;
     s['sifaVer'](s.oyuncu.can * 0.03);
     expect(s.destekOrani('guclendirici')).toBeCloseTo(0.53);
@@ -274,9 +274,9 @@ describe('destek gemileri', () => {
     expect(sifalar).toHaveLength(4); // Biri hazır bekliyordu
     expect(s.can).toBeCloseTo(620);
   });
-  it('güçlendirici saldırıyı %20 artırır', () => {
+  it('güçlendirici saldırıyı %30 artırır', () => {
     const s = new Savas(0, olumsuz, rastgeleKur(1), ['guclendirici']);
-    expect(yurut(s, 5).find((e) => e.tur === 'vurus' && e.hedef !== 0)).toMatchObject({ hasar: 12 * 1.2 });
+    expect(yurut(s, 5).find((e) => e.tur === 'vurus' && e.hedef !== 0)).toMatchObject({ hasar: 12 * 1.3 });
   });
   it('seçim 2 farklı gemidir', () => {
     expect(destekSecimiCoz(['guclendirici', 'tank'])).toEqual(['guclendirici', 'tank']);

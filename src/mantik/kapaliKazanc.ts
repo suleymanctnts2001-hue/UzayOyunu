@@ -22,7 +22,7 @@ export function kapaliKazancHesapla(durum: OyunDurumu, simdi: number, rastgele: 
   const sure = Math.min(gecen, (veri.kapali.enCokSaat + hayat.kapaliSaat) * 3600);
   const { n, sure: bolumSuresi } = durum.kararli;
   const kat = (sure / bolumSuresi) * veri.kapali.oran;
-  const tek = bolumKazanci(n, bolumDalgalari(n), 0, hayat);
+  const tek = bolumKazanci(n, bolumDalgalari(n), durum.reset, hayat);
   return {
     sure,
     altin: tek.altin * kat,

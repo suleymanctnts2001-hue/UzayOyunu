@@ -16,6 +16,7 @@ import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
 import { agac, bosPuan, savasYetenekleri, type SavasYetenekleri, type Yetenek } from '../src/mantik/yetenek';
+import destekVerisi from '../src/veri/destekler.json';
 import veri from '../src/veri/savas.json';
 import sektorler from '../src/veri/sektorler.json';
 
@@ -31,6 +32,8 @@ const GUNLUK_SAAT = 12;
 // Farklı saldırı artışlarını denemek için: SALDIRI=1.097,1.03,1.03,1.03,1.03
 if (process.env.BOSS) process.env.BOSS.split(',').forEach((x, i) => (sektorler[i]!.boss.can = Number(x)));
 if (process.env.SALDIRI) veri.formul.saldiriArtis = process.env.SALDIRI.split(',').map(Number);
+// Destek denemesi: DESTEK='{"tank":{"can":1}}'
+for (const [ad, deger] of Object.entries(JSON.parse(process.env.DESTEK ?? '{}'))) Object.assign(destekVerisi[ad as keyof typeof destekVerisi], deger);
 const yuzde = (x: number) => `%${(x * 100).toFixed(0)}`;
 
 /** Aynı yuvada iki eşyadan iyisi: tek ana özelliği büyük olan. */
@@ -119,6 +122,14 @@ async function oyna(tohum: number) {
     const { n } = oyun.durum;
     if (oyun.savas.bitti('kazandi') && !gecis.has(n)) {
       gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac('avci'), oyun.yetenek), destekSeviye: { ...oyun.durum.destekSeviye }, hayat: oyun.hayat, ekipman: ekipmanEtkisi(oyun.durum.kusanilan.avci ?? {}) });
+      // TUR=2: ilk tur bitince resetler, ölçülen ikinci turdur
+      if (n === BOLUM_SAYISI - 1 && oyun.durum.reset + 1 < Number(process.env.TUR ?? 1)) {
+        console.log(`${oyun.durum.reset + 1}. tur ${(sure / 3600).toFixed(1)} saat, ağaçta ${hayatOzu(oyun)} öz, altın ${Math.round(oyun.durum.altin)}`);
+        await oyun.depo.islem;
+        console.log('Reset:', await oyun.resetle());
+        gecis.clear();
+        sure = yenilgi = 0;
+      }
     }
   }
   return { oyun, gecis, sure, yenilgi };

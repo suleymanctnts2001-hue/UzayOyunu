@@ -99,7 +99,7 @@ describe('depo', () => {
   });
   it('kaynak onaylamazsa ya da hata verirse hiçbir şey harcanmaz', async () => {
     for (const cevap of [async () => false, async () => { throw new Error('ağ yok'); }]) {
-      const o = kur({ sandikIste: async () => true, sandikAc: async () => null, tuket: cevap });
+      const o = kur({ sandikIste: async () => true, sandikAc: async () => null, tuket: cevap, sandikTuket: cevap });
       o.durum.canta = [esya()];
       o.durum.sandiklar.boss = [1];
       const hatalar = [await o.depo.parcala('a'), await o.depo.sandikAc('boss')];
