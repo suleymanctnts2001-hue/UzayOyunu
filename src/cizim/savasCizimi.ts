@@ -262,6 +262,9 @@ export class SavasCizimi {
           this.efektEkle(this.r.isilti, yer, 0.5);
           this.yaziEkle(this.t('serit.guc', { oran: yuzdeYaz(olay.oran, this.dil) }), GUC_RENGI, 12, { x: yer.x, y: yer.y - 30 * this.olcek });
           break;
+        case 'donus':
+          if (this.destekBul(kimlik)) this.filo.don(this.destekBul(kimlik)!, saniye);
+          break;
         case 'setPatlamasi':
           this.efektler.push({ resim: this.r.patlama, kare: 8, boy: 90 * this.olcek, ...yer, gecen: 0, sure: 0.4 });
           break;
@@ -332,8 +335,11 @@ export class SavasCizimi {
     if (g.sonuc !== 'yenildi') this.gemiEtkisi(c, g, saniye);
     g.destekler.forEach((d, i) => {
       const oran = g.destekCanlari[i]!;
-      if (oran <= 0) return;
       const { x, y } = this.filo.gemiler[d].merkez(saniye);
+      if (oran <= 0) {
+        if (g.sonuc === 'suruyor') this.yaz(c, this.t('serit.donus', { sn: Math.ceil(g.destekDonusleri[i]!) }), x, y, 12, '#a9c6ea');
+        return;
+      }
       this.destekBari(c, x - (DESTEK_BARI / 2) * olcek, y - 30 * olcek, oran);
     });
     this.bozmaDalgasi(c, g, saniye);

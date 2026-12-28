@@ -35,6 +35,8 @@ export interface Goruntu {
   destekler: DestekSecimi;
   /** `destekler` sırasıyla kalan can oranı, 0 ise savaş dışı. */
   destekCanlari: number[];
+  /** Canı bitenin dönmesine kalan saniye, yaşayanda 0. */
+  destekDonusleri: number[];
   can: number;
   enCokCan: number;
   kalkan: number;
@@ -331,6 +333,7 @@ export class Oyun {
       reset: durum.reset,
       destekler: durum.destekler,
       destekCanlari: durum.destekler.map((d) => s.destekOrani(d)),
+      destekDonusleri: durum.destekler.map((d) => s.destekDonusu(d)),
       can: s.can,
       enCokCan: s.oyuncu.can,
       kalkan: s.kalkan,

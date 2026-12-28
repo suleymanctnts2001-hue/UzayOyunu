@@ -212,7 +212,7 @@ Savaş başlayınca **Tank ana geminin önüne geçer**, öteki destekler arkada
 - Düşmanların ayrı bir savunma sayısı yoktur, "savunma -%10" aldıkları hasarın %10 artmasıdır.
 - Yağmacı sandığın sıklığını ve içeriğini, tecrübeyi, özü ve Veri Kartı'nı değiştirmez. Seçiliyken kapalı kazanca da işler. Ateş hızı ana geminin hızıdır.
 
-**Desteklerin canı vardır ve ölebilirler.** Canı biten destek patlar, etkisi durur ve sonraki bölümde dolu canla döner. Savaşı yalnızca ana geminin ölümü kaybettirir. Değerler ana geminin o anki özelliklerine göredir (DENEME):
+**Desteklerin canı vardır ve ölebilirler.** Canı biten destek patlar ve etkisi tamamen durur. **30 saniye** (DENEME, `savas.json`) sonra dolu canla savaşa döner, yerinde geri sayım görünür. Yeni bölüme herkes dolu canla başlar. Savaşı yalnızca ana geminin ölümü kaybettirir. Değerler ana geminin o anki özelliklerine göredir (DENEME):
 
 | Gemi | Can | Savunma | Atışlardan payı |
 |---|---|---|---|
@@ -226,10 +226,10 @@ Savaş başlayınca **Tank ana geminin önüne geçer**, öteki destekler arkada
 
 | Durum | En iyi | Sonra |
 |---|---|---|
-| Ana boss kazanma | Şifacı + Tank %53 | Şifacı + Bozucu %50, Şifacı + Güçlendirici %28 |
-| Hızlı bölüm geçme | Güçlendirici + Bozucu 41 sn | Güçlendirici + Yağmacı 43 sn |
-| Altın hızı | Güçlendirici + Yağmacı, Şifacı + Tank'ın 1,5 katı | Bozucu + Yağmacı 1,4 katı |
-| Bölüm sonunda kalan can | Şifacı + Tank %87 | Şifacı + Bozucu, Tank + Bozucu %65 |
+| Ana boss kazanma | Şifacı + Tank %54 | Şifacı + Bozucu %53, Şifacı + Güçlendirici %28 |
+| Hızlı bölüm geçme | Güçlendirici + Bozucu 40 sn | Güçlendirici + Yağmacı 43 sn |
+| Altın hızı | Güçlendirici + Yağmacı, Şifacı + Tank'ın 1,5 katı | Bozucu + Yağmacı 1,5 katı |
+| Bölüm sonunda kalan can | Şifacı + Tank %87 | Şifacı + Bozucu %68, Tank + Bozucu %66 |
 
 Yağmacı'lı ikililer altın toplar ama ana bossta zayıftır: bütün tur onlarla oynanınca son bossta (5-3-10) takılınabilir, orada destek değiştirmek gerekir.
 
@@ -447,7 +447,7 @@ Uygulama kararları (7. adım, DENEME):
 - Boss bonusları mini boss dahil bütün bosslarda geçerlidir. "Ölümcül vuruşta dayanma" bölümde bir kez çalışır.
 - Taç bütün özellikleri 1,10 ile çarpar. Sonsuz Dal'ın "güç"ü saldırı, can ve savunmadır.
 - Tacın altın bedeli yoktur, yalnızca öz ister.
-- **Devre dışı kalma cezası:** canı biten destek etkisinin tamamını kaybeder, düğümün her seviyesi bunun %1'ini korur. Hiç alınmadıysa etki tamamen durur. (Yorum, onay bekliyor)
+- **Devre dışı kalma cezası** desteğin dönüş süresidir, düğümün her seviyesi %1 kısaltır.
 - Reset bonusları (destek ve başlangıç seviyesi) bir sonraki resette işler.
 
 Örnek resimdeki dal adları (Saldırı, Savunma, Yaşam, Enerji, Yetenek, Kritik) ve "Sıfırla" düğmesi **yanlıştır**, yalnızca görünüşü örnek al.
@@ -589,5 +589,4 @@ Uygulama (12. adım, DENEME):
 - Özel Depo'dan 1 yuvanın herkese ücretsiz verilmesi (öneri)
 - Fiyat ve DLC paketleri
 - Tur süresi (hedef 30 gün), set ve Yeniden İşle kullanmayan simülasyon oyuncusuyla: Tank + Şifacı 27-32, Güçlendirici + Şifacı 32, Tank + Güçlendirici 25 gün (zor üretim ve birleştirmeyle).
-- "Devre dışı kalma cezası" düğümünün anlamı (11. bölümdeki yorum) onay bekliyor.
 - Admin paneli geçicidir. Steam sürümünden önce `src/mantik/admin.ts` içindeki `ADMIN_ACIK` kapatılır.

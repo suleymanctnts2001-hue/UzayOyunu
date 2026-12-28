@@ -99,7 +99,7 @@
   "kart.bos": "Your bag is empty. Items come from chests.",
   "kart.set": "{set} set",
   "duzen.baslik": "Support ships",
-  "duzen.aciklama": "Pick 2 of 5 ships and save. Saving restarts the current stage. A destroyed support returns next stage.",
+  "duzen.aciklama": "Pick 2 of 5 ships and save. Saving restarts the current stage. A destroyed support returns after 30 seconds.",
   "duzen.secili": "Selected",
   "duzen.kaydedilmedi": "Unsaved changes",
   "duzen.eksik": "Pick 2 ships",
@@ -627,8 +627,8 @@
   "hayat.destekEtkisi.aciklama": "Effect of all supports +{deger}",
   "hayat.destekCani": "Fleet Armor",
   "hayat.destekCani.aciklama": "Health of all supports +{deger}",
-  "hayat.destekCezasi": "Backup Power",
-  "hayat.destekCezasi.aciklama": "A destroyed support keeps {deger} of its effect.",
+  "hayat.destekCezasi": "Quick Repairs",
+  "hayat.destekCezasi.aciklama": "Destroyed supports return {deger} sooner.",
   "terfi.tebrik": "Congratulations! Your new rank: {rutbe}",
   "reset.simdiki": "Current rank",
   "reset.sonraki": "Next rank",
@@ -647,5 +647,6 @@
   "rutbe.tumgeneral": "Major General",
   "rutbe.korgeneral": "Lieutenant General",
   "rutbe.orgeneral": "General",
-  "rutbe.galaksi_maresali": "Galaxy Marshal"
+  "rutbe.galaksi_maresali": "Galaxy Marshal",
+  "serit.donus": "{sn}s"
 }

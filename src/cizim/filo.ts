@@ -20,6 +20,8 @@ export class Filo {
   /** Oynanan sınıf, ana gemiyi belirler. */
   sinif: Sinif = 'avci';
   private girisAni = 0;
+  /** Savaşa dönen desteğin sahneye girdiği an. */
+  private donusAni: Partial<Record<Destek, number>> = {};
   private cikis: { an: number; sonuc: SavasSonucu } | null = null;
 
   private constructor(readonly gemiler: Record<Destek | Sinif, Gemi>) {}
@@ -40,6 +42,11 @@ export class Filo {
   gir(saniye: number): void {
     this.girisAni = saniye;
     this.cikis = null;
+    this.donusAni = {};
+  }
+
+  don(d: Destek, saniye: number): void {
+    this.donusAni[d] = saniye;
   }
 
   cik(saniye: number, sonuc: SavasSonucu): void {
@@ -60,15 +67,16 @@ export class Filo {
     const [ilk, ikinci] = ayar.yerlesim.destekler;
     secim.forEach((d, i) => {
       const yer = i === 0 ? ilk! : ikinci!;
-      const onde = d === 'tank' ? one : 0;
+      const donen = saniye - (this.donusAni[d] ?? -Infinity);
+      const onde = d === 'tank' ? one * yumusak(sinirla((donen - GIRIS * 0.7) / 0.7)) : 0;
       const { tankOnde } = ayar.yerlesim;
       this.gemiler[d].kayma = {
-        x: yer.x - ilk!.x + kayma + (tankOnde.x - yer.x) * onde,
+        x: yer.x - ilk!.x + kayma - GERI * (1 - yumusak(sinirla(donen / GIRIS))) + (tankOnde.x - yer.x) * onde,
         y: yer.y - ilk!.y + (tankOnde.y - yer.y) * onde,
       };
     });
     this.ana.kayma = { x: kayma, y: 0 };
-    const yasiyor = (d: Destek) => (canlar[secim.indexOf(d)] ?? 0) > 0; // Ölen destek sonraki bölümde döner
+    const yasiyor = (d: Destek) => (canlar[secim.indexOf(d)] ?? 0) > 0; // Ölen destek süresi dolunca döner
     for (const d of secim) if (d !== 'tank' && yasiyor(d)) this.gemiler[d].ciz(c, saniye);
     if (anaGemi) this.ana.ciz(c, saniye);
     if (yasiyor('tank')) this.gemiler.tank.ciz(c, saniye);

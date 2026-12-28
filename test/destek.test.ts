@@ -36,7 +36,7 @@ describe('Bozucu', () => {
       const var_ = vuruslar(s);
       expect(var_.gelen / yok.gelen).toBeCloseTo(0.9);
       expect(var_.giden / yok.giden).toBeCloseTo(1.1);
-      s['destekCani'].bozucu = 0;
+      s['destegiVur']('bozucu', 1e12);
       expect(s.bozma).toBe(0);
     }
   });
@@ -62,7 +62,7 @@ describe('Yağmacı', () => {
     const s = new Savas(0, { ...temel, saldiri: 1 }, rastgeleKur(1), ['yagmaci']);
     expect(yurut(s, 5).some((e) => e.tur === 'vurus' && e.hedef > 0 && Math.abs(e.hasar - 0.15) < 1e-9)).toBe(true);
     expect(s.yagma).toBeCloseTo(0.15);
-    s['destekCani'].yagmaci = 0;
+    s['destegiVur']('yagmaci', 1e12);
     yurut(s, 1);
     expect(s.yagma).toBe(0);
     expect(yurut(s, 5).some((e) => e.tur === 'atis' && e.kaynak === YAGMACI)).toBe(false);
@@ -91,13 +91,20 @@ describe('Filo dalı', () => {
       expect(can(bosHayatBonusu()) / can(h)).toBeCloseTo(1.05);
     }
   });
-  it('canı biten desteğin etkisi ağaç yoksa durur, ağaçla o kadarı sürer', () => {
-    const s = new Savas(0, temel, rastgeleKur(1), ['bozucu', 'yagmaci']);
-    s['destekCani'] = { bozucu: 0, yagmaci: 0 };
-    expect([s.bozma, s.yagma]).toEqual([0, 0]);
-    s.hayat = h;
-    expect(s.bozma).toBeCloseTo(0.1 * 1.05 * 0.05);
-    expect(s.yagma).toBeCloseTo(0.15 * 1.05 * 0.05);
+  it('canı biten desteğin etkisi durur, 30 saniyede döner, ağaç süreyi kısaltır', () => {
+    for (const [hayat, sure] of [[bosHayatBonusu(), 30], [h, 28.5]] as const) {
+      const s = new Savas(0, { ...temel, saldiri: 1e-9 }, rastgeleKur(1), ['bozucu', 'yagmaci']);
+      s.hayat = hayat;
+      s['destegiVur']('bozucu', 1e9);
+      s['destegiVur']('yagmaci', 1e9);
+      expect([s.bozma, s.yagma]).toEqual([0, 0]);
+      expect(s.destekDonusu('bozucu')).toBeCloseTo(sure);
+      yurut(s, sure - 1);
+      expect(s.bozma).toBe(0);
+      expect(yurut(s, 1.2).filter((e) => e.tur === 'donus')).toHaveLength(2);
+      expect([s.destekOrani('bozucu'), s.destekDonusu('bozucu')]).toEqual([1, 0]);
+      expect(s.yagma).toBeGreaterThan(0);
+    }
   });
 });
 

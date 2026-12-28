@@ -99,7 +99,7 @@
   "kart.bos": "Çantan boş. Eşyalar sandıklardan çıkar.",
   "kart.set": "{set} seti",
   "duzen.baslik": "Destek gemileri",
-  "duzen.aciklama": "5 gemiden 2'sini seç ve kaydet. Kaydedince bulunduğun bölüm baştan başlar. Canı biten destek, sonraki bölümde geri döner.",
+  "duzen.aciklama": "5 gemiden 2'sini seç ve kaydet. Kaydedince bulunduğun bölüm baştan başlar. Canı biten destek 30 saniyede savaşa döner.",
   "duzen.secili": "Seçili",
   "duzen.kaydedilmedi": "Değişiklik kaydedilmedi",
   "duzen.eksik": "2 gemi seçmelisin",
@@ -627,8 +627,8 @@
   "hayat.destekEtkisi.aciklama": "Bütün desteklerin etkisi +{deger}",
   "hayat.destekCani": "Filo Zırhı",
   "hayat.destekCani.aciklama": "Bütün desteklerin canı +{deger}",
-  "hayat.destekCezasi": "Yedek Güç",
-  "hayat.destekCezasi.aciklama": "Canı biten desteğin etkisinin {deger} kadarı sürer.",
+  "hayat.destekCezasi": "Hızlı Onarım",
+  "hayat.destekCezasi.aciklama": "Canı biten destek {deger} daha erken döner.",
   "terfi.tebrik": "Tebrikler, artık {rutbe}'{ek}!",
   "reset.simdiki": "Şimdiki rütben",
   "reset.sonraki": "Sonraki rütben",
@@ -647,5 +647,6 @@
   "rutbe.tumgeneral": "Tümgeneral",
   "rutbe.korgeneral": "Korgeneral",
   "rutbe.orgeneral": "Orgeneral",
-  "rutbe.galaksi_maresali": "Galaksi Mareşali"
+  "rutbe.galaksi_maresali": "Galaksi Mareşali",
+  "serit.donus": "{sn} sn"
 }

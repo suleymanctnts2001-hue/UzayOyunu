@@ -239,10 +239,11 @@ describe('sektör etkileri ve bosslar', () => {
 });
 
 describe('destek gemileri', () => {
-  it('her destek ölebilir, etkisi durur, savaş sürer, sonraki bölümde döner', () => {
+  it('her destek ölebilir, etkisi durur, savaş sürer, sonraki bölümde dolu canla başlar', () => {
     const s = new Savas(0, { ...temel, can: 100, saldiri: 1e-9, kacinma: 1 }, rastgeleKur(1), ['sifaci', 'tank']);
     s['destekCani'] = { sifaci: 0.01, tank: 0.01 };
     s['sifaSayaci'] = -1e9;
+    s.hayat.destekCezasi = -1e3; // Dönüş bu testte beklenmez
     const olumler = yurut(s, 120).filter((e) => e.tur === 'olum').map((e) => 'hedef' in e && e.hedef);
     expect(olumler.sort()).toEqual([-1, -2]);
     expect([s.sonuc, s.destekOrani('tank'), s.destekOrani('sifaci')]).toEqual(['suruyor', 0, 0]);
@@ -261,8 +262,7 @@ describe('destek gemileri', () => {
     s['destekCani'].guclendirici = 0.5;
     s['sifaVer'](s.oyuncu.can * 0.03);
     expect(s.destekOrani('guclendirici')).toBeCloseTo(0.53);
-    s['destekCani'].guclendirici = 0;
-    yurut(s, 7); // Son yolladığı güç süresi dolunca biter
+    s['destegiVur']('guclendirici', 1e12); // Gücü de hemen biter
     expect(s['vurusGucu'](false)).toBeCloseTo(12);
   });
   it('tank atışların yaklaşık %40ını, şifacı %20sini üstüne çeker', () => {

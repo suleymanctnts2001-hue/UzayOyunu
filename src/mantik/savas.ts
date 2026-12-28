@@ -98,6 +98,8 @@ export type SavasOlayi =
   | { tur: 'guc'; oran: number }
   | { tur: 'sifa'; hedef: number; miktar: number }
   | { tur: 'olum'; hedef: number; tip?: DusmanTipi }
+  /** Canı biten destek savaşa döndü. */
+  | { tur: 'donus'; hedef: number }
   | { tur: 'cagirma' }
   | { tur: 'patlama' }
   /** Düşmanın üstündeki patlama: Nova seti, mayın, ölen düşman, biten kalkan. */
@@ -153,8 +155,10 @@ export class Savas {
   private oyuncuAtisi = 0;
   private araSayaci = 0;
   private sonKimlik = OYUNCU;
-  /** Desteklerin kalan can oranı (0-1). 0 olan bölüm sonuna kadar savaş dışıdır. */
+  /** Desteklerin kalan can oranı (0-1). 0 olan, `donus` süresi dolunca geri gelir. */
   private destekCani: Partial<Record<Destek, number>> = {};
+  /** Canı biten desteklerin dönmesine kalan saniye. */
+  private donus: Partial<Record<Destek, number>> = {};
   private sifaSayaci = 0;
   private gucSayaci: number = destekVerisi.guclendirici.etki.aralik; // İlk güç hemen gelir
   private gucKalan = 0;
@@ -291,6 +295,7 @@ export class Savas {
     this.kalkanIlerle(dt);
     this.alanIlerle(dt);
     this.bossIlerle(dt);
+    this.donusIlerle(dt);
     this.sifaIlerle(dt);
     this.gucIlerle(dt);
     this.yetenekIlerle(dt);
@@ -449,10 +454,9 @@ export class Savas {
     if (bos.length > 0) this.olaylar.push({ tur: 'cagirma' });
   }
 
-  /** Desteğin etkisinin çarpanı. Canı bitince 0'dır, hayat ağacı bir payını sürdürür. */
+  /** Desteğin etkisinin çarpanı, canı bitince 0. */
   private destekGucu(d: Destek): number {
-    if (!this.destekler.includes(d)) return 0;
-    return destekGucu(d, this.destekSeviyeleri, this.hayat) * (this.yasiyor(d) ? 1 : this.hayat.destekCezasi);
+    return this.yasiyor(d) ? destekGucu(d, this.destekSeviyeleri, this.hayat) : 0;
   }
   /** Bozucu'nun düşman saldırısını ve savunmasını düşürme oranı. */
   get bozma(): number {
@@ -460,7 +464,7 @@ export class Savas {
   }
   /** Yağmacı'nın düşmandan gelen altın ve materyale eki. */
   get yagma(): number {
-    return yagmaOrani(this.destekler, this.destekSeviyeleri, this.hayat) * (this.yasiyor('yagmaci') ? 1 : this.hayat.destekCezasi);
+    return this.yasiyor('yagmaci') ? yagmaOrani(this.destekler, this.destekSeviyeleri, this.hayat) : 0;
   }
   destekOrani(d: Destek): number {
     return this.destekCani[d] ?? 0;
@@ -473,7 +477,8 @@ export class Savas {
   private atisHedefi(): number {
     let zar = this.rastgele();
     for (const d of this.destekler) {
-      zar -= destekVerisi[d].hedefPayi * (d === 'tank' ? this.destekGucu(d) : this.yasiyor(d) ? 1 : 0);
+      if (!this.yasiyor(d)) continue;
+      zar -= destekVerisi[d].hedefPayi * (d === 'tank' ? this.destekGucu(d) : 1);
       if (zar < 0) return DESTEK_KIMLIGI[d];
     }
     return OYUNCU;
@@ -487,7 +492,24 @@ export class Savas {
     const kalan = this.destekOrani(d) - hasar / (this.oyuncu.can * can * (1 + this.hayat.destekCani));
     this.destekCani[d] = Math.max(this.olumsuz ? 0.01 : 0, kalan);
     this.olaylar.push({ tur: 'vurus', hedef, hasar, kritik: false });
-    if (!this.yasiyor(d)) this.olaylar.push({ tur: 'olum', hedef });
+    if (this.yasiyor(d)) return;
+    this.olaylar.push({ tur: 'olum', hedef });
+    this.donus[d] = veri.destekDonusu * (1 - this.hayat.destekCezasi);
+    if (d === 'guclendirici') this.gucKalan = 0;
+  }
+  /** Dönmesine kalan saniye, yaşıyorsa 0. */
+  destekDonusu(d: Destek): number {
+    return this.yasiyor(d) ? 0 : (this.donus[d] ?? 0);
+  }
+  /** Canı biten destek süresi dolunca dolu canla döner. */
+  private donusIlerle(dt: number): void {
+    for (const d of this.destekler) {
+      if (this.yasiyor(d)) continue;
+      this.donus[d] = (this.donus[d] ?? 0) - dt;
+      if (this.donus[d] > 0) continue;
+      this.destekCani[d] = 1;
+      this.olaylar.push({ tur: 'donus', hedef: DESTEK_KIMLIGI[d] });
+    }
   }
 
   /** Şifa ana gemiye ve yaşayan bütün desteklere ulaşır. */
@@ -509,8 +531,7 @@ export class Savas {
   }
 
   private sifaIlerle(dt: number): void {
-    const guc = this.destekGucu('sifaci');
-    if (guc === 0) return;
+    if (!this.yasiyor('sifaci')) return;
     const { sifaOrani, aralik } = destekVerisi.sifaci.etki;
     this.sifaSayaci += dt;
     // Can doluyken şifa boşa gitmez, hazır bekler.
@@ -518,22 +539,20 @@ export class Savas {
     const yarali = this.can < this.oyuncu.can || this.destekler.some((d) => this.yasiyor(d) && this.destekOrani(d) < 1);
     if (!yarali) return;
     this.sifaSayaci = 0;
-    const sifa = this.oyuncu.can * sifaOrani * guc;
-    if (this.yasiyor('sifaci')) this.atesEt(SIFACI, OYUNCU, sifa, false);
-    else this.sifaVer(sifa);
+    this.atesEt(SIFACI, OYUNCU, this.oyuncu.can * sifaOrani * this.destekGucu('sifaci'), false);
   }
 
-  /** Güçlendirici ana gemiye aralıklarla saldırı gücü yollar, ölürse son yolladığının süresi dolunca biter. */
+  /** Güçlendirici ana gemiye aralıklarla saldırı gücü yollar, ölünce güç hemen biter. */
   private gucIlerle(dt: number): void {
     this.gucKalan = Math.max(0, this.gucKalan - dt);
-    if (this.destekGucu('guclendirici') === 0) return;
+    if (!this.yasiyor('guclendirici')) return;
     this.gucSayaci += dt;
     if (this.gucSayaci < destekVerisi.guclendirici.etki.aralik) return;
     this.gucSayaci = 0;
-    if (this.yasiyor('guclendirici')) this.atesEt(GUCLENDIRICI, OYUNCU, 0, false);
-    else this.gucVer();
+    this.atesEt(GUCLENDIRICI, OYUNCU, 0, false);
   }
   private gucVer(): void {
+    if (!this.yasiyor('guclendirici')) return; // Gücü yoldayken öldü
     const { saldiri, sure } = destekVerisi.guclendirici.etki;
     this.gucKalan = sure;
     this.gucOrani = saldiri * this.destekGucu('guclendirici');
@@ -763,7 +782,9 @@ export class Savas {
         if (this.isabetsiz()) this.olaylar.push({ tur: 'kacinma', hedef: m.hedef });
         else this.destegiVur(destek, m.hasar);
       }
-      else if (m.kaynak === SIFACI) this.sifaVer(m.hasar);
+      else if (m.kaynak === SIFACI) {
+        if (this.yasiyor('sifaci')) this.sifaVer(m.hasar);
+      }
       else if (m.kaynak === GUCLENDIRICI) this.gucVer();
       else if (m.hedef === OYUNCU) this.oyuncuyuVur(m.hasar, m.kaynak);
       else {
