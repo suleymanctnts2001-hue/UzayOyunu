@@ -3,7 +3,6 @@ import { cerceveYolu } from './gorseller';
 import type { Goruntu } from '../mantik/oyun';
 import type { PanelParcasi } from './oyuncuPaneli';
 import { beklemeYazisi, yetenekAciklamasi } from './yetenekYazisi';
-import { ADMIN_ACIK } from '../mantik/admin';
 import { VARSAYILAN_AYARLAR } from '../mantik/ayarlar';
 import { SEKMELER, type SeritKoprusu } from '../pencere/kanallar';
 import { el, resim } from './envanter/el';
@@ -29,7 +28,7 @@ const ses = new SesCalar();
 
 /** Savaş alanının altındaki çubuk, ana pencerenin bölümlerini açar. */
 function menuKur(): void {
-  const dugmeler = SEKMELER.filter((s) => s !== 'admin' || ADMIN_ACIK).map((s) => {
+  const dugmeler = SEKMELER.map((s) => {
     const dugme = el('button', { onclick: () => {
       ses.cal({ ad: 'dugme' });
       window.serit.tikla(s);

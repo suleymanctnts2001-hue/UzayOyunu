@@ -1,5 +1,7 @@
 import type { Anahtar } from '../dil';
-import { ADMIN_ACIK, adminUygula, type AdminDurumu, type AdminIslemi } from './admin';
+// #gelistirici
+import { adminUygula, type AdminDurumu, type AdminIslemi } from './admin';
+// #son
 import { DESTEKLER, destekSecimiCoz, type Destek, type DestekSecimi } from './destek';
 import { seviyeBul, type Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
@@ -31,7 +33,9 @@ export type Komut =
   | { tur: 'yetenekSifirla' }
   | { tur: 'yetenekKusan'; yuva: number; id: Aktif | null }
   | { tur: 'dugumAl'; id: string }
+  // #gelistirici
   | { tur: 'admin'; islem: AdminIslemi }
+  // #son
   | { tur: 'bolumSec'; n: number }
   | { tur: 'kal'; acik: boolean }
   | { tur: 'destekGelistir'; destek: Destek }
@@ -73,8 +77,9 @@ export interface EnvanterGoruntusu {
   destekSeviye: OyunDurumu['destekSeviye'];
   ozelDepo: { acik: boolean; esyalar: (Esya | null)[] };
   reset: ResetBilgisi;
-  /** Admin paneli kapalıysa null. */
-  admin: AdminDurumu | null;
+  // #gelistirici
+  admin: AdminDurumu;
+  // #son
 }
 
 export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
@@ -107,7 +112,9 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     destekSeviye: durum.destekSeviye,
     ozelDepo: { acik: oyun.depo.ozelDepoAcik, esyalar: durum.ozelDepo },
     reset: resetBilgisi(durum, oyun.hayat),
-    admin: ADMIN_ACIK ? oyun.admin : null,
+    // #gelistirici
+    admin: oyun.admin,
+    // #son
   };
 }
 
@@ -147,8 +154,10 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       if (sonuc.tamam) oyun.gucuYenile();
       return sonuc;
     }
+    // #gelistirici
     case 'admin':
       return adminUygula(oyun, k.islem) ? { tamam: true } : gecersiz;
+    // #son
     case 'dugumAl':
       return oyun.dugumAl(String(k.id));
     case 'bolumSec':

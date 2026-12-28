@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, session, Tray } from 'electron';
 import { cevirici, dilSec } from '../dil';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
-import { ADMIN_ACIK } from '../mantik/admin';
 import { OtoGizleme, tamEkranMi } from '../mantik/tamEkran';
 import { onPencereOkuyucu } from './onPencere';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
@@ -17,6 +16,7 @@ import { KANAL, type Kare, type Sekme, type SeritAyari } from './kanallar';
 import { KayitDosyasi } from './kayitDosyasi';
 import { oku, yaz } from './kucukKayit';
 import { sayfaYukle } from './sayfa';
+import { SiralamaServisi } from './siralamaServisi';
 
 const TAM_BOYUT = { width: ayar.genislik, height: ayar.yukseklik + ayar.menuBoyu };
 
@@ -31,11 +31,27 @@ function baslat(): void {
   const kayit = new KayitDosyasi(join(app.getPath('userData'), 'kayit.json'));
   const oyun = new Oyun(kayit.oku() ?? yeniDurum(Date.now()), rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
   // Steam gelince (13. adım) gerçek DLC denetimi buraya bağlanır.
-  const dlcDenetle = () => (oyun.depo.ozelDepoAcik = ADMIN_ACIK && ayarlar.ozelDepoDeneme);
-  dlcDenetle();
-  const kaydet = () => {
-    if (!oyun.admin.kullanildi) kayit.yaz(oyun.durum); // Admin paneli gerçek kaydı bozmasın
+  const dlcDenetle = () => {
+    oyun.depo.ozelDepoAcik = false;
+    // #gelistirici
+    oyun.depo.ozelDepoAcik = ayarlar.ozelDepoDeneme;
+    if (ayarlar.ozelDepoDeneme) oyun.durum.istatistik.testli = true;
+    // #son
   };
+  dlcDenetle();
+  let kayitDurdu = () => false;
+  let hiz = () => 1;
+  // #gelistirici
+  // Admin paneli gerçek kaydı bozmasın
+  kayitDurdu = () => oyun.admin.kullanildi;
+  hiz = () => oyun.admin.hiz;
+  // #son
+  const kaydet = () => {
+    if (!kayitDurdu()) kayit.yaz(oyun.durum);
+  };
+  const siralama = new SiralamaServisi(oyun, join(app.getPath('userData'), 'siralama.json'),
+    join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'steamworks_sdk'));
+  ipcMain.handle(KANAL.siralama, (_olay, istek: unknown) => siralama.getir(istek));
   const tamBoyut = () => buyut(TAM_BOYUT, ayarlar.seritBoyutu);
   const kayitDosyasi = join(app.getPath('userData'), 'serit-konumu.json');
 
@@ -93,7 +109,7 @@ function baslat(): void {
   };
 
   const envanter = new EnvanterPenceresi(p, oyun, () => ({ dil: dilBul(), ayarlar }), t('oyun.ad'), kaydet,
-    () => oyun.admin.kullanildi || kayit.resetYedegi(oyun.durum)); // Admin denemesinin yedeği alınmaz
+    () => kayitDurdu() || kayit.resetYedegi(oyun.durum)); // Admin denemesinin yedeği alınmaz
   ipcMain.on(KANAL.tikla, (_olay, sekme?: Sekme) => envanter.sec(sekme));
   p.on('hide', () => envanter.kapat());
 
@@ -228,6 +244,7 @@ function baslat(): void {
   setInterval(kaydet, ayar.kayitAraligi * 1000);
   app.on('before-quit', () => {
     kaydet();
+    siralama.kapat();
     envanter.yokEt();
   });
   setInterval(() => {
@@ -239,7 +256,7 @@ function baslat(): void {
     bekleyen.push(...oyun.zamaniIsle(Date.now()));
     const olaylar: Kare['olaylar'] = [];
     for (; birikmis >= tik; birikmis -= tik) {
-      for (let i = 0; i < oyun.admin.hiz; i++) olaylar.push(...oyun.ilerle(tik));
+      for (let i = 0; i < hiz(); i++) olaylar.push(...oyun.ilerle(tik));
     }
     if (!p.isDestroyed() && p.isVisible()) {
       if (hazir) {

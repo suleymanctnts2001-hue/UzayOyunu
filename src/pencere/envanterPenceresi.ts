@@ -11,8 +11,8 @@ import { sayfaYukle } from './sayfa';
 import { KANAL, SEKMELER, type PencereDurumu, type Sekme } from './kanallar';
 
 const BOYUT = { width: 1180, height: 664 };
-/** Yetenek ekranı 1536×1024'lük görselinin oranındadır. */
-const YETENEK_BOYUTU = { width: 1180, height: 787 };
+/** Yetenek ve Sıralama ekranları 1536×1024'lük görsellerinin oranındadır. */
+const BUYUK_BOYUT = { width: 1180, height: 787 };
 
 /** Şeride bitişik açılan ana pencere: envanter, yetenekler, düzen. */
 export class EnvanterPenceresi {
@@ -30,7 +30,9 @@ export class EnvanterPenceresi {
     resetYedegi: () => boolean,
   ) {
     ipcMain.handle(KANAL.komut, async (_olay, komut: Komut) => {
+      // #gelistirici
       if (komut?.tur === 'admin') kaydet(); // Admin kullanılınca kayıt durur, önce gerçek ilerleme yazılsın
+      // #son
       if (komut?.tur === 'reset' && resetAcik(oyun.durum) && !resetYedegi()) return { tamam: false, hata: 'hata.yedekYazilamadi' } satisfies KomutSonucu;
       const eskiNadirlik = komut?.tur === 'birlestir' ? oyun.durum.canta.find((e) => e.id === komut.idler?.[0])?.nadirlik : undefined;
       const sonuc = await komutUygula(oyun, komut);
@@ -69,7 +71,7 @@ export class EnvanterPenceresi {
   yerles(): void {
     if (!this.p) return;
     const serit = this.serit.getBounds();
-    this.p.setBounds(bitisikYer(serit, screen.getDisplayMatching(serit).workArea, buyut(this.sekme === 'yetenek' ? YETENEK_BOYUTU : BOYUT, this.ayarlar().ayarlar.pencereBoyutu)));
+    this.p.setBounds(bitisikYer(serit, screen.getDisplayMatching(serit).workArea, buyut(this.sekme === 'yetenek' || this.sekme === 'siralama' ? BUYUK_BOYUT : BOYUT, this.ayarlar().ayarlar.pencereBoyutu)));
   }
 
   sekmeyiBildir(): void {

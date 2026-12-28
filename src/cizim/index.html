@@ -15,6 +15,8 @@
       #menu button { flex: 1 1 auto; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; color: #b9cde6; cursor: pointer;
         background: linear-gradient(#0f2148, #070f22); border: 1px solid #2a6ea8; border-radius: 3px; }
       #menu img { width: 23px; height: 23px; }
+      /* Geliştirici sürümünde 9 düğme sığsın */
+      #menu:has(:nth-child(9)) { font-size: 13px; gap: 4px; } #menu:has(:nth-child(9)) button { gap: 4px; padding: 0 5px; } #menu:has(:nth-child(9)) img { width: 19px; height: 19px; }
       #menu button:hover { color: #fff; border-color: #4cc3ff; }
       #menu button.acik { color: #ffe6b0; border-color: #ffb638; background: linear-gradient(#4a3108, #1f1303); }
       #menu, #menu * { box-sizing: border-box; }

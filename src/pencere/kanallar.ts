@@ -1,6 +1,7 @@
 import type { Ayarlar, AyarIstegi } from '../mantik/ayarlar';
 import type { EnvanterGoruntusu, Komut, KomutSonucu } from '../mantik/komut';
 import type { Goruntu, OyunOlayi } from '../mantik/oyun';
+import type { SiralamaCevabi, SiralamaIstegi } from '../mantik/siralama';
 import type { CalinacakSes } from '../mantik/sesler';
 
 export const KANAL = {
@@ -18,11 +19,17 @@ export const KANAL = {
   sekme: 'envanter:sekme',
   komut: 'envanter:komut',
   ayar: 'envanter:ayar',
+  siralama: 'envanter:siralama',
   kapat: 'envanter:kapat',
 } as const;
 
 /** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
-export const SEKMELER = ['envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'ayarlar', 'admin'] as const;
+export const SEKMELER = [
+  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'ayarlar', 'siralama',
+  // #gelistirici
+  'admin',
+  // #son
+] as const;
 export type Sekme = (typeof SEKMELER)[number];
 
 export type PencereDurumu = EnvanterGoruntusu & { ayarlar: Ayarlar };
@@ -57,6 +64,8 @@ export interface EnvanterKoprusu {
   komut(komut: Komut): Promise<KomutSonucu>;
   ayarla(istek: AyarIstegi): void;
   dugmeSesi(): void;
+  /** İstek tanınmazsa null. */
+  siralama(istek: SiralamaIstegi): Promise<SiralamaCevabi | null>;
   /** Ana pencerede başka bölüme geçer. */
   sekmeAc(sekme: Sekme): void;
   kapat(): void;

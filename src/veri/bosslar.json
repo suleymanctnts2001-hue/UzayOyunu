@@ -7,9 +7,9 @@
   "boyOrani": [ 0.86, 0.91, 0.97 ],
   "enCokEn": [ 275, 281, 286 ],
   "zorluklar": [
-    { "can": 15, "saldiri": 2.0 },
-    { "can": 15, "saldiri": 2.0 },
-    { "can": 25, "saldiri": 2.5 }
+    { "can": 13, "saldiri": 2.0 },
+    { "can": 13, "saldiri": 2.0 },
+    { "can": 20, "saldiri": 2.4 }
   ],
   "bosslar": [
     [

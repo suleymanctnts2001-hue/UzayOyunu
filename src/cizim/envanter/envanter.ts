@@ -2,7 +2,9 @@ import { cevirici, dilSec, sayiYaz, yuzdeYaz, type Anahtar } from '../../dil';
 import { destekBedeli, DESTEKLER, type DestekSecimi } from '../../mantik/destek';
 import type { Materyal, Materyaller } from '../../mantik/ekonomi';
 import { esyaOzellikleri, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
+// #gelistirici
 import { adminPaneli } from './admin';
+// #son
 import { ayarPaneli } from './ayarlar';
 import { hayatAlinabilir, hayatPaneli, type HayatArayuzu } from './hayat';
 import { haritaPaneli, yeniHaritaArayuzu } from './harita';
@@ -20,6 +22,7 @@ import { statEkrani } from './statlar';
 import { surukleKur } from './surukle';
 import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
+import { siralamaPaneli, yeniSiralamaArayuzu } from './siralama';
 import { SEKME_IKONU } from '../sekmeler';
 import veri from '../../veri/esyalar.json';
 import { SINIFLAR, type Sinif } from '../../mantik/kayit';
@@ -65,6 +68,7 @@ let haritaArayuzu = yeniHaritaArayuzu();
 const hayatArayuzu: HayatArayuzu = { secili: 'kok', harita: null };
 const yetenekArayuzu = yeniYetenekArayuzu();
 const uretimArayuzu = yeniUretimArayuzu();
+const siralamaArayuzu = yeniSiralamaArayuzu();
 const islemeArayuzu: IslemeArayuzu = { id: null, onay: false };
 let parcalaOnayi: string | null = null;
 let bildirim: { metin: string; kotu: boolean } | null = null;
@@ -362,7 +366,11 @@ function terfiGoster(reset: number, odul: string): void {
 }
 
 /** Yeniden çizimde kaydırması korunan bölüm. */
-const KAYAN = '.izgara, .bliste, .ayarlar, .yliste, .admin';
+const kayanlar = ['.izgara', '.bliste', '.ayarlar', '.yliste', '.sliste'];
+// #gelistirici
+kayanlar.push('.admin');
+// #son
+const KAYAN = kayanlar.join();
 function ciz(): void {
   if (!d) return;
   const yazilan = document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'text' ? document.activeElement : null;
@@ -375,7 +383,10 @@ function ciz(): void {
     : sekme === 'uretim' ? [uretimPaneli({ ...ortak, goster: esyaGoster, bildir }, uretimArayuzu)]
     : sekme === 'harita' ? [haritaPaneli(ortak, haritaArayuzu)]
     : sekme === 'ayarlar' ? [ayarPaneli(ortak, d.ayarlar)]
-    : sekme === 'admin' && d.admin ? [adminPaneli(ortak, d.admin)]
+    : sekme === 'siralama' ? [siralamaPaneli(t, dil, siralamaArayuzu, ciz)]
+    // #gelistirici
+    : sekme === 'admin' ? [adminPaneli(ortak, d.admin)]
+    // #son
     : buyukEkran === 'stat' ? [statEkrani(ortak, ekranYeni, () => ekranAc(null))]
     : buyukEkran === 'rutbe' ? [resetPaneli(ortak, () => ekranAc(null), (altin, oz) => resetBitti(yeniRutbe, altin, oz))] : [
     gemiPaneli(),
@@ -390,9 +401,9 @@ function ciz(): void {
   ekranYeni = false;
   const perde = document.querySelector('.acilis');
   const kapat = el('button', { className: 'kapat kutu', title: t('dugme.kapat'), ariaLabel: t('dugme.kapat'), onclick: () => window.envanter.kapat() }, '✕');
-  // Yetenek ekranının kendi çerçevesi ve başlığı vardır.
-  const cerceveli = sekme === 'yetenek';
-  kok.className = cerceveli ? 'cerceveli kutu' : 'kutu';
+  // Yetenek ve Sıralama ekranlarının kendi başlığı, Sıralama'nın çerçevesi de vardır.
+  const cerceveli = sekme === 'yetenek' || sekme === 'siralama';
+  kok.className = sekme === 'siralama' ? 'cerceveli' : cerceveli ? 'cerceveli kutu' : 'kutu';
   if (cerceveli) kok.replaceChildren(...icerik, kapat, bildirimYazisi());
   else kok.replaceChildren(el('header', {}, resim(SEKME_IKONU[sekme]), el('h1', {}, t(`sekme.${sekme}`)), kapat), ...icerik, altBar());
   const islenen = esyaBul(islemeArayuzu.id);
@@ -479,6 +490,8 @@ window.addEventListener('resize', () => {
 window.addEventListener('click', (olay) => {
   if ((olay.target as Element).closest('button:not(:disabled), input')) window.envanter.dugmeSesi();
 }, true);
+// Açık kalan sıralama kendini tazeler
+setInterval(() => { if (sekme === 'siralama') ciz(); }, 5000);
 olcekle();
 
 window.envanter.sekmeGelince((yeni) => {
@@ -489,6 +502,7 @@ window.envanter.sekmeGelince((yeni) => {
   resetOnayiniTemizle();
   yetenekArayuzu.sifirlaOnayi = yetenekArayuzu.yuvaSecimi = false;
   islemeArayuzu.id = null;
+  siralamaArayuzu.sinifMenusu = false;
   document.querySelector('.acilis')?.remove();
   ciz();
 });
@@ -497,6 +511,7 @@ window.envanter.durumGelince((yeni) => {
   d = yeni;
   // Savaş sürerken yalnızca altın değişir, o zaman bütün pencere yeniden kurulmaz.
   const yeterler = DESTEKLER.map((x) => yeni.altin >= destekBedeli(yeni.destekSeviye[x], yeni.hayatBonusu.destekMaliyeti).altin);
+  if (sekme === 'siralama') return void (onceki || ciz(), onceki = '-'); // Oyunun durumu bu ekranı değiştirmez
   const metin = JSON.stringify(sekme === 'hayat'
     // Ağaçta materyal ve çanta görünmez, onlar değişince ekran yenilenmez.
     ? [yeni.hayat, yeni.yasamOzu, hayatAlinabilir(yeni, hayatArayuzu.secili), yeni.sandiklar, yeni.otomatikAcma, yeni.ayarlar]

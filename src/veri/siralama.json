@@ -1,0 +1,12 @@
+{
+  "gorunen": 100,
+  "onbellek": 60,
+  "gonderAraligi": 300,
+  "turdaEnCok": 5,
+  "pencere": 600,
+  "pencerede": 10,
+  "surePayi": 120,
+  "hasarSiniri": 5,
+  "altinBoleni": 1000,
+  "siniflar": ["avci", "muhafiz", "bombaci", "keskin", "hayalet", "firtina", "tasiyici"]
+}

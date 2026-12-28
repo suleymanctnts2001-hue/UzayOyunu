@@ -1,0 +1,12 @@
+# AppID gelince yapılacaklar
+
+1. Steamworks sayfasında uygulamayı aç, AppID'yi `src/veri/steam.json` içindeki `appId` alanına yaz.
+2. Steamworks SDK'yı partner sitesinden indir. İçindeki `redistributable_bin/win64/steam_api64.dll` dosyasını projede `steamworks_sdk/redistributable_bin/win64/` klasörüne koy. Bu klasör GitHub'a gitmez.
+3. `npm run paket:oyuncu` ile oyuncu sürümünü üret. Geliştirici sürümü Steam'e hiç bağlanmaz.
+4. Steam açıkken oyunu dene. Uygulama yayında değilken yalnızca Steamworks'te yetki verdiğin hesaplar girebilir.
+5. Listeleri elle açmana gerek yok, oyun ilk skorda kendisi açar. Yayından önce Steamworks panelinden adlarını ve sıralama yönlerini kontrol et (yalnız `hizli_boss` listeleri artandır, ötekiler azalan).
+6. Yayından önce deneme skorlarını panelden sıfırla.
+7. Yayıncı anahtarını (publisher key) oyuna, koda ya da GitHub'a asla koyma. Hile artarsa listeleri "Trusted" yapıp skoru kendi sunucundan yazdırabilirsin: `SkorYazici` arayüzünün yeni bir uygulaması yeter.
+
+## Skor sınırları
+Ayarlar `src/veri/siralama.json` içindedir. `hasarSiniri`, tek vuruşun gemi gücünün en çok kaç katı olabileceğidir. Skill ya da eşya güçlenirse `npx tsx arac/hasarOlc.ts` ile yeniden ölç (28.12.2026'da en çok 0,74 çıktı, sınır 5).

@@ -7,9 +7,10 @@ import { seviyeBul, type Materyaller } from './ekonomi';
 import esyaVerisi from '../veri/esyalar.json';
 import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type SandikTuru } from './esya';
 import { hayatCoz, type HayatDurumu } from './hayat';
+import { bosRekor, istatistikCoz, yeniIstatistik, type Istatistik } from './istatistik';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 9;
+export const KAYIT_SURUMU = 10;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 export const SINIFLAR = Object.keys(siniflar) as Sinif[];
@@ -44,6 +45,8 @@ export interface OyunDurumu {
   yetenek: Partial<Record<Sinif, YetenekDurumu>>;
   /** Hayat ağacı, bütün sınıflarda ortak ve kalıcı. */
   hayat: HayatDurumu;
+  /** Sıralama sayaçları, resette de kalır. */
+  istatistik: Istatistik;
   /** Yapılan reset sayısı. Her biri düşmanı ve ödülü %5 artırır. */
   reset: number;
   /** Resette silinmeyen 4 göz (DLC), boş göz null. */
@@ -82,6 +85,7 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   ...bosDepo(),
   yetenek: {},
   hayat: {},
+  istatistik: yeniIstatistik(simdi),
   reset: 0,
   ozelDepo: bosOzelDepo(),
 });
@@ -110,6 +114,17 @@ const GOCLER: Gocler = {
   7: (eski) => ({ ...eski, destekSeviye: { ...ilkDestekSeviyeleri(), ...(eski['destekSeviye'] as object | undefined) } }),
   // 9. sürüm: yeni yetenek ağacı. Verilmiş puanlar ücretsiz geri döner.
   8: (eski) => ({ ...eski, yetenek: {} }),
+  // 10. sürüm: sıralama sayaçları. Eski kayıttan yalnızca seviye, bölüm ve oynanan süre bilinir.
+  9: (eski) => {
+    const simdi = Number(eski['sonZaman']) || 0;
+    const sure = Number((eski['sayac'] as { oynanan?: unknown } | undefined)?.oynanan) || 0;
+    const tecrube = Object.entries((eski['tecrube'] ?? {}) as Record<string, number>);
+    const i = yeniIstatistik(simdi);
+    i.baslangic = simdi - sure * 1000;
+    i.tum.sure = sure;
+    i.sinif = Object.fromEntries(tecrube.map(([s, t]) => [s, { ...bosRekor(), seviye: seviyeBul(t), ...(s === eski['sinif'] && { bolum: (Number(eski['enYuksek']) || 0) + 1 }) }]));
+    return { ...eski, istatistik: i };
+  },
 };
 
 export class YeniSurumHatasi extends Error {}
@@ -230,6 +245,7 @@ export function kayitCoz(metin: string): OyunDurumu {
     sandiklar: { normal: sandik(sandiklar.normal), boss: sandik(sandiklar.boss) },
     yetenek: Object.fromEntries(yetenekler),
     hayat: hayatCoz(k['hayat']),
+    istatistik: istatistikCoz(k['istatistik'], sayi(k['sonZaman'], 'sonZaman'), SINIFLAR),
     reset: tamSayi(k['reset'], 0, Number.MAX_SAFE_INTEGER, 'reset'),
     ozelDepo: bosOzelDepo().map((_, i) => (ozelDepo?.[i] ? esya(ozelDepo[i]) : null)),
     otomatikAcma: k['otomatikAcma'] !== false,

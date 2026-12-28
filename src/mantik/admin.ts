@@ -1,5 +1,5 @@
 /**
- * GEÇİCİ deneme aracı. Steam sürümünden önce `ADMIN_ACIK` kapatılır (13. adım).
+ * Deneme aracı, yalnız geliştirici sürümünde. Bu dosyayı kullanan her satır `#gelistirici` ile `#son` arasında durur.
  * Kullanılınca gerçek kayda dokunulmaz: oyun yeniden açılınca ilerleme eski hâline döner.
  */
 import veri from '../veri/esyalar.json';
@@ -14,7 +14,6 @@ import type { Oyun } from './oyun';
 import { bosYetenek, type Aktif } from './yetenek';
 import yetenekVerisi from '../veri/yetenekler.json';
 
-export const ADMIN_ACIK: boolean = true;
 export const ADMIN_HIZLARI = [1, 2, 5, 10] as const;
 
 export const YENI_DUSMANLAR = ['kamikaze', 'nisanci', 'kalkanci', 'yuva'] as const satisfies DusmanTipi[];
@@ -42,7 +41,6 @@ export const yeniAdmin = (): AdminDurumu => ({ kullanildi: false, hiz: 1, olumsu
 let sayac = 0;
 
 export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
-  if (!ADMIN_ACIK) return false;
   const { durum, savas, admin } = oyun;
   switch (k?.is) {
     case 'bolum':
@@ -163,6 +161,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       return false;
   }
   admin.kullanildi = true;
+  durum.istatistik.testli = true; // Bu kayıttan sıralamaya skor gitmez
   oyun.gucuYenile();
   return true;
 }

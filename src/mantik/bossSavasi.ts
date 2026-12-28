@@ -132,7 +132,9 @@ export class BossSavasi {
   private etkin: Etkin | null = null;
   private mola = 0;
   private kalkan: { k: Kalkan; kademe: Kademe; kalan: number; kritikler: number } | null = null;
+  // #gelistirici
   private denenen: Kademe | null = null;
+  // #son
 
   constructor(readonly kunye: BossKunyesi, private readonly ortam: BossOrtami) {}
 
@@ -168,10 +170,12 @@ export class BossSavasi {
     };
   }
 
+  // #gelistirici
   /** Admin paneli: sıradaki işi bu skil olur, can barına bakmaz. */
   dene(kademe: Kademe): void {
     this.denenen = kademe;
   }
+  // #son
 
   /** `durdu`: EMP gibi etkiler hazırlığını ve beklemelerini dondurur. Çıkmış skil, iyileşme ve korunma sürer. */
   ilerle(boss: Can, dt: number, durdu: boolean): void {
@@ -181,11 +185,13 @@ export class BossSavasi {
       const ust = (boss.enCokCan * this.bar) / veri.bar; // Kırılan bar geri gelmez
       boss.can = Math.min(ust, boss.can + boss.enCokCan * this.sifaOrani * this.ortam.yavruSayisi() * dt);
     }
+    // #gelistirici
     if (this.denenen !== null) {
       this.basla(this.denenen);
       this.denenen = null;
       this.kalan.forEach((x, i) => (this.kalan[i] = Math.max(x, 6)));
     }
+    // #son
     const adim = dt * this.hiz;
     if (this.etkin && this.etkin.hazirlik <= 0) this.yurut(this.etkin, adim);
     if (durdu) return;

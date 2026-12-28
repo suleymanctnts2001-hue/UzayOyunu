@@ -3,14 +3,17 @@ import veri from '../veri/savas.json';
 import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI, bolumBul, yenilgiBolumu } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
+import { ekle, gemiGucu, haftayiIsle, rekor, vurusIsle } from './istatistik';
+// #gelistirici
 import { yeniAdmin, type AdminDurumu } from './admin';
+// #son
 import { Depo, type Sonuc } from './depo';
 import type { BossGoruntusu } from './bossSavasi';
 import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
 import { ekipmanEtkisi, genelBonus, setBonuslari } from './ekipman';
 import { esyaBonuslari, type Kusanilan, type SandikTuru } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
-import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type Ozellikler, type Bonus } from './formuller';
+import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type DusmanTipi, type Ozellikler, type Bonus } from './formuller';
 import { dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import { beklenenBolum } from './gelisimProfili';
@@ -21,7 +24,7 @@ import {
   agac, agacAktifleri, artirmaEngeli, bosYetenek, harcananPuan, pasifBonuslari, sifirlamaBedeli, savasYetenekleri, YETENEK_YUVASI,
   type Aktif, type Yetenek, type YetenekDurumu,
 } from './yetenek';
-import { Savas, type YetenekGoruntusu, type BossDurumu, type OyuncuDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
+import { OYUNCU, Savas, type YetenekGoruntusu, type BossDurumu, type OyuncuDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
 
 /** Çizim tarafına giden anlık görüntü. Düz veridir, süreçler arasında kopyalanabilir. */
 export interface Goruntu {
@@ -78,7 +81,9 @@ export interface OzellikDokumu {
 export class Oyun {
   savas!: Savas;
   readonly depo: Depo;
+  // #gelistirici
   readonly admin: AdminDurumu = yeniAdmin();
+  // #son
   /** Hayat ağacının ve ekipmanın genel etkisi, `gucuYenile` tazeler. */
   hayat!: HayatBonusu;
   private depoOlaylari: OyunOlayi[] = [];
@@ -280,6 +285,7 @@ export class Oyun {
 
   /** Oyun kapalıyken ya da bilgisayar uykudayken geçen süreyi işler. */
   zamaniIsle(simdi: number): OyunOlayi[] {
+    haftayiIsle(this.durum.istatistik, simdi);
     const kazanc = kapaliKazancHesapla(this.durum, simdi, this.rastgele);
     this.durum.sonZaman = Math.max(this.durum.sonZaman, simdi);
     return kazanc ? [...this.kazan(kazanc), { tur: 'kapaliKazanc', kazanc }] : [];
@@ -301,7 +307,9 @@ export class Oyun {
     const savastan = savas.ilerle(dt);
     const olaylar: OyunOlayi[] = [...depodan, ...savastan];
     for (const olay of savastan) {
+      if (olay.tur === 'vurus' && olay.hedef > OYUNCU && !olay.yanma) vurusIsle(durum.istatistik, durum.sinif, olay.hasar);
       if (olay.tur !== 'olum' || !olay.tip || olay.odulsuz) continue;
+      this.oldurmeSay(olay.tip);
       const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, durum.reset, this.hayat, savas.yagma);
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
       if (olay.tip === 'ortaboss' || olay.tip === 'boss') {
@@ -354,6 +362,7 @@ export class Oyun {
     const { durum } = this;
     const once = this.seviye;
     durum.altin += k.altin;
+    ekle(durum.istatistik, 'altin', k.altin);
     materyalEkle(durum.materyal, k.materyal);
     durum.tecrube[durum.sinif] = Math.min(
       (durum.tecrube[durum.sinif] ?? 0) + k.tecrube,
@@ -364,6 +373,15 @@ export class Oyun {
     durum.yasamOzu += (sonra - once) * ekonomi.seviyeOzu;
     this.gucuYenile();
     return [{ tur: 'seviye', seviye: sonra }];
+  }
+
+  private oldurmeSay(tip: DusmanTipi): void {
+    const { istatistik, n, sinif } = this.durum;
+    if (tip !== 'miniboss' && tip !== 'ortaboss' && tip !== 'boss') return ekle(istatistik, 'dusman', 1);
+    ekle(istatistik, 'boss', 1);
+    if (tip !== 'boss' || n !== BOLUM_SAYISI - 1) return;
+    const r = rekor(istatistik, sinif);
+    r.hizliBoss = Math.min(r.hizliBoss ?? Infinity, Math.round(this.savas.bossSuresi * 1000));
   }
 
   /** Orta ve ana boss: turdaki ilk yenilişte kesin ödül, sonrakilerde şansla Veri Kartı. */
@@ -389,8 +407,20 @@ export class Oyun {
     this.savasiAyarla();
   }
 
+  /** Sıralama rekorları: seviye, bölüm ve güç. */
+  private rekoruYenile(): void {
+    const { durum } = this;
+    const r = rekor(durum.istatistik, durum.sinif);
+    r.seviye = Math.max(r.seviye, this.seviye);
+    r.bolum = Math.max(r.bolum, durum.n + 1);
+    r.guc = Math.max(r.guc, gemiGucu(this.ozellikler));
+  }
+
   private savasiAyarla(): void {
+    this.rekoruYenile();
+    // #gelistirici
     this.savas.olumsuz = this.admin.olumsuz;
+    // #son
     this.savas.destekSeviyeleri = this.durum.destekSeviye;
     this.savas.hayat = this.hayat;
     this.savas.ekipman = ekipmanEtkisi(this.takili);

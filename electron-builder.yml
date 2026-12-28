@@ -8,12 +8,18 @@ files:
   - package.json
   - '!node_modules/koffi/{doc,vendor,lib,src/koffi/src/*.{cc,hh,S,asm,inc}}'
   - '!node_modules/@koromix/**'
+  - '!node_modules/steamworks-ffi-node/{docs,prebuilds,scripts,node_modules,*.js,README.md}'
+  - '!node_modules/steamworks-ffi-node/dist/**/*.{map,d.ts}'
 extraResources:
   - from: gorseller/sembol/sinif_avci.png
     to: tepsi.png
   # Tam ekran algılamanın Windows dosyası, arac/koffiWin.mjs hazırlar.
   - from: dist/koffi-win/koffi.node
     to: koffi/win32_x64/koffi.node
+  # Valve'ın dosyası projede durmaz: Steamworks SDK'dan steamworks_sdk/ klasörüne konur (dokuman/STEAM.md). Yoksa oyun Steam'siz çalışır.
+  - from: steamworks_sdk/redistributable_bin/win64
+    to: steamworks_sdk/redistributable_bin/win64
+    filter: ['steam_api64.dll']
 electronLanguages: [en-US, tr]
 win:
   # Linux'ta paketlenebilsin diye exe'ye simge basma ve imzalama kapalı.

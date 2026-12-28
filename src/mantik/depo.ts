@@ -7,6 +7,7 @@ import { bedelEngeli, birlestirilir, birlestirmeSansi, ekYuvaSayisi, islemeBedel
 import { agirlikliSec, ekUret, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type Yuva } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bosHayatBonusu, type HayatBonusu } from './hayat';
+import { ekle, esyaGeldi } from './istatistik';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
 import { esyaAltini, sandikAltini } from './reset';
@@ -53,6 +54,7 @@ export class Depo {
   ilerle(dt: number): void {
     const { durum } = this;
     durum.sayac.oynanan += dt;
+    ekle(durum.istatistik, 'sure', dt);
     if (!durum.otomatikAcma || this.islem) return;
     if (durum.sayac.oynanan - durum.sayac.sonOtomatik < this.otomatikAralik) return;
     const tur = durum.sandiklar.boss.length > 0 ? 'boss' : 'normal'; // Boss sandığı önceliklidir
@@ -85,6 +87,8 @@ export class Depo {
       const esya = await this.kaynak.sandikAc(tur, sektor);
       if (!esya) return hata('hata.islemOlmadi');
       durum.sandiklar[tur].shift();
+      ekle(durum.istatistik, 'sandik', 1);
+      esyaGeldi(durum.istatistik, esya);
       durum.canta.unshift(esya);
       this.duzelt();
       const materyal = rastgeleMateryal(veri.sandiklar[tur].materyal, sektor, 0.2, this.rastgele);
@@ -180,6 +184,7 @@ export class Depo {
       const ver = (miktar: number) => {
         altin += miktar;
         durum.altin += miktar;
+        ekle(durum.istatistik, 'altin', miktar);
       };
       for (const esya of [...durum.canta]) {
         if (!(await kaynak.tuket(esya))) return hata('hata.resetYarim');
@@ -213,6 +218,7 @@ export class Depo {
       durum.canta = durum.canta.filter((e) => e !== esya);
       const kazanc = parcalamaKazanci(esya, this.rastgele, this.hayat);
       durum.altin += kazanc.altin;
+      ekle(durum.istatistik, 'altin', kazanc.altin);
       materyalEkle(durum.materyal, kazanc.materyal);
       return { tamam: true, ...kazanc };
     });
@@ -295,7 +301,9 @@ export class Depo {
     const engel = bedelEngeli(bedel, durum);
     if (engel) return hata(engel);
     this.ode(bedel);
-    return { tamam: true, esya: this.yeniEsya('u', sektor, agirlikliSec(uretimOranlari(tarif, this.hayat), this.rastgele)) };
+    const esya = this.yeniEsya('u', sektor, agirlikliSec(uretimOranlari(tarif, this.hayat), this.rastgele));
+    esyaGeldi(durum.istatistik, esya);
+    return { tamam: true, esya };
   }
 
   /** Aynı seri ve nadirlikten 9 çanta eşyası, bir üst nadirlikten rastgele 1 eşya olur. Şans tutmazsa aynı nadirlikten 1 eşya kalır. */
@@ -308,7 +316,9 @@ export class Depo {
       durum.canta = durum.canta.filter((e) => !esyalar.includes(e));
       const { sektor, nadirlik } = esyalar[0]!;
       const oldu = this.rastgele() < birlestirmeSansi(nadirlik);
-      return { tamam: true, esya: this.yeniEsya('b', sektor, nadirlik + Number(oldu)) };
+      const esya = this.yeniEsya('b', sektor, nadirlik + Number(oldu));
+      if (oldu) esyaGeldi(durum.istatistik, esya); // Şans tutmazsa kalan eşya yeni sayılmaz
+      return { tamam: true, esya };
     });
   }
 

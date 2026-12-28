@@ -148,8 +148,9 @@ export class Savas {
   sonuc: SavasSonucu = 'suruyor';
   dalga = 0;
   sure = 0;
-  /** Admin panelinden açılır. */
-  olumsuz = false;
+  // #gelistirici
+  olumsuz = false; // Admin panelinden açılır
+  // #son
   destekSeviyeleri = ilkDestekSeviyeleri();
   /** Hayat ağacının savaş kuralları. */
   hayat: HayatBonusu = bosHayatBonusu();
@@ -165,8 +166,10 @@ export class Savas {
   private readonly dalgalar: DusmanTipi[][];
   private olaylar: SavasOlayi[] = [];
   private aktifler: AktifDurumu[] = [];
+  // #gelistirici
   /** Admin panelinden denenen skiller. Kuşanılmış gibi işler, etkisi bitince silinir. */
   private denenen: (AktifDurumu & { bekliyor: boolean })[] = [];
+  // #son
   /** Kullanılmış ama vuruş anı gelmemiş skiller. */
   private bekleyenler: { kalan: number; is: () => void }[] = [];
   private usta: SavasYetenekleri['usta'] = null;
@@ -256,9 +259,17 @@ export class Savas {
     this.usta = usta;
   }
 
-  /** Süreli etkisi o an süren skiller, denenenler dahil. */
+  /** İşleyen skiller: kuşanılanlar ve denenenler. */
+  private get isleyenler(): AktifDurumu[] {
+    // #gelistirici
+    if (this.denenen.length > 0) return [...this.aktifler, ...this.denenen];
+    // #son
+    return this.aktifler;
+  }
+
+  /** Süreli etkisi o an süren skiller. */
   get etkinSkiller(): Aktif[] {
-    return [...new Set([...this.aktifler, ...this.denenen].filter((a) => a.etki > 0).map((a) => a.id))];
+    return [...new Set(this.isleyenler.filter((a) => a.etki > 0).map((a) => a.id))];
   }
   get yetenekGoruntusu(): YetenekGoruntusu[] {
     return this.aktifler.map((a) => ({ id: a.id, kalan: a.kalan / a.toplam, saniye: a.kalan, etkin: a.etki > 0 }));
@@ -334,7 +345,9 @@ export class Savas {
     this.atislar(dt);
     this.mermileriIlerlet(dt);
 
+    // #gelistirici
     if (this.olumsuz) this.can = Math.max(1, this.can);
+    // #son
     if (this.can <= 0 && this.hayat.dayanma > 0 && !this.dayanmaKullanildi) {
       this.dayanmaKullanildi = true;
       this.dayanmaKalan = this.hayat.dayanma;
@@ -518,8 +531,11 @@ export class Savas {
     const { can, savunma } = destekVerisi[d];
     const hedef = DESTEK_KIMLIGI[d];
     const hasar = alinanHasar(gelen, this.oyuncu.savunma * savunma, this.bolum.n);
-    const kalan = this.destekOrani(d) - hasar / (this.oyuncu.can * can * (1 + this.hayat.destekCani));
-    this.destekCani[d] = Math.max(this.olumsuz ? 0.01 : 0, kalan);
+    let kalan = this.destekOrani(d) - hasar / (this.oyuncu.can * can * (1 + this.hayat.destekCani));
+    // #gelistirici
+    if (this.olumsuz) kalan = Math.max(0.01, kalan);
+    // #son
+    this.destekCani[d] = Math.max(0, kalan);
     this.olaylar.push({ tur: 'vurus', hedef, hasar, kritik: false });
     if (this.yasiyor(d)) return;
     this.olaylar.push({ tur: 'olum', hedef });
@@ -594,7 +610,7 @@ export class Savas {
 
   /** Süreli bir etkinin değeri, etkin değilse `yoksa`. */
   private etki(id: Aktif, ad: string, yoksa: number): number {
-    const a = [...this.aktifler, ...this.denenen].find((x) => x.id === id && x.etki > 0);
+    const a = this.isleyenler.find((x) => x.id === id && x.etki > 0);
     return a ? aktifDegerleri(id, a.seviye).etki[ad]! : yoksa;
   }
 
@@ -661,19 +677,21 @@ export class Savas {
   }
 
   private yetenekIlerle(dt: number): void {
-    for (const a of [...this.aktifler, ...this.denenen]) {
+    for (const a of this.isleyenler) {
       a.kalan = Math.max(0, a.kalan - dt);
       a.etki = Math.max(0, a.etki - dt);
     }
     for (const b of this.bekleyenler) if ((b.kalan -= dt) <= 1e-9) b.is();
     this.bekleyenler = this.bekleyenler.filter((b) => b.kalan > 1e-9);
     const hedefVar = this.hedefBul() !== undefined;
+    // #gelistirici
     for (const a of this.denenen) {
       if (!a.bekliyor || !hedefVar) continue;
       a.bekliyor = false;
       this.kullan(a);
     }
     this.denenen = this.denenen.filter((a) => a.bekliyor || a.etki > 0);
+    // #son
     const canAz = this.can < this.oyuncu.can * yetenekVerisi.savunmaCanEsigi;
     // Saldırı yeteneği hazır olunca, savunma yeteneği can azalınca. İkisi de hazırsa önce 1. yuva.
     const a = this.aktifler.find((x) => x.kalan === 0 && hedefVar && (canAz || !aktifTanimi(x.id).savunma));
@@ -784,6 +802,12 @@ export class Savas {
     }
   }
 
+  /** Bossun savaşa girdiğinden beri geçen saniye. */
+  get bossSuresi(): number {
+    return this.bossSayaci;
+  }
+
+  // #gelistirici
   /** Admin paneli: bölümü hemen kazandırır. */
   adminBitir(): void {
     if (this.sonuc !== 'suruyor') return;
@@ -833,6 +857,7 @@ export class Savas {
   adminBeklemeSifirla(): void {
     for (const a of this.aktifler) a.kalan = 0;
   }
+  // #son
 
   private kritikMi(): boolean {
     const kritik = this.rastgele() < this.oyuncu.kritikSansi + this.etki('asiri_yuk', 'kritik', 0);

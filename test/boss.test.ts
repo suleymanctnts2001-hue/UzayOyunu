@@ -55,7 +55,7 @@ describe('3 barlı boss', () => {
       const b = boss(1, zorluk).boss!;
       return b.enCokCan / (52 * 1.03 ** (zorluk * 10 - 1));
     };
-    expect([oran(1), oran(2), oran(3)].map((x) => +x.toFixed(4))).toEqual([15, 15, 25]);
+    expect([oran(1), oran(2), oran(3)].map((x) => +x.toFixed(4))).toEqual(bosslar.zorluklar.map((z) => z.can));
   });
   it('girişte kimse hasar almaz', () => {
     const s = new Savas(99, { ...dayanikli, saldiri: 1e6 }, rastgeleKur(1)); // Yanan sektör
