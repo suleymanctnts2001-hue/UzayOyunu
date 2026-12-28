@@ -28,8 +28,8 @@ function olaySesi(olay: OyunOlayi, sinif: Sinif): Efekt | null {
     case 'olum': return olay.hedef === OYUNCU ? 'buyukPatlama' : olay.tip && dusmanVerisi.tipler[olay.tip].boss ? 'bossOlumu' : 'kucukPatlama';
     case 'barKirildi':
     case 'carpma': return 'buyukPatlama';
-    case 'bossAtisi': return 'dusmanAtisi';
-    case 'bossDarbesi': return olay.yer === null || olay.ad === 'isirik' || olay.ad === 'yumruk' || olay.ad === 'tirpan' ? 'buyukPatlama' : null;
+    case 'bossAtisi': return olay.tip === 'cagir' ? 'kalkan' : 'dusmanAtisi';
+    case 'bossDarbesi': return olay.sira > 0 ? null : olay.kademe === 2 || olay.tip === 'hedefte' ? 'buyukPatlama' : 'kucukPatlama';
     case 'kalkanVurusu': return olay.kirildi ? 'kalkan' : 'vurus';
     case 'setPatlamasi': return 'kucukPatlama';
     case 'yetenek': return yetenekSesi[olay.id] ?? 'yetenek';

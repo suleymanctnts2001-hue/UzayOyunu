@@ -1,0 +1,362 @@
+{
+ "hurda_yiyen_1": {
+  "dosya": "1_hurda/hurda_yiyen_1.png",
+  "tip": "coklu",
+  "boyut": [
+   383,
+   308
+  ]
+ },
+ "hurda_yiyen_2": {
+  "dosya": "1_hurda/hurda_yiyen_2.png",
+  "tip": "hedefte",
+  "boyut": [
+   375,
+   332
+  ]
+ },
+ "hurda_yiyen_nihai": {
+  "dosya": "1_hurda/hurda_yiyen_nihai.png",
+  "tip": "isin",
+  "boyut": [
+   391,
+   300
+  ]
+ },
+ "demirdis_1": {
+  "dosya": "1_hurda/demirdis_1.png",
+  "tip": "mermi",
+  "boyut": [
+   375,
+   317
+  ]
+ },
+ "demirdis_2": {
+  "dosya": "1_hurda/demirdis_2.png",
+  "tip": "mermi",
+  "boyut": [
+   385,
+   284
+  ]
+ },
+ "demirdis_nihai": {
+  "dosya": "1_hurda/demirdis_nihai.png",
+  "tip": "coklu",
+  "boyut": [
+   392,
+   297
+  ]
+ },
+ "kara_amiral_1": {
+  "dosya": "1_hurda/kara_amiral_1.png",
+  "tip": "coklu",
+  "boyut": [
+   382,
+   248
+  ]
+ },
+ "kara_amiral_2": {
+  "dosya": "1_hurda/kara_amiral_2.png",
+  "tip": "cagir",
+  "boyut": [
+   380,
+   339
+  ]
+ },
+ "kara_amiral_nihai": {
+  "dosya": "1_hurda/kara_amiral_nihai.png",
+  "tip": "mermi",
+  "boyut": [
+   382,
+   320
+  ]
+ },
+ "buz_yilani_1": {
+  "dosya": "2_buz/buz_yilani_1.png",
+  "tip": "isin",
+  "boyut": [
+   392,
+   300
+  ]
+ },
+ "buz_yilani_2": {
+  "dosya": "2_buz/buz_yilani_2.png",
+  "tip": "coklu",
+  "boyut": [
+   371,
+   303
+  ]
+ },
+ "buz_yilani_nihai": {
+  "dosya": "2_buz/buz_yilani_nihai.png",
+  "tip": "hedefte",
+  "boyut": [
+   374,
+   309
+  ]
+ },
+ "kiragi_muhafizi_1": {
+  "dosya": "2_buz/kiragi_muhafizi_1.png",
+  "tip": "mermi",
+  "boyut": [
+   390,
+   244
+  ]
+ },
+ "kiragi_muhafizi_2": {
+  "dosya": "2_buz/kiragi_muhafizi_2.png",
+  "tip": "kalkan",
+  "boyut": [
+   365,
+   303
+  ]
+ },
+ "kiragi_muhafizi_nihai": {
+  "dosya": "2_buz/kiragi_muhafizi_nihai.png",
+  "tip": "ekran",
+  "boyut": [
+   384,
+   307
+  ]
+ },
+ "kristal_dev_1": {
+  "dosya": "2_buz/kristal_dev_1.png",
+  "tip": "mermi",
+  "boyut": [
+   384,
+   290
+  ]
+ },
+ "kristal_dev_2": {
+  "dosya": "2_buz/kristal_dev_2.png",
+  "tip": "kalkan",
+  "boyut": [
+   374,
+   302
+  ]
+ },
+ "kristal_dev_nihai": {
+  "dosya": "2_buz/kristal_dev_nihai.png",
+  "tip": "hedefte",
+  "boyut": [
+   392,
+   329
+  ]
+ },
+ "zehir_solucani_1": {
+  "dosya": "3_kovan/zehir_solucani_1.png",
+  "tip": "mermi",
+  "boyut": [
+   381,
+   289
+  ]
+ },
+ "zehir_solucani_2": {
+  "dosya": "3_kovan/zehir_solucani_2.png",
+  "tip": "hedefte",
+  "boyut": [
+   417,
+   311
+  ]
+ },
+ "zehir_solucani_nihai": {
+  "dosya": "3_kovan/zehir_solucani_nihai.png",
+  "tip": "mermi",
+  "boyut": [
+   404,
+   317
+  ]
+ },
+ "dikenli_avci_1": {
+  "dosya": "3_kovan/dikenli_avci_1.png",
+  "tip": "mermi",
+  "boyut": [
+   374,
+   299
+  ]
+ },
+ "dikenli_avci_2": {
+  "dosya": "3_kovan/dikenli_avci_2.png",
+  "tip": "coklu",
+  "boyut": [
+   390,
+   272
+  ]
+ },
+ "dikenli_avci_nihai": {
+  "dosya": "3_kovan/dikenli_avci_nihai.png",
+  "tip": "hedefte",
+  "boyut": [
+   381,
+   303
+  ]
+ },
+ "kovan_ana_1": {
+  "dosya": "3_kovan/kovan_ana_1.png",
+  "tip": "cagir",
+  "boyut": [
+   385,
+   305
+  ]
+ },
+ "kovan_ana_2": {
+  "dosya": "3_kovan/kovan_ana_2.png",
+  "tip": "mermi",
+  "boyut": [
+   417,
+   333
+  ]
+ },
+ "kovan_ana_nihai": {
+  "dosya": "3_kovan/kovan_ana_nihai.png",
+  "tip": "mermi",
+  "boyut": [
+   408,
+   330
+  ]
+ },
+ "kor_akrep_1": {
+  "dosya": "4_gunes/kor_akrep_1.png",
+  "tip": "mermi",
+  "boyut": [
+   374,
+   220
+  ]
+ },
+ "kor_akrep_2": {
+  "dosya": "4_gunes/kor_akrep_2.png",
+  "tip": "hedefte",
+  "boyut": [
+   385,
+   304
+  ]
+ },
+ "kor_akrep_nihai": {
+  "dosya": "4_gunes/kor_akrep_nihai.png",
+  "tip": "coklu",
+  "boyut": [
+   373,
+   297
+  ]
+ },
+ "kor_tasiyici_1": {
+  "dosya": "4_gunes/kor_tasiyici_1.png",
+  "tip": "coklu",
+  "boyut": [
+   388,
+   260
+  ]
+ },
+ "kor_tasiyici_2": {
+  "dosya": "4_gunes/kor_tasiyici_2.png",
+  "tip": "kalkan",
+  "boyut": [
+   403,
+   293
+  ]
+ },
+ "kor_tasiyici_nihai": {
+  "dosya": "4_gunes/kor_tasiyici_nihai.png",
+  "tip": "hedefte",
+  "boyut": [
+   393,
+   345
+  ]
+ },
+ "alev_titani_1": {
+  "dosya": "4_gunes/alev_titani_1.png",
+  "tip": "isin",
+  "boyut": [
+   397,
+   254
+  ]
+ },
+ "alev_titani_2": {
+  "dosya": "4_gunes/alev_titani_2.png",
+  "tip": "mermi",
+  "boyut": [
+   402,
+   338
+  ]
+ },
+ "alev_titani_nihai": {
+  "dosya": "4_gunes/alev_titani_nihai.png",
+  "tip": "hedefte",
+  "boyut": [
+   418,
+   338
+  ]
+ },
+ "bin_goz_1": {
+  "dosya": "5_bosluk/bin_goz_1.png",
+  "tip": "isin",
+  "boyut": [
+   380,
+   226
+  ]
+ },
+ "bin_goz_2": {
+  "dosya": "5_bosluk/bin_goz_2.png",
+  "tip": "ekran",
+  "boyut": [
+   394,
+   324
+  ]
+ },
+ "bin_goz_nihai": {
+  "dosya": "5_bosluk/bin_goz_nihai.png",
+  "tip": "isin",
+  "boyut": [
+   383,
+   310
+  ]
+ },
+ "golge_yargic_1": {
+  "dosya": "5_bosluk/golge_yargic_1.png",
+  "tip": "mermi",
+  "boyut": [
+   379,
+   309
+  ]
+ },
+ "golge_yargic_2": {
+  "dosya": "5_bosluk/golge_yargic_2.png",
+  "tip": "mermi",
+  "boyut": [
+   396,
+   232
+  ]
+ },
+ "golge_yargic_nihai": {
+  "dosya": "5_bosluk/golge_yargic_nihai.png",
+  "tip": "mermi",
+  "boyut": [
+   386,
+   315
+  ]
+ },
+ "bosluk_efendisi_1": {
+  "dosya": "5_bosluk/bosluk_efendisi_1.png",
+  "tip": "coklu",
+  "boyut": [
+   371,
+   317
+  ]
+ },
+ "bosluk_efendisi_2": {
+  "dosya": "5_bosluk/bosluk_efendisi_2.png",
+  "tip": "coklu",
+  "boyut": [
+   400,
+   294
+  ]
+ },
+ "bosluk_efendisi_nihai": {
+  "dosya": "5_bosluk/bosluk_efendisi_nihai.png",
+  "tip": "hedefte",
+  "boyut": [
+   387,
+   387
+  ]
+ }
+}

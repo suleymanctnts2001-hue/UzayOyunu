@@ -129,25 +129,34 @@ Her zorluğun 10. bölümünde kendi bossu çıkar, toplam 15 boss. Görseller `
 - İyileşme kırılmış barı geri getirmez.
 - Can barı ve UYARI yazısı şeridin tam ortasındadır. Bar bossun üstüne binmez, gerekirse boss küçülür (28.12.2026).
 
-**Saldırılar.** Boss ×3'te normal saldırır, ×2'de özel saldırısı açılır, ×1'de öfkelenir: %20 hızlı saldırır, hafif kırmızı parlar. 3. zorluk bosslarının ×1'de ikinci özelliği de açılır. Büyük saldırılar 2 sn önceden belli olur. EMP, sayaçlarını da durdurur.
+**Skiller (28.12.2026).** Her bossun 3 skili vardır, toplam 45. NORMAL ×3'ten beri, ÖZEL ×2'de, RAGE ×1'de açılır ve öncekiler de sürer. ×1'de boss öfkelidir: %20 hızlıdır, şeridin kenarları kızarır.
 
-| Boss | ×2 özel saldırı | ×1 ikinci özellik |
-|---|---|---|
-| Hurda Yiyen | 12 sn'de bir gemiyi çekip ısırır (2,2 kat) | |
-| Demirdiş | 10 sn'de bir iki testeresini sırayla fırlatır (1,2 + 1,2) | |
-| Kara Amiral | 15 sn'de bir 2 sürü çağırır, sahnede en fazla 4 | 10 sn'de bir yaylım ateşi (6 × 0,6) |
-| Buz Yılanı | 12 sn'de bir buz nefesi (4 × 0,4), saldırı hızı 4 sn %15 düşer | |
-| Kırağı Muhafızı | 12 sn'de bir 4 sn kalkan, hasarı %50 azalır | |
-| Kristal Dev | Buz zırhı hasarı %60 azaltır, 10 kritik kırar, 12 sn sonra yenilenir | 10 sn'de bir yumruk (2,4 kat) |
-| Zehir Solucanı | 10 sn'de bir asit (1,2 kat), 5 sn saniyede canın %1'i zehir | |
-| Dikenli Avcı | 10 sn'de bir 2 pençe, ikincisi 2 kat (0,9 + 1,8) | |
-| Kovan Ana | 15 sn'de bir 2 yavru, yaşayan her yavru için saniyede %0,4 iyileşir | 12 sn'de bir 3 sn zehir bulutu, herkese |
-| Kor Akrep | 11 sn'de bir kuyruğundaki güneş (1,7 kat), 5 sn yanma | |
-| Kor Taşıyıcı | 12 sn'de bir lav yağmuru, 3 darbe, herkese (0,9'ar) | |
-| Alev Titanı | 20 sn'de bir büyük patlama, herkese (3 kat) | Sürekli alev nefesi (0,5 sn'de bir 0,2) |
-| Bin Göz | 13 sn'de bir lazer bakışı, 3 sn (6 × 0,5) | |
-| Gölge Yargıç | 10 sn'de bir tırpan (2 kat), gemi canı %30 altındaysa 1,5 kat vurur | |
-| Boşluk Efendisi | Zırhı güçlenir, hasarı %25 azalır (yalnız ×2'de) | Zırh kalkar, 11 sn'de bir kara delikle çekip patlatır, herkese (3 kat) |
+- Boss aynı anda tek skil kullanır, sırası gelen en yüksek kademe önce gelir. Bekleme 9 / 12 / 15 sn.
+- Skil önceden belli olur: NORMAL 1 sn, ÖZEL ve RAGE 2 sn. Bu sürede boss sektör renginde dolar, can barının altında skilin adı (beyaz / turuncu / kırmızı) ve hazırlık çizgisi görünür. EMP hazırlığı dondurur, bar kırılması keser.
+- Bar kırılınca ekranda "ÖZEL FAZ" ya da "RAGE!" yazar.
+- NORMAL mermiler destek gemilerine de gider, ÖZEL ana gemiye, RAGE herkese vurur.
+- Görseller `gorseller/boss_efektleri/`, tipleri `efektler.json`. Boyları savaş alanının %55 / %65 / %92'sidir. Vuruşta gemi en çok 0,6 sn kapanır. Hasar sayısı efektin üstünde sarı, kalın siyah kenarlıdır.
+- Hareket: **mermi** sola uçar, çarpınca sektörün vuruş efekti patlar, RAGE'de uçarken büyür. **coklu** 3 farklı yükseklik ve boyda art arda gider, hasar bölünür. **isin** ağızdan gemiye uzar, titreşir, solar. **hedefte** geminin üstünde büyür, tam boyda vurur. **ekran** şeridi kaplayıp sola akar, Korku Bakışı ortada açılıp solar. **kalkan** bossun üstünde %60 saydam durur, bitince parçalanır. **cagir** çağrılan her düşman için bir kapı açar.
+- Bütün görseller bölümün başında hazırlanır, savaşta yüklenmez.
+- Skil adları, vuruş sayıları ve hasarları DENEME değeridir (kat = bossun saldırısı).
+
+| Boss | NORMAL | ÖZEL | RAGE |
+|---|---|---|---|
+| Hurda Yiyen | Hurda Saçması: 1,2 kat, 3 vuruş | Hurda Girdabı: 1,9 kat, çeker | Fırın Nefesi: 2,8 kat, 4 vuruş, yakar |
+| Demirdiş | Testere Fırlatma: 1,2 kat | Kızgın Mızrak: 2,1 kat | Testere Fırtınası: 2,8 kat, 3 vuruş |
+| Kara Amiral | Top Yaylımı: 1,3 kat, 3 vuruş | Korsan Çağrısı: 2 düşman çağırır, en fazla 4 | Kafatası Topu: 3,2 kat |
+| Buz Yılanı | Buz Nefesi: 1,2 kat, 4 vuruş, yavaşlatır | Buz Dikenleri: 1,9 kat, 3 vuruş, yavaşlatır | Kar Girdabı: 2,8 kat, yavaşlatır, çeker |
+| Kırağı Muhafızı | Buz Mızrağı: 1,2 kat, yavaşlatır | Buz Kalkanı: 4 sn hasarı %50 azaltır | Kar Fırtınası: 2,8 kat, 3 vuruş, yavaşlatır |
+| Kristal Dev | Kristal Yumruk: 1,3 kat | Kristal Zırh: 8 sn hasarı %60 azaltır, 10 kritik kırar | Buz Çağı: 2,8 kat, yavaşlatır |
+| Zehir Solucanı | Asit Topu: 1,1 kat, zehirler | Zehir Bulutu: 1,6 kat, zehirler | Yutma: 3,2 kat |
+| Dikenli Avcı | Pençe Darbesi: 1,3 kat | Diken Yağmuru: 2 kat, 3 vuruş, zehirler | Çapraz Kesik: 3 kat |
+| Kovan Ana | Yavru Çağrısı: 2 düşman çağırır, en fazla 4, her biri saniyede %0,4 iyileştirir | Asit Dalgası: 1,9 kat, zehirler | Kovan Çığlığı: 3 kat |
+| Kor Akrep | Kor Topu: 1,1 kat, yakar | Kor Kıskaç: 2 kat | Meteor Yağmuru: 3 kat, 3 vuruş, yakar |
+| Kor Taşıyıcı | Lav Kayaları: 1,3 kat, 3 vuruş | Magma Kabuğu: 4 sn hasarı %50 azaltır | Yanardağ: 3 kat, yakar |
+| Alev Titanı | Alev Nefesi: 1,3 kat, 4 vuruş, yakar | Meteor: 2,1 kat | Güneş Patlaması: 3,6 kat |
+| Bin Göz | Lazer Bakışı: 1,3 kat, 4 vuruş | Korku Bakışı: 1,5 kat, yavaşlatır | Bin Işın: 3,2 kat, 5 vuruş |
+| Gölge Yargıç | Gölge Kesiği: 1,3 kat | Zincir Kancası: 2 kat, çeker | İnfaz: 3,6 kat, can %30 altındaysa 1,5 kat |
+| Boşluk Efendisi | Boşluk Küreleri: 1,4 kat, 3 vuruş | Tırpan Yağmuru: 2,2 kat, 3 vuruş | Yıldız Yutan: 4 kat, çeker |
 
 ## 5. Sınıflar (KURAL)
 
@@ -185,6 +194,7 @@ Uygulama kararları (11. adım, DENEME):
 - Yetenek düzeni değişince eski kayıttaki puanlar ücretsiz geri verilir (kayıt sürümü 9).
 
 ### Ekran
+- Pencerenin dış çerçevesi öteki pencerelerle aynı ince mavi çerçevedir. `pencere.png`'nin yalnızca sütunları ve sağ paneli kullanılır (28.12.2026).
 Görünüş `referans/yetenek_ekrani.png`, parçalar `gorseller/yetenek_ekrani_mavi/`, ikonlar `gorseller/yetenek_ikonlari/`.
 - Zemin `pencere.png`. Bütün konumlar `parcalar.json` içindeki `yerlesim`den okunur, 1536×1024'e göredir ve pencereyle orantılı ölçeklenir. Hepsi tek ekrana sığar. Pencere çok küçülürse yalnızca soldaki liste kayar.
 - Soldan sağa: seviye plakaları, Saldırı, Savunma, Uzmanlık, Aktif Skiller, bilgi paneli.
@@ -630,7 +640,55 @@ Uygulama (DENEME):
 - DLC: 4 ek sınıf, Özel Depo.
 - Uygulamadan önce güncel Steamworks belgeleri okunmalı, buradaki Steam bilgileri ön araştırmadır.
 
-## 14. Ekranlar
+## 14. Sıralama (KURAL, 28.12.2026)
+
+Görseller `gorseller/siralama_ekrani/`, örnek `referans/siralama_onizleme.png`, ayarlar `src/veri/siralama.json`.
+
+### Giriş ve kaynak
+- Kayıt ve şifre yok. Oyuncu Steam kimliğiyle tanınır, adı ve resmi Steam'den gelir.
+- Steam kapalıysa ya da internet yoksa oyun sürer, sıralamada "Steam bağlantısı yok" yazar.
+- Oyun yalnızca `SiralamaKaynagi` arayüzünü bilir. İki kaynağı vardır: **Örnek** (sahte oyuncular, yalnız geliştirici sürümünde) ve **Steam**.
+- AppID `src/veri/steam.json` dosyasındadır, 0 iken Steam kapalıdır.
+- Kütüphane `steamworks-ffi-node`: bakımı sürüyor, sıralamaları ek veriyle destekliyor ve projede zaten kullanılan koffi ile çalışıyor. `steamworks.js` 2024'ten beri yenilenmiyor.
+
+### Sürümler
+- **Geliştirici sürümü** (`npm run paket`): Admin paneli, test düğmeleri ve Örnek kaynak vardır, gerçek listeye skor göndermez.
+- **Oyuncu sürümü** (`npm run paket:oyuncu`): Admin düğmesinin yerinde Sıralama vardır. `#gelistirici` ile `#son` arasındaki kod derlemeye girmez, her derlemeden sonra `arac/oyuncuDenetle.mjs` bunu denetler.
+
+### 12 sıralama
+| Kod | Puan | Ekranda |
+|---|---|---|
+| seviye | en yüksek sınıf seviyesi × 1000 + bütün sınıf seviyelerinin toplamı | Seviye 87 |
+| bolum | en ileri bölüm (1-150) × 1000 + rütbe | 5-3-10 |
+| hasar | tek vuruşta en yüksek hasar | sayı |
+| sure | oyunun açık olduğu süre, kapalı geçen zaman sayılmaz | 128 saat |
+| rutbe | terfi × 1000 + bölüm | rütbe adı |
+| guc | kuşanılı geminin en yüksek gücü | sayı |
+| boss, dusman, altin, efsanevi, sandik | tüm zamanların toplamı, terfide silinmez | sayı |
+| hizli_boss | Boşluk Efendisi'ni en kısa yenme süresi (ms), az olan üstte, yenmeyen görünmez | 48,35 sn |
+
+- Boss sayısına mini, orta ve ana bosslar girer. Efsanevi sayısına sandıktan, üretimden ve başarılı birleştirmeden gelen Efsanevi ve üstü girer.
+- Gemi gücü = saldırı × hız × kritik ortalaması × 10 + can + savunma × 5 (DENEME).
+
+### Süzgeçler
+- Herkes / Arkadaşlar. Tüm Zamanlar / Bu Hafta. Sınıf: Hepsi ya da bir sınıf.
+- Bu Hafta yalnız hasar, sure, boss, dusman, altin, efsanevi ve sandik için açıktır. Her haftanın ayrı listesi vardır, hafta UTC pazartesi başlar.
+- Sınıf süzgeci yalnız seviye, bolum, hasar, guc ve hizli_boss için, Tüm Zamanlar'da açıktır. Her sınıfın ayrı listesi vardır.
+- İlk 100 görünür. Oyuncunun sırası altta hep durur, listede yoksa "Henüz sıralamada değilsin" yazar. Kendi satırı mavi parlar.
+
+### Steam sınırları
+- Puan int32'dir. Altın bine bölünüp gönderilir, öteki puanlar taşarsa üst sınırda kalır. Tam değer ek verededir.
+- Ek veri (en fazla 64 int32): biçim, sınıf, seviye, rütbe, gemi, gerçek değerin iki parçası.
+- 10 dakikada en fazla 10 skor, aynı anda tek istek. Kuyruk 5 dakikada bir en fazla 5 değişen skoru gönderir, önce rekorlar. Gönderilemeyen skor diskte bekler.
+- Skorlar KeepBest ile yazılır. Listeler 60 sn önbellekte kalır.
+
+### Hile kontrolü
+- Göndermeden önce: seviye en fazla 99, bölüm en fazla 150, süre gerçek zamandan fazla olamaz, hasar geminin gücüyle mümkün olandan yüksek olamaz. Uymayan gönderilmez.
+- Geliştirici sürümünden ve test düğmesi kullanılmış kayıttan skor gitmez.
+- Steam yayıncı anahtarı oyuna ve koda asla konmaz.
+- Gönderim `SkorYazici` arayüzündedir. İleride sunucu üzerinden güvenilir (Trusted) yazmaya yalnız bu parça değişerek geçilir.
+
+## 15. Ekranlar
 
 1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Şeridin altında **menü çubuğu** vardır (Envanter, Yetenekler, Düzen...). Düğmeye basınca ana pencere **savaş alanının hemen üstüne bitişik** ve şeritle aynı katmanda açılır, aynı düğmeye yeniden basınca kapanır.
 2. **Envanter:** Ortada geminin üstten görünümü, solda 5 ve sağda 5 yuva, eşya ızgarası, eşya kartı, sandıklar. Kartta kuşanılan eşyayla karşılaştırma. Özelliklerin yanındaki büyüteç ayrıntılı özellik ekranını açar. Rütbe düğmesi terfi ekranını açar.
@@ -666,7 +724,7 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
    - Düşman ve boss resimleri örnektir, gerçekleri `gorseller/dusmanlar` klasöründen gelir.
    - Altın ödülünde külçe değil `gorseller/materyal/altin.png` kullanılır.
 
-## 15. Görsel kuralları
+## 16. Görsel kuralları
 
 - Gemi, düşman ve ikonlar saydam PNG. Haritalar 2172×720, sağ ve sol kenarı birleşir.
 - Şeritte haritanın orta bandı kullanılır (y 150-630), boss odalarında y 60-620. Normal harita yavaş kayar, **boss odası sabittir**.
@@ -686,7 +744,7 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - Hiçbir gemi alt çubuğun ya da boss barının altında kalmaz.
 - Motor alevi, namlu parlaması, geri tepme, beyaz yanıp sönme ve hasar sayıları kodla yapılır.
 
-## 16. Ses listesi
+## 17. Ses listesi
 
 Plazma atışı, lazer, füze, ağır top, bomba, düşman atışı, vuruş, kritik vuruş, küçük patlama, büyük patlama, kalkan, iyileştirme, yetenek kullanımı, boss uyarısı, boss ölümü, sandık düşmesi, normal sandık açılışı, boss sandığı açılışı, efsanevi eşya, eşya kuşanma, parçalama, üretim, kart basma, düğme, seviye atlama, düğüm açma, reset. Müzik: her sektör ve boss için birer kısa döngü.
 
@@ -698,7 +756,7 @@ Uygulama (12. adım, DENEME):
 - Ses düzeyleri ve aynı sesin en kısa tekrar arası `sesler.json` içindedir. Oyun sesleri ve müzik Ayarlar'da ayrı ayrı Kapalı, Kısık, Orta, Yüksek yapılır, ikisi de Kısık başlar.
 - Şerit gizliyken ses çıkmaz.
 
-## 17. Teknik ilkeler
+## 18. Teknik ilkeler
 
 - **Öneri:** TypeScript, Electron, Vite, savaş için Canvas 2D veya PixiJS. Steam için güncel bir Steamworks bağlayıcısı.
 - **Oyun mantığı çizimden ayrı:** Mantık penceresiz de çalışır, denge simülasyonu bunu kullanır.
@@ -708,7 +766,7 @@ Uygulama (12. adım, DENEME):
 - **Ölçüm (28.12.2026, ekran kartı olmayan 4 çekirdekli Linux):** şerit açıkken bir çekirdeğin %21'i (toplamın %5'i), gizliyken %1,2'si (toplamın %0,3'ü), bellek 390-420 MB. Çizimin çoğu saydam pencerenin birleştirilmesidir, ekran kartı olan Windows'ta yeniden ölçülmeli.
 - **Tam ekran:** Saniyede bir öndeki pencereye bakılır, şeridin olduğu ekranı tümüyle kaplıyorsa şerit gizlenir, savaş sürer. Uygulama kapanınca geri gelir. Tepsiden elle açılırsa o uygulama bitene kadar açık kalır. Ayarlar'dan kapatılabilir.
 
-## 18. Açık konular
+## 19. Açık konular
 
 - Yeni boss düzeninde ödüller (şimdilik uygulanan): turda ilk yenilişte orta boss 1 öz, ana boss 2 öz ve 1 Veri Kartı; tekrarlarda ikisi de %25 kart. Toplam öz aynı kalır (15×1 + 15×2 = 45). 11. bölümdeki "mini boss 2, ana boss 5" bunun yerine geçmeli mi, onay bekliyor
 - Oyunun adı ve logosu
@@ -717,4 +775,4 @@ Uygulama (12. adım, DENEME):
 - Özel Depo'dan 1 yuvanın herkese ücretsiz verilmesi (öneri)
 - Fiyat ve DLC paketleri
 - Tur süresi (sabit özelliklerden önceki ölçüm, o günkü hedef 30 gündü), set ve Yeniden İşle kullanmayan simülasyon oyuncusuyla: Tank + Şifacı 27-32, Güçlendirici + Şifacı 32, Tank + Güçlendirici 25 gün (zor üretim ve birleştirmeyle).
-- Admin paneli geçicidir. Steam sürümünden önce `src/mantik/admin.ts` içindeki `ADMIN_ACIK` kapatılır.
+- Admin paneli yalnız geliştirici sürümündedir, oyuncu sürümüne girmez (14. bölüm).

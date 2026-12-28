@@ -37,6 +37,65 @@ Klasöre göre dosyalar ve boyutları (piksel).
 - `yavaslama.png` 128×128
 - `zehir.png` 128×128
 
+## boss_efektleri
+
+- `efektler.json` dosya, tip ve boyut. `_1` NORMAL, `_2` ÖZEL, `_nihai` RAGE
+
+## boss_efektleri/1_hurda
+- `demirdis_1.png` 375×317
+- `demirdis_2.png` 385×284
+- `demirdis_nihai.png` 392×297
+- `hurda_yiyen_1.png` 383×308
+- `hurda_yiyen_2.png` 375×332
+- `hurda_yiyen_nihai.png` 391×300
+- `kara_amiral_1.png` 382×248
+- `kara_amiral_2.png` 380×339
+- `kara_amiral_nihai.png` 382×320
+
+## boss_efektleri/2_buz
+- `buz_yilani_1.png` 392×300
+- `buz_yilani_2.png` 371×303
+- `buz_yilani_nihai.png` 374×309
+- `kiragi_muhafizi_1.png` 390×244
+- `kiragi_muhafizi_2.png` 365×303
+- `kiragi_muhafizi_nihai.png` 384×307
+- `kristal_dev_1.png` 384×290
+- `kristal_dev_2.png` 374×302
+- `kristal_dev_nihai.png` 392×329
+
+## boss_efektleri/3_kovan
+- `dikenli_avci_1.png` 374×299
+- `dikenli_avci_2.png` 390×272
+- `dikenli_avci_nihai.png` 381×303
+- `kovan_ana_1.png` 385×305
+- `kovan_ana_2.png` 417×333
+- `kovan_ana_nihai.png` 408×330
+- `zehir_solucani_1.png` 381×289
+- `zehir_solucani_2.png` 417×311
+- `zehir_solucani_nihai.png` 404×317
+
+## boss_efektleri/4_gunes
+- `alev_titani_1.png` 397×254
+- `alev_titani_2.png` 402×338
+- `alev_titani_nihai.png` 418×338
+- `kor_akrep_1.png` 374×220
+- `kor_akrep_2.png` 385×304
+- `kor_akrep_nihai.png` 373×297
+- `kor_tasiyici_1.png` 388×260
+- `kor_tasiyici_2.png` 403×293
+- `kor_tasiyici_nihai.png` 393×345
+
+## boss_efektleri/5_bosluk
+- `bin_goz_1.png` 380×226
+- `bin_goz_2.png` 394×324
+- `bin_goz_nihai.png` 383×310
+- `bosluk_efendisi_1.png` 371×317
+- `bosluk_efendisi_2.png` 400×294
+- `bosluk_efendisi_nihai.png` 387×387
+- `golge_yargic_1.png` 379×309
+- `golge_yargic_2.png` 396×232
+- `golge_yargic_nihai.png` 386×315
+
 ## bosslar/1_hurda
 - `1_hurda_yiyen.png` 753×341
 - `2_demirdis.png` 745×336
@@ -349,6 +408,7 @@ Klasöre göre dosyalar ve boyutları (piksel).
 - `hayat_agaci.png` 128×128
 - `kilit.png` 128×128
 - `reset.png` 128×128
+- `siralama.png` 256×256
 - `ses.png` 128×128
 - `uretim.png` 128×128
 - `yetenek.png` 128×128
@@ -562,3 +622,20 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 - `yanan_hedef.png` 128×128
 - `zaman_kirici.png` 128×128
 - `zincir_patlama.png` 128×128
+
+## siralama_ekrani
+
+- `yerlesim.json` yerler ve renkler
+- `pencere.png` 1536×1024
+- `ikonlar/altin.png` 192×192
+- `ikonlar/bolum.png` 192×192
+- `ikonlar/boss.png` 192×192
+- `ikonlar/dusman.png` 192×192
+- `ikonlar/efsanevi.png` 192×192
+- `ikonlar/guc.png` 192×192
+- `ikonlar/hasar.png` 192×192
+- `ikonlar/hizli_boss.png` 192×192
+- `ikonlar/rutbe.png` 192×192
+- `ikonlar/sandik.png` 192×192
+- `ikonlar/seviye.png` 192×192
+- `ikonlar/sure.png` 192×192

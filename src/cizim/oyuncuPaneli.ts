@@ -3,7 +3,7 @@ import type { Aktif } from '../mantik/yetenek';
 import ayar from '../veri/serit.json';
 import { boyutlandir, egik, gorselYukle, tuvalAc } from './gorseller';
 
-export type Yaz = (metin: string, x: number, y: number, boy: number, renk: string, hiza?: CanvasTextAlign) => void;
+export type Yaz = (metin: string, x: number, y: number, boy: number, renk: string, hiza?: CanvasTextAlign, kenar?: number) => void;
 /** İmlecin altındaki panel parçası. */
 export type PanelParcasi = 'tecrube' | 'yetenek0' | 'yetenek1' | 'yetenekler';
 

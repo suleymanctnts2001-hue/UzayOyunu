@@ -4,26 +4,12 @@
   "giris": 2.5,
   "uyariYazisi": 1.5,
   "ofkeHizi": 1.2,
-  "ilkSaldiri": 4,
-  "boyOrani": [
-    0.86,
-    0.91,
-    0.97
-  ],
-  "enCokEn": [275, 281, 286],
+  "boyOrani": [ 0.86, 0.91, 0.97 ],
+  "enCokEn": [ 275, 281, 286 ],
   "zorluklar": [
-    {
-      "can": 15,
-      "saldiri": 2.0
-    },
-    {
-      "can": 15,
-      "saldiri": 2.0
-    },
-    {
-      "can": 25,
-      "saldiri": 2.5
-    }
+    { "can": 15, "saldiri": 2.0 },
+    { "can": 15, "saldiri": 2.0 },
+    { "can": 25, "saldiri": 2.5 }
   ],
   "bosslar": [
     [
@@ -31,90 +17,31 @@
         "ad": "hurdaYiyen",
         "gorsel": "1_hurda/1_hurda_yiyen",
         "can": 1,
-        "ozel": {
-          "ad": "isirik",
-          "tur": "saldiri",
-          "aralik": 12,
-          "uyari": 2,
-          "hedef": "gemi",
-          "darbeler": [
-            {
-              "an": 0.35,
-              "hasar": 2.2
-            }
-          ]
-        }
+        "skiller": [
+          { "ad": "hurdaSacmasi", "efekt": "hurda_yiyen_1", "tip": "coklu", "hasar": 1.2, "vurus": 3, "hedef": "karisik" },
+          { "ad": "hurdaGirdabi", "efekt": "hurda_yiyen_2", "tip": "hedefte", "hasar": 1.9, "vurus": 1, "hedef": "gemi", "ceker": true },
+          { "ad": "firinNefesi", "efekt": "hurda_yiyen_nihai", "tip": "isin", "hasar": 2.8, "vurus": 4, "etki": { "tur": "yanma", "oran": 0.01, "sure": 5 }, "hedef": "hepsi" }
+        ]
       },
       {
         "ad": "demirdis",
         "gorsel": "1_hurda/2_demirdis",
         "can": 1,
-        "ozel": {
-          "ad": "testere",
-          "tur": "saldiri",
-          "aralik": 10,
-          "uyari": 2,
-          "hedef": "gemi",
-          "darbeler": [
-            {
-              "an": 0,
-              "hasar": 1.2
-            },
-            {
-              "an": 0.6,
-              "hasar": 1.2
-            }
-          ],
-          "ucus": 0.45
-        }
+        "skiller": [
+          { "ad": "testere", "efekt": "demirdis_1", "tip": "mermi", "hasar": 1.2, "vurus": 1, "hedef": "karisik" },
+          { "ad": "kizginMizrak", "efekt": "demirdis_2", "tip": "mermi", "hasar": 2.1, "vurus": 1, "hedef": "gemi" },
+          { "ad": "testereFirtinasi", "efekt": "demirdis_nihai", "tip": "coklu", "hasar": 2.8, "vurus": 3, "hedef": "hepsi" }
+        ]
       },
       {
         "ad": "karaAmiral",
         "gorsel": "1_hurda/3_kara_amiral",
         "can": 1,
-        "ozel": {
-          "ad": "suruCagrisi",
-          "tur": "cagir",
-          "ilk": 1,
-          "aralik": 15,
-          "adet": 2,
-          "enFazla": 4,
-          "tip": "suru"
-        },
-        "ikinci": {
-          "ad": "yaylim",
-          "tur": "saldiri",
-          "aralik": 10,
-          "uyari": 2,
-          "hedef": "karisik",
-          "darbeler": [
-            {
-              "an": 0.0,
-              "hasar": 0.6
-            },
-            {
-              "an": 0.18,
-              "hasar": 0.6
-            },
-            {
-              "an": 0.36,
-              "hasar": 0.6
-            },
-            {
-              "an": 0.54,
-              "hasar": 0.6
-            },
-            {
-              "an": 0.72,
-              "hasar": 0.6
-            },
-            {
-              "an": 0.8999999999999999,
-              "hasar": 0.6
-            }
-          ],
-          "ucus": 0.4
-        }
+        "skiller": [
+          { "ad": "topYaylimi", "efekt": "kara_amiral_1", "tip": "coklu", "hasar": 1.3, "vurus": 3, "hedef": "karisik" },
+          { "ad": "korsanCagrisi", "efekt": "kara_amiral_2", "tip": "cagir", "cagri": { "tip": "suru", "adet": 2, "enFazla": 4 } },
+          { "ad": "kafatasiTopu", "efekt": "kara_amiral_nihai", "tip": "mermi", "hasar": 3.2, "vurus": 1, "hedef": "hepsi" }
+        ]
       }
     ],
     [
@@ -122,75 +49,31 @@
         "ad": "buzYilani",
         "gorsel": "2_buz/1_buz_yilani",
         "can": 1,
-        "ozel": {
-          "ad": "buzNefesi",
-          "tur": "saldiri",
-          "aralik": 12,
-          "uyari": 2,
-          "hedef": "gemi",
-          "darbeler": [
-            {
-              "an": 0.0,
-              "hasar": 0.4
-            },
-            {
-              "an": 0.25,
-              "hasar": 0.4
-            },
-            {
-              "an": 0.5,
-              "hasar": 0.4
-            },
-            {
-              "an": 0.75,
-              "hasar": 0.4
-            }
-          ],
-          "etki": {
-            "tur": "yavaslama",
-            "oran": 0.15,
-            "sure": 4
-          },
-          "sure": 1
-        }
+        "skiller": [
+          { "ad": "buzNefesi", "efekt": "buz_yilani_1", "tip": "isin", "hasar": 1.2, "vurus": 4, "etki": { "tur": "yavaslama", "oran": 0.15, "sure": 4 }, "hedef": "gemi" },
+          { "ad": "buzDikenleri", "efekt": "buz_yilani_2", "tip": "coklu", "hasar": 1.9, "vurus": 3, "etki": { "tur": "yavaslama", "oran": 0.15, "sure": 4 }, "hedef": "gemi" },
+          { "ad": "karGirdabi", "efekt": "buz_yilani_nihai", "tip": "hedefte", "hasar": 2.8, "etki": { "tur": "yavaslama", "oran": 0.15, "sure": 4 }, "vurus": 1, "hedef": "hepsi", "ceker": true }
+        ]
       },
       {
         "ad": "kiragiMuhafizi",
         "gorsel": "2_buz/2_kiragi_muhafizi",
         "can": 1,
-        "ozel": {
-          "ad": "kalkan",
-          "tur": "kalkan",
-          "ilk": 1,
-          "aralik": 12,
-          "sure": 4,
-          "azaltma": 0.5
-        }
+        "skiller": [
+          { "ad": "buzMizragi", "efekt": "kiragi_muhafizi_1", "tip": "mermi", "hasar": 1.2, "etki": { "tur": "yavaslama", "oran": 0.15, "sure": 4 }, "vurus": 1, "hedef": "karisik" },
+          { "ad": "buzKalkani", "efekt": "kiragi_muhafizi_2", "tip": "kalkan", "kalkan": { "sure": 4, "azaltma": 0.5 } },
+          { "ad": "karFirtinasi", "efekt": "kiragi_muhafizi_nihai", "tip": "ekran", "hasar": 2.8, "vurus": 3, "etki": { "tur": "yavaslama", "oran": 0.15, "sure": 4 }, "hedef": "hepsi" }
+        ]
       },
       {
         "ad": "kristalDev",
         "gorsel": "2_buz/3_kristal_dev",
         "can": 0.45,
-        "ozel": {
-          "ad": "buzZirhi",
-          "tur": "buzZirhi",
-          "azaltma": 0.6,
-          "kritik": 10,
-          "yenilenme": 12
-        },
-        "ikinci": {
-          "ad": "yumruk",
-          "tur": "saldiri",
-          "aralik": 10,
-          "uyari": 2,
-          "hedef": "gemi",
-          "darbeler": [
-            {
-              "an": 0.2,
-              "hasar": 2.4
-            }
-          ]
-        }
+        "skiller": [
+          { "ad": "kristalYumruk", "efekt": "kristal_dev_1", "tip": "mermi", "hasar": 1.3, "vurus": 1, "hedef": "karisik" },
+          { "ad": "kristalZirh", "efekt": "kristal_dev_2", "tip": "kalkan", "kalkan": { "sure": 8, "azaltma": 0.6, "kritik": 10 } },
+          { "ad": "buzCagi", "efekt": "kristal_dev_nihai", "tip": "hedefte", "hasar": 2.8, "etki": { "tur": "yavaslama", "oran": 0.15, "sure": 4 }, "vurus": 1, "hedef": "hepsi" }
+        ]
       }
     ],
     [
@@ -198,101 +81,31 @@
         "ad": "zehirSolucani",
         "gorsel": "3_kovan/1_zehir_solucani",
         "can": 1,
-        "ozel": {
-          "ad": "asit",
-          "tur": "saldiri",
-          "aralik": 10,
-          "uyari": 2,
-          "hedef": "gemi",
-          "darbeler": [
-            {
-              "an": 0,
-              "hasar": 1.2
-            }
-          ],
-          "ucus": 0.55,
-          "etki": {
-            "tur": "zehir",
-            "oran": 0.01,
-            "sure": 5
-          }
-        }
+        "skiller": [
+          { "ad": "asitTopu", "efekt": "zehir_solucani_1", "tip": "mermi", "hasar": 1.1, "etki": { "tur": "zehir", "oran": 0.01, "sure": 5 }, "vurus": 1, "hedef": "karisik" },
+          { "ad": "zehirBulutu", "efekt": "zehir_solucani_2", "tip": "hedefte", "hasar": 1.6, "etki": { "tur": "zehir", "oran": 0.01, "sure": 8 }, "vurus": 1, "hedef": "gemi" },
+          { "ad": "yutma", "efekt": "zehir_solucani_nihai", "tip": "mermi", "hasar": 3.2, "vurus": 1, "hedef": "hepsi" }
+        ]
       },
       {
         "ad": "dikenliAvci",
         "gorsel": "3_kovan/2_dikenli_avci",
         "can": 1,
-        "ozel": {
-          "ad": "pence",
-          "tur": "saldiri",
-          "aralik": 10,
-          "uyari": 2,
-          "hedef": "gemi",
-          "darbeler": [
-            {
-              "an": 0.1,
-              "hasar": 0.9
-            },
-            {
-              "an": 0.6,
-              "hasar": 1.8
-            }
-          ]
-        }
+        "skiller": [
+          { "ad": "penceDarbesi", "efekt": "dikenli_avci_1", "tip": "mermi", "hasar": 1.3, "vurus": 1, "hedef": "karisik" },
+          { "ad": "dikenYagmuru", "efekt": "dikenli_avci_2", "tip": "coklu", "hasar": 2, "vurus": 3, "etki": { "tur": "zehir", "oran": 0.01, "sure": 5 }, "hedef": "gemi" },
+          { "ad": "caprazKesik", "efekt": "dikenli_avci_nihai", "tip": "hedefte", "hasar": 3, "vurus": 1, "hedef": "hepsi" }
+        ]
       },
       {
         "ad": "kovanAna",
         "gorsel": "3_kovan/3_kovan_ana",
         "can": 0.6,
-        "ozel": {
-          "ad": "yavruCagrisi",
-          "tur": "cagir",
-          "ilk": 1,
-          "aralik": 15,
-          "adet": 2,
-          "enFazla": 4,
-          "tip": "suru",
-          "sifaOrani": 0.004
-        },
-        "ikinci": {
-          "ad": "zehirBulutu",
-          "tur": "saldiri",
-          "aralik": 12,
-          "uyari": 2,
-          "hedef": "hepsi",
-          "darbeler": [
-            {
-              "an": 0.0,
-              "hasar": 0.35
-            },
-            {
-              "an": 0.5,
-              "hasar": 0.35
-            },
-            {
-              "an": 1.0,
-              "hasar": 0.35
-            },
-            {
-              "an": 1.5,
-              "hasar": 0.35
-            },
-            {
-              "an": 2.0,
-              "hasar": 0.35
-            },
-            {
-              "an": 2.5,
-              "hasar": 0.35
-            }
-          ],
-          "sure": 3,
-          "etki": {
-            "tur": "zehir",
-            "oran": 0.01,
-            "sure": 5
-          }
-        }
+        "skiller": [
+          { "ad": "yavruCagrisi", "efekt": "kovan_ana_1", "tip": "cagir", "aralik": 15, "cagri": { "tip": "suru", "adet": 2, "enFazla": 4, "sifaOrani": 0.004 } },
+          { "ad": "asitDalgasi", "efekt": "kovan_ana_2", "tip": "mermi", "hasar": 1.9, "etki": { "tur": "zehir", "oran": 0.01, "sure": 5 }, "vurus": 1, "hedef": "gemi" },
+          { "ad": "kovanCigligi", "efekt": "kovan_ana_nihai", "tip": "mermi", "hasar": 3, "vurus": 1, "hedef": "hepsi" }
+        ]
       }
     ],
     [
@@ -300,104 +113,31 @@
         "ad": "korAkrep",
         "gorsel": "4_gunes/1_kor_akrep",
         "can": 1,
-        "ozel": {
-          "ad": "gunes",
-          "tur": "saldiri",
-          "aralik": 11,
-          "uyari": 2,
-          "hedef": "gemi",
-          "darbeler": [
-            {
-              "an": 0,
-              "hasar": 1.7
-            }
-          ],
-          "ucus": 0.6,
-          "etki": {
-            "tur": "yanma",
-            "oran": 0.01,
-            "sure": 5
-          }
-        }
+        "skiller": [
+          { "ad": "korTopu", "efekt": "kor_akrep_1", "tip": "mermi", "hasar": 1.1, "etki": { "tur": "yanma", "oran": 0.01, "sure": 5 }, "vurus": 1, "hedef": "karisik" },
+          { "ad": "korKiskac", "efekt": "kor_akrep_2", "tip": "hedefte", "hasar": 2, "vurus": 1, "hedef": "gemi" },
+          { "ad": "meteorYagmuru", "efekt": "kor_akrep_nihai", "tip": "coklu", "hasar": 3, "vurus": 3, "etki": { "tur": "yanma", "oran": 0.01, "sure": 5 }, "hedef": "hepsi" }
+        ]
       },
       {
         "ad": "korTasiyici",
         "gorsel": "4_gunes/2_kor_tasiyici",
         "can": 1,
-        "ozel": {
-          "ad": "lavYagmuru",
-          "tur": "saldiri",
-          "aralik": 12,
-          "uyari": 2,
-          "hedef": "hepsi",
-          "darbeler": [
-            {
-              "an": 0,
-              "hasar": 0.9
-            },
-            {
-              "an": 0.45,
-              "hasar": 0.9
-            },
-            {
-              "an": 0.9,
-              "hasar": 0.9
-            }
-          ],
-          "ucus": 0.5
-        }
+        "skiller": [
+          { "ad": "lavKayasi", "efekt": "kor_tasiyici_1", "tip": "coklu", "hasar": 1.3, "vurus": 3, "hedef": "karisik" },
+          { "ad": "magmaKabugu", "efekt": "kor_tasiyici_2", "tip": "kalkan", "kalkan": { "sure": 4, "azaltma": 0.5 } },
+          { "ad": "yanardag", "efekt": "kor_tasiyici_nihai", "tip": "hedefte", "hasar": 3, "etki": { "tur": "yanma", "oran": 0.01, "sure": 5 }, "vurus": 1, "hedef": "hepsi" }
+        ]
       },
       {
         "ad": "alevTitani",
         "gorsel": "4_gunes/3_alev_titani",
         "can": 0.5,
-        "ozel": {
-          "ad": "buyukPatlama",
-          "tur": "saldiri",
-          "aralik": 20,
-          "uyari": 2,
-          "hedef": "hepsi",
-          "darbeler": [
-            {
-              "an": 0,
-              "hasar": 3
-            }
-          ]
-        },
-        "ikinci": {
-          "ad": "alevNefesi",
-          "tur": "saldiri",
-          "aralik": 3,
-          "uyari": 0,
-          "hedef": "gemi",
-          "darbeler": [
-            {
-              "an": 0.0,
-              "hasar": 0.2
-            },
-            {
-              "an": 0.5,
-              "hasar": 0.2
-            },
-            {
-              "an": 1.0,
-              "hasar": 0.2
-            },
-            {
-              "an": 1.5,
-              "hasar": 0.2
-            },
-            {
-              "an": 2.0,
-              "hasar": 0.2
-            },
-            {
-              "an": 2.5,
-              "hasar": 0.2
-            }
-          ],
-          "sure": 3
-        }
+        "skiller": [
+          { "ad": "alevNefesi", "efekt": "alev_titani_1", "tip": "isin", "hasar": 1.3, "vurus": 4, "etki": { "tur": "yanma", "oran": 0.01, "sure": 5 }, "hedef": "gemi" },
+          { "ad": "meteor", "efekt": "alev_titani_2", "tip": "mermi", "hasar": 2.1, "vurus": 1, "hedef": "gemi" },
+          { "ad": "gunesPatlamasi", "efekt": "alev_titani_nihai", "tip": "hedefte", "hasar": 3.6, "vurus": 1, "hedef": "hepsi" }
+        ]
       }
     ],
     [
@@ -405,87 +145,40 @@
         "ad": "binGoz",
         "gorsel": "5_bosluk/1_bin_goz",
         "can": 1,
-        "ozel": {
-          "ad": "lazer",
-          "tur": "saldiri",
-          "aralik": 13,
-          "uyari": 2,
-          "hedef": "gemi",
-          "darbeler": [
-            {
-              "an": 0.25,
-              "hasar": 0.5
-            },
-            {
-              "an": 0.75,
-              "hasar": 0.5
-            },
-            {
-              "an": 1.25,
-              "hasar": 0.5
-            },
-            {
-              "an": 1.75,
-              "hasar": 0.5
-            },
-            {
-              "an": 2.25,
-              "hasar": 0.5
-            },
-            {
-              "an": 2.75,
-              "hasar": 0.5
-            }
-          ],
-          "sure": 3
-        }
+        "skiller": [
+          { "ad": "lazerBakisi", "efekt": "bin_goz_1", "tip": "isin", "hasar": 1.3, "vurus": 4, "hedef": "gemi" },
+          { "ad": "korkuBakisi", "efekt": "bin_goz_2", "tip": "ekran", "hasar": 1.5, "vurus": 1, "etki": { "tur": "yavaslama", "oran": 0.25, "sure": 4 }, "hedef": "hepsi" },
+          { "ad": "binIsin", "efekt": "bin_goz_nihai", "tip": "isin", "hasar": 3.2, "vurus": 5, "hedef": "hepsi" }
+        ]
       },
       {
         "ad": "golgeYargic",
         "gorsel": "5_bosluk/2_golge_yargic",
         "can": 1,
-        "ozel": {
-          "ad": "tirpan",
-          "tur": "saldiri",
-          "aralik": 10,
-          "uyari": 2,
-          "hedef": "gemi",
-          "darbeler": [
-            {
-              "an": 0.15,
-              "hasar": 2
-            }
-          ],
-          "azCan": {
-            "esik": 0.3,
-            "kat": 1.5
-          }
-        }
+        "skiller": [
+          { "ad": "golgeKesigi", "efekt": "golge_yargic_1", "tip": "mermi", "hasar": 1.3, "vurus": 1, "hedef": "karisik" },
+          { "ad": "zincirKancasi", "efekt": "golge_yargic_2", "tip": "mermi", "hasar": 2, "vurus": 1, "hedef": "gemi", "ceker": true },
+          { "ad": "infaz", "efekt": "golge_yargic_nihai", "tip": "mermi", "hasar": 3.6, "azCan": { "esik": 0.3, "kat": 1.5 }, "vurus": 1, "hedef": "hepsi" }
+        ]
       },
       {
         "ad": "boslukEfendisi",
         "gorsel": "5_bosluk/3_bosluk_efendisi",
         "can": 0.75,
-        "ozel": {
-          "ad": "zirh",
-          "tur": "zirh",
-          "azaltma": 0.25,
-          "bar": 2
-        },
-        "ikinci": {
-          "ad": "karaDelik",
-          "tur": "saldiri",
-          "aralik": 11,
-          "uyari": 2,
-          "hedef": "hepsi",
-          "darbeler": [
-            {
-              "an": 0.1,
-              "hasar": 3
-            }
-          ]
-        }
+        "skiller": [
+          { "ad": "boslukKuresi", "efekt": "bosluk_efendisi_1", "tip": "coklu", "hasar": 1.4, "vurus": 3, "hedef": "karisik" },
+          { "ad": "tirpanYagmuru", "efekt": "bosluk_efendisi_2", "tip": "coklu", "hasar": 2.2, "vurus": 3, "hedef": "gemi" },
+          { "ad": "yildizYutan", "efekt": "bosluk_efendisi_nihai", "tip": "hedefte", "hasar": 4, "vurus": 1, "hedef": "hepsi", "ceker": true }
+        ]
       }
     ]
-  ]
+  ],
+  "kademeler": [
+    { "uyari": 1, "aralik": 9, "boy": 0.55 },
+    { "uyari": 2, "aralik": 12, "boy": 0.65 },
+    { "uyari": 2, "aralik": 15, "boy": 0.92 }
+  ],
+  "mola": 0.8,
+  "ilkSkill": 1.5,
+  "tipler": { "mermi": { "ucus": 0.6 }, "coklu": { "ucus": 0.6, "ara": 0.2 }, "isin": { "sure": 1.3, "ilk": 0.3 }, "hedefte": { "ucus": 0.4 }, "ekran": { "sure": 1.5, "ilk": 0.5 }, "kalkan": {}, "cagir": { "acilis": 0.35, "sure": 1.2 } }
 }

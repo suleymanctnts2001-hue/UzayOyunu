@@ -392,7 +392,7 @@ function ciz(): void {
   const kapat = el('button', { className: 'kapat kutu', title: t('dugme.kapat'), ariaLabel: t('dugme.kapat'), onclick: () => window.envanter.kapat() }, '✕');
   // Yetenek ekranının kendi çerçevesi ve başlığı vardır.
   const cerceveli = sekme === 'yetenek';
-  kok.className = cerceveli ? 'cerceveli' : 'kutu';
+  kok.className = cerceveli ? 'cerceveli kutu' : 'kutu';
   if (cerceveli) kok.replaceChildren(...icerik, kapat, bildirimYazisi());
   else kok.replaceChildren(el('header', {}, resim(SEKME_IKONU[sekme]), el('h1', {}, t(`sekme.${sekme}`)), kapat), ...icerik, altBar());
   const islenen = esyaBul(islemeArayuzu.id);

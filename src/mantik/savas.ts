@@ -4,7 +4,7 @@ import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/savas.json';
 import yetenekVerisi from '../veri/yetenekler.json';
 import sektorler from '../veri/sektorler.json';
-import { BOSS_GIRISI, bossKunyesi, BossSavasi, type BossGoruntusu, type BossOlayi, type GemiEtkisi } from './bossSavasi';
+import { BOSS_GIRISI, bossKunyesi, BossSavasi, type BossGoruntusu, type BossOlayi, type GemiEtkisi, type Kademe } from './bossSavasi';
 import { bolumBul, type Bolum } from './bolum';
 import { bolumDalgalari, dalgaOlcegi, dalgaYerleri, type Guc } from './dalga';
 import { alinanHasar, dusmanCan, dusmanSaldiri, type DusmanTipi, type Ozellikler } from './formuller';
@@ -113,7 +113,7 @@ interface AktifDurumu {
 }
 export type SavasOlayi =
   | { tur: 'atis'; kaynak: number }
-  | { tur: 'vurus'; hedef: number; hasar: number; kritik: boolean; yetenek?: Aktif; yanma?: boolean }
+  | { tur: 'vurus'; hedef: number; hasar: number; kritik: boolean; yetenek?: Aktif; yanma?: boolean; bossSkilli?: Kademe }
   | { tur: 'kacinma'; hedef?: number }
   | { tur: 'yetenek'; id: Aktif }
   | { tur: 'dogus' }
@@ -283,7 +283,7 @@ export class Savas {
     if (this.zirhli() || this.ana?.zirhli) durumlar.push('hurdaZirhi');
     if (this.ana?.buzZirhli) durumlar.push('buzZirhi');
     if (this.ana?.iyilesiyor) durumlar.push('iyilesme');
-    if (this.ana?.goruntu.uyarilar.length) durumlar.push('patlama');
+    if ((this.ana?.goruntu.skil?.hazirlik ?? 1) < 1) durumlar.push('patlama');
     return durumlar;
   }
   /** 3 barlı bossun hâli, sahnede yoksa null. */
@@ -405,27 +405,32 @@ export class Savas {
   private bossKur(): BossSavasi {
     return new BossSavasi(bossKunyesi(this.bolum), {
       hedefSec: (hedef) => (hedef === 'hepsi' ? null : hedef === 'gemi' ? OYUNCU : this.atisHedefi()),
-      vur: (yer, kat, etki) => this.bossVurdu(yer, kat, etki),
+      vur: (yer, kat, kademe, etki) => this.bossVurdu(yer, kat, kademe, etki),
       canOrani: () => this.can / this.oyuncu.can,
+      bosYuvalar: ({ adet, enFazla }) => this.bosYuvalar(CAGRI_YUVALARI.slice(0, enFazla), adet),
       cagir: ({ adet, enFazla, tip }) => this.cagir(tip, CAGRI_YUVALARI.slice(0, enFazla), adet),
       yavruSayisi: () => this.dusmanlar.length - 1,
       olay: (o) => this.olaylar.push(o),
     });
   }
 
-  /** Bossun özel saldırısı. `yer` null ise bütün gemilere vurur. */
-  private bossVurdu(yer: number | null, kat: number, etki?: GemiEtkisi): void {
+  /** Bossun skili. `yer` null ise bütün gemilere vurur. */
+  private bossVurdu(yer: number | null, kat: number, kademe: Kademe, etki?: GemiEtkisi): void {
     const boss = this.boss;
     if (!boss) return;
     const hasar = boss.saldiri * kat * (1 - this.bozma) * (1 - this.hayat.bossAlinan);
+    const ilk = this.olaylar.length;
     for (const d of this.destekler) if (yer === null || yer === DESTEK_KIMLIGI[d]) this.destegiVur(d, hasar);
-    if (yer !== null && yer !== OYUNCU) return;
-    if (this.oyuncuyuVur(hasar, boss.id) && etki) this.bossEtkileri[etki.tur] = { oran: etki.oran, kalan: etki.sure };
+    if ((yer === null || yer === OYUNCU) && this.oyuncuyuVur(hasar, boss.id) && etki) this.bossEtkileri[etki.tur] = { oran: etki.oran, kalan: etki.sure };
+    for (const o of this.olaylar.slice(ilk)) if (o.tur === 'vurus' && o.hedef <= OYUNCU) o.bossSkilli = kademe;
   }
 
+  private bosYuvalar(yuvalar: readonly number[], adet: number): number[] {
+    return yuvalar.filter((y) => !this.dusmanlar.some((d) => d.yuva === y)).slice(0, adet);
+  }
   /** Boş yerlere en çok `adet` düşman getirir. */
   private cagir(tip: DusmanTipi, yuvalar: readonly number[], adet: number, odulsuz = false): number {
-    const bos = yuvalar.filter((y) => !this.dusmanlar.some((d) => d.yuva === y)).slice(0, adet);
+    const bos = this.bosYuvalar(yuvalar, adet);
     for (const yuva of bos) this.dusmanEkle(tip, yuva, odulsuz);
     if (bos.length > 0) this.olaylar.push({ tur: 'cagirma' });
     return bos.length;
@@ -815,6 +820,10 @@ export class Savas {
     if (!boss || boss.giris < 1) return;
     if (ana) ana.korunma = 0;
     this.dusmaniVur({ hedef: boss.id, hasar: boss.enCokCan * 1e3, kritik: false });
+  }
+  /** Admin paneli: bossun skilini can barına bakmadan kullandırır. */
+  adminBossSkilli(kademe: Kademe): void {
+    this.ana?.dene(kademe);
   }
   /** Admin paneli: skilli kuşanmadan, hedef görünür görünmez bir kez kullanır. */
   adminSkill(id: Aktif): void {

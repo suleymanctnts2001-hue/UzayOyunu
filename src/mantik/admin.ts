@@ -5,6 +5,7 @@
 import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI, bolumBul, SEKTOR_BOLUMU, ZORLUK_BOLUMU } from './bolum';
+import type { Kademe } from './bossSavasi';
 import type { DusmanTipi } from './formuller';
 import { materyalEkle, seviyeEsigi, type Materyal } from './ekonomi';
 import { esyaYap, sec, SETLER, YUVALAR, type SandikTuru, type SetAdi } from './esya';
@@ -27,6 +28,7 @@ export type AdminIslemi =
   | { is: 'set'; set: SetAdi }
   | { is: 'skill'; id: Aktif }
   | { is: 'boss' | 'dusman'; sektor: number; sira: number }
+  | { is: 'bossSkilli'; sektor: number; sira: number; kademe: Kademe }
   | { is: 'olumsuz'; acik: boolean };
 
 export interface AdminDurumu {
@@ -120,6 +122,16 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       oyun.bolumeGit((k.sektor - 1) * SEKTOR_BOLUMU + k.sira * ZORLUK_BOLUMU - 1);
       oyun.savas.adminDalga(oyun.savas.dalgaSayisi - 1);
       break;
+    case 'bossSkilli': { // Boss sahnede değilse önce onu getirir
+      if (!sektorVar(k.sektor) || ![1, 2, 3].includes(k.sira) || ![0, 1, 2].includes(k.kademe)) return false;
+      const n = (k.sektor - 1) * SEKTOR_BOLUMU + k.sira * ZORLUK_BOLUMU - 1;
+      if (durum.n !== n || !savas.bossGoruntusu || savas.sonuc !== 'suruyor') {
+        oyun.bolumeGit(n);
+        oyun.savas.adminDalga(oyun.savas.dalgaSayisi - 1);
+      }
+      oyun.savas.adminBossSkilli(k.kademe);
+      break;
+    }
     case 'dusman': // `sira`: YENI_DUSMANLAR içindeki yeri
       if (!sektorVar(k.sektor) || !YENI_DUSMANLAR[k.sira]) return false;
       if (bolumBul(durum.n).sektor !== k.sektor || savas.sonuc !== 'suruyor') oyun.bolumeGit((k.sektor - 1) * SEKTOR_BOLUMU);

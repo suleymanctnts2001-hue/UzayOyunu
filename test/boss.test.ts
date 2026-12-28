@@ -11,6 +11,8 @@ import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas, type SavasOlayi } from '../src/mantik/savas';
 import veri from '../src/veri/savas.json';
 import bosslar from '../src/veri/bosslar.json';
+import efektler from '../gorseller/boss_efektleri/efektler.json';
+import type { BossKunyesi } from '../src/mantik/bossSavasi';
 import siniflar from '../src/veri/siniflar.json';
 
 const dayanikli: Ozellikler = { ...siniflar.avci.temel, can: 1e9, saldiri: 1e-9, kritikSansi: 0, canYenileme: 0, kacinma: 0 };
@@ -32,16 +34,22 @@ const vur = (s: Savas, hasar: number, kritik = false) => {
   s['dusmaniVur']({ hedef: s.boss!.id, hasar, kritik });
   return once - s.boss!.can;
 };
-const darbeler = (o: SavasOlayi[], ad: string) => o.filter((e) => e.tur === 'bossDarbesi' && e.ad === ad);
+const darbeler = (o: SavasOlayi[], kademe: number) => o.filter((e) => e.tur === 'bossDarbesi' && e.kademe === kademe);
+/** Skilin geliştirici ekranından oynatılışı. */
+const oynat = (s: Savas, kademe: 0 | 1 | 2, saniye = 4.5) => {
+  s.adminBossSkilli(kademe);
+  return yurut(s, saniye);
+};
+const KUNYELER = bosslar.bosslar.flat() as BossKunyesi[];
 
 describe('3 barlı boss', () => {
   it('15 bossun çarpanı zorluğa göredir, adları ve saldırıları iki dilde yazılıdır', () => {
     expect(bosslar.bosslar.flat()).toHaveLength(15);
+    const adlar = KUNYELER.flatMap((b) => b.skiller.map((s) => s.ad));
+    expect(new Set(adlar).size).toBe(45);
     for (const dil of [tr, en] as Record<string, string>[]) {
-      for (const b of bosslar.bosslar.flat() as { ad: string; ozel: { ad: string; tur: string }; ikinci?: { ad: string; tur: string } }[]) {
-        expect(dil[`dusman.${b.ad}`]).toBeTruthy();
-        for (const o of [b.ozel, b.ikinci]) if (o?.tur === 'saldiri' && o.ad !== 'alevNefesi') expect(dil[`bossSaldirisi.${o.ad}`]).toBeTruthy();
-      }
+      for (const b of KUNYELER) expect(dil[`dusman.${b.ad}`]).toBeTruthy();
+      for (const ad of adlar) expect(dil[`bossSkilli.${ad}`]).toBeTruthy();
     }
     const oran = (zorluk: number) => {
       const b = boss(1, zorluk).boss!;
@@ -74,79 +82,105 @@ describe('3 barlı boss', () => {
     s.ilerle(0.05);
     expect(s.sonuc).toBe('kazandi');
   });
-  it('×3te özel saldırı yok, ×2de var; öfkede %20 hızlı', () => {
-    expect(darbeler(yurut(boss(1, 1, 3), 30), 'isirik')).toHaveLength(0);
-    expect(darbeler(yurut(boss(1, 1, 2), 30), 'isirik')).toHaveLength(3); // 4, 16, 28
-    expect(darbeler(yurut(boss(1, 1, 1), 30), 'isirik')).toHaveLength(3); // 3.3, 13.3, 23.3
+  it('45 skilin tipi görsel listesiyle aynıdır, her biri tek tek oynar', () => {
+    const liste = efektler as Record<string, { tip: string }>;
+    const kullanilan = KUNYELER.flatMap((b) => b.skiller);
+    expect(kullanilan.map((s) => s.efekt).sort()).toEqual(Object.keys(liste).sort());
+    KUNYELER.forEach((b, i) => b.skiller.forEach((s, k) => {
+      expect([s.efekt, s.tip]).toEqual([s.efekt, liste[s.efekt]!.tip]);
+      expect(s.efekt.endsWith(['_1', '_2', '_nihai'][k]!)).toBe(true);
+      const savas = boss(Math.floor(i / 3) + 1, (i % 3) + 1);
+      const o = oynat(savas, k as 0 | 1 | 2);
+      if (s.tip === 'cagir') expect(savas.dusmanlar).toHaveLength(3);
+      else if (s.tip === 'kalkan') expect(o.some((e) => e.tur === 'bossDarbesi')).toBe(false);
+      else expect(darbeler(o, k)).toHaveLength(s.vurus!);
+    }));
+  });
+  it('NORMAL baştan, ÖZEL ×2de, RAGE ×1de açılır; öfkede %20 hızlı', () => {
+    const say = (bar: number) => {
+      const o = yurut(boss(1, 1, bar), 40);
+      return [0, 1, 2].map((k) => darbeler(o, k).length > 0);
+    };
+    expect([say(3), say(2), say(1)]).toEqual([[true, false, false], [true, true, false], [true, true, true]]);
     const atis = (bar: number) => yurut(boss(1, 1, bar), 60).filter((e) => e.tur === 'atis' && e.kaynak > 0).length;
     expect(atis(1) / atis(2)).toBeCloseTo(1.2, 1);
   });
-  it('büyük saldırı 2 saniye önceden belli olur, EMP dondurur', () => {
-    const s = boss(4, 3, 2);
-    let uyari = 0;
-    let patlama = 0;
-    while (!patlama && s.sure < 40) {
-      const o = s.ilerle(0.05);
-      if (s.bossGoruntusu!.uyarilar.length) uyari ||= s.sure;
-      if (darbeler(o, 'buyukPatlama').length) patlama = s.sure;
-    }
-    expect(patlama - uyari).toBeCloseTo(2, 0);
-    s.boss!.sersem = 100;
-    expect(darbeler(yurut(s, 60), 'buyukPatlama')).toHaveLength(0);
+  it('ÖZEL 2 saniye önceden belli olur, EMP hazırlığı dondurur, aynı anda tek skil olur', () => {
+    const s = boss(4, 1, 2);
+    s.adminBossSkilli(1);
+    s.ilerle(0.05);
+    expect(s.bossGoruntusu!.skil).toMatchObject({ ad: 'korKiskac', kademe: 1 });
+    s.boss!.sersem = 5;
+    expect(darbeler(yurut(s, 4.5), 1)).toHaveLength(0);
+    s.boss!.sersem = 0;
+    expect(darbeler(yurut(s, 1.8), 1)).toHaveLength(0);
+    expect(darbeler(yurut(s, 1), 1)).toHaveLength(1);
   });
-  it('3. zorluk bossunun ikinci özelliği yalnızca ×1de açılır', () => {
-    const ikinci = ['yaylim', 'yumruk', 'zehirBulutu', 'alevNefesi', 'karaDelik'];
-    ikinci.forEach((ad, i) => {
-      expect(darbeler(yurut(boss(i + 1, 3, 2), 25), ad)).toHaveLength(0);
-      expect(darbeler(yurut(boss(i + 1, 3, 1), 25), ad).length).toBeGreaterThan(0);
-    });
+  it('çoklu skilin hasarı vuruş sayısına bölünür, sayılar skil olarak işaretlenir', () => {
+    const toplam = (sektor: number, zorluk: number, kademe: 0 | 1 | 2) => {
+      const s = boss(sektor, zorluk);
+      const v = oynat(s, kademe).flatMap((e) => (e.tur === 'vurus' && e.bossSkilli === kademe && e.hedef === 0 ? [e.hasar] : []));
+      return { adet: v.length, kat: v.reduce((a, b) => a + b, 0) / s.boss!.saldiri };
+    };
+    const [firtina, kafatasi] = [toplam(1, 2, 2), toplam(1, 1, 2)];
+    expect(firtina.adet).toBe(3);
+    expect(kafatasi.adet).toBe(4);
+    expect(firtina.kat / kafatasi.kat).toBeGreaterThan(0.9);
+    expect(firtina.kat / kafatasi.kat).toBeLessThan(1.1); // Savunma bölüme göre az değişir
   });
-  it('Kara Amiral sürü çağırır, en fazla 4; boss ölünce dağılırlar', () => {
+  it('yeni aşama başlayan hazırlığı keser', () => {
+    const s = boss(1, 1);
+    s.adminBossSkilli(0);
+    s.ilerle(0.05);
+    s.adminBarKir();
+    expect(s.bossGoruntusu).toMatchObject({ bar: 2, skil: null });
+  });
+  it('Kara Amiral en fazla 4 düşman çağırır; boss ölünce dağılırlar', () => {
     const s = boss(1, 3, 2);
-    yurut(s, 1.2);
-    expect(s.dusmanlar).toHaveLength(3);
-    yurut(s, 50);
+    yurut(s, 60);
     expect(s.dusmanlar).toHaveLength(5);
     s.adminBarKir();
     s.adminBarKir();
     s.ilerle(0.05);
     expect(s.sonuc).toBe('kazandi');
   });
-  it('Buz Yılanı saldırı hızını düşürür, Zehir Solucanı ve Kor Akrep candan alır', () => {
-    const say = (s: Savas, ad: string) => {
-      while (!darbeler(s.ilerle(0.05), ad).length);
+  it('skiller sektörün etkisini bırakır, süresi bitince geçer', () => {
+    const say = (s: Savas) => {
+      oynat(s, 0, 2.6);
       return s.oyuncuDurumlari.map((d) => d.ad);
     };
-    expect(say(boss(2, 1, 2), 'buzNefesi')).toContain('yavaslama');
-    expect(say(boss(3, 1, 2), 'asit')).toContain('zehir');
-    const s = boss(4, 1, 2);
-    say(s, 'gunes');
+    expect(say(boss(2, 1))).toContain('yavaslama');
+    expect(say(boss(3, 1))).toContain('zehir');
+    const s = boss(4, 1);
+    say(s);
     expect(s['bossEtkileri'].yanma).toBeTruthy();
     yurut(s, 5.2);
     expect(s['bossEtkileri'].yanma).toBeUndefined();
   });
-  it('Kırağı Muhafızı 12 saniyede bir 4 saniye yarım hasar alır', () => {
-    const s = boss(2, 2, 2);
-    yurut(s, 1.2);
-    expect(vur(s, 100)).toBeCloseTo(50);
-    yurut(s, 4);
-    expect(vur(s, 100)).toBeCloseTo(100);
-    yurut(s, 8);
-    expect(vur(s, 100)).toBeCloseTo(50);
+  it('kalkan 4 saniye hasarı yarıya indirir', () => {
+    for (const [sektor, zorluk] of [[2, 2], [4, 2]] as const) {
+      const s = boss(sektor, zorluk);
+      oynat(s, 1, 2.2);
+      expect(s.bossGoruntusu!.kalkan).toBe(1);
+      expect(vur(s, 100)).toBeCloseTo(50);
+      yurut(s, 4);
+      expect(s.bossGoruntusu!.kalkan).toBeNull();
+      expect(vur(s, 100)).toBeCloseTo(100);
+    }
   });
-  it('Kristal Dev: 10 kritik zırhı kırar, 12 saniye sonra yenilenir', () => {
-    const s = boss(2, 3, 2);
-    yurut(s, 1.1);
+  it('Kristal Dev: 10 kritik zırhı süresinden önce kırar', () => {
+    const s = boss(2, 3);
+    oynat(s, 1, 2.2);
+    expect(s.bossDurumlari).toContain('buzZirhi');
     for (let i = 0; i < 10; i++) expect(vur(s, 1, true)).toBeCloseTo(0.4);
     expect(vur(s, 1, true)).toBeCloseTo(1);
-    yurut(s, 11.8);
-    expect(s.bossDurumlari).not.toContain('buzZirhi');
-    yurut(s, 0.4);
-    expect(s.bossDurumlari).toContain('buzZirhi');
   });
   it('Kovan Ana yavru başına iyileşir ama kırılmış barı geri getirmez', () => {
     const s = boss(3, 3, 2);
-    yurut(s, 1.2);
+    vur(s, 1e-9);
+    yurut(s, 1.1);
+    oynat(s, 0, 1.6);
+    expect(s.dusmanlar).toHaveLength(3);
     vur(s, s.boss!.enCokCan * 0.1);
     const once = s.boss!.can / s.boss!.enCokCan;
     yurut(s, 5);
@@ -156,24 +190,12 @@ describe('3 barlı boss', () => {
   });
   it('Gölge Yargıç az canlı gemiye 1,5 kat vurur', () => {
     const hasar = (oran: number) => {
-      const s = boss(5, 2, 2);
+      const s = boss(5, 2);
       s.can = s.oyuncu.can * oran;
-      for (;;) {
-        const o = s.ilerle(0.05);
-        const i = o.findIndex((e) => e.tur === 'bossDarbesi');
-        const v = o[i + 1];
-        if (i >= 0 && v?.tur === 'vurus') return v.hasar;
-      }
+      const v = oynat(s, 2).find((e) => e.tur === 'vurus' && e.bossSkilli === 2 && e.hedef === 0);
+      return v?.tur === 'vurus' ? v.hasar : 0;
     };
     expect(hasar(0.2) / hasar(0.9)).toBeCloseTo(1.5);
-  });
-  it('Boşluk Efendisi zırhı yalnızca ×2de', () => {
-    const oran = (bar: number) => {
-      const s = boss(5, 3, bar);
-      yurut(s, 1.1);
-      return vur(s, 1);
-    };
-    expect([oran(3), oran(2), oran(1)].map((x) => +x.toFixed(2))).toEqual([1, 0.75, 1]);
   });
 });
 
@@ -265,6 +287,7 @@ describe('admin: boss ve düşman düğmeleri', () => {
       for (const sira of [1, 2, 3]) {
         expect(adminUygula(o, { is: 'boss', sektor, sira })).toBe(true);
         expect([o.durum.n, o.savas.boss?.tip]).toEqual([(sektor - 1) * 30 + sira * 10 - 1, 'boss']);
+        for (const kademe of [0, 1, 2] as const) expect(adminUygula(o, { is: 'bossSkilli', sektor, sira, kademe })).toBe(true);
       }
       YENI_DUSMANLAR.forEach((tip, sira) => {
         expect(adminUygula(o, { is: 'dusman', sektor, sira })).toBe(true);

@@ -210,9 +210,10 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
   const bos = bosPuan(y, seviye);
   const baslik = (x: number, ad: Anahtar, sinifAdi = '') => yazi(`dal ${sinifAdi}`, [x, Y.baslik.sutun_y], t(ad));
   const [gx, gy, gb] = Y.sag.gorsel as [number, number, number];
-  return el('section', { className: 'yetenekEkrani', stil: zemin('pencere') },
-    yazi('pencereAdi', Y.baslik.pencere, t('sekme.yetenek')),
-    yazi('sinifAdi', Y.baslik.sinif, t(`sinif.${sinif}`), el('b', {}, t('bilgi.seviye', { n: seviye }))),
+  return el('section', { className: 'yetenekEkrani' },
+    el('div', { className: 'yzemin', stil: zemin('pencere') }),
+    yazi('pencereAdi', [36, 52], resim('menu/yetenek.png'), t('sekme.yetenek')),
+    yazi('sinifAdi', [Y.baslik.pencere[0]!, 56], t(`sinif.${sinif}`), el('b', {}, t('bilgi.seviye', { n: seviye }))),
     yazi(`puanYazisi${bos > 0 ? ' var' : ''}`, Y.baslik.puan, t('yetenekEkrani.puanlar', { bos, tum: seviye })),
     ...DAL_ADLARI.map((ad) => baslik(Y.pasif.sutun_x[ad], `yetenekEkrani.dal.${ad}`)), baslik(Y.nihai.x, 'yetenekEkrani.aktifler', 'altin'),
     liste,

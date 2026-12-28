@@ -63,7 +63,7 @@ Muhafız ve Bombacı'yı oynanabilir yap. Üç sınıfı simülasyonda karşıla
 
 ## 12. Ses, dil ve performans
 ```
-TASARIM.md 16. bölümdeki sesler için yer aç, eksik dosyada oyun hata vermesin. İngilizce dil dosyasını ekle. Arka planda işlemci ve bellek kullanımını ölç, 17. bölümdeki hedefe indir. Tam ekran uygulamada şeridi gizle.
+TASARIM.md 17. bölümdeki sesler için yer aç, eksik dosyada oyun hata vermesin. İngilizce dil dosyasını ekle. Arka planda işlemci ve bellek kullanımını ölç, 18. bölümdeki hedefe indir. Tam ekran uygulamada şeridi gizle.
 ```
 
 ## 13. Steam

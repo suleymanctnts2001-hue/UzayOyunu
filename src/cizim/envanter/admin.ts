@@ -1,7 +1,7 @@
 import { ADMIN_HIZLARI, YENI_DUSMANLAR, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
 import { BOLUM_SAYISI, bolumBul, bolumYazisi } from '../../mantik/bolum';
 import { SETLER } from '../../mantik/esya';
-import { bossKunyesi } from '../../mantik/bossSavasi';
+import { bossKunyesi, type Kademe } from '../../mantik/bossSavasi';
 import harita from '../../veri/harita.json';
 import type { Anahtar } from '../../dil';
 import { SINIFLAR } from '../../mantik/kayit';
@@ -37,8 +37,14 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
   const sektorSatirlari = (sinif: string, dugmeler: (sektor: number) => HTMLElement[]) => harita.map((h, i) =>
     el('div', { className: `askiller ${sinif}` }, el('span', {}, t(`sektor.${h.ad}` as Anahtar)), ...dugmeler(i + 1)));
   const bosslar = sektorSatirlari('abosslar', (sektor) => [1, 2, 3].map((zorluk) => {
-    const { ad, gorsel } = bossKunyesi({ sektor, zorluk });
-    return resimli(`${t(`dusman.${ad}` as Anahtar)} (${sektor}-${zorluk}-10)`, `bosslar/${gorsel}.png`, { is: 'boss', sektor, sira: zorluk });
+    const { ad, gorsel, skiller } = bossKunyesi({ sektor, zorluk });
+    return el('div', { className: 'abossKutusu' },
+      resimli(`${t(`dusman.${ad}` as Anahtar)} (${sektor}-${zorluk}-10)`, `bosslar/${gorsel}.png`, { is: 'boss', sektor, sira: zorluk }),
+      el('div', { className: 'abossSkilleri' }, ...skiller.map((s, i) => {
+        const b = dugme(t(`bossSkilli.${s.ad}` as Anahtar), { is: 'bossSkilli', sektor, sira: zorluk, kademe: i as Kademe });
+        b.classList.add(`kademe${i}`);
+        return b;
+      })));
   }));
   const dusmanlar = sektorSatirlari('adusmanlar', (sektor) => YENI_DUSMANLAR.map((tip, sira) =>
     resimli(t(`dusman.${tip}`), `${harita[sektor - 1]!.dusmanKlasoru}/${tip}.png`, { is: 'dusman', sektor, sira })));

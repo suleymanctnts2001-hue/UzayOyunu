@@ -1,0 +1,138 @@
+{
+ "tuval": [
+  1536,
+  1024
+ ],
+ "baslik_merkez": [
+  768,
+  59
+ ],
+ "kategoriler": {
+  "x": 34,
+  "y": 106,
+  "w": 288,
+  "h": 56,
+  "aralik": 64,
+  "ikon": 44,
+  "liste": [
+   {
+    "kod": "seviye",
+    "ad": "En Yüksek Seviye"
+   },
+   {
+    "kod": "bolum",
+    "ad": "En İleri Bölüm"
+   },
+   {
+    "kod": "hasar",
+    "ad": "En Yüksek Hasar"
+   },
+   {
+    "kod": "sure",
+    "ad": "Oyun Süresi"
+   },
+   {
+    "kod": "rutbe",
+    "ad": "En Yüksek Rütbe"
+   },
+   {
+    "kod": "guc",
+    "ad": "Gemi Gücü"
+   },
+   {
+    "kod": "boss",
+    "ad": "Öldürülen Boss"
+   },
+   {
+    "kod": "dusman",
+    "ad": "Öldürülen Düşman"
+   },
+   {
+    "kod": "altin",
+    "ad": "Kazanılan Altın"
+   },
+   {
+    "kod": "efsanevi",
+    "ad": "Efsanevi Eşya"
+   },
+   {
+    "kod": "hizli_boss",
+    "ad": "En Hızlı Boss"
+   },
+   {
+    "kod": "sandik",
+    "ad": "Açılan Sandık"
+   }
+  ]
+ },
+ "kursu": {
+  "2": {
+   "gemi_taban": [
+    632,
+    352
+   ],
+   "yazi_merkez": [
+    632,
+    383
+   ]
+  },
+  "1": {
+   "gemi_taban": [
+    912,
+    314
+   ],
+   "yazi_merkez": [
+    912,
+    362
+   ]
+  },
+  "3": {
+   "gemi_taban": [
+    1194,
+    362
+   ],
+   "yazi_merkez": [
+    1194,
+    388
+   ]
+  }
+ },
+ "filtreler": {
+  "x": 370,
+  "y": 492,
+  "h": 34
+ },
+ "liste": {
+  "x": 364,
+  "y": 562,
+  "w": 1136,
+  "satir": 46,
+  "aralik": 52,
+  "gorunen": 6,
+  "sutun_x": {
+   "sira": 400,
+   "gemi": 470,
+   "oyuncu": 520,
+   "rutbe": 900,
+   "sinif": 1140,
+   "puan_sag": 1486
+  }
+ },
+ "benim_siram": {
+  "x": 14,
+  "y": 908,
+  "w": 1508,
+  "h": 79
+ },
+ "renk": {
+  "zemin": "#06162F",
+  "secili": "#0E48A0",
+  "kenar": "#1C5096",
+  "kenar_secili": "#6EC8FF",
+  "yazi": "#E1EEFF",
+  "sonuk": "#82A0CD",
+  "altin": "#FFCD50",
+  "gumus": "#CDDCF0",
+  "bronz": "#EB965A"
+ }
+}

@@ -9,66 +9,47 @@ export interface GemiEtkisi {
   sure: number;
 }
 type Hedef = 'gemi' | 'hepsi' | 'karisik';
-interface Saldiri {
-  ad: BossSaldirisi;
-  tur: 'saldiri';
-  aralik: number;
-  /** Kaç saniye önceden belli olur. */
-  uyari: number;
-  hedef: Hedef;
-  /** `an`: saldırının başından sonraki saniye, `hasar`: bossun saldırısının katı. */
-  darbeler: { an: number; hasar: number }[];
-  /** Fırlatılan şeyin havada kaldığı süre. */
-  ucus?: number;
-  /** Görüntünün sürdüğü süre, verilmezse son darbeye kadar. */
-  sure?: number;
-  etki?: GemiEtkisi;
-  azCan?: { esik: number; kat: number };
-}
+export type SkillTipi = keyof typeof veri.tipler;
+/** 0 NORMAL (×3'ten beri), 1 ÖZEL (×2'de açılır), 2 RAGE (×1'de açılır). */
+export type Kademe = 0 | 1 | 2;
 interface Cagri {
-  ad: BossSaldirisi;
-  tur: 'cagir';
-  ilk: number;
-  aralik: number;
+  tip: DusmanTipi;
   adet: number;
   enFazla: number;
-  tip: DusmanTipi;
   /** Yaşayan her yavrunun saniyede iyileştirdiği can payı. */
   sifaOrani?: number;
 }
 interface Kalkan {
-  ad: BossSaldirisi;
-  tur: 'kalkan';
-  ilk: number;
-  aralik: number;
   sure: number;
   azaltma: number;
+  /** Bu kadar kritik vuruş kalkanı erken kırar. */
+  kritik?: number;
 }
-interface BuzZirhi {
-  ad: BossSaldirisi;
-  tur: 'buzZirhi';
-  azaltma: number;
-  kritik: number;
-  yenilenme: number;
+export interface BossSkilli {
+  ad: string;
+  /** `gorseller/boss_efektleri/efektler.json` içindeki adı. */
+  efekt: string;
+  tip: SkillTipi;
+  /** Verilmezse kademenin aralığı. */
+  aralik?: number;
+  hedef?: Hedef;
+  /** Toplam hasar, bossun saldırısının katı. `vurus` sayısına bölünür. */
+  hasar?: number;
+  vurus?: number;
+  etki?: GemiEtkisi;
+  azCan?: { esik: number; kat: number };
+  /** Hazırlanırken gemileri bossa doğru çeker. */
+  ceker?: boolean;
+  kalkan?: Kalkan;
+  cagri?: Cagri;
 }
-interface Zirh {
-  ad: BossSaldirisi;
-  tur: 'zirh';
-  azaltma: number;
-  /** Zırhın durduğu bar. */
-  bar: number;
-}
-type Ozellik = Saldiri | Cagri | Kalkan | BuzZirhi | Zirh;
-export type BossSaldirisi =
-  | 'isirik' | 'testere' | 'suruCagrisi' | 'yaylim' | 'buzNefesi' | 'kalkan' | 'buzZirhi' | 'yumruk' | 'asit' | 'pence' | 'yavruCagrisi'
-  | 'zehirBulutu' | 'gunes' | 'lavYagmuru' | 'buyukPatlama' | 'alevNefesi' | 'lazer' | 'tirpan' | 'zirh' | 'karaDelik';
 export interface BossKunyesi {
   ad: string;
   /** `gorseller/bosslar/` içindeki yolu. */
   gorsel: string;
   can: number;
-  ozel: Ozellik;
-  ikinci?: Ozellik;
+  /** Kademe sırasıyla: NORMAL, ÖZEL, RAGE. */
+  skiller: [BossSkilli, BossSkilli, BossSkilli];
 }
 
 export const BOSS_BAR_SAYISI = veri.bar;
@@ -77,9 +58,9 @@ export const bossKunyesi = ({ sektor, zorluk }: Pick<Bolum, 'sektor' | 'zorluk'>
 
 export type BossOlayi =
   | { tur: 'barKirildi'; hedef: number; bar: number }
-  /** Fırlatılan şey yola çıktı, `sure` sonra varır. `yer`: hedef kimliği, yoksa herkes. */
-  | { tur: 'bossAtisi'; ad: BossSaldirisi; sira: number; sure: number; yer: number | null }
-  | { tur: 'bossDarbesi'; ad: BossSaldirisi; sira: number; yer: number | null }
+  /** Skilin görseli yola çıktı. `sure`: varış, ışın ve ekranda görünme süresi. `yer`: hedef kimliği, yoksa herkes. */
+  | { tur: 'bossAtisi'; kademe: Kademe; tip: SkillTipi; sira: number; sure: number; yer: number | null; kapilar?: readonly number[] }
+  | { tur: 'bossDarbesi'; kademe: Kademe; tip: SkillTipi; sira: number; yer: number | null }
   | { tur: 'zirhKirildi'; hedef: number };
 
 /** Çizimin bilmesi gerekenler. */
@@ -88,23 +69,28 @@ export interface BossGoruntusu {
   /** Bar kırıldıktan sonra hasar almadığı kalan saniye. */
   korunma: number;
   ofkeli: boolean;
-  /** Hazırlanan büyük saldırılar ve vuruşa kalan saniye. */
-  uyarilar: { ad: BossSaldirisi; kalan: number }[];
-  /** O an süren saldırılar. */
-  surenler: BossSaldirisi[];
+  /** Hazırlanan ya da süren skil. `hazirlik` 0-1 dolar, 1 olunca skil çıkmıştır. */
+  skil: { ad: string; kademe: Kademe; hazirlik: number; ceker: boolean } | null;
+  /** Kalkanı duran kademe, yoksa null. */
+  kalkan: Kademe | null;
 }
 
 /** Bossun savaştan istedikleri. Hasar `kat` olarak verilir, kuralları savaş uygular. */
 export interface BossOrtami {
   hedefSec(hedef: Hedef): number | null;
-  vur(yer: number | null, kat: number, etki?: GemiEtkisi): void;
+  vur(yer: number | null, kat: number, kademe: Kademe, etki?: GemiEtkisi): void;
   canOrani(): number;
+  /** Çağrılanların geleceği boş yuvalar. */
+  bosYuvalar(c: Cagri): number[];
   cagir(c: Cagri): void;
   yavruSayisi(): number;
   olay(o: BossOlayi): void;
 }
-interface Suren {
-  s: Saldiri;
+interface Etkin {
+  s: BossSkilli;
+  kademe: Kademe;
+  /** Çıkmasına kalan saniye, 0 ise çıktı. */
+  hazirlik: number;
   gecen: number;
   hedefler: (number | null)[];
   atilan: number;
@@ -116,16 +102,37 @@ interface Can {
   enCokCan: number;
 }
 
-/** 3 barlı bossun can barı, zırhı ve saldırıları. Kimin ne kadar hasar aldığını savaş hesaplar. */
+const YAZI_KALISI = 0.6; // Skil bitince adının ekranda kaldığı süre
+
+/** Skilin görsellerinin çıkış ve vuruş anları, çıktığı andan sonraki saniye. */
+export function skilZamani({ tip, vurus = 0 }: Pick<BossSkilli, 'tip' | 'vurus'>): { cikislar: number[]; sure: number; darbeler: number[] } {
+  const t = veri.tipler;
+  const sira = Array.from({ length: vurus }, (_, i) => i);
+  switch (tip) {
+    case 'coklu': return { cikislar: sira.map((i) => i * t.coklu.ara), sure: t.coklu.ucus, darbeler: sira.map((i) => i * t.coklu.ara + t.coklu.ucus) };
+    case 'mermi': return { cikislar: [0], sure: t.mermi.ucus, darbeler: [t.mermi.ucus] };
+    case 'hedefte': return { cikislar: [0], sure: t.hedefte.ucus, darbeler: [t.hedefte.ucus] };
+    case 'isin':
+    case 'ekran': {
+      const { sure, ilk } = t[tip];
+      return { cikislar: [0], sure, darbeler: sira.map((i) => ilk + (i * (sure - ilk - 0.25)) / Math.max(1, vurus - 1)) };
+    }
+    case 'cagir': return { cikislar: [0], sure: t.cagir.sure, darbeler: [] };
+    case 'kalkan': return { cikislar: [], sure: 0.4, darbeler: [] };
+  }
+}
+
+/** 3 barlı bossun can barı, kalkanı ve skilleri. Kimin ne kadar hasar aldığını savaş hesaplar. */
 export class BossSavasi {
   bar = veri.bar;
   korunma = 0;
-  /** Özelliklerin bir sonraki kullanımına kalan saniye. */
-  private readonly kalan = new Map<Ozellik, number>();
-  private surenler: Suren[] = [];
-  private kalkanKalan = 0;
-  private kritikler = 0;
-  private zirhKalan = 0;
+  /** Skillerin yeniden kullanımına kalan saniye. */
+  private readonly kalan = [veri.ilkSkill, veri.ilkSkill, veri.ilkSkill];
+  /** Aynı anda tek skil kullanılır. */
+  private etkin: Etkin | null = null;
+  private mola = 0;
+  private kalkan: { k: Kalkan; kademe: Kademe; kalan: number; kritikler: number } | null = null;
+  private denenen: Kademe | null = null;
 
   constructor(readonly kunye: BossKunyesi, private readonly ortam: BossOrtami) {}
 
@@ -136,83 +143,113 @@ export class BossSavasi {
   get hiz(): number {
     return this.ofkeli ? veri.ofkeHizi : 1;
   }
-
-  private get acikOzellikler(): Ozellik[] {
-    const { ozel, ikinci } = this.kunye;
-    return [...(this.bar < veri.bar ? [ozel] : []), ...(ikinci && this.ofkeli ? [ikinci] : [])];
+  /** Açık olan en yüksek kademe. */
+  private get acik(): Kademe {
+    return (veri.bar - this.bar) as Kademe;
   }
-
   get zirhli(): boolean {
-    return this.kalkanKalan > 0 || this.acikOzellikler.some((o) => o.tur === 'zirh' && o.bar === this.bar);
+    return this.kalkan !== null && !this.kalkan.k.kritik;
   }
   get buzZirhli(): boolean {
-    return this.zirhKalan === 0 && this.acikOzellikler.some((o) => o.tur === 'buzZirhi');
+    return !!this.kalkan?.k.kritik;
+  }
+  private get sifaOrani(): number {
+    return this.kunye.skiller.reduce((t, s, i) => t + (i <= this.acik ? (s.cagri?.sifaOrani ?? 0) : 0), 0);
   }
   get iyilesiyor(): boolean {
-    return this.acikOzellikler.some((o) => o.tur === 'cagir' && o.sifaOrani) && this.ortam.yavruSayisi() > 0;
+    return this.sifaOrani > 0 && this.ortam.yavruSayisi() > 0;
   }
 
   get goruntu(): BossGoruntusu {
-    const uyarilar = [...this.kalan].flatMap(([o, kalan]) => (o.tur === 'saldiri' && kalan <= o.uyari && kalan > 0 ? [{ ad: o.ad, kalan }] : []));
-    return { bar: this.bar, korunma: this.korunma, ofkeli: this.ofkeli, uyarilar, surenler: this.surenler.map((x) => x.s.ad) };
+    const e = this.etkin;
+    return {
+      bar: this.bar, korunma: this.korunma, ofkeli: this.ofkeli, kalkan: this.kalkan?.kademe ?? null,
+      skil: e && { ad: e.s.ad, kademe: e.kademe, hazirlik: Math.min(1, 1 - e.hazirlik / veri.kademeler[e.kademe]!.uyari), ceker: !!e.s.ceker },
+    };
   }
 
-  /** `durdu`: EMP gibi etkiler saldırılarını dondurur, iyileşmesi ve korunması sürer. */
+  /** Admin paneli: sıradaki işi bu skil olur, can barına bakmaz. */
+  dene(kademe: Kademe): void {
+    this.denenen = kademe;
+  }
+
+  /** `durdu`: EMP gibi etkiler hazırlığını ve beklemelerini dondurur. Çıkmış skil, iyileşme ve korunma sürer. */
   ilerle(boss: Can, dt: number, durdu: boolean): void {
     this.korunma = Math.max(0, this.korunma - dt);
-    this.zirhKalan = Math.max(0, this.zirhKalan - dt);
-    this.kalkanKalan = Math.max(0, this.kalkanKalan - dt);
-    for (const o of this.acikOzellikler) {
-      if (o.tur !== 'cagir' || !o.sifaOrani) continue;
+    if (this.kalkan && (this.kalkan.kalan -= dt) <= 0) this.kalkan = null;
+    if (this.sifaOrani > 0) {
       const ust = (boss.enCokCan * this.bar) / veri.bar; // Kırılan bar geri gelmez
-      boss.can = Math.min(ust, boss.can + boss.enCokCan * o.sifaOrani * this.ortam.yavruSayisi() * dt);
+      boss.can = Math.min(ust, boss.can + boss.enCokCan * this.sifaOrani * this.ortam.yavruSayisi() * dt);
     }
-    if (durdu) return;
+    if (this.denenen !== null) {
+      this.basla(this.denenen);
+      this.denenen = null;
+      this.kalan.forEach((x, i) => (this.kalan[i] = Math.max(x, 6)));
+    }
     const adim = dt * this.hiz;
-    for (const o of this.acikOzellikler) {
-      if (o.tur === 'zirh' || o.tur === 'buzZirhi') continue;
-      const kalan = (this.kalan.get(o) ?? ('ilk' in o ? o.ilk : Math.max(veri.ilkSaldiri, o.uyari))) - adim;
-      this.kalan.set(o, kalan > 0 ? kalan : kalan + o.aralik);
-      if (kalan <= 0) this.kullan(o);
+    if (this.etkin && this.etkin.hazirlik <= 0) this.yurut(this.etkin, adim);
+    if (durdu) return;
+    for (let i = 0; i <= this.acik; i++) this.kalan[i]! -= adim;
+    if (this.etkin) {
+      if (this.etkin.hazirlik > 0 && (this.etkin.hazirlik -= adim) <= 0) this.cikar(this.etkin);
+      return;
     }
-    for (const x of this.surenler) this.yurut(x, adim);
-    this.surenler = this.surenler.filter((x) => x.gecen < (x.s.sure ?? 0) || x.vuran < x.s.darbeler.length);
+    if ((this.mola -= adim) > 0) return;
+    for (let i = this.acik; i >= 0; i--) {
+      const { cagri } = this.kunye.skiller[i]!;
+      if (this.kalan[i]! > 0 || (cagri && this.ortam.bosYuvalar(cagri).length === 0)) continue;
+      this.basla(i as Kademe);
+      return;
+    }
   }
 
-  private kullan(o: Exclude<Ozellik, Zirh | BuzZirhi>): void {
-    if (o.tur === 'cagir') this.ortam.cagir(o);
-    else if (o.tur === 'kalkan') this.kalkanKalan = o.sure;
-    else this.surenler.push({ s: o, gecen: 0, hedefler: o.darbeler.map(() => this.ortam.hedefSec(o.hedef)), atilan: 0, vuran: 0 });
+  private basla(kademe: Kademe): void {
+    const s = this.kunye.skiller[kademe];
+    this.kalan[kademe] = s.aralik ?? veri.kademeler[kademe]!.aralik;
+    this.etkin = { s, kademe, hazirlik: veri.kademeler[kademe]!.uyari, gecen: 0, hedefler: [], atilan: 0, vuran: 0 };
   }
 
-  private yurut(x: Suren, dt: number): void {
-    const { s } = x;
-    x.gecen += dt;
-    for (; x.atilan < s.darbeler.length && x.gecen >= s.darbeler[x.atilan]!.an; x.atilan++) {
-      if (s.ucus) this.ortam.olay({ tur: 'bossAtisi', ad: s.ad, sira: x.atilan, sure: s.ucus / this.hiz, yer: x.hedefler[x.atilan]! });
+  private cikar(e: Etkin): void {
+    const { s, kademe } = e;
+    e.hazirlik = 0;
+    e.hedefler = skilZamani(s).darbeler.map(() => this.ortam.hedefSec(s.hedef ?? 'gemi'));
+    if (s.kalkan) this.kalkan = { k: s.kalkan, kademe, kalan: s.kalkan.sure, kritikler: 0 };
+    this.yurut(e, 0);
+  }
+
+  private yurut(e: Etkin, dt: number): void {
+    const { s, kademe } = e;
+    const { cikislar, sure, darbeler } = skilZamani(s);
+    const once = e.gecen;
+    e.gecen += dt;
+    for (; e.atilan < cikislar.length && e.gecen >= cikislar[e.atilan]!; e.atilan++) {
+      this.ortam.olay({
+        tur: 'bossAtisi', kademe, tip: s.tip, sira: e.atilan, sure: sure / this.hiz, yer: e.hedefler[e.atilan] ?? null,
+        ...(s.cagri && { kapilar: this.ortam.bosYuvalar(s.cagri) }),
+      });
     }
-    for (; x.vuran < s.darbeler.length && x.gecen >= s.darbeler[x.vuran]!.an + (s.ucus ?? 0); x.vuran++) {
-      const yer = x.hedefler[x.vuran]!;
+    const { acilis } = veri.tipler.cagir;
+    if (s.cagri && once < acilis && e.gecen >= acilis) this.ortam.cagir(s.cagri);
+    for (; e.vuran < darbeler.length && e.gecen >= darbeler[e.vuran]!; e.vuran++) {
+      const yer = e.hedefler[e.vuran]!;
       const agir = s.azCan && this.ortam.canOrani() < s.azCan.esik ? s.azCan.kat : 1;
-      this.ortam.olay({ tur: 'bossDarbesi', ad: s.ad, sira: x.vuran, yer });
-      this.ortam.vur(yer, s.darbeler[x.vuran]!.hasar * agir, s.etki);
+      this.ortam.olay({ tur: 'bossDarbesi', kademe, tip: s.tip, sira: e.vuran, yer });
+      this.ortam.vur(yer, (s.hasar! / darbeler.length) * agir, kademe, s.etki);
     }
+    if (e.gecen < Math.max(sure, darbeler.at(-1) ?? 0) + YAZI_KALISI) return;
+    this.etkin = null;
+    this.mola = veri.mola;
   }
 
-  /** Zırhlardan geçen hasar payı. Kritikler buz zırhını kırar. */
+  /** Kalkandan geçen hasar payı. Yeterince kritik kristal zırhı erken kırar. */
   zirhtanGecen(id: number, kritik: boolean): number {
-    let pay = 1;
-    for (const o of this.acikOzellikler) {
-      if ((o.tur === 'kalkan' && this.kalkanKalan > 0) || (o.tur === 'zirh' && o.bar === this.bar)) pay *= 1 - o.azaltma;
-      if (o.tur !== 'buzZirhi' || !this.buzZirhli) continue;
-      pay *= 1 - o.azaltma;
-      if (kritik && ++this.kritikler >= o.kritik) {
-        this.kritikler = 0;
-        this.zirhKalan = o.yenilenme;
-        this.ortam.olay({ tur: 'zirhKirildi', hedef: id });
-      }
+    const z = this.kalkan;
+    if (!z) return 1;
+    if (kritik && z.k.kritik && ++z.kritikler >= z.k.kritik) {
+      this.kalkan = null;
+      this.ortam.olay({ tur: 'zirhKirildi', hedef: id });
     }
-    return pay;
+    return 1 - z.k.azaltma;
   }
 
   /** Hasarı işler. Bar bitince fazlası silinir ve boss kısa süre hasar almaz. */
@@ -222,6 +259,8 @@ export class BossSavasi {
     if (this.bar === 1 || boss.can > taban) return;
     this.bar--;
     this.korunma = veri.barKalkani;
+    if (this.etkin && this.etkin.hazirlik > 0) this.etkin = null; // Yeni aşama hazırlığı keser
+    this.kalan[this.acik] = veri.ilkSkill;
     this.ortam.olay({ tur: 'barKirildi', hedef: boss.id, bar: this.bar });
   }
 }
