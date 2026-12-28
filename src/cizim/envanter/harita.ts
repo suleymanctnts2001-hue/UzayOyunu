@@ -10,15 +10,13 @@ import harita from '../../veri/harita.json';
 import { gorselAdresi } from '../gorseller';
 import { anahtar } from './ayarlar';
 import { el, materyalGorseli, resim } from './el';
-import type { EsyaOrtak } from './isleme';
-import { resetOnayiniTemizle, resetPaneli } from './reset';
 import type { PanelOrtak } from './yetenekler';
 
 const ZORLUK = SEKTOR_BOLUMU / ZORLUK_BOLUMU;
 const DUGUM = 'harita_ekrani/dugum_';
 
 export interface HaritaArayuzu {
-  gorunum: 'galaksi' | 'sektor' | 'reset';
+  gorunum: 'galaksi' | 'sektor';
   /** Seçilenler. Boşsa oyunun o anki yeri gösterilir. */
   sektor: number | null; // 1-5
   /** Bakılan galaksinin sırası, 0'dan başlar. Boşsa seçili sektörünki. */
@@ -27,13 +25,7 @@ export interface HaritaArayuzu {
 }
 export const yeniHaritaArayuzu = (): HaritaArayuzu => ({ gorunum: 'galaksi', sektor: null, galaksi: null, n: null });
 
-export function haritaPaneli(o: EsyaOrtak & { resetBitti(altin: number, oz: number): void }, a: HaritaArayuzu): HTMLElement {
-  if (a.gorunum === 'reset') {
-    return resetPaneli(o, () => { a.gorunum = 'galaksi'; o.ciz(); }, (altin, oz) => {
-      Object.assign(a, yeniHaritaArayuzu());
-      o.resetBitti(altin, oz);
-    });
-  }
+export function haritaPaneli(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
   return a.gorunum === 'sektor' ? sektorEkrani(o, a) : galaksiEkrani(o, a);
 }
 
@@ -124,10 +116,6 @@ function galaksiEkrani({ d, t, ciz }: PanelOrtak, a: HaritaArayuzu): HTMLElement
         el('span', { className: 'isaretler' }, ...Array.from({ length: ZORLUK }, (_, z) => el('i', { className: bitenZorluk(no, z) ? 'yanik' : '' }))));
     }),
     baslik,
-    el('button', {
-      className: `rgiris kutu${d.reset.acik ? ' acik' : ''}`, title: t(d.reset.acik ? 'reset.acikIpucu' : 'reset.kilitli'),
-      onclick: () => { resetOnayiniTemizle(); a.gorunum = 'reset'; ciz(); },
-    }, resim(d.reset.acik ? 'menu/reset.png' : 'menu/kilit.png'), el('b', {}, t('reset.tur', { no: d.reset.sayi + 1 })), el('span', {}, t('reset.giris'))),
     panel);
 }
 

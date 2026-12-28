@@ -9,7 +9,7 @@ import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type 
 import { ekipmanEtkisi, genelBonus, setBonuslari } from './ekipman';
 import { esyaBonuslari, type Kusanilan, type SandikTuru } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
-import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type Ozellikler } from './formuller';
+import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type Ozellikler, type Bonus } from './formuller';
 import { dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import { beklenenBolum } from './gelisimProfili';
@@ -44,6 +44,7 @@ export interface Goruntu {
   sinif: OyunDurumu['sinif'];
   yaniyor: boolean;
   mayinli: boolean;
+  guclu: boolean;
   /** 2 yetenek yuvası, boş olan null. */
   yuvalar: ({ id: Aktif; seviye: number } | null | 'kilitli')[];
   seviye: number;
@@ -60,6 +61,14 @@ export type OyunOlayi =
   | { tur: 'kapaliKazanc'; kazanc: KapaliKazanc }
   /** Son boss bu turda ilk kez yenildi, reset açıldı. */
   | { tur: 'turBitti' };
+
+/** Özellik = (temel + sabit) × (1 + oran) × (1 + genel). */
+export interface OzellikDokumu {
+  temel: number;
+  sabit: number;
+  oran: number;
+  genel: number;
+}
 
 /** Savaşları arka arkaya yürütür, kazancı ve ilerlemeyi `durum` içinde tutar. */
 export class Oyun {
@@ -95,12 +104,25 @@ export class Oyun {
     return seviyeBul(this.durum.tecrube[this.durum.sinif] ?? 0);
   }
 
+  private gucKaynaklari(): { temel: Ozellikler; bonus: Bonus } {
+    return {
+      temel: seviyeOzellikleri(siniflar[this.durum.sinif], this.seviye),
+      bonus: bonuslariTopla(esyaBonuslari(this.takili), setBonuslari(this.takili), pasifBonuslari(this.yetenek), hayatOzellikleri(this.hayat)),
+    };
+  }
+
+  /** Ana özelliklerin nereden geldiği, ayrıntı ekranı için. */
+  get dokum(): Record<'saldiri' | 'can' | 'savunma', OzellikDokumu> {
+    const { temel, bonus } = this.gucKaynaklari();
+    const genel = (1 + this.hayat.tumOzellikler) * (1 + this.hayat.guc) - 1;
+    const bul = (ad: 'saldiri' | 'can' | 'savunma') => ({ temel: temel[ad], sabit: bonus[ad] ?? 0, oran: bonus[`${ad}Orani`] ?? 0, genel });
+    return { saldiri: bul('saldiri'), can: bul('can'), savunma: bul('savunma') };
+  }
+
   get ozellikler(): Ozellikler {
-    const { durum, hayat } = this;
-    const o = bonuslariUygula(
-      seviyeOzellikleri(siniflar[durum.sinif], this.seviye),
-      bonuslariTopla(esyaBonuslari(this.takili), setBonuslari(this.takili), pasifBonuslari(this.yetenek), hayatOzellikleri(hayat)),
-    );
+    const { hayat } = this;
+    const { temel, bonus } = this.gucKaynaklari();
+    const o = bonuslariUygula(temel, bonus);
     return hepsiniArtir(o, hayat.tumOzellikler, hayat.guc);
   }
 
@@ -317,6 +339,7 @@ export class Oyun {
       sinif: durum.sinif,
       yaniyor: s.yaniyor,
       mayinli: s.mayinli,
+      guclu: s.guclu,
       yuvalar: Array.from({ length: YETENEK_YUVASI }, (_, i) => {
         const id = this.yetenek.yuvalar[i];
         return i >= this.acikYuva ? 'kilitli' : id ? { id, seviye: this.yetenek.puan[id] ?? 0 } : null;

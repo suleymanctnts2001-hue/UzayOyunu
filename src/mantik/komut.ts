@@ -49,6 +49,7 @@ export interface EnvanterGoruntusu {
   /** Bütün sınıfların seviyesi. */
   sinifSeviyeleri: Record<Sinif, number>;
   ozellikler: Ozellikler;
+  dokum: Oyun['dokum'];
   altin: number;
   canta: Esya[];
   kusanilan: Kusanilan;
@@ -83,6 +84,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     seviye: oyun.seviye,
     sinifSeviyeleri: Object.fromEntries(SINIFLAR.map((s) => [s, seviyeBul(durum.tecrube[s] ?? 0)])) as Record<Sinif, number>,
     ozellikler: oyun.ozellikler,
+    dokum: oyun.dokum,
     altin: durum.altin,
     canta: durum.canta,
     kusanilan: durum.kusanilan[durum.sinif] ?? {},

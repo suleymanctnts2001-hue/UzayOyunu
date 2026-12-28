@@ -21,6 +21,14 @@ export async function gorselYukle(yol: string): Promise<HTMLImageElement> {
   return resim;
 }
 
+/** Aynı görselin başka renklisi, `suzgec` tuval süzgecidir. */
+export function renkCevir(kaynak: HTMLCanvasElement, suzgec: string): HTMLCanvasElement {
+  const [tuval, c] = tuvalAc(kaynak.width, kaynak.height);
+  c.filter = suzgec;
+  c.drawImage(kaynak, 0, 0);
+  return tuval;
+}
+
 /** Görselin arkasına renkli parıltı ekler, yetenek mermileri normal atıştan böyle ayrılır. */
 export function parlat(kaynak: HTMLCanvasElement, renk: string, kalinlik: number): HTMLCanvasElement {
   const [tuval, c] = tuvalAc(kaynak.width + kalinlik * 4, kaynak.height + kalinlik * 4);

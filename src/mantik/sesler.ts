@@ -1,0 +1,79 @@
+import dusmanVerisi from '../veri/dusmanlar.json';
+import veri from '../veri/sesler.json';
+import { bolumBul } from './bolum';
+import type { Sinif } from './kayit';
+import type { Komut, KomutSonucu } from './komut';
+import type { Goruntu, OyunOlayi } from './oyun';
+import { OYUNCU } from './savas';
+
+export type Efekt = keyof typeof veri.efektler;
+export type SesDuzeyi = keyof typeof veri.duzeyler;
+/** `sesler/muzik/` içindeki döngüler. */
+export type Muzik = `sektor${number}` | 'boss';
+export interface CalinacakSes {
+  ad: Efekt;
+  /** Saniye. Eşya sandığın açılışından sonra göründüğü için bazı sesler bekler. */
+  gecikme?: number;
+}
+
+const EFSANEVI = 4;
+const SANDIK_ACILISI = 0.85;
+const yetenekSesi = veri.yetenekSesi as Partial<Record<string, Efekt>>;
+const sinifAtisi = veri.sinifAtisi as Partial<Record<Sinif, Efekt>>;
+
+function olaySesi(olay: OyunOlayi, sinif: Sinif): Efekt | null {
+  switch (olay.tur) {
+    case 'atis': return olay.kaynak > OYUNCU ? 'dusmanAtisi' : olay.kaynak === OYUNCU ? (sinifAtisi[sinif] ?? 'plazma') : null;
+    case 'vurus': return olay.yanma ? null : olay.kritik ? 'kritik' : 'vurus';
+    case 'olum': return olay.hedef === OYUNCU ? 'buyukPatlama' : olay.tip && dusmanVerisi.tipler[olay.tip].boss ? 'bossOlumu' : 'kucukPatlama';
+    case 'patlama': return 'buyukPatlama';
+    case 'setPatlamasi': return 'kucukPatlama';
+    case 'yetenek': return yetenekSesi[olay.id] ?? 'yetenek';
+    case 'dayanma': return 'kalkan';
+    case 'dogus': return 'yetenek';
+    case 'sifa': return 'sifa';
+    case 'guc': return 'guc';
+    case 'sandik': return 'sandikDustu';
+    case 'seviye': return 'seviye';
+    default: return null;
+  }
+}
+
+const bosslar = (g: Goruntu) => g.dusmanlar.filter((d) => dusmanVerisi.tipler[d.tip].boss);
+
+/** Bir oyun adımında duyulacak sesler. Aynı ses bir kez geçer. */
+export function kareSesleri(onceki: Goruntu | null, g: Goruntu, olaylar: OyunOlayi[]): Efekt[] {
+  const sesler = new Set<Efekt>();
+  for (const olay of olaylar) {
+    const ses = olaySesi(olay, g.sinif);
+    if (ses) sesler.add(ses);
+  }
+  const eskiler = new Set(onceki?.savasNo === g.savasNo ? bosslar(onceki).map((d) => d.id) : []);
+  if (bosslar(g).some((d) => !eskiler.has(d.id))) sesler.add('bossUyarisi');
+  return [...sesler];
+}
+
+/** Orta ve ana bossun geldiği son dalgada boss odası açılır. */
+export const bossOdasiMi = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'>) =>
+  bolumBul(g.n).tur !== 'normal' && g.dalga === g.dalgaSayisi - 1;
+
+export const muzikSec = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'>): Muzik =>
+  bossOdasiMi(g) ? 'boss' : `sektor${bolumBul(g.n).sektor}`;
+
+/** Ana penceredeki işlemin sesi. `eskiNadirlik`: birleştirilen eşyaların nadirliği. */
+export function komutSesleri(komut: Komut, sonuc: KomutSonucu, eskiNadirlik = 0): CalinacakSes[] {
+  if (!sonuc.tamam) return [];
+  const nadirlik = sonuc.esya?.nadirlik ?? 0;
+  const kutlama = (gecikme: number): CalinacakSes[] => (nadirlik >= EFSANEVI ? [{ ad: 'efsanevi', gecikme }] : []);
+  switch (komut.tur) {
+    case 'sandikAc': return [{ ad: komut.sandik === 'boss' ? 'bossSandik' : 'normalSandik' }, ...kutlama(SANDIK_ACILISI)];
+    case 'uret': return [{ ad: 'uret' }, ...kutlama(0.6)];
+    case 'birlestir': return nadirlik > eskiNadirlik ? [{ ad: 'uret' }, ...kutlama(0.6)] : [{ ad: 'uret' }, { ad: 'parcala', gecikme: 0.6 }];
+    case 'kusan': case 'cikar': case 'yetenekKusan': case 'duzenKaydet': case 'sinifSec': return [{ ad: 'kusan' }];
+    case 'parcala': return [{ ad: 'parcala' }];
+    case 'kartBas': case 'yenidenIsle': return [{ ad: 'kartBas' }];
+    case 'dugumAl': case 'yetenekArtir': case 'destekGelistir': return [{ ad: 'dugum' }];
+    case 'reset': return [{ ad: 'reset' }];
+    default: return [];
+  }
+}

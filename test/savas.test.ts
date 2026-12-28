@@ -252,11 +252,17 @@ describe('destek gemileri', () => {
   });
   it('ölen güçlendirici saldırıyı artırmaz, şifa desteklere de ulaşır', () => {
     const s = new Savas(0, { ...olumsuz, canYenileme: 0 }, rastgeleKur(1), ['guclendirici', 'sifaci']);
+    expect(s['vurusGucu'](false)).toBeCloseTo(12); // Güç henüz yolda
+    const olay = yurut(s, 1).find((e) => e.tur === 'guc');
+    expect(olay).toMatchObject({ oran: 0.22 });
     expect(s['vurusGucu'](false)).toBeCloseTo(12 * 1.22);
+    expect(yurut(s, 20).filter((e) => e.tur === 'guc')).toHaveLength(5);
+    expect(s.guclu).toBe(true);
     s['destekCani'].guclendirici = 0.5;
     s['sifaVer'](s.oyuncu.can * 0.03);
     expect(s.destekOrani('guclendirici')).toBeCloseTo(0.53);
     s['destekCani'].guclendirici = 0;
+    yurut(s, 7); // Son yolladığı güç süresi dolunca biter
     expect(s['vurusGucu'](false)).toBeCloseTo(12);
   });
   it('tank atışların yaklaşık %40ını, şifacı %20sini üstüne çeker', () => {

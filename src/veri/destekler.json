@@ -44,7 +44,9 @@
     ],
     "alevRengi": "#ffa62e",
     "etki": {
-      "saldiri": 0.22
+      "saldiri": 0.22,
+      "aralik": 4,
+      "sure": 6
     },
     "can": 0.35,
     "savunma": 1,

@@ -21,6 +21,15 @@ export function cevirici(dil: Dil): Cevir {
 export const yuzdeYaz = (x: number, dil: Dil) =>
   (dil === 'tr' ? '%' : '') + (x * 100).toLocaleString(dil, { maximumFractionDigits: 1 }) + (dil === 'tr' ? '' : '%');
 
+// Her karede yeniden kurulursa sayı yazmak çizimin en pahalı işi oluyor.
+const bicimler = new Map<string, Intl.NumberFormat>();
+function bicimleyici(dil: Dil, basamak: number): Intl.NumberFormat {
+  const ad = `${dil}${basamak}`;
+  let b = bicimler.get(ad);
+  if (!b) bicimler.set(ad, (b = new Intl.NumberFormat(dil, { maximumFractionDigits: basamak })));
+  return b;
+}
+
 const EKLER = ['', 'K', 'M', 'B', 'T'];
 
 /** Büyük sayıları kısaltır: 1234 → 1,23K. */
@@ -33,7 +42,7 @@ export function sayiYaz(sayi: number, dil: Dil): string {
   }
   const basamak = ek === 0 || n >= 100 ? 0 : n >= 10 ? 1 : 2;
   const kirpik = Math.floor(n * 10 ** basamak) / 10 ** basamak;
-  return kirpik.toLocaleString(dil, { maximumFractionDigits: basamak }) + EKLER[ek];
+  return bicimleyici(dil, basamak).format(kirpik) + EKLER[ek];
 }
 
 export function sureYaz(saniye: number, t: Cevir): string {

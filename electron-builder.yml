@@ -6,9 +6,14 @@ directories:
 files:
   - out/**
   - package.json
+  - '!node_modules/koffi/{doc,vendor,lib,src/koffi/src/*.{cc,hh,S,asm,inc}}'
+  - '!node_modules/@koromix/**'
 extraResources:
   - from: gorseller/sembol/sinif_avci.png
     to: tepsi.png
+  # Tam ekran algılamanın Windows dosyası, arac/koffiWin.mjs hazırlar.
+  - from: dist/koffi-win/koffi.node
+    to: koffi/win32_x64/koffi.node
 electronLanguages: [en-US, tr]
 win:
   # Linux'ta paketlenebilsin diye exe'ye simge basma ve imzalama kapalı.

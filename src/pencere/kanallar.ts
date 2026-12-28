@@ -1,6 +1,7 @@
 import type { Ayarlar, AyarIstegi } from '../mantik/ayarlar';
 import type { EnvanterGoruntusu, Komut, KomutSonucu } from '../mantik/komut';
 import type { Goruntu, OyunOlayi } from '../mantik/oyun';
+import type { CalinacakSes } from '../mantik/sesler';
 
 export const KANAL = {
   surukleBasla: 'serit:surukle-basla',
@@ -10,6 +11,9 @@ export const KANAL = {
   tikla: 'serit:tikla',
   kare: 'serit:kare',
   acikSekme: 'serit:acik-sekme',
+  sesler: 'serit:sesler',
+  seritAyari: 'serit:ayar',
+  dugmeSesi: 'envanter:dugme-sesi',
   envanter: 'envanter:durum',
   sekme: 'envanter:sekme',
   komut: 'envanter:komut',
@@ -29,6 +33,9 @@ export interface Kare {
   olaylar: OyunOlayi[];
 }
 
+/** Şeridin sayfa yenilenmeden değişen ayarları. */
+export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi'> & { gorunur: boolean };
+
 export interface SeritKoprusu {
   surukleBasla(): void;
   surukle(): void;
@@ -39,6 +46,9 @@ export interface SeritKoprusu {
   /** Açık bölüm değişince, pencere kapanınca null. */
   acikSekmeGelince(dinleyici: (sekme: Sekme | null) => void): void;
   kareGelince(dinleyici: (kare: Kare) => void): void;
+  /** Ana penceredeki işlemlerin sesleri. */
+  sesGelince(dinleyici: (sesler: CalinacakSes[]) => void): void;
+  ayarGelince(dinleyici: (ayar: SeritAyari) => void): void;
 }
 
 export interface EnvanterKoprusu {
@@ -46,6 +56,7 @@ export interface EnvanterKoprusu {
   sekmeGelince(dinleyici: (sekme: Sekme) => void): void;
   komut(komut: Komut): Promise<KomutSonucu>;
   ayarla(istek: AyarIstegi): void;
+  dugmeSesi(): void;
   /** Ana pencerede başka bölüme geçer. */
   sekmeAc(sekme: Sekme): void;
   kapat(): void;

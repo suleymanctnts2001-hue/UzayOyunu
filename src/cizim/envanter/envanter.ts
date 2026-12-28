@@ -1,5 +1,5 @@
 import { cevirici, dilSec, sayiYaz, yuzdeYaz, type Anahtar } from '../../dil';
-import { DESTEK_EN_YUKSEK, destekBedeli, destekCarpani, DESTEKLER, type Destek } from '../../mantik/destek';
+import { destekBedeli, DESTEKLER, type DestekSecimi } from '../../mantik/destek';
 import type { Materyal, Materyaller } from '../../mantik/ekonomi';
 import { esyaOzellikleri, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
 import { adminPaneli } from './admin';
@@ -7,18 +7,20 @@ import { ayarPaneli } from './ayarlar';
 import { hayatAlinabilir, hayatPaneli, type HayatArayuzu } from './hayat';
 import { haritaPaneli, yeniHaritaArayuzu } from './harita';
 import { yetenekPaneli, type YetenekArayuzu } from './yetenekler';
-import { basiliTut, el, materyalGorseli, resim } from './el';
+import { el, materyalGorseli, resim } from './el';
 import { ekYaz, islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
 import { ekipmanRozetleri, setListesi } from './setler';
 import { uretilebilenler, uretimPaneli, yeniUretimArayuzu } from './uretim';
 import { ekYuvaSayisi } from '../../mantik/uretim';
 import { bolumBul } from '../../mantik/bolum';
-import { resetOnayiniTemizle } from './reset';
+import { resetOnayiniTemizle, resetPaneli } from './reset';
+import { duzenPaneli, type DuzenArayuzu } from './duzen';
+import { rutbeAdi, rutbeIsareti } from './rutbe';
+import { statEkrani } from './statlar';
 import { surukleKur } from './surukle';
 import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
 import { SEKME_IKONU } from '../sekmeler';
-import destekVerisi from '../../veri/destekler.json';
 import veri from '../../veri/esyalar.json';
 import { SINIFLAR, type Sinif } from '../../mantik/kayit';
 import siniflar from '../../veri/siniflar.json';
@@ -49,7 +51,16 @@ let d: PencereDurumu | null = null;
 let sekme: Sekme = 'envanter';
 let suzgec: (typeof SUZGECLER)[number] = 'tumu';
 let secili: string | null = null;
-let duzenSecimi: Destek[] | null = null; // null: kayıtlı seçim gösteriliyor
+const duzenArayuzu: DuzenArayuzu = { bolum: 'ana', secim: null };
+/** Envanterin büyüyen ekranları: ayrıntılı özellikler ve rütbe. */
+let buyukEkran: 'stat' | 'rutbe' | null = null;
+let ekranYeni = false;
+const ekranAc = (x: typeof buyukEkran) => {
+  buyukEkran = x;
+  ekranYeni = true;
+  resetOnayiniTemizle();
+  ciz();
+};
 let haritaArayuzu = yeniHaritaArayuzu();
 const hayatArayuzu: HayatArayuzu = { secili: 'kok', harita: null };
 const yetenekArayuzu: YetenekArayuzu = { secili: null, sifirlaOnayi: false };
@@ -143,9 +154,12 @@ function gemiPaneli(): HTMLElement {
       el('div', { className: 'platform' }),
       resim(siniflar[d!.sinif].gorselUst, 'ust'),
       el('div', { className: 'seviye' }, `${t(`sinif.${d!.sinif}`)} · ${t('serit.seviye', { seviye: d!.seviye })}`),
+      el('button', { className: `rutbe kutu${d!.reset.acik ? ' acik' : ''}`, title: t(d!.reset.acik ? 'reset.acikIpucu' : 'reset.giris'), onclick: () => ekranAc('rutbe') },
+        rutbeIsareti(d!.reset.sayi), el('b', {}, rutbeAdi(d!.reset.sayi, t)), d!.reset.acik && el('span', {}, t('reset.hazir'))),
       ekipmanRozetleri(ortakKur())),
     el('div', { className: 'sutun' }, ...YUVALAR.slice(5).map(yuvaKutusu)),
     el('div', { className: 'ozellikler kutu' },
+      el('button', { className: 'buyutec kutu', title: t('stat.ac'), ariaLabel: t('stat.ac'), onclick: () => ekranAc('stat') }, el('i')),
       sayi('ozellik.saldiri', sayiYaz(o.saldiri, dil)), sayi('ozellik.can', sayiYaz(o.can, dil)),
       sayi('ozellik.savunma', sayiYaz(o.savunma, dil)),
       sayi('ozellik.saldiriHizi', o.saldiriHizi.toLocaleString(dil, { maximumFractionDigits: 2 })),
@@ -265,59 +279,11 @@ async function sinifaGec(sinif: Sinif): Promise<void> {
   ciz();
 }
 
-function sinifSecimi(): HTMLElement {
-  return el('div', { className: 'siniflar' }, ...SINIFLAR.map((s) => {
-    const secilen = s === d!.sinif;
-    return el('div', { className: `sinif kutu${secilen ? ' secili' : ''}` },
-      resim(siniflar[s].gorselYan),
-      el('div', {}, el('b', {}, resim(siniflar[s].sembol), t(`sinif.${s}`)), el('span', { className: 'seviye' }, t('destek.seviye', { seviye: d!.sinifSeviyeleri[s] })),
-        el('p', {}, t(`sinif.${s}.not`))),
-      el('button', { className: 'dugme kutu', disabled: secilen, ariaPressed: String(secilen), onclick: () => void sinifaGec(s) }, t(secilen ? 'dugme.gemiSecili' : 'dugme.gemiSec')));
-  }));
-}
-
-function duzenPaneli(): HTMLElement {
-  const secim = duzenSecimi ?? [...d!.destekler];
-  const degisti = secim.length === 2 && !secim.every((x) => d!.destekler.includes(x));
-  const degistir = (x: Destek) => {
-    // Üçüncü gemi seçilince en eski seçim düşer.
-    duzenSecimi = secim.includes(x) ? secim.filter((y) => y !== x) : [...secim, x].slice(-2);
-    ciz();
-  };
-  const kaydet = async () => {
-    if (await gonder({ tur: 'duzenKaydet', destekler: [secim[0]!, secim[1]!] })) {
-      duzenSecimi = null;
-      bildir(t('bildirim.duzenKaydedildi'));
-      ciz();
-    }
-  };
-  const { sifaci, tank, guclendirici } = destekVerisi;
-  const carpan = (x: Destek) => destekCarpani(x, d!.destekSeviye[x]) * (1 + d!.hayatBonusu[x]);
-  const etki: Record<Destek, string> = {
-    sifaci: t('destek.sifaci.etki', { sn: sifaci.etki.aralik, oran: yuzde(sifaci.etki.sifaOrani * carpan('sifaci')) }),
-    tank: t('destek.tank.etki', { oran: yuzde(tank.hedefPayi * carpan('tank')) }),
-    guclendirici: t('destek.guclendirici.etki', { oran: yuzde(guclendirici.etki.saldiri * carpan('guclendirici')) }),
-  };
-  return el('section', { className: 'duzen kutu' },
-    el('div', {}, el('h2', {}, t('duzen.gemi')), el('p', {}, t('duzen.gemiAciklama'))), sinifSecimi(),
-    el('div', { className: 'dbaslik' }, el('div', {}, el('h2', {}, t('duzen.baslik')), el('p', {}, t('duzen.aciklama'))),
-      el('p', {}, t(degisti ? 'duzen.kaydedilmedi' : secim.length < 2 ? 'duzen.eksik' : 'duzen.guncel')),
-      el('button', { className: 'dugme ana kutu', disabled: !degisti, onclick: () => void kaydet() }, t('dugme.kaydet'))),
-    el('div', { className: 'destekler' }, ...DESTEKLER.map((x) => {
-      const seviye = d!.destekSeviye[x];
-      const bedel = destekBedeli(seviye, d!.hayatBonusu.destekMaliyeti);
-      const secilen = secim.includes(x);
-      const yeter = d!.altin >= bedel.altin && (d!.materyal.disli ?? 0) >= bedel.disli;
-      return el('div', { className: `destek kutu${secilen ? ' secili' : ''}` },
-        resim(destekVerisi[x].gorselYan), el('b', {}, t(`destek.${x}`)), el('span', { className: 'seviye' }, t('destek.seviye', { seviye })),
-        el('p', {}, etki[x]),
-        el('button', { className: 'dugme kutu', ariaPressed: String(secilen), onclick: () => degistir(x) }, t(secilen ? 'duzen.secili' : 'dugme.destekSec')),
-        el('button', {
-          className: 'dugme gelistir kutu', disabled: !yeter || seviye >= DESTEK_EN_YUKSEK,
-          title: t('dugme.basiliTut'), ...basiliTut(() => gonder({ tur: 'destekGelistir', destek: x })),
-        }, ...(seviye >= DESTEK_EN_YUKSEK ? [t('dugme.enYuksek')] : [
-          t('dugme.destekGelistir'), resim('materyal/altin.png'), sayiYaz(bedel.altin, dil), resim('materyal/disli.png'), sayiYaz(bedel.disli, dil)])));
-    })));
+async function duzenKaydet(destekler: DestekSecimi): Promise<void> {
+  if (!(await gonder({ tur: 'duzenKaydet', destekler }))) return;
+  duzenArayuzu.secim = null;
+  bildir(t('bildirim.duzenKaydedildi'));
+  ciz();
 }
 
 const materyalListesi = (m: Materyaller) => (Object.entries(m) as [Materyal, number][]).map(([ad, n]) =>
@@ -366,7 +332,8 @@ function altBar(): HTMLElement {
 }
 
 function resetBitti(altin: number, oz: number): void {
-  bildir(t('bildirim.reset', { altin: sayiYaz(altin, dil), oz }));
+  buyukEkran = null;
+  bildir(t('bildirim.reset', { rutbe: rutbeAdi(d!.reset.sayi + 1, t), altin: sayiYaz(altin, dil), oz }));
   secili = null;
   sayfa = 0;
   Object.assign(uretimArayuzu, yeniUretimArayuzu());
@@ -380,13 +347,15 @@ function ciz(): void {
   const yazilan = document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'text' ? document.activeElement : null;
   const kaydirma = document.querySelector(KAYAN)?.scrollTop ?? 0;
   const ortak = ortakKur();
-  const icerik = sekme === 'duzen' ? [duzenPaneli()]
+  const icerik = sekme === 'duzen' ? [duzenPaneli({ ...ortak, sinifaGec: (x) => void sinifaGec(x), duzenKaydet: (x) => void duzenKaydet(x) }, duzenArayuzu)]
     : sekme === 'yetenek' ? [yetenekPaneli(ortak, yetenekArayuzu)]
     : sekme === 'hayat' ? [hayatPaneli(ortak, hayatArayuzu)]
     : sekme === 'uretim' ? [uretimPaneli({ ...ortak, goster: esyaGoster, bildir }, uretimArayuzu)]
-    : sekme === 'harita' ? [haritaPaneli({ ...ortak, resetBitti }, haritaArayuzu)]
+    : sekme === 'harita' ? [haritaPaneli(ortak, haritaArayuzu)]
     : sekme === 'ayarlar' ? [ayarPaneli(ortak, d.ayarlar)]
-    : sekme === 'admin' && d.admin ? [adminPaneli(ortak, d.admin)] : [
+    : sekme === 'admin' && d.admin ? [adminPaneli(ortak, d.admin)]
+    : buyukEkran === 'stat' ? [statEkrani(ortak, ekranYeni, () => ekranAc(null))]
+    : buyukEkran === 'rutbe' ? [resetPaneli(ortak, () => ekranAc(null), resetBitti)] : [
     gemiPaneli(),
     el('section', { className: 'sag' },
       el('div', { className: `suzgec${suruklenen ? ' surukleniyor' : ''}` }, ...SUZGECLER.map((s) => {
@@ -396,6 +365,7 @@ function ciz(): void {
       }), el('span', { className: 'yer' }, t('canta.yer', { dolu: d.canta.length, yer: d.cantaYeri }))),
       suzgec === 'depo' ? ozelDepo() : izgara(), kart()),
   ];
+  ekranYeni = false;
   const perde = document.querySelector('.acilis');
   kok.className = 'kutu';
   kok.replaceChildren(
@@ -477,11 +447,15 @@ surukleKur({
 // Küçük ekranda pencere küçülür, içerik de onunla aynı oranda küçülür.
 const olcekle = () => (kok.style.zoom = String(innerWidth / kok.offsetWidth));
 window.addEventListener('resize', olcekle);
+window.addEventListener('click', (olay) => {
+  if ((olay.target as Element).closest('button:not(:disabled), input')) window.envanter.dugmeSesi();
+}, true);
 olcekle();
 
 window.envanter.sekmeGelince((yeni) => {
   sekme = yeni;
-  duzenSecimi = null;
+  duzenArayuzu.secim = null;
+  buyukEkran = null;
   haritaArayuzu = yeniHaritaArayuzu();
   resetOnayiniTemizle();
   yetenekArayuzu.sifirlaOnayi = false;

@@ -1,0 +1,105 @@
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { ayarCoz, VARSAYILAN_AYARLAR } from '../src/mantik/ayarlar';
+import { yeniDurum } from '../src/mantik/kayit';
+import { Oyun, type Goruntu } from '../src/mantik/oyun';
+import { YerelKaynak } from '../src/mantik/esyaKaynagi';
+import { rastgeleKur } from '../src/mantik/rastgele';
+import { kareSesleri, komutSesleri, muzikSec } from '../src/mantik/sesler';
+import { OtoGizleme, tamEkranMi } from '../src/mantik/tamEkran';
+import { BOLUM_SAYISI } from '../src/mantik/bolum';
+import { rutbeBul } from '../src/mantik/rutbe';
+import veri from '../src/veri/sesler.json';
+import type { Esya } from '../src/mantik/esya';
+
+const oyunKur = () => new Oyun(yeniDurum(0), rastgeleKur(1), new YerelKaynak(rastgeleKur(2), () => 'x'));
+const g = oyunKur().goruntu();
+
+describe('sesler', () => {
+  it('listedeki her sesin ve her sektör müziğinin dosyası var', () => {
+    const eksik = [...Object.keys(veri.efektler).map((x) => `efekt/${x}`), ...[1, 2, 3, 4, 5].map((n) => `muzik/sektor${n}`), 'muzik/boss']
+      .filter((x) => !existsSync(`sesler/${x}.ogg`));
+    expect(eksik).toEqual([]);
+  });
+  it('veri dosyasındaki eşlemeler var olan seslere gider', () => {
+    for (const ad of [...Object.values(veri.sinifAtisi), ...Object.values(veri.yetenekSesi)]) expect(veri.efektler).toHaveProperty(ad);
+  });
+  it('aynı adımdaki aynı ses bir kez çalar, yanma sessizdir', () => {
+    const vurus = { tur: 'vurus', hedef: 1, hasar: 5, kritik: false } as const;
+    expect(kareSesleri(g, g, [vurus, vurus, { ...vurus, yanma: true }])).toEqual(['vurus']);
+    expect(kareSesleri(g, g, [{ ...vurus, yanma: true }])).toEqual([]);
+    expect(kareSesleri(g, g, [{ tur: 'olum', hedef: 1, tip: 'boss' }])).toEqual(['bossOlumu']);
+  });
+  it('boss uyarısı bossun ilk göründüğü adımda bir kez çalar', () => {
+    const boss: Goruntu = { ...g, dusmanlar: [{ ...g.dusmanlar[0]!, id: 99, tip: 'boss' }] };
+    expect(kareSesleri(g, boss, [])).toEqual(['bossUyarisi']);
+    expect(kareSesleri(boss, boss, [])).toEqual([]);
+  });
+  it('müzik sektöre göre değişir, boss odasında boss müziği çalar', () => {
+    expect(muzikSec({ n: 1, dalga: 5, dalgaSayisi: 6 })).toBe('sektor1');
+    expect(muzikSec({ n: BOLUM_SAYISI - 1, dalga: 0, dalgaSayisi: 6 })).toBe('sektor5');
+    expect(muzikSec({ n: BOLUM_SAYISI - 1, dalga: 5, dalgaSayisi: 6 })).toBe('boss');
+  });
+  it('işlem sesleri: efsanevi kutlanır, tutmayan birleştirme kırılır, hata sessizdir', () => {
+    const esya = (nadirlik: number) => ({ tamam: true, esya: { nadirlik } as Esya }) as const;
+    const adlar = (...a: Parameters<typeof komutSesleri>) => komutSesleri(...a).map((x) => x.ad);
+    expect(adlar({ tur: 'sandikAc', sandik: 'boss' }, esya(4))).toEqual(['bossSandik', 'efsanevi']);
+    expect(adlar({ tur: 'sandikAc', sandik: 'normal' }, esya(1))).toEqual(['normalSandik']);
+    expect(adlar({ tur: 'birlestir', idler: [] }, esya(4), 4)).toEqual(['uret', 'parcala']);
+    expect(adlar({ tur: 'birlestir', idler: [] }, esya(5), 4)).toEqual(['uret', 'efsanevi']);
+    expect(adlar({ tur: 'parcala', id: 'x' }, { tamam: false, hata: 'hata.cantaDolu' })).toEqual([]);
+  });
+  it('ses kısık başlar, eski ve bozuk ayar dosyası bozmaz', () => {
+    expect(VARSAYILAN_AYARLAR).toMatchObject({ efektSesi: 'kisik', muzikSesi: 'kisik', tamEkrandaGizle: true });
+    expect(ayarCoz({ dil: 'en', efektSesi: 'bozuk', muzikSesi: 'kapali' })).toMatchObject({ dil: 'en', efektSesi: 'kisik', muzikSesi: 'kapali' });
+  });
+});
+
+describe('tam ekran', () => {
+  const ekran = { x: 0, y: 0, width: 1920, height: 1080 };
+  const oyun = { sinif: 'UnityWndClass', alan: ekran, cerceveli: false, buyutulmus: false };
+  it('ekranı kaplayan oyun tam ekrandır, masaüstü ve büyütülmüş pencere değildir', () => {
+    expect(tamEkranMi(oyun, ekran)).toBe(true);
+    expect(tamEkranMi({ ...oyun, sinif: 'WorkerW' }, ekran)).toBe(false);
+    expect(tamEkranMi({ ...oyun, alan: { ...ekran, height: 1040 } }, ekran)).toBe(false);
+    // Görev çubuğu gizliyken büyütülmüş pencere ekrandan 8 piksel taşar
+    expect(tamEkranMi({ ...oyun, cerceveli: true, buyutulmus: true, alan: { x: -8, y: -8, width: 1936, height: 1096 } }, ekran)).toBe(false);
+  });
+  it('başka monitördeki tam ekran şeridi gizlemez', () => {
+    expect(tamEkranMi({ ...oyun, alan: { ...ekran, x: 1920 } }, ekran)).toBe(false);
+  });
+  it('gizler, bitince geri getirir', () => {
+    const o = new OtoGizleme();
+    expect(o.guncelle(false, true)).toBeNull();
+    expect(o.guncelle(true, true)).toBe('gizle');
+    expect(o.guncelle(true, false)).toBeNull();
+    expect(o.guncelle(false, false)).toBe('goster');
+    expect(o.guncelle(false, true)).toBeNull();
+  });
+  it('oyuncunun gizlediğini açmaz, oyuncunun açtığını gizlemez', () => {
+    const o = new OtoGizleme();
+    o.elle();
+    expect(o.guncelle(false, false)).toBeNull();
+    expect(o.guncelle(true, true)).toBe('gizle');
+    o.elle();
+    expect(o.guncelle(true, true)).toBeNull();
+    expect(o.guncelle(false, true)).toBeNull();
+    expect(o.guncelle(true, true)).toBe('gizle');
+  });
+});
+
+describe('rütbe', () => {
+  it('her terfi bir basamaktır, en üstten sonrası sayıyla gösterilir', () => {
+    expect(rutbeBul(0)).toEqual({ sira: 0, ad: 'rutbe.er', kat: 1 });
+    expect(rutbeBul(9).ad).toBe('rutbe.albay');
+    expect(rutbeBul(14)).toEqual({ sira: 14, ad: 'rutbe.maresal', kat: 1 });
+    expect(rutbeBul(16)).toEqual({ sira: 14, ad: 'rutbe.maresal', kat: 3 });
+  });
+  it('özellik dökümü ayrıntı ekranındaki toplamı verir', () => {
+    const o = oyunKur();
+    for (const ad of ['saldiri', 'can', 'savunma'] as const) {
+      const { temel, sabit, oran, genel } = o.dokum[ad];
+      expect((temel + sabit) * (1 + oran) * (1 + genel)).toBeCloseTo(o.ozellikler[ad]);
+    }
+  });
+});

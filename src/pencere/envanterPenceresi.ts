@@ -6,6 +6,7 @@ import { envanterGoruntusu, komutUygula, type Komut, type KomutSonucu } from '..
 import { resetAcik } from '../mantik/reset';
 import { bitisikYer, buyut } from '../mantik/konum';
 import type { Oyun } from '../mantik/oyun';
+import { komutSesleri, type CalinacakSes } from '../mantik/sesler';
 import { sayfaYukle } from './sayfa';
 import { KANAL, SEKMELER, type PencereDurumu, type Sekme } from './kanallar';
 
@@ -29,11 +30,14 @@ export class EnvanterPenceresi {
     ipcMain.handle(KANAL.komut, async (_olay, komut: Komut) => {
       if (komut?.tur === 'admin') kaydet(); // Admin kullanılınca kayıt durur, önce gerçek ilerleme yazılsın
       if (komut?.tur === 'reset' && resetAcik(oyun.durum) && !resetYedegi()) return { tamam: false, hata: 'hata.yedekYazilamadi' } satisfies KomutSonucu;
+      const eskiNadirlik = komut?.tur === 'birlestir' ? oyun.durum.canta.find((e) => e.id === komut.idler?.[0])?.nadirlik : undefined;
       const sonuc = await komutUygula(oyun, komut);
       if (sonuc.tamam) kaydet();
+      this.sesCal(komutSesleri(komut, sonuc, eskiNadirlik));
       this.gonder();
       return sonuc;
     });
+    ipcMain.on(KANAL.dugmeSesi, () => this.sesCal([{ ad: 'dugme' }]));
     ipcMain.on(KANAL.kapat, () => this.kapat());
     this.gonderici = setInterval(() => this.gonder(), 500);
   }
@@ -67,6 +71,11 @@ export class EnvanterPenceresi {
   sekmeyiBildir(): void {
     this.p?.webContents.send(KANAL.sekme, this.sekme);
     if (!this.serit.isDestroyed()) this.serit.webContents.send(KANAL.acikSekme, this.p ? this.sekme : null);
+  }
+
+  /** Sesler şeritten çıkar, bu pencere kapansa da yarıda kesilmez. */
+  private sesCal(sesler: CalinacakSes[]): void {
+    if (sesler.length > 0 && !this.serit.isDestroyed()) this.serit.webContents.send(KANAL.sesler, sesler);
   }
 
   private ac(): void {

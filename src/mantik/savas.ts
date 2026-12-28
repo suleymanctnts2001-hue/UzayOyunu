@@ -92,6 +92,8 @@ export type SavasOlayi =
   | { tur: 'yetenek'; id: Aktif }
   | { tur: 'dogus' }
   | { tur: 'dayanma' }
+  /** Güçlendirici'nin gücü ana gemiye ulaştı. */
+  | { tur: 'guc'; oran: number }
   | { tur: 'sifa'; hedef: number; miktar: number }
   | { tur: 'olum'; hedef: number; tip?: DusmanTipi }
   | { tur: 'cagirma' }
@@ -152,6 +154,8 @@ export class Savas {
   /** Desteklerin kalan can oranı (0-1). 0 olan bölüm sonuna kadar savaş dışıdır. */
   private destekCani: Partial<Record<Destek, number>> = {};
   private sifaSayaci = 0;
+  private gucSayaci: number = destekVerisi.guclendirici.etki.aralik; // İlk güç hemen gelir
+  private gucKalan = 0;
   private bossSayaci = 0; // Bossun savaşa girdiğinden beri geçen süre
   private cagirmaKalan = 0;
   private patlamaKalan = 0;
@@ -284,6 +288,7 @@ export class Savas {
     this.alanIlerle(dt);
     this.bossIlerle(dt);
     this.sifaIlerle(dt);
+    this.gucIlerle(dt);
     this.yetenekIlerle(dt);
     this.atislar(dt);
     this.mermileriIlerlet(dt);
@@ -502,6 +507,23 @@ export class Savas {
     this.atesEt(SIFACI, OYUNCU, this.oyuncu.can * sifaOrani * this.destekGucu('sifaci'), false);
   }
 
+  /** Güçlendirici ana gemiye aralıklarla saldırı gücü yollar, ölürse son yolladığı süresi dolunca biter. */
+  private gucIlerle(dt: number): void {
+    this.gucKalan = Math.max(0, this.gucKalan - dt);
+    if (!this.yasiyor('guclendirici')) return;
+    this.gucSayaci += dt;
+    if (this.gucSayaci < destekVerisi.guclendirici.etki.aralik) return;
+    this.gucSayaci = 0;
+    this.atesEt(GUCLENDIRICI, OYUNCU, 0, false);
+  }
+  private get gucOrani(): number {
+    return destekVerisi.guclendirici.etki.saldiri * this.destekGucu('guclendirici');
+  }
+  /** Güçlendirici'nin etkisi ana gemide sürüyor. */
+  get guclu(): boolean {
+    return this.gucKalan > 0;
+  }
+
   /** Süreli bir etkinin değeri, etkin değilse `yoksa`. */
   private etki(id: Aktif, ad: string, yoksa: number): number {
     const a = this.aktifler.find((x) => x.id === id);
@@ -660,7 +682,7 @@ export class Savas {
   }
 
   private vurusGucu(kritik: boolean): number {
-    const guc = this.yasiyor('guclendirici') ? 1 + destekVerisi.guclendirici.etki.saldiri * this.destekGucu('guclendirici') : 1;
+    const guc = this.guclu ? 1 + this.gucOrani : 1;
     const zirh = this.usta === 'savas_zirhi' ? this.oyuncu.savunma * yetenekVerisi.ustalar.savas_zirhi.oran : 0;
     return (this.oyuncu.saldiri + zirh) * guc * (kritik ? this.oyuncu.kritikHasari : 1);
   }
@@ -717,6 +739,10 @@ export class Savas {
         else this.destegiVur(destek, m.hasar);
       }
       else if (m.kaynak === SIFACI) this.sifaVer(m.hasar);
+      else if (m.kaynak === GUCLENDIRICI) {
+        this.gucKalan = destekVerisi.guclendirici.etki.sure;
+        this.olaylar.push({ tur: 'guc', oran: this.gucOrani });
+      }
       else if (m.hedef === OYUNCU) this.oyuncuyuVur(m.hasar, m.kaynak);
       else {
         const { kritikPatlama } = this.ekipman;

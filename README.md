@@ -24,6 +24,7 @@ npm run dev
 - `src/mantik`: çizimden ve Electron'dan bağımsız kurallar, testleri `test/` içinde
 - `src/cizim`: Canvas 2D ile şerit, `envanter/` içinde ana pencere
 - `src/pencere`: Electron pencereleri, tepsi, sürükleme, kayıt dosyası
-- `arac`: denge simülasyonu
+- `arac`: denge simülasyonu, ses üretici (`python3 arac/ses_uret.py`, numpy ve ffmpeg ister)
+- `sesler`: oyunun sesleri ve müzikleri
 - `src/veri`: ayarlanabilir bütün sayılar
 - `src/dil`: Türkçe ve İngilizce yazılar

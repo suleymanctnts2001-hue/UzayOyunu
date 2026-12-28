@@ -4,6 +4,8 @@ import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, session, Tray }
 import { cevirici, dilSec } from '../dil';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
 import { ADMIN_ACIK } from '../mantik/admin';
+import { OtoGizleme, tamEkranMi } from '../mantik/tamEkran';
+import { onPencereOkuyucu } from './onPencere';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
 import { buyut, hazirKonum, konumCoz, sigdir, varsayilanKonum, yapistir, yenidenBoyutla, type Nokta } from '../mantik/konum';
 import { yeniDurum } from '../mantik/kayit';
@@ -11,14 +13,14 @@ import { Oyun } from '../mantik/oyun';
 import { rastgeleKur } from '../mantik/rastgele';
 import ayar from '../veri/serit.json';
 import { EnvanterPenceresi } from './envanterPenceresi';
-import { KANAL, type Kare, type Sekme } from './kanallar';
+import { KANAL, type Kare, type Sekme, type SeritAyari } from './kanallar';
 import { KayitDosyasi } from './kayitDosyasi';
 import { oku, yaz } from './kucukKayit';
 import { sayfaYukle } from './sayfa';
 
 const TAM_BOYUT = { width: ayar.genislik, height: ayar.yukseklik + ayar.menuBoyu };
 
-let pencere: BrowserWindow | null = null;
+let pencereyiGoster = () => {};
 let tepsi: Tray | null = null; // Referans tutulmazsa simge bir süre sonra kaybolur.
 
 function baslat(): void {
@@ -71,9 +73,9 @@ function baslat(): void {
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       spellcheck: false, // Açık kalırsa arka planda sözlük indirmeye çalışır.
+      autoplayPolicy: 'no-user-gesture-required', // Müzik tıklama beklemeden başlar
     },
   });
-  pencere = p;
   p.setAlwaysOnTop(true, 'screen-saver');
   p.on('page-title-updated', (olay) => olay.preventDefault());
   p.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -95,20 +97,49 @@ function baslat(): void {
   ipcMain.on(KANAL.tikla, (_olay, sekme?: Sekme) => envanter.sec(sekme));
   p.on('hide', () => envanter.kapat());
 
+  // Gizli şerit çizmez ve ses çıkarmaz.
+  const ayariBildir = () => {
+    if (p.isDestroyed()) return;
+    const { efektSesi, muzikSesi } = ayarlar;
+    p.webContents.send(KANAL.seritAyari, { efektSesi, muzikSesi, gorunur: p.isVisible() } satisfies SeritAyari);
+  };
+  p.on('show', ayariBildir);
+  p.on('hide', ayariBildir);
+
+  const otoGizleme = new OtoGizleme();
+  const elleGoster = () => {
+    otoGizleme.elle();
+    p.showInactive();
+  };
+  pencereyiGoster = elleGoster;
+  const elleGizle = () => {
+    otoGizleme.elle();
+    p.hide();
+  };
+  const onPencere = onPencereOkuyucu();
+  if (onPencere) setInterval(() => {
+    const on = ayarlar.tamEkrandaGizle ? onPencere() : null;
+    const ekran = screen.getDisplayMatching(p.getBounds()).bounds;
+    // Windows gerçek piksel verir, Electron ölçeklenmiş piksel kullanır.
+    const karar = otoGizleme.guncelle(on !== null && tamEkranMi(on, screen.dipToScreenRect(null, ekran)), p.isVisible());
+    if (karar === 'gizle') p.hide();
+    else if (karar === 'goster') p.showInactive();
+  }, 1000);
+
   const menu = () =>
     Menu.buildFromTemplate([
       { label: t('tepsi.envanter'), click: () => {
-        p.showInactive();
+        elleGoster();
         envanter.sec('envanter');
       } },
       p.isVisible()
-        ? { label: t('tepsi.gizle'), click: () => p.hide() }
-        : { label: t('tepsi.goster'), click: () => p.showInactive() },
+        ? { label: t('tepsi.gizle'), click: elleGizle }
+        : { label: t('tepsi.goster'), click: elleGoster },
       {
         label: t('tepsi.yeriSifirla'),
         click: () => {
           tasiVeKaydet(varsayilan());
-          p.showInactive();
+          elleGoster();
         },
       },
       { type: 'separator' },
@@ -128,6 +159,7 @@ function baslat(): void {
     ayarlar = yeni;
     yaz(ayarDosyasi, ayarlar);
     dlcDenetle();
+    ayariBildir();
     if (yeni.seritBoyutu !== eskiBoyut) {
       const eski = p.getBounds();
       const alan = screen.getDisplayMatching(eski).workArea;
@@ -152,7 +184,7 @@ function baslat(): void {
   menuyuYenile();
   p.on('show', menuyuYenile);
   p.on('hide', menuyuYenile);
-  ts.on('click', () => (p.isVisible() ? p.hide() : p.showInactive()));
+  ts.on('click', () => (p.isVisible() ? elleGizle() : elleGoster()));
 
   let tutma: Nokta | null = null; // İmlecin pencerenin sol üst köşesine uzaklığı
   ipcMain.on(KANAL.surukleBasla, () => {
@@ -189,7 +221,10 @@ function baslat(): void {
   let bekleyen: Kare['olaylar'] = oyun.zamaniIsle(Date.now());
   let hazir = false;
   p.webContents.once('did-finish-load', () => setTimeout(() => (hazir = true), 1500));
-  p.webContents.on('did-finish-load', () => envanter.sekmeyiBildir());
+  p.webContents.on('did-finish-load', () => {
+    envanter.sekmeyiBildir();
+    ayariBildir();
+  });
   setInterval(kaydet, ayar.kayitAraligi * 1000);
   app.on('before-quit', () => {
     kaydet();
@@ -222,7 +257,7 @@ function baslat(): void {
 app.commandLine.appendSwitch('disable-component-update'); // Oyun kendi başına internete çıkmaz
 
 if (app.requestSingleInstanceLock()) {
-  app.on('second-instance', () => pencere?.showInactive());
+  app.on('second-instance', () => pencereyiGoster());
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', () => tepsi?.destroy());
   void app.whenReady().then(baslat);

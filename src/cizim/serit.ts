@@ -11,6 +11,8 @@ import { SEKME_IKONU } from './sekmeler';
 import ayar from '../veri/serit.json';
 import { Filo } from './filo';
 import { SavasCizimi } from './savasCizimi';
+import { SesCalar } from './ses';
+import { kareSesleri, muzikSec } from '../mantik/sesler';
 import { surukleyiciKur } from './surukleme';
 
 declare global {
@@ -23,11 +25,15 @@ const sorgu = new URLSearchParams(location.search);
 const dil = dilSec(sorgu.get('dil') ?? 'en');
 const kareHizi = Number(sorgu.get('kare')) || VARSAYILAN_AYARLAR.kareHizi;
 const t = cevirici(dil);
+const ses = new SesCalar();
 
 /** Savaş alanının altındaki çubuk, ana pencerenin bölümlerini açar. */
 function menuKur(): void {
   const dugmeler = SEKMELER.filter((s) => s !== 'admin' || ADMIN_ACIK).map((s) => {
-    const dugme = el('button', { onclick: () => window.serit.tikla(s) }, resim(SEKME_IKONU[s]), t(`sekme.${s}`));
+    const dugme = el('button', { onclick: () => {
+      ses.cal({ ad: 'dugme' });
+      window.serit.tikla(s);
+    } }, resim(SEKME_IKONU[s]), t(`sekme.${s}`));
     return [s, dugme] as const;
   });
   document.querySelector('#menu')!.append(...dugmeler.map(([, d]) => d));
@@ -45,6 +51,18 @@ function ipucuYazisi(parca: PanelParcasi, g: Goruntu): string[] {
 }
 
 const sahneKur = async (olcek: number) => SavasCizimi.yukle(await Filo.yukle(olcek), olcek, t, dil);
+
+let acik = true;
+/** Pencere gizlenince Electron sayfaya her zaman haber vermez, çizimi ana süreç durdurur. */
+let gorunurluk = (_gorunur: boolean) => {};
+window.serit.sesGelince((sesler) => sesler.forEach((s) => ses.cal(s)));
+window.serit.ayarGelince(({ gorunur, ...ayari }) => {
+  ses.ayarla(ayari);
+  if (gorunur === acik) return;
+  acik = gorunur;
+  ses.gorunurluk(gorunur);
+  gorunurluk(gorunur);
+});
 
 async function basla(): Promise<void> {
   const tuval = document.querySelector<HTMLCanvasElement>('#tuval')!;
@@ -76,7 +94,12 @@ async function basla(): Promise<void> {
   };
   window.addEventListener('resize', () => void boyutla());
   await boyutla();
-  window.serit.kareGelince((kare) => sahne?.al(kare, performance.now() / 1000));
+  window.serit.kareGelince((kare) => {
+    if (!sahne) return;
+    for (const ad of kareSesleri(sahne.goruntu, kare.goruntu, kare.olaylar)) ses.cal({ ad });
+    ses.muzikCal(muzikSec(kare.goruntu));
+    sahne.al(kare, performance.now() / 1000);
+  });
 
   const parcaBul = (olay: PointerEvent) =>
     sahne?.parca((olay.offsetX * tuval.width) / tuval.clientWidth, (olay.offsetY * tuval.height) / tuval.clientHeight) ?? null;
@@ -105,7 +128,7 @@ async function basla(): Promise<void> {
   let oncekiOda = false;
   let odaDegisimi = -1;
   const ciz = () => {
-    if (document.hidden || !sahne) return;
+    if (!sahne) return;
     const saniye = performance.now() / 1000;
     const dt = Math.min(saniye - onceki, 0.1);
     onceki = saniye;
@@ -134,7 +157,12 @@ async function basla(): Promise<void> {
     c.stroke(cizgi);
   };
   ciz();
-  setInterval(ciz, 1000 / kareHizi);
+  let cizici: number | undefined = window.setInterval(ciz, 1000 / kareHizi);
+  gorunurluk = (gorunur) => {
+    clearInterval(cizici);
+    cizici = gorunur ? window.setInterval(ciz, 1000 / kareHizi) : undefined;
+  };
+  gorunurluk(acik);
 }
 
 void basla();

@@ -527,6 +527,12 @@ Plazma atışı, lazer, füze, ağır top, bomba, düşman atışı, vuruş, kri
 
 Sesler varsayılan olarak **kısık** gelir, oyun arka planda çalışır. Kullanılan aracın ticari kullanım izni kontrol edilir.
 
+Uygulama (12. adım, DENEME):
+- Dosyalar `sesler/efekt/` ve `sesler/muzik/` içindedir, `arac/ses_uret.py` hepsini sıfırdan üretir. Hazır kayıt kullanılmadığı için izin gerekmez.
+- Aynı adlı `.ogg`, `.mp3` ya da `.wav` konursa o çalar. Dosyası olmayan ses sessizce atlanır.
+- Ses düzeyleri ve aynı sesin en kısa tekrar arası `sesler.json` içindedir. Oyun sesleri ve müzik Ayarlar'da ayrı ayrı Kapalı, Kısık, Orta, Yüksek yapılır, ikisi de Kısık başlar.
+- Şerit gizliyken ses çıkmaz.
+
 ## 17. Teknik ilkeler
 
 - **Öneri:** TypeScript, Electron, Vite, savaş için Canvas 2D veya PixiJS. Steam için güncel bir Steamworks bağlayıcısı.
@@ -534,6 +540,8 @@ Sesler varsayılan olarak **kısık** gelir, oyun arka planda çalışır. Kulla
 - Bütün sayılar veri dosyalarında: `siniflar`, `yetenekler`, `esyalar`, `setler`, `dusmanlar`, `sektorler`, `hayatAgaci`, `ekonomi`.
 - Kayıt sürüm numaralı, otomatik, yedekli. Eski kayıtlar yeni sürüme taşınır.
 - Performans hedefi: arka planda işlemci %2'nin altında, 30 kare/sn yeterli. Tam ekran uygulama açılınca şerit gizlenir.
+- **Ölçüm (28.12.2026, ekran kartı olmayan 4 çekirdekli Linux):** şerit açıkken bir çekirdeğin %21'i (toplamın %5'i), gizliyken %1,2'si (toplamın %0,3'ü), bellek 390-420 MB. Çizimin çoğu saydam pencerenin birleştirilmesidir, ekran kartı olan Windows'ta yeniden ölçülmeli.
+- **Tam ekran:** Saniyede bir öndeki pencereye bakılır, şeridin olduğu ekranı tümüyle kaplıyorsa şerit gizlenir, savaş sürer. Uygulama kapanınca geri gelir. Tepsiden elle açılırsa o uygulama bitene kadar açık kalır. Ayarlar'dan kapatılabilir.
 
 ## 18. Açık konular
 
