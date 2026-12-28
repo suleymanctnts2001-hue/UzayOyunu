@@ -2,8 +2,10 @@
  * Denge simülasyonu: `npm run denge -- [deneme] [destek1,destek2] [tohum]`. Oyunun kendi kodunu penceresiz çalıştırır.
  * 1) Sıfırdan başlayan bir oyuncu sektörü bitirene kadar oynar, sandık açar, iyi eşyayı takar.
  * IKILI=1 ile bütün destek ikilileri aynı güçte karşılaştırılır.
+ * ZAMAN=dosya.json ile tek tohumun saat saat gelişimi yazılır: seviye, derece, birleştirme, boss yenilgileri.
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
+import { writeFileSync } from 'node:fs';
 import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU } from '../src/mantik/bolum';
 import { destekBedeli, DESTEKLER, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
 import { ekipmanEtkisi, type EkipmanEtkisi } from '../src/mantik/ekipman';
@@ -100,6 +102,13 @@ async function uretVeBas(oyun: Oyun): Promise<void> {
 let uretilen = 0;
 let birlesen = 0;
 const ustDerece = [0, 0]; // Kadim ve Kozmik
+/** ZAMAN için kayıt. İlk'ler saat, dereceler 0 Sıradan … 6 Kozmik. */
+const zaman = {
+  saat: 0, seviye: {} as Record<number, number>, bolum: {} as Record<number, number>, ilkDerece: {} as Record<number, number>,
+  sandik: { normal: 0, boss: 0 }, sandiktan: [0, 0, 0, 0, 0, 0, 0], deneme: {} as Record<number, number>, tutan: {} as Record<number, number>,
+  yenilgi: {} as Record<number, number>, saatlik: [] as { s: number; seviye: number; n: number; saldiri: number; can: number; altin: number; derece: number[] }[],
+};
+const dereceGoruldu = (nadirlik: number) => { zaman.ilkDerece[nadirlik] ??= zaman.saat; };
 
 /** O sektörün eşyalarını 9 olana kadar biriktirir, eskileri parçalar. */
 async function birlestirVeParcala(oyun: Oyun): Promise<void> {
@@ -107,8 +116,12 @@ async function birlestirVeParcala(oyun: Oyun): Promise<void> {
   const { sektor } = bolumBul(durum.enYuksek);
   for (let nadirlik = 0; nadirlik < 6; nadirlik++) {
     for (;;) {
-      const sonuc = await depo.birlestir(birlestirmeAdaylari(durum.canta, sektor, nadirlik).slice(0, 9).map((e) => e.id));
+      const adaylar = birlestirmeAdaylari(durum.canta, sektor, nadirlik).slice(0, 9).map((e) => e.id);
+      const sonuc = await depo.birlestir(adaylar);
+      if (adaylar.length === 9) zaman.deneme[nadirlik] = (zaman.deneme[nadirlik] ?? 0) + 1;
       if (!sonuc.tamam) break;
+      zaman.tutan[nadirlik] = (zaman.tutan[nadirlik] ?? 0) + 1;
+      dereceGoruldu(sonuc.esya.nadirlik);
       birlesen++;
       if (sonuc.esya.nadirlik > 4) ustDerece[sonuc.esya.nadirlik - 5]!++;
       const eski = durum.kusanilan[SINIF]?.[sonuc.esya.yuva];
@@ -120,7 +133,13 @@ async function birlestirVeParcala(oyun: Oyun): Promise<void> {
 
 async function sandiklariAc(oyun: Oyun): Promise<void> {
   const { depo, durum } = oyun;
-  for (const tur of ['boss', 'normal'] as const) while (durum.sandiklar[tur].length > 0) await depo.sandikAc(tur);
+  for (const tur of ['boss', 'normal'] as const) while (durum.sandiklar[tur].length > 0) {
+    const sonuc = await depo.sandikAc(tur);
+    if (!sonuc.tamam) break;
+    zaman.sandik[tur]++;
+    zaman.sandiktan[sonuc.esya.nadirlik]!++;
+    dereceGoruldu(sonuc.esya.nadirlik);
+  }
   for (const yuva of YUVALAR) {
     const takili = durum.kusanilan[SINIF]?.[yuva];
     const [iyi] = durum.canta.filter((e) => e.yuva === yuva).sort((a, b) => deger(b) - deger(a));
@@ -142,6 +161,12 @@ async function oyna(tohum: number) {
     const suruyordu = oyun.savas.sonuc === 'suruyor';
     oyun.ilerle(ADIM);
     sure += ADIM;
+    zaman.saat = sure / 3600;
+    zaman.seviye[oyun.seviye] ??= zaman.saat;
+    if (zaman.saat >= zaman.saatlik.length) {
+      const { saldiri, can } = oyun.savas.oyuncu;
+      zaman.saatlik.push({ s: zaman.saatlik.length, seviye: oyun.seviye, n: oyun.durum.enYuksek, saldiri, can, altin: oyun.durum.altin, derece: Object.values(oyun.durum.kusanilan[SINIF] ?? {}).map((e) => e.nadirlik) });
+    }
     if (oyun.depo.islem) {
       await oyun.depo.islem;
       await sandiklariAc(oyun);
@@ -153,9 +178,13 @@ async function oyna(tohum: number) {
       if (oyun.durum.altin > 2 * destekBedeli(oyun.durum.destekSeviye[d]).altin) oyun.destekGelistir(d);
     }
     if (!suruyordu) continue;
-    if (oyun.savas.bitti('yenildi')) yenilgi++;
+    if (oyun.savas.bitti('yenildi')) {
+      yenilgi++;
+      zaman.yenilgi[oyun.durum.n] = (zaman.yenilgi[oyun.durum.n] ?? 0) + 1;
+    }
     const { n } = oyun.durum;
     if (oyun.savas.bitti('kazandi') && !gecis.has(n)) {
+      zaman.bolum[n] = zaman.saat;
       gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac(SINIF), oyun.yetenek), destekSeviye: { ...oyun.durum.destekSeviye }, hayat: oyun.hayat, ekipman: ekipmanEtkisi(oyun.durum.kusanilan[SINIF] ?? {}) });
       // TUR=2: ilk tur bitince resetler, ölçülen ikinci turdur
       if (n === BOLUM_SAYISI - 1 && oyun.durum.reset + 1 < Number(process.env.TUR ?? 1)) {
@@ -175,6 +204,10 @@ const hayatOzu = (oyun: Oyun) => DAL_DUGUMLERI.reduce((t, d) => t + d.oz * seviy
 console.log('Destekler:', destekler.join(' + '));
 const oyunlar = await Promise.all(tohumlar.map(oyna));
 const { gecis } = oyunlar[0]!;
+if (process.env.ZAMAN) {
+  writeFileSync(process.env.ZAMAN, JSON.stringify({ sinif: SINIF, tohum: tohumlar[0], bitti: gecis.has(BOLUM_SAYISI - 1), ...zaman }));
+  process.exit();
+}
 
 /**
  * IKILI=1: aynı güçteki oyuncuyla bütün 2'li destek seçimlerini 4 durumda karşılaştırır.

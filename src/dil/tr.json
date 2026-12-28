@@ -549,6 +549,7 @@
   "birlestir.sans": "Şans {oran}. Olmazsa 9 eşyadan 1'i kalır.",
   "birlestir.onay": "Emin misin? Şans {oran}",
   "birlestir.olmadi": "Olmadı. Elinde 1 {nadirlik} eşya kaldı.",
+  "birlestir.enUst": ": şimdilik en yüksek derece.",
   "birlestir.oldu": "Başardın! {nadirlik} eşya kazandın.",
   "admin.dokuzlu": "9'ar Efsanevi ve Kadim",
   "ayar.efektSesi": "Oyun sesleri",

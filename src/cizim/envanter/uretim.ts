@@ -71,7 +71,9 @@ function birlestirme(
   const { d, t, gonder, ciz } = ortak;
   const adaylar = birlestirmeAdaylari(d.canta, sektor, a.nadirlik);
   const kimlikler = new Set(adaylar.map((e) => e.id));
-  const secilen = (a.secilen ?? adaylar.slice(0, BIRLESTIRME_ADEDI).map((e) => e.id)).filter((id) => kimlikler.has(id));
+  /** En üst derece yalnızca gösterilir. Veriye yeni derece eklenince kendiliğinden birleştirilir olur. */
+  const enUst = a.nadirlik === veri.nadirlikler.length - 1;
+  const secilen = enUst ? [] : (a.secilen ?? adaylar.slice(0, BIRLESTIRME_ADEDI).map((e) => e.id)).filter((id) => kimlikler.has(id));
   const satilabilir = adaylar.filter((e) => e.satilabilir && secilen.includes(e.id)).length;
   const degistir = (id: string) => {
     if (!secilen.includes(id) && secilen.length >= BIRLESTIRME_ADEDI) secilen.shift(); // En eski seçim düşer
@@ -98,17 +100,18 @@ function birlestirme(
   const hazir = secilen.length === BIRLESTIRME_ADEDI;
   return el('div', { className: 'birlestir kutu' },
     el('div', { className: 'ubaslik' }, el('h2', {}, t('birlestir.baslik')), el('p', {}, t('birlestir.aciklama', { adet: BIRLESTIRME_ADEDI, seri }))),
-    el('div', { className: 'bnadirlik' }, ...veri.nadirlikler.slice(0, -1).map((_, i) => {
+    el('div', { className: 'bnadirlik' }, ...veri.nadirlikler.map((_, i) => {
       const adet = birlestirmeAdaylari(d.canta, sektor, i).length;
+      const son = i === veri.nadirlikler.length - 1;
       return el('button', { className: `kutu${i === a.nadirlik ? ' secili' : ''}`, onclick: () => { a.nadirlik = i; a.secilen = null; a.onay = false; ciz(); } },
-        nadirlikAdi(i), el('span', { className: adet >= BIRLESTIRME_ADEDI ? 'arti' : '' }, `${adet}/${BIRLESTIRME_ADEDI}`));
+        nadirlikAdi(i), el('span', { className: !son && adet >= BIRLESTIRME_ADEDI ? 'arti' : '' }, son ? String(adet) : `${adet}/${BIRLESTIRME_ADEDI}`));
     })),
     adaylar.length === 0 ? el('p', { className: 'bbos' }, t('birlestir.bos'))
       : el('div', { className: 'bliste' }, ...adaylar.map((e) => el('button', {
           className: `hucre kutu${secilen.includes(e.id) ? ' alinan' : ''}`, stil: `--c:${ortak.renk(e)}`, title: ortak.esyaAdi(e),
-          ariaPressed: String(secilen.includes(e.id)), onclick: () => degistir(e.id),
+          ariaPressed: String(secilen.includes(e.id)), onclick: () => (enUst ? ortak.goster(e) : degistir(e.id)),
         }, ortak.esyaResmi(e), e.satilabilir && resim('sembol/steam_damga.png', 'damga')))),
-    el('div', { className: 'balt' },
+    enUst ? el('div', { className: 'balt' }, el('p', {}, nadirlikAdi(a.nadirlik), t('birlestir.enUst'))) : el('div', { className: 'balt' },
       el('p', { className: satilabilir ? 'buyari' : '' }, ...(satilabilir ? [t('birlestir.satilabilir', { adet: satilabilir })]
         : [nadirlikAdi(a.nadirlik), ' → ', nadirlikAdi(a.nadirlik + 1)]), sans < 1 && el('span', { className: 'bsans' }, t('birlestir.sans', { oran }))),
       el('button', { className: `dugme kutu ${a.onay ? 'uyari' : 'ana'}`, disabled: !hazir, onclick: () => void birlestir() },

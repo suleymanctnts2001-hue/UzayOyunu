@@ -393,7 +393,7 @@ Seri direnci (DENEME, parça başına %2, en fazla %20): Güneş yavaşlatmaya, 
 | Kadim | Kırmızı | 4,00 | 5 |
 | Kozmik | Turkuaz | 5,25 | 6 |
 
-**Kadim ve Kozmik yalnızca birleştirmeyle elde edilir** (28.12.2026), sandıktan ve üretimden çıkmaz.
+**Kadim ve Kozmik yalnızca birleştirmeyle elde edilir** (28.12.2026), sandıktan ve üretimden çıkmaz. Üretim ekranında Kozmik de görünür. En üst derece yalnızca gösterilir, `esyalar.json`'a yeni derece ve şansı eklenince Kozmik de birleştirilebilir.
 
 ### Ana özellik değerleri
 Düz değerler her sektörde 2 katına çıkar: `taban * 2^(sektör-1) * çarpan`
