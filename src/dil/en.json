@@ -446,7 +446,7 @@
   "isleme.onayla": "Use card, make it unsellable",
   "isleme.vazgec": "Cancel",
   "isleme.hak": "This item has {adet} rework slot(s). The first slot you pick is fixed.",
-  "isleme.hakYok": "Only Epic and Legendary items can be reworked.",
+  "isleme.hakYok": "Only items of Epic rank or higher can be reworked.",
   "isleme.kaynak": "Data Cards drop from mid and main bosses.",
   "isleme.secimBekliyor": "Choice pending",
   "uretim.temel": "Basic Crafting",

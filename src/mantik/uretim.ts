@@ -44,7 +44,7 @@ export function bedelEngeli({ altin, materyal }: Bedel, var_: { altin: number; m
 }
 
 export const ekYuvaSayisi = (e: Esya) => veri.nadirlikler[e.nadirlik]!.ekYuva;
-/** Kaç yuvası Yeniden İşle için sabitlenebilir? Epik 1, Efsanevi 2, üstü 3. */
+/** Kaç yuvası Yeniden İşle için sabitlenebilir? Epik 1, Efsanevi 2, Kadim 3, Kozmik 4. */
 export const islemeHakki = (e: Esya) => veri.isleme.yuva[e.nadirlik]!;
 
 export const islemeBedeli = (e: Esya, b?: HayatBonusu): Bedel => ({

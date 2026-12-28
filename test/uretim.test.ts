@@ -8,7 +8,7 @@ import { komutUygula } from '../src/mantik/komut';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
-import { birlestirmeAdaylari, islemeBedeli, uretimBedeli, uretimOranlari } from '../src/mantik/uretim';
+import { birlestirmeAdaylari, islemeBedeli, islemeEngeli, uretimBedeli, uretimOranlari } from '../src/mantik/uretim';
 import veri from '../src/veri/esyalar.json';
 
 const esya = (ek: Partial<Esya> = {}): Esya => ({
@@ -30,6 +30,15 @@ const setli = (...sayilar: [SetAdi, number, number?][]): Kusanilan => {
 };
 
 describe('Veri Kartı', () => {
+  it('Yeniden İşle hakkı dereceyle artar: Epik 1, Efsanevi 2, Kadim 3, Kozmik 4', () => {
+    const ekler = (['altin', 'canOrani', 'tecrube', 'yetenekHasari', 'altin'] as const).map((ad) => ({ ad, deger: 0.02 }));
+    for (const [nadirlik, hak] of [[3, 1], [4, 2], [5, 3], [6, 4]] as const) {
+      const sabit = Array.from({ length: hak }, (_, i) => i);
+      expect(islemeEngeli(esya({ nadirlik, ekler, islemeYuvalari: sabit.slice(1) }), 0)).toBeNull();
+      expect(islemeEngeli(esya({ nadirlik, ekler, islemeYuvalari: sabit }), hak)).toBe('hata.islemeSabit');
+    }
+  });
+
   it('satılabilir eşyaya onaysız basılmaz, kart da harcanmaz', async () => {
     const oyun = kur(esya({ satilabilir: true }));
     expect(await oyun.depo.kartBas('a', false)).toEqual({ tamam: false, hata: 'hata.onayGerek' });

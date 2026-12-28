@@ -446,7 +446,7 @@
   "isleme.onayla": "Kartı bas, satılamaz olsun",
   "isleme.vazgec": "Vazgeç",
   "isleme.hak": "Yeniden İşle bu eşyada {adet} yuva içindir. İlk seçtiğin yuva sabitlenir.",
-  "isleme.hakYok": "Yeniden İşle yalnızca Epik ve Efsanevi eşyada yapılır.",
+  "isleme.hakYok": "Yeniden İşle Epik ve üstü eşyada yapılır.",
   "isleme.kaynak": "Veri Kartı orta ve ana bosslardan düşer.",
   "isleme.secimBekliyor": "Seçim bekliyor",
   "uretim.temel": "Temel Üretim",

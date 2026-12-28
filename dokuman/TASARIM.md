@@ -424,7 +424,7 @@ Hesap: `t = ((sektör-1) + (çarpan-1)/2) / 5`, değer = en düşük + (en yüks
 - **Veri Kartı** bosslardan düşer: her bossun turdaki ilk yenilişinde kesin (mini 1, ana 2), sonrakilerde %25.
 - 1 kart, boş bir yuvaya 1 rastgele ek özellik basar.
 - Kart basılan eşya **artık Steam'de satılamaz**. Önce açık bir uyarı ve onay gösterilir.
-- **Yeniden İşle:** yalnızca Epik (1 yuva), Efsanevi (2 yuva), Kadim ve Kozmik (3 yuva). Değişecek yuva ilk seferde seçilir ve sabitlenir. Ücreti 1 Veri Kartı ve altın. Yeni sonuç beğenilmezse eskisi kalır, ücret iade edilmez.
+- **Yeniden İşle:** yalnızca Epik (1 yuva), Efsanevi (2 yuva), Kadim (3 yuva) ve Kozmik (4 yuva). Değişecek yuva ilk seferde seçilir ve sabitlenir. Ücreti 1 Veri Kartı ve altın. Yeni sonuç beğenilmezse eskisi kalır, ücret iade edilmez.
 - Havuz: Saldırı, Can, Savunma, Kritik Şansı, Kritik Hasarı, Saldırı Hızı, Boss Hasarı, Yetenek Hasarı, Altın, Tecrübe.
 
 Uygulama kararları (8. adım, DENEME):
