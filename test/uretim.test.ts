@@ -30,9 +30,9 @@ const setli = (...sayilar: [SetAdi, number, number?][]): Kusanilan => {
 };
 
 describe('Veri Kartı', () => {
-  it('Yeniden İşle hakkı dereceyle artar: Epik 1, Efsanevi 2, Kadim 3, Kozmik 4', () => {
+  it('Yeniden İşle hakkı dereceye bağlıdır: Epik 1, Efsanevi 2, üstü 3', () => {
     const ekler = (['altin', 'canOrani', 'tecrube', 'yetenekHasari', 'altin'] as const).map((ad) => ({ ad, deger: 0.02 }));
-    for (const [nadirlik, hak] of [[3, 1], [4, 2], [5, 3], [6, 4]] as const) {
+    for (const [nadirlik, hak] of [[3, 1], [4, 2], [5, 3], [6, 3]] as const) {
       const sabit = Array.from({ length: hak }, (_, i) => i);
       expect(islemeEngeli(esya({ nadirlik, ekler, islemeYuvalari: sabit.slice(1) }), 0)).toBeNull();
       expect(islemeEngeli(esya({ nadirlik, ekler, islemeYuvalari: sabit }), hak)).toBe('hata.islemeSabit');
