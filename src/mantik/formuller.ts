@@ -17,7 +17,21 @@ export interface Ozellikler {
   kacinma: number;
   yetenekHasari: number;
   beklemeAzaltma: number;
+  /** Normal atışın hedefin çevresindekilere verdiği pay, 0.4 = %40. */
+  cevreHasari: number;
+  /** Birden çok düşmana vuran hasarın artışı. */
+  alanHasari: number;
+  /** Çevreye yayılan payın artışı. */
+  patlamaGenisligi: number;
+  yanmaHasari: number;
+  /** Gelen hasarın vurana dönen payı. */
+  yansitma: number;
+  kalkanGucu: number;
+  /** Şok Dalgası'nın yavaşlatmasına eklenir. */
+  yavaslatma: number;
 }
+/** Üstüne yalnızca eklenen, eşyada bulunmayan özellikler. */
+const EKLENENLER = ['alanHasari', 'patlamaGenisligi', 'yanmaHasari', 'yansitma', 'kalkanGucu', 'yavaslatma'] as const;
 export type DusmanTipi = keyof typeof dusmanVerisi.tipler;
 
 const f = veri.formul;
@@ -38,16 +52,22 @@ export const alinanHasar = (saldiri: number, savunma: number, n: number) => {
   return (saldiri * k) / (k + savunma);
 };
 
-export function seviyeOzellikleri(temel: Ozellikler, seviye: number): Ozellikler {
-  const carpan = veri.seviyeArtisi ** (seviye - 1);
-  return { ...temel, saldiri: temel.saldiri * carpan, can: temel.can * carpan, savunma: temel.savunma * carpan };
+/** Sınıfın temel özellikleri ve seviye başına çarpanları. */
+interface SinifGucu {
+  temel: Ozellikler;
+  seviyeArtisi: Pick<Ozellikler, 'saldiri' | 'can' | 'savunma'>;
+}
+export function seviyeOzellikleri({ temel, seviyeArtisi: a }: SinifGucu, seviye: number): Ozellikler {
+  const artir = (ad: keyof typeof a) => temel[ad] * a[ad] ** (seviye - 1);
+  return { ...temel, saldiri: artir('saldiri'), can: artir('can'), savunma: artir('savunma') };
 }
 
 /** Eşya ve yeteneklerden gelen toplam ekler. `...Orani` olanlar yüzdedir. */
 export type Bonus = Partial<
   Record<
     | 'saldiri' | 'can' | 'savunma' | 'canYenileme' | 'kritikHasari' | 'yetenekHasari' | 'saldiriOrani' | 'beklemeAzaltma'
-    | 'kritikSansi' | 'hizOrani' | 'canOrani' | 'savunmaOrani' | 'canYenilemeOrani' | 'bossHasari' | 'kacinma',
+    | 'kritikSansi' | 'hizOrani' | 'canOrani' | 'savunmaOrani' | 'canYenilemeOrani' | 'bossHasari' | 'kacinma'
+    | (typeof EKLENENLER)[number],
     number
   >
 >;
@@ -77,5 +97,7 @@ export function bonuslariUygula(temel: Ozellikler, b: Bonus): Ozellikler {
     beklemeAzaltma: temel.beklemeAzaltma + (b.beklemeAzaltma ?? 0),
     bossHasari: temel.bossHasari + (b.bossHasari ?? 0),
     kacinma: temel.kacinma + (b.kacinma ?? 0),
+    cevreHasari: temel.cevreHasari,
+    ...(Object.fromEntries(EKLENENLER.map((ad) => [ad, temel[ad] + (b[ad] ?? 0)])) as Pick<Ozellikler, (typeof EKLENENLER)[number]>),
   };
 }

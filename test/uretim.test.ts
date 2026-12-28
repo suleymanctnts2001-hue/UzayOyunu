@@ -196,7 +196,32 @@ describe('birleştirme', () => {
     expect(sonuc.esya).toMatchObject({ sektor: 2, nadirlik: 3, satilabilir: false });
     expect(oyun.durum.canta.map((e) => e.id).sort()).toEqual([sonuc.esya.id, 'kalan'].sort());
   });
-  it('eksik, tekrarlı, karışık ya da Efsanevi eşyalar birleşmez', async () => {
+  it('Kadim ve Kozmik yalnızca birleştirmeyle çıkar', async () => {
+    for (const { oranlar } of [...Object.values(veri.sandiklar), ...Object.values(veri.uretim)]) expect(oranlar).toHaveLength(5);
+    for (const nadirlik of [4, 5]) {
+      const oyun = kur(esya());
+      Object.assign(oyun.depo, { rastgele: () => 0 }); // Şans tutar
+      oyun.durum.canta = dokuz(() => ({ nadirlik }));
+      expect(await oyun.depo.birlestir(oyun.durum.canta.map((e) => e.id))).toMatchObject({ tamam: true, esya: { nadirlik: nadirlik + 1, satilabilir: false } });
+      expect(kayitCoz(JSON.stringify(oyun.durum)).canta[0]!.nadirlik).toBe(nadirlik + 1);
+    }
+  });
+  it('Kadim %50, Kozmik %25 şansla çıkar, olmazsa aynı dereceden 1 eşya kalır', async () => {
+    for (const [nadirlik, sans] of [[3, 1], [4, 0.5], [5, 0.25]] as const) {
+      const oyun = kur(esya());
+      let oldu = 0;
+      for (let i = 0; i < 2000; i++) {
+        oyun.durum.canta = dokuz(() => ({ nadirlik }));
+        const sonuc = await oyun.depo.birlestir(idler);
+        if (!sonuc.tamam) throw new Error(sonuc.hata);
+        expect(oyun.durum.canta).toHaveLength(1);
+        expect([nadirlik, nadirlik + 1]).toContain(sonuc.esya.nadirlik);
+        oldu += sonuc.esya.nadirlik - nadirlik;
+      }
+      expect(Math.abs(oldu / 2000 - sans)).toBeLessThan(0.04);
+    }
+  });
+  it('eksik, tekrarlı, karışık ya da Kozmik eşyalar birleşmez', async () => {
     const dene = async (canta: Esya[], kimlik = idler) => {
       const oyun = kur();
       oyun.durum.canta = canta;
@@ -207,7 +232,7 @@ describe('birleştirme', () => {
     await dene(dokuz(), [...idler.slice(1), 'b1']);
     await dene(dokuz((i) => ({ sektor: i ? 2 : 1 })));
     await dene(dokuz((i) => ({ nadirlik: i ? 2 : 3 })));
-    await dene(dokuz(() => ({ nadirlik: 4 })));
+    await dene(dokuz(() => ({ nadirlik: 6 })));
   });
   it('en değersiz eşyalar önce seçilir', () => {
     const liste = birlestirmeAdaylari(dokuz((i) => (i === 0 ? { satilabilir: true } : i === 1 ? { ekler: [{ ad: 'altin', deger: 0.03 }] } : { satilabilir: false })), 2, 2);

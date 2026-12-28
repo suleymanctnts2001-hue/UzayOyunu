@@ -9,9 +9,10 @@ import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type Sandik
 import { hayatCoz, type HayatDurumu } from './hayat';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 6;
+export const KAYIT_SURUMU = 7;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
+export const SINIFLAR = Object.keys(siniflar) as Sinif[];
 
 export interface OyunDurumu {
   surum: number;
@@ -24,6 +25,8 @@ export interface OyunDurumu {
   yasamOzu: number;
   materyal: Materyaller;
   n: number;
+  /** Öteki sınıfların bırakıldığı bölüm. */
+  sinifBolumu: Partial<Record<Sinif, number>>;
   enYuksek: number;
   /** Bu turda ilk kez yenilen orta ve ana bossların bölümleri. */
   yenilenBosslar: number[];
@@ -69,6 +72,7 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   yasamOzu: 0,
   materyal: {},
   n: 0,
+  sinifBolumu: {},
   enYuksek: 0,
   yenilenBosslar: [],
   kararli: null,
@@ -100,6 +104,8 @@ const GOCLER: Gocler = {
   }),
   // 6. sürüm: reset ve Özel Depo
   5: (eski) => ({ ...eski, reset: 0, ozelDepo: [] }),
+  // 7. sürüm: sınıf değiştirme
+  6: (eski) => ({ ...eski, sinifBolumu: {} }),
 };
 
 export class YeniSurumHatasi extends Error {}
@@ -165,7 +171,7 @@ export function kayitCoz(metin: string): OyunDurumu {
       yuva: e.yuva,
       model: e.model,
       sektor: tamSayi(e.sektor, 1, 5, 'esya'),
-      nadirlik: tamSayi(e.nadirlik, 0, 4, 'esya'),
+      nadirlik: tamSayi(e.nadirlik, 0, esyaVerisi.nadirlikler.length - 1, 'esya'),
       set: e.set !== null && SETLER.includes(e.set) ? e.set : null,
       satilabilir: e.satilabilir === true,
       ...(Number.isInteger(e.goz) && { goz: e.goz! }),
@@ -199,6 +205,7 @@ export function kayitCoz(metin: string): OyunDurumu {
     yasamOzu: sayi(k['yasamOzu'], 'yasamOzu'),
     materyal: sayilar(k['materyal'], 'materyal'),
     n: bolum(k['n'], 'n'),
+    sinifBolumu: Object.fromEntries(Object.entries((k['sinifBolumu'] ?? {}) as object).filter(([s]) => s in siniflar).map(([s, n]) => [s, bolum(n, 'sinifBolumu')])),
     // Son bölümü geçmiş eski kayıtta, sonradan eklenen sektör hemen açılır.
     enYuksek: bolum(enYuksek + (yenilenBosslar.includes(enYuksek) ? 1 : 0), 'enYuksek'),
     yenilenBosslar,

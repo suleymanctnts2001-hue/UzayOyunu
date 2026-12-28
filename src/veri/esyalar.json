@@ -124,6 +124,18 @@
       "renk": "#ffa52e",
       "carpan": 3.0,
       "ekYuva": 4
+    },
+    {
+      "ad": "kadim",
+      "renk": "#ff4d5e",
+      "carpan": 4.0,
+      "ekYuva": 5
+    },
+    {
+      "ad": "kozmik",
+      "renk": "#3df5e0",
+      "carpan": 5.25,
+      "ekYuva": 6
     }
   ],
   "sandiklar": {
@@ -160,21 +172,27 @@
       50,
       150,
       600,
-      3000
+      3000,
+      12000,
+      48000
     ],
     "materyal": [
       1,
       2,
       4,
       8,
-      16
+      16,
+      32,
+      64
     ],
     "kristalSansi": [
       0.02,
       0.05,
       0.12,
       0.25,
-      0.4
+      0.4,
+      0.5,
+      0.6
     ]
   },
   "seriDirenci": {
@@ -284,7 +302,9 @@
       0,
       0,
       1,
-      2
+      2,
+      3,
+      3
     ]
   },
   "uretimAltinArtisi": 2.4,
@@ -321,5 +341,13 @@
   },
   "resetAltinOrani": 0.5,
   "ozelDepoYeri": 4,
-  "birlestirmeAdedi": 9
+  "birlestirmeAdedi": 9,
+  "birlestirmeSansi": [
+    1,
+    1,
+    1,
+    1,
+    0.5,
+    0.25
+  ]
 }

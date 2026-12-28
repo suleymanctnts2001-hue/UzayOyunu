@@ -3,38 +3,135 @@
     "canTaban": 52,
     "canArtis": 1.03,
     "saldiriTaban": 3.0,
-    "saldiriArtis": [1.112, 1.03, 1.022, 1.013, 1.0],
+    "saldiriArtis": [
+      1.112,
+      1.03,
+      1.022,
+      1.013,
+      1.0
+    ],
     "kTaban": 10,
     "kArtis": 1.022,
     "resetArtisi": 0.05
   },
-  "seviyeArtisi": 1.025,
   "mermiSuresi": 0.35,
   "girisSuresi": 1.1,
   "dalgaArasi": 0.5,
   "bolumArasi": 2.8,
   "yenilgideGeri": 2,
   "dalgalar": [
-    ["SSS", "SSS", "SSH", "SSS", "SSS", "SHH"],
-    ["SSS", "SSH", "SSS", "SHH", "SSS", "SSH"],
-    ["SSH", "SSS", "SHH", "SSA", "SSH", "SHH"],
-    ["SSS", "SHH", "SSA", "SSH", "HHH", "SSA"],
-    ["SSH", "SSS", "SHH", "SSA", "SSS", "SHA", "SHH"],
-    ["SSH", "SSA", "SHH", "SSE", "SSS", "SHA", "SSH"],
-    ["SHH", "SSA", "SSH", "SSE", "HHH", "SSA", "SSS", "SHE"],
-    ["SSH", "HHH", "SSE", "SHA", "SSS", "SSE", "SHH", "SSA"],
-    ["SHH", "SSE", "SS", "SSA", "SSS", "SHE", "SS", "SSH", "SSE"],
-    ["SS", "SHH", "SA", "SS", "SSE", "HH", "SA", "SS", "SE"]
+    [
+      "SSS",
+      "SSS",
+      "SSH",
+      "SSS",
+      "SSS",
+      "SHH"
+    ],
+    [
+      "SSS",
+      "SSH",
+      "SSS",
+      "SHH",
+      "SSS",
+      "SSH"
+    ],
+    [
+      "SSH",
+      "SSS",
+      "SHH",
+      "SSA",
+      "SSH",
+      "SHH"
+    ],
+    [
+      "SSS",
+      "SHH",
+      "SSA",
+      "SSH",
+      "HHH",
+      "SSA"
+    ],
+    [
+      "SSH",
+      "SSS",
+      "SHH",
+      "SSA",
+      "SSS",
+      "SHA",
+      "SHH"
+    ],
+    [
+      "SSH",
+      "SSA",
+      "SHH",
+      "SSE",
+      "SSS",
+      "SHA",
+      "SSH"
+    ],
+    [
+      "SHH",
+      "SSA",
+      "SSH",
+      "SSE",
+      "HHH",
+      "SSA",
+      "SSS",
+      "SHE"
+    ],
+    [
+      "SSH",
+      "HHH",
+      "SSE",
+      "SHA",
+      "SSS",
+      "SSE",
+      "SHH",
+      "SSA"
+    ],
+    [
+      "SHH",
+      "SSE",
+      "SS",
+      "SSA",
+      "SSS",
+      "SHE",
+      "SS",
+      "SSH",
+      "SSE"
+    ],
+    [
+      "SS",
+      "SHH",
+      "SA",
+      "SS",
+      "SSE",
+      "HH",
+      "SA",
+      "SS",
+      "SE"
+    ]
   ],
   "hedefSureler": {
-    "normal": [45, 110],
-    "ortaboss": [70, 130],
-    "boss": [90, 170]
+    "normal": [
+      45,
+      110
+    ],
+    "ortaboss": [
+      70,
+      130
+    ],
+    "boss": [
+      90,
+      170
+    ]
   },
   "harfler": {
     "S": "suru",
     "H": "hizli",
     "A": "agir",
     "E": "elit"
-  }
+  },
+  "yanmaAraligi": 0.5
 }

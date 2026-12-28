@@ -20,6 +20,7 @@ import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanall
 import { SEKME_IKONU } from '../sekmeler';
 import destekVerisi from '../../veri/destekler.json';
 import veri from '../../veri/esyalar.json';
+import { SINIFLAR, type Sinif } from '../../mantik/kayit';
 import siniflar from '../../veri/siniflar.json';
 import { gorselAdresi } from '../gorseller';
 
@@ -68,7 +69,7 @@ const basaSar = () => document.querySelector('.izgara')?.scrollTo(0, 0);
 let beklenenSayfa: { no: number; sayac: number } | null = null;
 
 const renk = (e: Esya) => veri.nadirlikler[e.nadirlik]!.renk;
-const esyaResmi = (e: Esya) => resim(`esyalar/${ESYA_KLASORU[e.sektor - 1]}/${e.model}.png`);
+const esyaResmi = (e: Esya) => resim(`esyalar/${ESYA_KLASORU[e.sektor - 1]}/${e.model}.png`, e.nadirlik > 4 ? 'ustun' : '');
 const esyaAdi = (e: Esya) => t('esya.ad', {
   seri: t(`seri.${veri.seriler[e.sektor - 1]}` as Anahtar), parca: t(`parca.${e.model}` as Anahtar),
 });
@@ -232,10 +233,11 @@ function kart(): HTMLElement {
   return el('div', { className: 'kart kutu' },
     el('div', { className: 'resim kutu', stil: `--c:${renk(e)}` }, esyaResmi(e)),
     el('div', {}, el('h3', {}, esyaAdi(e)), erken && el('p', { className: 'erken' }, t('hata.sektoreGel')),
+      !takilabilir(e, siniflar[d!.sinif]) && el('p', { className: 'erken' }, t('kart.sinifi', { sinif: silahSinifi(e) })),
       el('span', { className: 'etiket', stil: `color:${renk(e)}` }, t(`nadirlik.${nadirlik}` as Anahtar)),
       e.set && el('span', { className: 'etiket setli', stil: 'color:#8fd8ff' }, t('kart.set', { set: t(`set.${e.set}`) }), setListesi(ortakKur(), e.set)),
       ...degerler),
-    el('div', { className: 'ekler' }, ...Array.from({ length: ekYuva }, (_, i) => {
+    el('div', { className: `ekler${ekYuva > 4 ? ' cok' : ''}` }, ...Array.from({ length: ekYuva }, (_, i) => {
       const ek = e.ekler?.[i];
       return ek ? el('span', {}, ekYaz({ t, yuzde }, ek)) : el('span', { className: 'bos' }, t('isleme.bosYuva'));
     })),
@@ -250,6 +252,28 @@ function kart(): HTMLElement {
         resim('materyal/veri_karti.png'), t(e.bekleyenEk ? 'isleme.secimBekliyor' : 'dugme.isle')),
       !takili && el('button', { className: `dugme kutu${parcalaOnayi === e.id ? ' uyari' : ''}`, onclick: () => void parcala() },
         t(parcalaOnayi === e.id ? 'dugme.parcalaOnay' : 'dugme.parcala'))));
+}
+
+/** Silahı takabilen sınıfın adı. */
+const silahSinifi = (e: Esya) => t(`sinif.${SINIFLAR.find((s) => takilabilir(e, siniflar[s])) ?? d!.sinif}`);
+
+async function sinifaGec(sinif: Sinif): Promise<void> {
+  if (!(await gonder({ tur: 'sinifSec', sinif }))) return;
+  yetenekArayuzu.secili = null; // Öteki sınıfın yeteneği bu ağaçta yoktur
+  yetenekArayuzu.sifirlaOnayi = false;
+  bildir(t('bildirim.gemiSecildi', { sinif: t(`sinif.${sinif}`) }));
+  ciz();
+}
+
+function sinifSecimi(): HTMLElement {
+  return el('div', { className: 'siniflar' }, ...SINIFLAR.map((s) => {
+    const secilen = s === d!.sinif;
+    return el('div', { className: `sinif kutu${secilen ? ' secili' : ''}` },
+      resim(siniflar[s].gorselYan),
+      el('div', {}, el('b', {}, resim(siniflar[s].sembol), t(`sinif.${s}`)), el('span', { className: 'seviye' }, t('destek.seviye', { seviye: d!.sinifSeviyeleri[s] })),
+        el('p', {}, t(`sinif.${s}.not`))),
+      el('button', { className: 'dugme kutu', disabled: secilen, ariaPressed: String(secilen), onclick: () => void sinifaGec(s) }, t(secilen ? 'dugme.gemiSecili' : 'dugme.gemiSec')));
+  }));
 }
 
 function duzenPaneli(): HTMLElement {
@@ -275,7 +299,10 @@ function duzenPaneli(): HTMLElement {
     guclendirici: t('destek.guclendirici.etki', { oran: yuzde(guclendirici.etki.saldiri * carpan('guclendirici')) }),
   };
   return el('section', { className: 'duzen kutu' },
-    el('div', {}, el('h2', {}, t('duzen.baslik')), el('p', {}, t('duzen.aciklama'))),
+    el('div', {}, el('h2', {}, t('duzen.gemi')), el('p', {}, t('duzen.gemiAciklama'))), sinifSecimi(),
+    el('div', { className: 'dbaslik' }, el('div', {}, el('h2', {}, t('duzen.baslik')), el('p', {}, t('duzen.aciklama'))),
+      el('p', {}, t(degisti ? 'duzen.kaydedilmedi' : secim.length < 2 ? 'duzen.eksik' : 'duzen.guncel')),
+      el('button', { className: 'dugme ana kutu', disabled: !degisti, onclick: () => void kaydet() }, t('dugme.kaydet'))),
     el('div', { className: 'destekler' }, ...DESTEKLER.map((x) => {
       const seviye = d!.destekSeviye[x];
       const bedel = destekBedeli(seviye, d!.hayatBonusu.destekMaliyeti);
@@ -290,9 +317,7 @@ function duzenPaneli(): HTMLElement {
           title: t('dugme.basiliTut'), ...basiliTut(() => gonder({ tur: 'destekGelistir', destek: x })),
         }, ...(seviye >= DESTEK_EN_YUKSEK ? [t('dugme.enYuksek')] : [
           t('dugme.destekGelistir'), resim('materyal/altin.png'), sayiYaz(bedel.altin, dil), resim('materyal/disli.png'), sayiYaz(bedel.disli, dil)])));
-    })),
-    el('div', { className: 'alt' }, el('p', {}, t(degisti ? 'duzen.kaydedilmedi' : secim.length < 2 ? 'duzen.eksik' : 'duzen.guncel')),
-      el('button', { className: 'dugme ana kutu', disabled: !degisti, onclick: () => void kaydet() }, t('dugme.kaydet'))));
+    })));
 }
 
 const materyalListesi = (m: Materyaller) => (Object.entries(m) as [Materyal, number][]).map(([ad, n]) =>
@@ -358,7 +383,7 @@ function ciz(): void {
   const icerik = sekme === 'duzen' ? [duzenPaneli()]
     : sekme === 'yetenek' ? [yetenekPaneli(ortak, yetenekArayuzu)]
     : sekme === 'hayat' ? [hayatPaneli(ortak, hayatArayuzu)]
-    : sekme === 'uretim' ? [uretimPaneli({ ...ortak, goster: esyaGoster }, uretimArayuzu)]
+    : sekme === 'uretim' ? [uretimPaneli({ ...ortak, goster: esyaGoster, bildir }, uretimArayuzu)]
     : sekme === 'harita' ? [haritaPaneli({ ...ortak, resetBitti }, haritaArayuzu)]
     : sekme === 'ayarlar' ? [ayarPaneli(ortak, d.ayarlar)]
     : sekme === 'admin' && d.admin ? [adminPaneli(ortak, d.admin)] : [

@@ -33,5 +33,5 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
       grup(t('admin.secenek'),
         dugme(t('admin.olumsuz'), { is: 'olumsuz', acik: !admin.olumsuz }, admin.olumsuz),
         ...(['agacDoldur', 'agacBosalt'] as const).map((is) => dugme(t(`admin.${is}`), { is })))),
-    grup(t('admin.ver'), ...SETLER.map((set) => dugme(t('admin.set', { set: t(`set.${set}`) }), { is: 'set', set })), ...(['altin', 'oz', 'materyal', 'sandik', 'esya'] as const).map((is) => dugme(t(`admin.${is}`), { is })))));
+    grup(t('admin.ver'), ...SETLER.map((set) => dugme(t('admin.set', { set: t(`set.${set}`) }), { is: 'set', set })), ...(['altin', 'oz', 'materyal', 'sandik', 'esya', 'dokuzlu'] as const).map((is) => dugme(t(`admin.${is}`), { is })))));
 }

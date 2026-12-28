@@ -11,19 +11,30 @@ import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { DAL_DUGUMLERI, DALLAR, seviyesi, type HayatBonusu } from '../src/mantik/hayat';
 import { beklenenSeviye } from '../src/mantik/gelisimProfili';
 import type { Ozellikler } from '../src/mantik/formuller';
-import { yeniDurum } from '../src/mantik/kayit';
+import { yeniDurum, type Sinif } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
-import { agac, bosPuan, savasYetenekleri, type SavasYetenekleri, type Yetenek } from '../src/mantik/yetenek';
+import { agac, bosPuan, savasYetenekleri, type Aktif, type Pasif, type SavasYetenekleri, type Usta, type Yetenek } from '../src/mantik/yetenek';
 import destekVerisi from '../src/veri/destekler.json';
 import { birlestirmeAdaylari } from '../src/mantik/uretim';
 import veri from '../src/veri/savas.json';
+import siniflar from '../src/veri/siniflar.json';
+import yetenekVerisi from '../src/veri/yetenekler.json';
 import sektorler from '../src/veri/sektorler.json';
 
 const DENEME = Number(process.argv[2] ?? 200);
 const destekler = (process.argv[3]?.split(',') ?? VARSAYILAN_DESTEKLER) as unknown as DestekSecimi;
 const ADIM = 0.05;
+/** SINIF=muhafiz gibi, varsayılan avcı. */
+const SINIF = (process.env.SINIF ?? 'avci') as Sinif;
+/** Oyuncunun kuşandığı aktifler, tercih sırasıyla. Bir puanla açılan ötekiler yalnızca zinciri açar. */
+const PLAN: Record<Sinif, { aktif: Aktif[]; usta: Usta }> = {
+  avci: { aktif: ['plazma_mizragi', 'seri_atis'], usta: 'cift_atis' },
+  muhafiz: { aktif: ['sok_dalgasi', 'ayna_zirh'], usta: 'savas_zirhi' },
+  bombaci: { aktif: ['agir_bomba', 'napalm'], usta: 'yanan_hedef' },
+};
+const plan = { ...PLAN[SINIF], ...(JSON.parse(process.env.PLAN ?? '{}') as object) };
 /** URETIM=0 üretimi ve kartları kapatır, etkileri karşılaştırılabilir. */
 const URETIM = process.env.URETIM !== '0';
 const EN_COK_SAAT = Number(process.env.SAAT ?? 480);
@@ -32,6 +43,11 @@ const tohumlar = process.argv[4] ? [Number(process.argv[4])] : [1, 2, 3];
 const GUNLUK_SAAT = 12;
 // Farklı saldırı artışlarını denemek için: SALDIRI=1.097,1.03,1.03,1.03,1.03
 if (process.env.BOSS) process.env.BOSS.split(',').forEach((x, i) => (sektorler[i]!.boss.can = Number(x)));
+// Sınıf denemesi: TEMEL='{"saldiri":10}', YETENEK='{"sok_dalgasi":{"hasar":3}}'
+Object.assign(siniflar[SINIF].temel, JSON.parse(process.env.TEMEL ?? '{}'));
+Object.assign(siniflar[SINIF].seviyeArtisi, JSON.parse(process.env.ARTIS ?? '{}'));
+for (const [ad, deger] of Object.entries(JSON.parse(process.env.PASIF ?? '{}'))) yetenekVerisi.pasifler[ad as Pasif].deger = deger as number;
+for (const [ad, deger] of Object.entries(JSON.parse(process.env.YETENEK ?? '{}'))) Object.assign(yetenekVerisi.aktifler[ad as Aktif].etki, deger);
 if (process.env.SALDIRI) veri.formul.saldiriArtis = process.env.SALDIRI.split(',').map(Number);
 // Destek denemesi: DESTEK='{"tank":{"can":1}}'
 for (const [ad, deger] of Object.entries(JSON.parse(process.env.DESTEK ?? '{}'))) Object.assign(destekVerisi[ad as keyof typeof destekVerisi], deger);
@@ -42,18 +58,17 @@ const deger = (e: Parameters<typeof esyaOzellikleri>[0]) => Object.values(esyaOz
 
 /** Sıradan bir oyuncu gibi puan dağıtır: önce açık aktif, sonra pasifler sırayla. */
 function puanDagit(oyun: Oyun): void {
-  const { kademeler, usta } = agac('avci');
+  const { kademeler } = agac(SINIF);
   const y = oyun.yetenek;
   while (bosPuan(y, oyun.seviye) > 0) {
-    const adaylar: Yetenek[] = [usta[0]!, ...kademeler.flatMap((k) => k.pasif), 'seri_atis', 'plazma_mizragi'];
+    const adaylar: Yetenek[] = [plan.usta, ...kademeler.flatMap((k) => k.pasif), ...plan.aktif];
     // Zinciri açmak için 1 puan yeten aktifler
-    for (const id of ['kacis', 'asiri_yuk'] as const) if (!y.puan[id]) adaylar.push(id);
+    for (const k of kademeler) if (!k.aktif.some((id) => y.puan[id])) adaylar.push(k.aktif.at(-1)!);
     adaylar.sort((a, b) => (y.puan[a] ?? 0) - (y.puan[b] ?? 0));
     if (!adaylar.some((id) => oyun.yetenekArtir(id).tamam)) return;
   }
-  if (oyun.acikYuva > 1) {
-    if (y.puan.plazma_mizragi && !y.yuvalar.includes('plazma_mizragi')) oyun.yetenekKusan(1, 'plazma_mizragi');
-  } else if (y.puan.plazma_mizragi && y.yuvalar[0] !== 'plazma_mizragi') oyun.yetenekKusan(0, 'plazma_mizragi');
+  const istenen = plan.aktif.filter((id) => y.puan[id]).slice(0, oyun.acikYuva);
+  if (istenen.some((id) => !y.yuvalar.includes(id))) istenen.forEach((id, i) => oyun.yetenekKusan(i, id));
 }
 
 /** Önce kök, sonra Savaş ve Dayanıklılık ağırlıklı, en ucuz düğümden başlayarak. */
@@ -69,7 +84,7 @@ function agaciGelistir(oyun: Oyun): void {
 async function uretVeBas(oyun: Oyun): Promise<void> {
   const { depo, durum } = oyun;
   const { sektor } = bolumBul(durum.enYuksek);
-  const takili = () => durum.kusanilan.avci ?? {};
+  const takili = () => durum.kusanilan[SINIF] ?? {};
   for (let i = 0; i < 5; i++) {
     const ilk = depo.uret('gelismis', sektor);
     const sonuc = ilk.tamam ? ilk : depo.uret('temel', sektor);
@@ -85,17 +100,19 @@ async function uretVeBas(oyun: Oyun): Promise<void> {
 }
 let uretilen = 0;
 let birlesen = 0;
+const ustDerece = [0, 0]; // Kadim ve Kozmik
 
 /** O sektörün eşyalarını 9 olana kadar biriktirir, eskileri parçalar. */
 async function birlestirVeParcala(oyun: Oyun): Promise<void> {
   const { depo, durum } = oyun;
   const { sektor } = bolumBul(durum.enYuksek);
-  for (let nadirlik = 0; nadirlik < 4; nadirlik++) {
+  for (let nadirlik = 0; nadirlik < 6; nadirlik++) {
     for (;;) {
       const sonuc = await depo.birlestir(birlestirmeAdaylari(durum.canta, sektor, nadirlik).slice(0, 9).map((e) => e.id));
       if (!sonuc.tamam) break;
       birlesen++;
-      const eski = durum.kusanilan.avci?.[sonuc.esya.yuva];
+      if (sonuc.esya.nadirlik > 4) ustDerece[sonuc.esya.nadirlik - 5]!++;
+      const eski = durum.kusanilan[SINIF]?.[sonuc.esya.yuva];
       if (!eski || deger(sonuc.esya) > deger(eski)) depo.kusan(sonuc.esya.id);
     }
   }
@@ -106,7 +123,7 @@ async function sandiklariAc(oyun: Oyun): Promise<void> {
   const { depo, durum } = oyun;
   for (const tur of ['boss', 'normal'] as const) while (durum.sandiklar[tur].length > 0) await depo.sandikAc(tur);
   for (const yuva of YUVALAR) {
-    const takili = durum.kusanilan.avci?.[yuva];
+    const takili = durum.kusanilan[SINIF]?.[yuva];
     const [iyi] = durum.canta.filter((e) => e.yuva === yuva).sort((a, b) => deger(b) - deger(a));
     if (iyi && (!takili || deger(iyi) > deger(takili))) depo.kusan(iyi.id);
   }
@@ -118,7 +135,7 @@ async function sandiklariAc(oyun: Oyun): Promise<void> {
 async function oyna(tohum: number) {
   let no = 0;
   const kaynak = new YerelKaynak(rastgeleKur(tohum + 99), () => String(no++));
-  const oyun = new Oyun({ ...yeniDurum(0), destekler, otomatikAcma: false }, rastgeleKur(tohum), kaynak);
+  const oyun = new Oyun({ ...yeniDurum(0), sinif: SINIF, destekler, otomatikAcma: false }, rastgeleKur(tohum), kaynak);
   const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler; yetenek: SavasYetenekleri; destekSeviye: DestekSeviyeleri; hayat: HayatBonusu; ekipman: EkipmanEtkisi }>();
   let sure = 0;
   let yenilgi = 0;
@@ -140,7 +157,7 @@ async function oyna(tohum: number) {
     if (oyun.savas.bitti('yenildi')) yenilgi++;
     const { n } = oyun.durum;
     if (oyun.savas.bitti('kazandi') && !gecis.has(n)) {
-      gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac('avci'), oyun.yetenek), destekSeviye: { ...oyun.durum.destekSeviye }, hayat: oyun.hayat, ekipman: ekipmanEtkisi(oyun.durum.kusanilan.avci ?? {}) });
+      gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac(SINIF), oyun.yetenek), destekSeviye: { ...oyun.durum.destekSeviye }, hayat: oyun.hayat, ekipman: ekipmanEtkisi(oyun.durum.kusanilan[SINIF] ?? {}) });
       // TUR=2: ilk tur bitince resetler, ölçülen ikinci turdur
       if (n === BOLUM_SAYISI - 1 && oyun.durum.reset + 1 < Number(process.env.TUR ?? 1)) {
         console.log(`${oyun.durum.reset + 1}. tur ${(sure / 3600).toFixed(1)} saat, ağaçta ${hayatOzu(oyun)} öz, altın ${Math.round(oyun.durum.altin)}`);
@@ -160,7 +177,7 @@ console.log('Destekler:', destekler.join(' + '));
 const oyunlar = await Promise.all(tohumlar.map(oyna));
 const { gecis } = oyunlar[0]!;
 
-console.log(`Üretilen: ${uretilen}, birleştirme: ${birlesen}`);
+console.log(`Üretilen: ${uretilen}, birleştirme: ${birlesen}, Kadim ${ustDerece[0]}, Kozmik ${ustDerece[1]}`);
 let hedefDisi = 0;
 const satirlar = [];
 for (const [n, { saat, seviye, guc, yetenek, destekSeviye, hayat, ekipman }] of gecis) {

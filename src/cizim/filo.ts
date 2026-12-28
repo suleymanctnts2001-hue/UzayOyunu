@@ -1,4 +1,5 @@
 import { DESTEKLER, type Destek, type DestekSecimi } from '../mantik/destek';
+import { SINIFLAR, type Sinif } from '../mantik/kayit';
 import type { SavasSonucu } from '../mantik/savas';
 import destekler from '../veri/destekler.json';
 import ayar from '../veri/serit.json';
@@ -16,19 +17,24 @@ const yumusak = (x: number) => x * x * (3 - 2 * x);
 
 /** Ana gemi ve destekler: sahneye giriş, tankın öne geçişi, bölüm sonunda sağdan çıkış. */
 export class Filo {
+  /** Oynanan sınıf, ana gemiyi belirler. */
+  sinif: Sinif = 'avci';
   private girisAni = 0;
   private cikis: { an: number; sonuc: SavasSonucu } | null = null;
 
-  private constructor(readonly gemiler: Record<Destek | 'avci', Gemi>) {}
+  private constructor(readonly gemiler: Record<Destek | Sinif, Gemi>) {}
+
+  get ana(): Gemi {
+    return this.gemiler[this.sinif];
+  }
 
   static async yukle(olcek: number): Promise<Filo> {
     const [arka] = ayar.yerlesim.destekler;
-    const [avci, ...yuklenen] = await Promise.all([
-      Gemi.yukle(siniflar.avci, ayar.yerlesim.oyuncu, olcek, 4.1),
-      ...DESTEKLER.map((d, i) => Gemi.yukle(destekler[d], arka!, olcek, i * 2.4)),
+    const cift = await Promise.all([
+      ...SINIFLAR.map(async (s) => [s, await Gemi.yukle(siniflar[s], ayar.yerlesim.oyuncu, olcek, 4.1)] as const),
+      ...DESTEKLER.map(async (d, i) => [d, await Gemi.yukle(destekler[d], arka!, olcek, i * 2.4)] as const),
     ]);
-    const cift = DESTEKLER.map((d, i) => [d, yuklenen[i]!] as const);
-    return new Filo({ avci, ...(Object.fromEntries(cift) as Record<Destek, Gemi>) });
+    return new Filo(Object.fromEntries(cift) as Record<Destek | Sinif, Gemi>);
   }
 
   gir(saniye: number): void {
@@ -61,10 +67,10 @@ export class Filo {
         y: yer.y - ilk!.y + (tankOnde.y - yer.y) * onde,
       };
     });
-    this.gemiler.avci.kayma = { x: kayma, y: 0 };
+    this.ana.kayma = { x: kayma, y: 0 };
     const yasiyor = (d: Destek) => (canlar[secim.indexOf(d)] ?? 0) > 0; // Ölen destek sonraki bölümde döner
     for (const d of secim) if (d !== 'tank' && yasiyor(d)) this.gemiler[d].ciz(c, saniye);
-    if (anaGemi) this.gemiler.avci.ciz(c, saniye);
+    if (anaGemi) this.ana.ciz(c, saniye);
     if (yasiyor('tank')) this.gemiler.tank.ciz(c, saniye);
   }
 }

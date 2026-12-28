@@ -1,12 +1,12 @@
 import type { Anahtar } from '../dil';
 import { ADMIN_ACIK, adminUygula, type AdminDurumu, type AdminIslemi } from './admin';
 import { DESTEKLER, destekSecimiCoz, type Destek, type DestekSecimi } from './destek';
-import type { Materyaller } from './ekonomi';
+import { seviyeBul, type Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
 import type { HayatBonusu } from './hayat';
 import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
-import type { OyunDurumu } from './kayit';
+import { SINIFLAR, type OyunDurumu, type Sinif } from './kayit';
 import { TARIFLER, type Tarif } from './uretim';
 import { resetBilgisi, type ResetBilgisi } from './reset';
 import type { Oyun } from './oyun';
@@ -35,7 +35,8 @@ export type Komut =
   | { tur: 'bolumSec'; n: number }
   | { tur: 'kal'; acik: boolean }
   | { tur: 'destekGelistir'; destek: Destek }
-  | { tur: 'duzenKaydet'; destekler: DestekSecimi };
+  | { tur: 'duzenKaydet'; destekler: DestekSecimi }
+  | { tur: 'sinifSec'; sinif: Sinif };
 
 export type KomutSonucu =
   | { tamam: true; esya?: Esya; altin?: number; materyal?: Materyaller }
@@ -45,6 +46,8 @@ export type KomutSonucu =
 export interface EnvanterGoruntusu {
   sinif: OyunDurumu['sinif'];
   seviye: number;
+  /** Bütün sınıfların seviyesi. */
+  sinifSeviyeleri: Record<Sinif, number>;
   ozellikler: Ozellikler;
   altin: number;
   canta: Esya[];
@@ -78,6 +81,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
   return {
     sinif: durum.sinif,
     seviye: oyun.seviye,
+    sinifSeviyeleri: Object.fromEntries(SINIFLAR.map((s) => [s, seviyeBul(durum.tecrube[s] ?? 0)])) as Record<Sinif, number>,
     ozellikler: oyun.ozellikler,
     altin: durum.altin,
     canta: durum.canta,
@@ -167,6 +171,8 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       if (!ayni) oyun.destekSec(secim);
       return { tamam: true };
     }
+    case 'sinifSec':
+      return oyun.sinifSec(k.sinif);
     default:
       return gecersiz;
   }

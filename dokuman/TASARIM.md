@@ -108,7 +108,7 @@ Uygulama kararları (9. adım, DENEME):
 ## 5. Sınıflar (KURAL)
 
 - Temel oyunda **Avcı, Muhafız, Bombacı**. DLC'de **Keskin, Hayalet, Fırtına, Taşıyıcı**.
-- Kod 7 sınıfa göre yazılır, ilk sürümde yalnızca **Avcı** oynanır. Yeni sınıf eklemek veri ve görsel eklemekten ibaret olmalı.
+- Kod 7 sınıfa göre yazılır, üçü de oynanabilir (28.12.2026). Yeni sınıf eklemek veri ve görsel eklemekten ibaret olmalı.
 - Her sınıfın seviyesi, yetenek ağacı ve kuşandığı ekipman ayrıdır. Çanta, altın, materyal ve hayat ağacı ortaktır.
 - En yüksek seviye **99**. Her seviye 1 yetenek puanı ve 1 Yaşam Özü verir.
 
@@ -118,7 +118,13 @@ Uygulama kararları (9. adım, DENEME):
 | Muhafız | 9 | 190 | 10 | 0,8 | %3 | Dayanıklı |
 | Bombacı | 11 | 110 | 4 | 0,7 | %5 | Atışlar çevreye %40 hasar verir |
 
-Seviye başına Saldırı, Can ve Savunma ×1,025 (DENEME). Kritik hasarı başlangıçta %150.
+Seviye başına Saldırı, Can ve Savunma ×1,025; Muhafız saldırısı ×1,035, Bombacı saldırısı ×1,0255 ve canı ×1,0275 (DENEME, `siniflar.json`). Kritik hasarı başlangıçta %150.
+
+Uygulama kararları (11. adım, DENEME):
+- Sınıf, Düzen bölümünde seçilir. Her sınıf kaldığı bölümden devam eder, ilk kez oynanan sınıf seviyesine uygun bölümden başlar.
+- Sınıf değişince kapalıyken kazanç, yeni gemi bir bölüm geçene kadar durur.
+- Sandıktan üç sınıfın silahı da düşer, üretim ve birleştirme oynanan sınıfın silahını verir.
+- Simülasyonda ilk tur: Avcı 334, Muhafız 309, Bombacı 343 saat, 3 denemenin ortalaması (hedef: fark %15'i geçmesin). Ölçmek için `SINIF=muhafiz npm run denge`.
 
 ## 6. Yetenek ağacı (KURAL)
 
@@ -178,7 +184,14 @@ Pasifler: Saldırı, Alan Hasarı, Can / Patlama Genişliği, Savunma, Kritik Ş
 Usta: **Zincir Patlama** (ölen düşman %100 hasarla patlar), **Kuşatma** (yaşayan her düşman için %4 hasar azaltma), **Yanan Hedef** (yanan düşman %20 fazla hasar alır).
 
 ### Pasif değerleri, seviye başına (DENEME)
-Saldırı %1,5 · Saldırı Hızı %1 · Boss Hasarı %2 · Can %2 · Savunma %1,5 · Can Yenileme %3 · Kritik Şansı 0,5 puan · Kritik Hasarı 2 puan · Bekleme -%1 · Yansıtma 2 puan · Kalkan Gücü %3 · Yavaşlatma 1 puan · Alan Hasarı %2 · Patlama Genişliği %2 · Kaçınma 0,5 puan · Yanma %3
+Saldırı %1,5 · Saldırı Hızı %1 · Boss Hasarı %2 · Can %2 · Savunma %1,5 · Can Yenileme %3 · Kritik Şansı 0,5 puan · Kritik Hasarı 2 puan · Bekleme -%1 · Yansıtma 2 puan · Kalkan Gücü %3 · Yavaşlatma 1 puan · Alan Hasarı %2 · Patlama Genişliği %5 · Kaçınma 0,5 puan · Yanma %3
+
+Uygulama kararları (11. adım, DENEME):
+- Alan Hasarı birden çok düşmana vuran her hasarı, Patlama Genişliği yalnızca atışların ve Ağır Bomba'nın çevreye verdiği payı artırır.
+- Şok Dalgası düşman ateşini %30 yavaşlatır, Yavaşlatma pasifi buna eklenir.
+- Yansıtma, savunmadan önceki hasar üzerinden hesaplanır.
+- Mayın Hattı son dalgada kullanılmaz, çünkü ardından dalga gelmez.
+- Patlayan Kalkan, kalkan kırılınca da süresi dolunca da patlar.
 
 DLC sınıflarının ağaçları daha sonra yazılacak.
 
@@ -191,16 +204,16 @@ Savaş başlayınca **Tank ana geminin önüne geçer**, Şifacı ve Güçlendir
 | Gemi | Etki (seviye 1, DENEME) | Seviye başına |
 |---|---|---|
 | Şifacı | 4 sn'de bir bütün filonun canının %3'ü | +%2 etki |
-| Tank | Gelen atışların %35'i ona gelir | +%1 etki |
-| Güçlendirici | Saldırı +%30 | +%2 etki |
+| Tank | Gelen atışların %40'ı ona gelir | +%1 etki |
+| Güçlendirici | Saldırı +%22 | +%2 etki |
 
 **Desteklerin canı vardır ve ölebilirler.** Canı biten destek patlar, etkisi durur ve sonraki bölümde dolu canla döner. Savaşı yalnızca ana geminin ölümü kaybettirir. Değerler ana geminin o anki özelliklerine göredir (DENEME):
 
 | Gemi | Can | Savunma | Atışlardan payı |
 |---|---|---|---|
-| Şifacı | ×0,5 | ×1 | %6 |
-| Tank | ×0,95 | ×1,5 | %35 |
-| Güçlendirici | ×0,5 | ×1 | %6 |
+| Şifacı | ×0,7 | ×1 | %20 |
+| Tank | ×0,85 | ×1,5 | %40 |
+| Güçlendirici | ×0,35 | ×1 | %20 |
 
 En yüksek seviye 99. Seviye maliyeti altın ve Dişli, ilk seviye 1.500 altın ve 12 Dişli (DENEME), seviye başına ×1,09.
 
@@ -247,6 +260,10 @@ Seri direnci (DENEME, parça başına %2, en fazla %20): Güneş yavaşlatmaya, 
 | Nadir | Mavi | 1,67 | 2 |
 | Epik | Mor | 2,33 | 3 |
 | Efsanevi | Turuncu | 3,00 | 4 |
+| Kadim | Kırmızı | 4,00 | 5 |
+| Kozmik | Turkuaz | 5,25 | 6 |
+
+**Kadim ve Kozmik yalnızca birleştirmeyle elde edilir** (28.12.2026), sandıktan ve üretimden çıkmaz.
 
 ### Ana özellik değerleri
 Düz değerler her sektörde 2 katına çıkar: `taban * 2^(sektör-1) * çarpan`
@@ -277,7 +294,7 @@ Hesap: `t = ((sektör-1) + (çarpan-1)/2) / 5`, değer = en düşük + (en yüks
 - **Veri Kartı** bosslardan düşer: her bossun turdaki ilk yenilişinde kesin (mini 1, ana 2), sonrakilerde %25.
 - 1 kart, boş bir yuvaya 1 rastgele ek özellik basar.
 - Kart basılan eşya **artık Steam'de satılamaz**. Önce açık bir uyarı ve onay gösterilir.
-- **Yeniden İşle:** yalnızca Epik (1 yuva) ve Efsanevi (2 yuva). Değişecek yuva ilk seferde seçilir ve sabitlenir. Ücreti 1 Veri Kartı ve altın. Yeni sonuç beğenilmezse eskisi kalır, ücret iade edilmez.
+- **Yeniden İşle:** yalnızca Epik (1 yuva), Efsanevi (2 yuva), Kadim ve Kozmik (3 yuva). Değişecek yuva ilk seferde seçilir ve sabitlenir. Ücreti 1 Veri Kartı ve altın. Yeni sonuç beğenilmezse eskisi kalır, ücret iade edilmez.
 - Havuz: Saldırı, Can, Savunma, Kritik Şansı, Kritik Hasarı, Saldırı Hızı, Boss Hasarı, Yetenek Hasarı, Altın, Tecrübe.
 
 Uygulama kararları (8. adım, DENEME):
@@ -296,7 +313,7 @@ Yalnızca 8 ortak parçada, Nadir ve üstünde. Set, eşya çıkarken rastgele b
 | Korsan | Altın +%15 | Materyal +%15 | Bosslar 2 kat materyal bırakır |
 
 ### Parçala
-Nadirliğe göre altın ve 1 / 2 / 4 / 8 / 16 rastgele materyal. İyi eşyada kristal çıkma şansı yüksektir.
+Nadirliğe göre altın ve 1 / 2 / 4 / 8 / 16 / 32 / 64 rastgele materyal. İyi eşyada kristal çıkma şansı yüksektir.
 
 ### Üretim
 Oyuncu yalnızca **seriyi** (Hurda, Buzul...) seçer. Parça, nadirlik ve set rastgele gelir. Üretim bilerek zordur. Üretilen eşya **satılamaz**.
@@ -309,7 +326,7 @@ Oyuncu yalnızca **seriyi** (Hurda, Buzul...) seçer. Parça, nadirlik ve set ra
 Uygulama kararları (8. adım, DENEME): altın Temel 1.500, Gelişmiş 10.000, her sektörde 2,4 katı. Yalnızca ulaşılmış sektörün eşyası üretilir. Silahlar oynanan sınıfın silahıdır.
 
 ### Birleştirme
-Aynı seriden ve aynı nadirlikten **9 eşya**, aynı serinin bir üst nadirliğinden rastgele 1 eşya olur (ör. 9 Nadir Hurda → 1 Epik Hurda). Efsanevi birleşmez. Yalnızca çantadaki eşyalar kullanılır, sonuç satılamaz. En değersizler kendiliğinden seçilir, oyuncu seçimi değiştirebilir. Satılabilir eşya kullanılacaksa ekranda yazar. Steam'de 9 eşya tek takasta tüketilir.
+Aynı seriden ve aynı nadirlikten **9 eşya**, aynı serinin bir üst nadirliğinden rastgele 1 eşya olur (ör. 9 Nadir Hurda → 1 Epik Hurda). **9 Efsanevi %50 şansla 1 Kadim, 9 Kadim %25 şansla 1 Kozmik olur.** Şans tutmazsa 9 eşyadan 1'i aynı nadirlikte rastgele bir eşya olarak kalır (DENEME, Steam takası her zaman bir eşya verir). Kozmik birleşmez. Yalnızca çantadaki eşyalar kullanılır, sonuç satılamaz. En değersizler kendiliğinden seçilir, oyuncu seçimi değiştirebilir. Satılabilir eşya kullanılacaksa ekranda yazar. Steam'de 9 eşya tek takasta tüketilir.
 
 ## 9. Sandıklar (KURAL)
 
@@ -496,11 +513,11 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - Can barları `gorseller/bar/` içindedir, pencere ve dilim ölçüleri `bar.json`'dadır. Dolgu pencereye kesilir, çerçeve üstüne çizilir. Bunlar yalnızca düşman ve bosslar içindir. Ana boss kendi sektörünün çerçevesini, mini ve orta boss altın çerçeveyi kullanır. Az önce kaybedilen can beyaz iz bırakır. Örnek: `referans/can_barlari.png`.
 - Yetenek vuruşları pembe, normal vuruş beyaz, kritik sarıdır. Seviye oyuncu panelindedir.
 - Şerit 885×220, menü çubuğu 42 pikseldir. Gemiler alt çubuğun üstünde durur. Ekran daha darsa hepsi aynı oranda küçülür. Yerleşim `serit.json` içindedir.
-- **Alt çubuk:** Şeridin altı boydan boya koyu mavi cam bir çubuktur, üst kenarı neon ışıklıdır, sol yanı biraz yükselir. Kodla çizilir. Soldan sağa: seviye, eğik can barı (%30 altında kırmızı, kalkan altında parlak çizgi), tecrübe, 2 yetenek, bölüm göstergesi, sandıklar, altın. Ana geminin üstünde bar olmaz. `gorseller/panel/` artık kullanılmıyor.
+- **Alt çubuk:** Şeridin altı boydan boya koyu mavi cam bir çubuktur, üst kenarı neon ışıklıdır, sol yanı biraz yükselir. Kodla çizilir. Soldan sağa: seviye ("LVL" ve sayı), eğik can barı (%30 altında kırmızı, kalkan altında parlak çizgi), tecrübe, 2 yetenek, bölüm göstergesi, sandıklar, altın. Ana geminin üstünde bar olmaz. `gorseller/panel/` artık kullanılmıyor.
 - **Bölüm göstergesi:** "1-3-5" yazısı yerine gezegen simgesi, sektör adı, zorluk için 3 elmas, "Bölüm 5" ve eğik dalga kutuları. Son dalga (boss) kırmızıdır.
 - **Yetenek yuvaları:** hazır yetenek altın kenarlı, süresi süren pembe kenarlı, bekleyen kararmış ve saniyeli. 2. yuva açılana kadar kilit, boş yuvada artı. Tıklayınca Yetenekler açılır.
 - Şerit ve ana pencere Ayarlar'dan ayrı ayrı %80, %100, %125, %150 yapılır. Ekrana sığmayan küçülür.
-- Destek gemilerinin üstünde 60×10 kesik köşeli küçük bir bar vardır. Çerçevesi geminin rengindedir, can %30 altında kırmızıdır.
+- Destek gemilerinin üstünde 42×7 küçük bir bar vardır. Bütün desteklerde aynı renktir: açık mavi çerçeve, yeşil dolgu.
 - Hiçbir gemi alt çubuğun ya da boss barının altında kalmaz.
 - Motor alevi, namlu parlaması, geri tepme, beyaz yanıp sönme ve hasar sayıları kodla yapılır.
 

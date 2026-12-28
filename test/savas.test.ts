@@ -68,7 +68,7 @@ describe('formüller', () => {
 describe('savaş', () => {
   it('aynı tohum aynı sonucu verir', () => {
     const oyna = () => {
-      const s = new Savas(4, seviyeOzellikleri(temel, 6), rastgeleKur(7));
+      const s = new Savas(4, seviyeOzellikleri(siniflar.avci, 6), rastgeleKur(7));
       yurut(s, 300);
       return [s.sonuc, s.sure, s.can];
     };
@@ -142,7 +142,7 @@ describe('boss mekanikleri', () => {
   it('boss ölünce dronelar da dağılır', () => {
     const s = bossDalgasi(29, { ...olumsuz, saldiri: 1e-9 });
     yurut(s, 20);
-    s['dusmaniVur']({ id: 1, kaynak: 0, hedef: s.boss!.id, yol: 1, hasar: 1e9, kritik: false });
+    s['dusmaniVur']({ hedef: s.boss!.id, hasar: 1e9, kritik: false });
     s.ilerle(0.05);
     expect(s.sonuc).toBe('kazandi');
   });
@@ -189,7 +189,7 @@ describe('sektör etkileri ve bosslar', () => {
     yurut(s, 2);
     const vur = () => {
       const once = s.boss!.can;
-      s['dusmaniVur']({ id: 1, kaynak: 0, hedef: s.boss!.id, yol: 1, hasar: 1, kritik: true });
+      s['dusmaniVur']({ hedef: s.boss!.id, hasar: 1, kritik: true });
       return once - s.boss!.can;
     };
     for (let i = 0; i < 10; i++) expect(vur()).toBeCloseTo(0.4);
@@ -252,31 +252,35 @@ describe('destek gemileri', () => {
   });
   it('ölen güçlendirici saldırıyı artırmaz, şifa desteklere de ulaşır', () => {
     const s = new Savas(0, { ...olumsuz, canYenileme: 0 }, rastgeleKur(1), ['guclendirici', 'sifaci']);
-    expect(s['vurusGucu'](false)).toBeCloseTo(12 * 1.3);
+    expect(s['vurusGucu'](false)).toBeCloseTo(12 * 1.22);
     s['destekCani'].guclendirici = 0.5;
     s['sifaVer'](s.oyuncu.can * 0.03);
     expect(s.destekOrani('guclendirici')).toBeCloseTo(0.53);
     s['destekCani'].guclendirici = 0;
     expect(s['vurusGucu'](false)).toBeCloseTo(12);
   });
-  it('tank atışların yaklaşık %35ini üstüne çeker', () => {
+  it('tank atışların yaklaşık %40ını, şifacı %20sini üstüne çeker', () => {
     const s = new Savas(0, { ...olumsuz, saldiri: 1e-9 }, rastgeleKur(1), ['tank']);
     const o = yurut(s, 600);
     const emilen = o.filter((e) => e.tur === 'vurus' && e.hedef === -1).length;
     const vurus = o.filter((e) => e.tur === 'vurus' && e.hedef === 0).length;
-    expect(emilen / (emilen + vurus)).toBeCloseTo(0.35, 1);
+    expect(emilen / (emilen + vurus)).toBeCloseTo(0.4, 1);
+    const f = new Savas(0, { ...olumsuz, saldiri: 1e-9 }, rastgeleKur(1), ['sifaci']);
+    const v = yurut(f, 600).filter((e) => e.tur === 'vurus' && e.hedef <= 0);
+    expect(v.filter((e) => 'hedef' in e && e.hedef === -2).length / v.length).toBeCloseTo(0.2, 1);
   });
   it('şifacı 4 saniyede bir canın %3ünü verir, can doluyken bekler', () => {
     const s = new Savas(0, { ...temel, can: 1000, saldiri: 1e-9, kacinma: 1 }, rastgeleKur(1), ['sifaci']);
+    s.dusmanlar.forEach((d) => (d.saldiri = 0));
     expect(yurut(s, 10).some((e) => e.tur === 'sifa')).toBe(false);
     s.can = 500;
     const sifalar = yurut(s, 13).filter((e) => e.tur === 'sifa' && e.hedef === 0);
     expect(sifalar).toHaveLength(4); // Biri hazır bekliyordu
     expect(s.can).toBeCloseTo(620);
   });
-  it('güçlendirici saldırıyı %30 artırır', () => {
+  it('güçlendirici saldırıyı %22 artırır', () => {
     const s = new Savas(0, olumsuz, rastgeleKur(1), ['guclendirici']);
-    expect(yurut(s, 5).find((e) => e.tur === 'vurus' && e.hedef !== 0)).toMatchObject({ hasar: 12 * 1.3 });
+    expect(yurut(s, 5).find((e) => e.tur === 'vurus' && e.hedef !== 0)).toMatchObject({ hasar: 12 * 1.22 });
   });
   it('seçim 2 farklı gemidir', () => {
     expect(destekSecimiCoz(['guclendirici', 'tank'])).toEqual(['guclendirici', 'tank']);

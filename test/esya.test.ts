@@ -54,7 +54,7 @@ describe('sandık içeriği', () => {
       expect(e.set !== null).toBe(e.nadirlik >= 2 && !e.yuva.endsWith('Silah'));
       expect(e.satilabilir).toBe(e.nadirlik >= 2);
       expect(e.sektor).toBe(3);
-      if (e.yuva === 'anaSilah') expect(e.model).toBe('plazma_topu');
+      if (e.yuva === 'anaSilah') expect(['plazma_topu', 'agir_top', 'fuze_rampasi']).toContain(e.model);
     }
     expect(yuvalar.size).toBe(YUVALAR.length);
   });

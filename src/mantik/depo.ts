@@ -3,7 +3,7 @@ import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
 import { bolumBul } from './bolum';
 import { materyalEkle, type Materyal, type Materyaller } from './ekonomi';
-import { bedelEngeli, birlestirilir, ekYuvaSayisi, islemeBedeli, islemeEngeli, sektorUretilir, uretimBedeli, uretimOranlari, type Bedel, type Tarif } from './uretim';
+import { bedelEngeli, birlestirilir, birlestirmeSansi, ekYuvaSayisi, islemeBedeli, islemeEngeli, sektorUretilir, uretimBedeli, uretimOranlari, type Bedel, type Tarif } from './uretim';
 import { agirlikliSec, ekUret, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type Yuva } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bosHayatBonusu, type HayatBonusu } from './hayat';
@@ -298,7 +298,7 @@ export class Depo {
     return { tamam: true, esya: this.yeniEsya('u', sektor, agirlikliSec(uretimOranlari(tarif, this.hayat), this.rastgele)) };
   }
 
-  /** Aynı seri ve nadirlikten 9 çanta eşyası, bir üst nadirlikten rastgele 1 eşya olur. */
+  /** Aynı seri ve nadirlikten 9 çanta eşyası, bir üst nadirlikten rastgele 1 eşya olur. Şans tutmazsa aynı nadirlikten 1 eşya kalır. */
   async birlestir(idler: readonly string[]): Promise<Sonuc<{ esya: Esya }>> {
     const { durum } = this;
     return this.sirayla(async () => {
@@ -306,7 +306,9 @@ export class Depo {
       if (esyalar.length !== idler.length || !birlestirilir(esyalar)) return hata('hata.birlestirilemez');
       if (!(await this.kaynak.tuketHepsi(esyalar))) return hata('hata.islemOlmadi');
       durum.canta = durum.canta.filter((e) => !esyalar.includes(e));
-      return { tamam: true, esya: this.yeniEsya('b', esyalar[0]!.sektor, esyalar[0]!.nadirlik + 1) };
+      const { sektor, nadirlik } = esyalar[0]!;
+      const oldu = this.rastgele() < birlestirmeSansi(nadirlik);
+      return { tamam: true, esya: this.yeniEsya('b', sektor, nadirlik + Number(oldu)) };
     });
   }
 

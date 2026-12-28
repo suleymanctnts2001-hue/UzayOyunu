@@ -6,7 +6,7 @@ import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI, bolumBul } from './bolum';
 import { materyalEkle, seviyeEsigi, type Materyal } from './ekonomi';
-import { esyaUret, esyaYap, SETLER, YUVALAR, type SandikTuru, type SetAdi } from './esya';
+import { esyaYap, sec, SETLER, YUVALAR, type SandikTuru, type SetAdi } from './esya';
 import { DUGUMLER } from './hayat';
 import type { Oyun } from './oyun';
 import { bosYetenek } from './yetenek';
@@ -16,7 +16,7 @@ export const ADMIN_HIZLARI = [1, 2, 5, 10] as const;
 
 export type AdminIslemi =
   | { is: 'bolum'; n: number }
-  | { is: 'bolumuGec' | 'dalgayiGec' | 'bossaGit' | 'altin' | 'oz' | 'agacDoldur' | 'agacBosalt' | 'materyal' | 'sandik' | 'esya' | 'beklemeSifirla' | 'turuBitir' }
+  | { is: 'bolumuGec' | 'dalgayiGec' | 'bossaGit' | 'altin' | 'oz' | 'agacDoldur' | 'agacBosalt' | 'materyal' | 'sandik' | 'esya' | 'dokuzlu' | 'beklemeSifirla' | 'turuBitir' }
   | { is: 'seviye'; seviye: number }
   | { is: 'hiz'; kat: number }
   | { is: 'set'; set: SetAdi }
@@ -72,11 +72,17 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
     case 'esya':
       // Her nadirlikten bir eşya, çantada yer kaldığı kadar
       for (let nadirlik = 0; nadirlik < veri.nadirlikler.length && durum.canta.length < oyun.depo.cantaYeri; nadirlik++) {
-        let esya = esyaUret(`admin-${Date.now()}-${sayac++}`, 'boss', bolumBul(durum.n).sektor, Math.random);
-        for (let i = 0; i < 5000 && esya.nadirlik !== nadirlik; i++) {
-          esya = esyaUret(esya.id, i % 2 ? 'boss' : 'normal', bolumBul(durum.n).sektor, Math.random);
-        }
+        const esya = esyaYap(`admin-${Date.now()}-${sayac++}`, sec(YUVALAR, Math.random), bolumBul(durum.n).sektor, nadirlik, siniflar[durum.sinif], Math.random);
         durum.canta.unshift(esya);
+      }
+      oyun.depo.duzelt();
+      break;
+    case 'dokuzlu':
+      // Şanslı birleştirmeyi denemek için
+      for (const nadirlik of [4, 5]) {
+        for (let i = 0; i < veri.birlestirmeAdedi && durum.canta.length < oyun.depo.cantaYeri; i++) {
+          durum.canta.unshift(esyaYap(`admin-${Date.now()}-${sayac++}`, sec(YUVALAR, Math.random), bolumBul(durum.n).sektor, nadirlik, siniflar[durum.sinif], Math.random));
+        }
       }
       oyun.depo.duzelt();
       break;

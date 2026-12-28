@@ -172,8 +172,8 @@ describe('admin paneli', () => {
     adminUygula(o, { is: 'sandik' });
     adminUygula(o, { is: 'esya' });
     expect([o.durum.sandiklar.normal.length, o.durum.sandiklar.boss.length]).toEqual([10, 5]);
-    expect(o.durum.canta.map((e) => e.nadirlik)).toEqual([4, 3, 2, 1, 0]);
-    expect(new Set(o.durum.canta.map((e) => e.id)).size).toBe(5);
+    expect(o.durum.canta.map((e) => e.nadirlik)).toEqual([6, 5, 4, 3, 2, 1, 0]);
+    expect(new Set(o.durum.canta.map((e) => e.id)).size).toBe(7);
   });
   it('ölümsüzlük yeni bölümde de sürer, geçersiz istek reddedilir', () => {
     const o = kur(1);

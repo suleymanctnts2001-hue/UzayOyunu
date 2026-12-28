@@ -12,7 +12,8 @@ import type { EsyaKaynagi } from './esyaKaynagi';
 import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type Ozellikler } from './formuller';
 import { dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
-import type { OyunDurumu } from './kayit';
+import { beklenenBolum } from './gelisimProfili';
+import type { OyunDurumu, Sinif } from './kayit';
 import type { Rastgele } from './rastgele';
 import { resetAcik, yeniTur } from './reset';
 import {
@@ -41,6 +42,8 @@ export interface Goruntu {
   oyuncuDurumlari: OyuncuDurumu[];
   yetenekler: YetenekGoruntusu[];
   sinif: OyunDurumu['sinif'];
+  yaniyor: boolean;
+  mayinli: boolean;
   /** 2 yetenek yuvası, boş olan null. */
   yuvalar: ({ id: Aktif; seviye: number } | null | 'kilitli')[];
   seviye: number;
@@ -95,7 +98,7 @@ export class Oyun {
   get ozellikler(): Ozellikler {
     const { durum, hayat } = this;
     const o = bonuslariUygula(
-      seviyeOzellikleri(siniflar[durum.sinif].temel, this.seviye),
+      seviyeOzellikleri(siniflar[durum.sinif], this.seviye),
       bonuslariTopla(esyaBonuslari(this.takili), setBonuslari(this.takili), pasifBonuslari(this.yetenek), hayatOzellikleri(hayat)),
     );
     return hepsiniArtir(o, hayat.tumOzellikler, hayat.guc);
@@ -232,6 +235,22 @@ export class Oyun {
     return { tamam: true };
   }
 
+  /**
+   * Başka sınıfa geçer. Sınıf kaldığı bölümden, ilk kez oynanıyorsa seviyesine uygun bölümden başlar.
+   * Kapalıyken kazanç, yeni gemi bir bölüm geçene kadar durur: zayıf gemi güçlünün kazancını almasın.
+   */
+  sinifSec(sinif: Sinif): Sonuc {
+    const { durum } = this;
+    if (!Object.hasOwn(siniflar, sinif)) return { tamam: false, hata: 'hata.islemOlmadi' };
+    if (sinif === durum.sinif) return { tamam: true };
+    durum.sinifBolumu[durum.sinif] = durum.n;
+    durum.sinif = sinif;
+    durum.kararli = null;
+    this.hayatiHesapla();
+    this.savasBaslat(durum.sinifBolumu[sinif] ?? Math.min(durum.n, Math.floor(beklenenBolum(this.seviye))));
+    return { tamam: true };
+  }
+
   /** Yeni seçim, bölümün baştan başlamasıyla geçerli olur. */
   destekSec(secim: DestekSecimi): void {
     this.durum.destekler = secim;
@@ -296,6 +315,8 @@ export class Oyun {
       oyuncuDurumlari: s.oyuncuDurumlari,
       yetenekler: s.yetenekGoruntusu,
       sinif: durum.sinif,
+      yaniyor: s.yaniyor,
+      mayinli: s.mayinli,
       yuvalar: Array.from({ length: YETENEK_YUVASI }, (_, i) => {
         const id = this.yetenek.yuvalar[i];
         return i >= this.acikYuva ? 'kilitli' : id ? { id, seviye: this.yetenek.puan[id] ?? 0 } : null;

@@ -41,7 +41,7 @@ export const baslangicSeviyesi = (b: HayatBonusu) => Math.max(1, b.baslangicSevi
 export const baslangicDestegi = (b: HayatBonusu) => Math.max(1, b.destekBaslangic);
 /** Seviye atlayarak başlanan sınıflar, atlanan seviyelerin özünü kaybetmez. Yalnızca bu turda oynananlar sayılır. */
 const atlananOz = (d: OyunDurumu, b: HayatBonusu) =>
-  Object.values(d.tecrube).filter((t) => t > 0).length * (baslangicSeviyesi(b) - 1) * ekonomi.seviyeOzu;
+  Object.values(d.tecrube).filter((t) => t > 0 && t !== seviyeEsigi(baslangicSeviyesi(b))).length * (baslangicSeviyesi(b) - 1) * ekonomi.seviyeOzu;
 
 export function resetBilgisi(d: OyunDurumu, b: HayatBonusu): ResetBilgisi {
   const takili = kusanilanlar(d);
@@ -75,6 +75,7 @@ export function yeniTur(d: OyunDurumu, b: HayatBonusu): void {
   d.kusanilan = {};
   d.sandiklar = { normal: [], boss: [] };
   d.n = d.enYuksek = 0;
+  d.sinifBolumu = {};
   d.yenilenBosslar = [];
   d.kararli = null;
   d.kal = false;

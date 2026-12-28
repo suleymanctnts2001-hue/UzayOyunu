@@ -44,7 +44,7 @@ export function bedelEngeli({ altin, materyal }: Bedel, var_: { altin: number; m
 }
 
 export const ekYuvaSayisi = (e: Esya) => veri.nadirlikler[e.nadirlik]!.ekYuva;
-/** Kaç yuvası Yeniden İşle için sabitlenebilir? Epik 1, Efsanevi 2. */
+/** Kaç yuvası Yeniden İşle için sabitlenebilir? Epik 1, Efsanevi 2, üstü 3. */
 export const islemeHakki = (e: Esya) => veri.isleme.yuva[e.nadirlik]!;
 
 export const islemeBedeli = (e: Esya, b?: HayatBonusu): Bedel => ({
@@ -60,6 +60,8 @@ export function islemeEngeli(e: Esya, yuva: number): Anahtar | null {
 }
 
 export const BIRLESTIRME_ADEDI = veri.birlestirmeAdedi;
+/** Bu nadirlikten bir üste çıkma şansı. Efsanevi'ye kadar kesindir. */
+export const birlestirmeSansi = (nadirlik: number) => veri.birlestirmeSansi[nadirlik] ?? 0;
 
 /** Çantada birleştirilebilecek eşyalar. En değersizi (kart basılmamış, satılamaz) başta gelir. */
 export function birlestirmeAdaylari(canta: readonly Esya[], sektor: number, nadirlik: number): Esya[] {

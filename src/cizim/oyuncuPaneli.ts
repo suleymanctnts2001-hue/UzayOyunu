@@ -34,17 +34,18 @@ export class OyuncuPaneli {
     private readonly olcek: number,
     private readonly kilit: HTMLCanvasElement,
     private readonly ikonlar: Partial<Record<Aktif, HTMLCanvasElement>>,
+    private readonly lvl: string,
   ) {
     this.zemin = zeminCiz(olcek);
   }
 
-  static async yukle(olcek: number, aktifler: readonly Aktif[]): Promise<OyuncuPaneli> {
+  static async yukle(olcek: number, aktifler: readonly Aktif[], lvl: string): Promise<OyuncuPaneli> {
     const yuva = (YUVALAR[0]![2] + YUVALAR[0]![4]) * olcek;
     const [kilit, ...ikonlar] = await Promise.all([
       gorselYukle('menu/kilit.png').then((g) => boyutlandir(g, yuva * 0.5)),
       ...aktifler.map(async (id) => [id, boyutlandir(await gorselYukle(`yetenekler/aktif/${id}.png`), yuva)] as const),
     ]);
-    return new OyuncuPaneli(olcek, kilit, Object.fromEntries(ikonlar));
+    return new OyuncuPaneli(olcek, kilit, Object.fromEntries(ikonlar), lvl);
   }
 
   yeniSavas(): void {
@@ -92,7 +93,8 @@ export class OyuncuPaneli {
   ciz(c: CanvasRenderingContext2D, g: Goruntu, saniye: number, dt: number, yaz: Yaz): void {
     const o = this.olcek;
     c.drawImage(this.zemin, 0, 0);
-    yaz(String(g.seviye), 27 * o, 203 * o, 19, '#ffe9a8');
+    yaz(this.lvl, 26 * o, 193 * o, 9, '#8fc7ff');
+    yaz(String(g.seviye), 26 * o, 207 * o, 18, '#ffe9a8');
 
     this.can += (g.can / g.enCokCan - this.can) * Math.min(1, dt * 12);
     this.canIzi = this.canIzi <= this.can ? this.can : this.canIzi + (this.can - this.canIzi) * Math.min(1, dt * 2.5);
@@ -109,7 +111,7 @@ export class OyuncuPaneli {
     c.lineWidth = Math.max(1, 1.3 * o);
     c.strokeStyle = az ? `rgba(255, 90, 77, ${0.65 + 0.35 * Math.sin(saniye * 5)})` : NEON;
     c.stroke(this.yol(CAN));
-    const can = `${Math.max(0, Math.ceil(g.can))} / ${Math.round(g.enCokCan)}`;
+    const can = `${Math.min(Math.round(g.enCokCan), Math.max(0, Math.ceil(g.can)))} / ${Math.round(g.enCokCan)}`;
     yaz(g.kalkan >= 1 ? `${can}  +${Math.round(g.kalkan)}` : can, (cx + (cen + ck) / 2) * o, (cy + cboy / 2 + 0.5) * o, 12, '#ffffff');
 
     c.fillStyle = '#02060f';
