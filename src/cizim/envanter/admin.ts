@@ -31,6 +31,6 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
       grup(t('admin.seviye'), ...SEVIYELER.map((s) => dugme(String(s), { is: 'seviye', seviye: s }, d.seviye === s))),
       grup(t('admin.secenek'),
         dugme(t('admin.olumsuz'), { is: 'olumsuz', acik: !admin.olumsuz }, admin.olumsuz),
-        dugme(t('admin.kok'), { is: 'kok', acik: d.acikYuva < 2 }, d.acikYuva === 2))),
-    grup(t('admin.ver'), ...(['altin', 'materyal', 'sandik', 'esya'] as const).map((is) => dugme(t(`admin.${is}`), { is }))));
+        ...(['agacDoldur', 'agacBosalt'] as const).map((is) => dugme(t(`admin.${is}`), { is })))),
+    grup(t('admin.ver'), ...(['altin', 'oz', 'materyal', 'sandik', 'esya'] as const).map((is) => dugme(t(`admin.${is}`), { is }))));
 }

@@ -6,6 +6,7 @@ import veri from '../veri/esyalar.json';
 import { BOLUM_SAYISI, bolumBul } from './bolum';
 import { materyalEkle, seviyeEsigi, type Materyal } from './ekonomi';
 import { esyaUret, type SandikTuru } from './esya';
+import { DUGUMLER } from './hayat';
 import type { Oyun } from './oyun';
 import { bosYetenek } from './yetenek';
 
@@ -14,10 +15,10 @@ export const ADMIN_HIZLARI = [1, 2, 5, 10] as const;
 
 export type AdminIslemi =
   | { is: 'bolum'; n: number }
-  | { is: 'bolumuGec' | 'dalgayiGec' | 'bossaGit' | 'altin' | 'materyal' | 'sandik' | 'esya' | 'beklemeSifirla' }
+  | { is: 'bolumuGec' | 'dalgayiGec' | 'bossaGit' | 'altin' | 'oz' | 'agacDoldur' | 'agacBosalt' | 'materyal' | 'sandik' | 'esya' | 'beklemeSifirla' }
   | { is: 'seviye'; seviye: number }
   | { is: 'hiz'; kat: number }
-  | { is: 'olumsuz' | 'kok'; acik: boolean };
+  | { is: 'olumsuz'; acik: boolean };
 
 export interface AdminDurumu {
   /** Bir kez kullanıldıysa oyun kapanana kadar kayıt durur. */
@@ -63,12 +64,12 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       break;
     case 'sandik':
       for (const tur of ['normal', 'boss'] satisfies SandikTuru[]) {
-        while (durum.sandiklar[tur].length < veri.sandiklar[tur].sinir) durum.sandiklar[tur].push(bolumBul(durum.n).sektor);
+        while (durum.sandiklar[tur].length < oyun.depo.sinir(tur)) durum.sandiklar[tur].push(bolumBul(durum.n).sektor);
       }
       break;
     case 'esya':
       // Her nadirlikten bir eşya, çantada yer kaldığı kadar
-      for (let nadirlik = 0; nadirlik < veri.nadirlikler.length && durum.canta.length < veri.cantaYeri; nadirlik++) {
+      for (let nadirlik = 0; nadirlik < veri.nadirlikler.length && durum.canta.length < oyun.depo.cantaYeri; nadirlik++) {
         let esya = esyaUret(`admin-${Date.now()}-${sayac++}`, 'boss', bolumBul(durum.n).sektor, Math.random);
         for (let i = 0; i < 5000 && esya.nadirlik !== nadirlik; i++) {
           esya = esyaUret(esya.id, i % 2 ? 'boss' : 'normal', bolumBul(durum.n).sektor, Math.random);
@@ -86,8 +87,15 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
     case 'olumsuz':
       admin.olumsuz = k.acik === true;
       break;
-    case 'kok':
-      durum.kokAcik = k.acik === true;
+    case 'oz':
+      durum.yasamOzu += 500;
+      durum.altin += 50_000_000;
+      break;
+    case 'agacDoldur':
+      durum.hayat = Object.fromEntries(DUGUMLER.map((d) => [d.id, d.enCok]));
+      break;
+    case 'agacBosalt':
+      durum.hayat = {};
       break;
     default:
       return false;

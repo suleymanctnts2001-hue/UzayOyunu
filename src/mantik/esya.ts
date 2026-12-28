@@ -1,7 +1,8 @@
 import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
-import { materyalEkle, type Materyal, type Materyaller } from './ekonomi';
+import { materyalEkle, sansliYuvarla, type Materyal, type Materyaller } from './ekonomi';
 import { bonuslariTopla, type Bonus } from './formuller';
+import type { HayatBonusu } from './hayat';
 import type { Rastgele } from './rastgele';
 
 export type Yuva = keyof typeof veri.parcalar;
@@ -101,10 +102,10 @@ export function rastgeleMateryal(adet: number, sektor: number, kristalSansi: num
   return sonuc;
 }
 
-export function parcalamaKazanci(e: Esya, rastgele: Rastgele): { altin: number; materyal: Materyaller } {
+export function parcalamaKazanci(e: Esya, rastgele: Rastgele, hayat?: HayatBonusu): { altin: number; materyal: Materyaller } {
   const { altin, materyal, kristalSansi } = veri.parcala;
   return {
-    altin: altin[e.nadirlik]! * 2 ** (e.sektor - 1),
-    materyal: rastgeleMateryal(materyal[e.nadirlik]!, e.sektor, kristalSansi[e.nadirlik]!, rastgele),
+    altin: altin[e.nadirlik]! * 2 ** (e.sektor - 1) * (1 + (hayat?.parcalaAltin ?? 0)),
+    materyal: rastgeleMateryal(sansliYuvarla(materyal[e.nadirlik]! * (1 + (hayat?.parcalaMateryal ?? 0)), rastgele), e.sektor, kristalSansi[e.nadirlik]!, rastgele),
   };
 }

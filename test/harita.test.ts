@@ -67,7 +67,7 @@ describe('destek seviyesi', () => {
     const d = { ...yeniDurum(0), kal: true, destekSeviye: { sifaci: 4, tank: 7, guclendirici: 1 } };
     expect(kayitCoz(JSON.stringify(d))).toEqual(d);
     const { destekSeviye, kal, ...eski } = { ...d, surum: 3 };
-    expect(kayitCoz(JSON.stringify(eski))).toMatchObject({ surum: 4, kal: false, destekSeviye: { sifaci: 1, tank: 1, guclendirici: 1 } });
+    expect(kayitCoz(JSON.stringify(eski))).toMatchObject({ surum: 5, kal: false, destekSeviye: { sifaci: 1, tank: 1, guclendirici: 1 } });
     expect(() => kayitCoz(JSON.stringify({ ...d, destekSeviye: { ...destekSeviye, tank: 500 }, kal }))).toThrow();
   });
 });

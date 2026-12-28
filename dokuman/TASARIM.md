@@ -55,8 +55,8 @@ Saldırı, Can, Savunma, Saldırı Hızı, Kritik Şansı, Kritik Hasarı, Can Y
 `n` = sıfırdan başlayan genel bölüm numarası (0-149), `r` = yapılan reset sayısı.
 
 ```
-dusmanCan(n)     = 40  * 1.030^n * (1 + 0.05*r) * tip.can
-dusmanSaldiri(n) = 3.0 * 1.082^n * (1 + 0.05*r) * tip.saldiri
+dusmanCan(n)     = 52  * 1.030^n * (1 + 0.05*r) * tip.can
+dusmanSaldiri(n) = 3.0 * 1.097^n * (1 + 0.05*r) * tip.saldiri
 K(n)             = 10  * 1.022^n
 alinanHasar      = saldiri * K / (K + savunma)
 kritik           = hasar * kritikHasari
@@ -385,6 +385,13 @@ buyuk dugum:    (d+275, 0)
 kivrim: noktayi kok etrafinda 0.10*sin(mesafe/420 + dalNo) radyan dondur
 baglantilar: onceki buyuk -> 2 yakin kucuk -> 2 uzak kucuk -> buyuk
 ```
+
+Uygulama kararları (7. adım, DENEME):
+- 1. halkalar Kök alınınca açılır. Taç, dalların bittiği dış çemberde durur.
+- Boss bonusları mini boss dahil bütün bosslarda geçerlidir. "Ölümcül vuruşta dayanma" bölümde bir kez çalışır.
+- Taç bütün özellikleri 1,10 ile çarpar. Sonsuz Dal'ın "güç"ü saldırı, can ve savunmadır.
+- Tacın altın bedeli yoktur, yalnızca öz ister.
+- Üretim, Yeniden İşle ve reset bonusları alınabilir ama o özellikler gelince işler, kartta yazar. Listesi `hayatAgaci.json` içindeki `bekleyen`.
 
 Örnek resimdeki dal adları (Saldırı, Savunma, Yaşam, Enerji, Yetenek, Kritik) ve "Sıfırla" düğmesi **yanlıştır**, yalnızca görünüşü örnek al.
 

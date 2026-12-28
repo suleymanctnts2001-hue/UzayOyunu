@@ -53,6 +53,12 @@ export function bonuslariTopla(...liste: Bonus[]): Bonus {
   return t;
 }
 
+/** Taç bütün özellikleri, Sonsuz Dal saldırı, can ve savunmayı çarpar. */
+export function hepsiniArtir(o: Ozellikler, tumu: number, guc: number): Ozellikler {
+  const s = Object.fromEntries(Object.entries(o).map(([ad, x]) => [ad, x * (1 + tumu)])) as unknown as Ozellikler;
+  return { ...s, saldiri: s.saldiri * (1 + guc), can: s.can * (1 + guc), savunma: s.savunma * (1 + guc) };
+}
+
 export function bonuslariUygula(temel: Ozellikler, b: Bonus): Ozellikler {
   return {
     saldiri: (temel.saldiri + (b.saldiri ?? 0)) * (1 + (b.saldiriOrani ?? 0)),

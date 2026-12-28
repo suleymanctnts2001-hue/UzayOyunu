@@ -23,8 +23,8 @@ export const ilkDestekSeviyeleri = (): DestekSeviyeleri => ({ sifaci: 1, tank: 1
 export const destekCarpani = (d: Destek, seviye: number) => 1 + veri[d].seviyeArtisi * (seviye - 1);
 
 /** `seviye`den bir sonrakine geçmenin bedeli. */
-export function destekBedeli(seviye: number): { altin: number; disli: number } {
+export function destekBedeli(seviye: number, indirim = 0): { altin: number; disli: number } {
   const { altin, disli, artis } = ekonomi.destek;
-  const kat = artis ** (seviye - 1);
+  const kat = artis ** (seviye - 1) * (1 - indirim);
   return { altin: Math.round(altin * kat), disli: Math.round(disli * kat) };
 }

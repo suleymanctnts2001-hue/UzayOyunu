@@ -138,8 +138,9 @@ describe('kayıt', () => {
     }
   });
   it('1. sürüm kaydı eşyasız ve yeteneksiz olarak yeni sürüme taşınır', () => {
-    const { canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, kokAcik, destekSeviye, kal, ...eski } = oynanmis();
-    expect(kayitCoz(JSON.stringify({ ...eski, surum: 1 }))).toEqual({ ...oynanmis(), canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, kokAcik, destekSeviye, kal });
+    const { canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, hayat, destekSeviye, kal, ...eski } = oynanmis();
+    const tecrube = Object.fromEntries(Object.entries(oynanmis().tecrube).map(([s, x]) => [s, Math.ceil((x * 0.31) / 0.24)]));
+    expect(kayitCoz(JSON.stringify({ ...eski, surum: 1 }))).toEqual({ ...oynanmis(), tecrube, canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, hayat, destekSeviye, kal });
   });
   it('eski sürüm adım adım taşınır, yeni sürüm reddedilir ama saklanır', () => {
     const gocler = { 1: (e: object) => ({ ...e, a: 1 }), 2: (e: object) => ({ ...e, b: 2 }) };

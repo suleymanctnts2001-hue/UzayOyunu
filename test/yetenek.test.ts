@@ -64,7 +64,7 @@ describe('ağaç', () => {
     o.yetenekArtir('seri_atis');
     o.yetenekArtir('plazma_mizragi');
     expect(o.yetenekKusan(1, 'plazma_mizragi')).toEqual({ tamam: false, hata: 'hata.yuvaKilitli' });
-    o.durum.kokAcik = true;
+    o.durum.hayat = { kok: 1 };
     o.yetenekKusan(1, 'plazma_mizragi');
     o.yetenekKusan(0, 'plazma_mizragi');
     expect(o.yetenek.yuvalar).toEqual(['plazma_mizragi', 'seri_atis']);

@@ -5,9 +5,10 @@ import {
 } from './destek';
 import { seviyeBul, type Materyaller } from './ekonomi';
 import { SETLER, YUVALAR, type Esya, type Kusanilan, type SandikTuru } from './esya';
+import { hayatCoz, type HayatDurumu } from './hayat';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 4;
+export const KAYIT_SURUMU = 5;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 
@@ -37,8 +38,8 @@ export interface OyunDurumu {
   sandiklar: Record<SandikTuru, number[]>;
   otomatikAcma: boolean;
   yetenek: Partial<Record<Sinif, YetenekDurumu>>;
-  /** Hayat ağacının kökü alındı mı? 2. yetenek yuvasını açar. */
-  kokAcik: boolean;
+  /** Hayat ağacı, bütün sınıflarda ortak ve kalıcı. */
+  hayat: HayatDurumu;
   /** Oyun açıkken geçen saniyeler. Bilgisayar saatine bağlı değildir. */
   sayac: { oynanan: number; sonOtomatik: number; sonSandik: Record<SandikTuru, number> };
 }
@@ -69,7 +70,7 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   kal: false,
   ...bosDepo(),
   yetenek: {},
-  kokAcik: false,
+  hayat: {},
 });
 
 type Ham = Record<string, unknown>;
@@ -82,6 +83,12 @@ const GOCLER: Gocler = {
   2: (eski) => ({ ...eski, yetenek: {}, kokAcik: false }),
   // 4. sürüm: destek seviyeleri ve bölümde kalma
   3: (eski) => ({ ...eski, destekSeviye: ilkDestekSeviyeleri(), kal: false }),
+  // 5. sürüm: hayat ağacı. Seviye eşikleri 0.24'ten 0.31'e çıktı, tecrübe aynı oranda artar ki seviye düşmesin.
+  4: ({ kokAcik, ...eski }) => ({
+    ...eski,
+    hayat: kokAcik === true ? { kok: 1 } : {},
+    tecrube: Object.fromEntries(Object.entries((eski['tecrube'] ?? {}) as object).map(([s, t]) => [s, typeof t === 'number' ? Math.ceil((t * 0.31) / 0.24) : t])),
+  }),
 };
 
 export class YeniSurumHatasi extends Error {}
@@ -170,7 +177,7 @@ export function kayitCoz(metin: string): OyunDurumu {
     kusanilan: Object.fromEntries(takili),
     sandiklar: { normal: sandik(sandiklar.normal), boss: sandik(sandiklar.boss) },
     yetenek: Object.fromEntries(yetenekler),
-    kokAcik: k['kokAcik'] === true,
+    hayat: hayatCoz(k['hayat']),
     otomatikAcma: k['otomatikAcma'] !== false,
     sayac: {
       oynanan: sayacSayisi(sayac?.oynanan),

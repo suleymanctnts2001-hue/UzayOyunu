@@ -193,9 +193,10 @@ export class SavasCizimi {
           this.efektEkle(olay.id === 'kacis' ? this.r.kalkan : this.r.isilti, yer, 0.6);
           this.yaziEkle(this.t(`yetenek.${olay.id}`), '#9be7ff', 13, { x: yer.x, y: yer.y - 34 * this.olcek }, 1.2);
           break;
+        case 'dayanma':
         case 'dogus':
-          this.efektEkle(this.r.isilti, yer, 1.2);
-          this.yaziEkle(this.t('yetenek.kulden_dogus'), '#ffd34d', 15, { x: yer.x, y: yer.y - 34 * this.olcek }, 1.6);
+          this.efektEkle(olay.tur === 'dogus' ? this.r.isilti : this.r.kalkan, yer, 1.2);
+          this.yaziEkle(this.t(olay.tur === 'dogus' ? 'yetenek.kulden_dogus' : 'serit.dayanma'), '#ffd34d', 15, { x: yer.x, y: yer.y - 34 * this.olcek }, 1.6);
           break;
         case 'kacinma':
           this.yaziEkle(this.t('serit.kacindi'), '#9be7ff', 11, yer);
@@ -281,6 +282,7 @@ export class SavasCizimi {
     this.oyuncuCani += (g.can / g.enCokCan - this.oyuncuCani) * Math.min(1, dt * 12);
     this.bar(c, 124 * o, 139 * o, 108 * o, 6 * o, this.oyuncuCani, this.oyuncuCani < 0.3 ? '#ff5a4d' : '#3ddc84');
 
+    if (g.kalkan > 0) this.bar(c, 124 * o, 136 * o, 108 * o, 2 * o, Math.min(1, g.kalkan / g.enCokCan / 0.1), '#8fd8ff');
     this.bar(c, 124 * o, 148 * o, 108 * o, 3 * o, g.seviyeYolu, '#b98cff');
     this.yaz(c, this.t('serit.seviye', { seviye: g.seviye }), 118 * o, 145 * o, 11, '#dcc8ff', 'right');
     g.yetenekler.forEach((y, i) => {

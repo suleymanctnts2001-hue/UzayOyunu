@@ -1,5 +1,4 @@
 import { DIL_SECENEKLERI, KARE_HIZLARI, SERIT_YERLERI, type Ayarlar } from '../../mantik/ayarlar';
-import veri from '../../veri/esyalar.json';
 import { el } from './el';
 import type { PanelOrtak } from './yetenekler';
 
@@ -24,6 +23,6 @@ export function ayarPaneli({ d, t, gonder }: PanelOrtak, ayarlar: Ayarlar): HTML
     satir(t('ayar.kare'), t('ayar.kare.aciklama'),
       ...KARE_HIZLARI.map((n) => dugme(t('ayar.kare.deger', { n }), ayarlar.kareHizi === n, () => ayarla({ kareHizi: n })))),
     satir(t('ayar.sandik'), null,
-      anahtar(t('sandik.otomatik', { dk: veri.otomatikAcma / 60 }), d.otomatikAcma, (acik) => void gonder({ tur: 'otomatikAcma', acik }))),
+      anahtar(t('sandik.otomatik', { dk: d.otomatikAralik / 60 }), d.otomatikAcma, (acik) => void gonder({ tur: 'otomatikAcma', acik }))),
     satir(t('ayar.ses'), t('ayar.ses.aciklama'), anahtar(t('ayar.kapali'), false, () => {}, true)));
 }

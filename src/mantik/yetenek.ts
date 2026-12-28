@@ -48,7 +48,7 @@ export function yetenekYeri(a: Agac, id: Yetenek): { tur: YetenekTuru; kademe: n
 export const harcananPuan = (y: YetenekDurumu) => Object.values(y.puan).reduce((a, b) => a + b, 0);
 export const bosPuan = (y: YetenekDurumu, seviye: number) => seviye - harcananPuan(y);
 /** Bir puanı geri almanın altın bedeli. */
-export const geriAlmaBedeli = (seviye: number) => veri.geriAlmaAltini * seviye;
+export const geriAlmaBedeli = (seviye: number, indirim = 0) => Math.round(veri.geriAlmaAltini * seviye * (1 - indirim));
 
 /** Puan verilemiyorsa nedenini, verilebiliyorsa null döner. */
 export function artirmaEngeli(a: Agac, y: YetenekDurumu, id: Yetenek, seviye: number): Anahtar | null {

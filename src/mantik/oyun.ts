@@ -8,7 +8,8 @@ import { Depo, type Sonuc } from './depo';
 import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
 import { esyaBonuslari, type SandikTuru } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
-import { bonuslariTopla, bonuslariUygula, seviyeOzellikleri, type Ozellikler } from './formuller';
+import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type Ozellikler } from './formuller';
+import { dugumBedeli, hayatBonusu, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
@@ -31,6 +32,7 @@ export interface Goruntu {
   destekCanlari: number[];
   can: number;
   enCokCan: number;
+  kalkan: number;
   dusmanlar: Pick<Dusman, 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'>[];
   mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol' | 'yetenek'>[];
   bossDurumlari: BossDurumu[];
@@ -53,6 +55,8 @@ export class Oyun {
   savas!: Savas;
   readonly depo: Depo;
   readonly admin: AdminDurumu = yeniAdmin();
+  /** `durum.hayat`ın toplam etkisi, `gucuYenile` tazeler. */
+  hayat!: HayatBonusu;
   private depoOlaylari: OyunOlayi[] = [];
   private savasNo = 0;
   private ara = 0;
@@ -63,7 +67,12 @@ export class Oyun {
     kaynak: EsyaKaynagi,
   ) {
     this.depo = new Depo(durum, kaynak, rastgele, (o) => this.depoOlaylari.push(o));
+    this.hayatiHesapla();
     this.savasBaslat(durum.n);
+  }
+
+  private hayatiHesapla(): void {
+    this.hayat = this.depo.hayat = hayatBonusu(this.durum.hayat);
   }
 
   get seviye(): number {
@@ -71,11 +80,12 @@ export class Oyun {
   }
 
   get ozellikler(): Ozellikler {
-    const { durum } = this;
-    return bonuslariUygula(
+    const { durum, hayat } = this;
+    const o = bonuslariUygula(
       seviyeOzellikleri(siniflar[durum.sinif].temel, this.seviye),
-      bonuslariTopla(esyaBonuslari(durum.kusanilan[durum.sinif] ?? {}), pasifBonuslari(this.yetenek)),
+      bonuslariTopla(esyaBonuslari(durum.kusanilan[durum.sinif] ?? {}), pasifBonuslari(this.yetenek), hayatOzellikleri(hayat)),
     );
+    return hepsiniArtir(o, hayat.tumOzellikler, hayat.guc);
   }
 
   get yetenek(): YetenekDurumu {
@@ -86,13 +96,14 @@ export class Oyun {
     return harcananPuan(this.yetenek) > this.seviye;
   }
 
-  /** 2. yuvayı hayat ağacının kökü açar (7. adım). */
+  /** 2. yuvayı hayat ağacının kökü açar. */
   get acikYuva(): number {
-    return this.durum.kokAcik ? YETENEK_YUVASI : 1;
+    return seviyesi(this.durum.hayat, 'kok') > 0 ? YETENEK_YUVASI : 1;
   }
 
   /** Eşya ya da yetenek değişince süren savaşa hemen yansır. */
   gucuYenile(): void {
+    this.hayatiHesapla();
     this.savas.ozellikGuncelle(this.ozellikler);
     this.savas.yetenekleriKur(this.savasYetenekleri());
     this.savasiAyarla();
@@ -123,7 +134,7 @@ export class Oyun {
     const y = this.yetenek;
     const adet = id ? Math.min(1, y.puan[id] ?? 0) : harcananPuan(y);
     if (adet === 0) return { tamam: false, hata: 'hata.puanYok' };
-    const bedel = adet * geriAlmaBedeli(this.seviye);
+    const bedel = adet * geriAlmaBedeli(this.seviye, this.hayat.iadeUcreti);
     if (durum.altin < bedel) return { tamam: false, hata: 'hata.altinYetmez' };
     durum.altin -= bedel;
     if (id && y.puan[id]! > 1) y.puan[id]!--;
@@ -148,6 +159,27 @@ export class Oyun {
     return { tamam: true };
   }
 
+  /** Hayat ağacında bir seviye alır. Geri alınamaz. */
+  dugumAl(id: string): Sonuc {
+    const { durum } = this;
+    const engel = kosulEngeli(durum.hayat, id);
+    if (engel) return { tamam: false, hata: engel };
+    const { oz, altin } = dugumBedeli(id);
+    if (durum.yasamOzu < oz) return { tamam: false, hata: 'hata.ozYetmez' };
+    if (durum.altin < altin) return { tamam: false, hata: 'hata.altinYetmez' };
+    durum.yasamOzu -= oz;
+    durum.altin -= altin;
+    durum.hayat[id] = seviyesi(durum.hayat, id) + 1;
+    if (id === 'kok') {
+      // Yeni açılan yuvaya, puan verilmiş ama takılmamış ilk aktif girer.
+      const y = this.yetenek;
+      const bekleyen = agac(durum.sinif).kademeler.flatMap((k) => k.aktif).find((x) => y.puan[x] && !y.yuvalar.includes(x));
+      if (bekleyen) y.yuvalar[1] ??= bekleyen;
+    }
+    this.gucuYenile();
+    return { tamam: true };
+  }
+
   bolumeGit(n: number): void {
     this.savasBaslat(Math.max(0, Math.min(n, BOLUM_SAYISI - 1)));
   }
@@ -163,7 +195,7 @@ export class Oyun {
     const { durum } = this;
     const seviye = durum.destekSeviye[d];
     if (seviye >= DESTEK_EN_YUKSEK) return { tamam: false, hata: 'hata.enYuksek' };
-    const { altin, disli } = destekBedeli(seviye);
+    const { altin, disli } = destekBedeli(seviye, this.hayat.destekMaliyeti);
     if (durum.altin < altin) return { tamam: false, hata: 'hata.altinYetmez' };
     if ((durum.materyal.disli ?? 0) < disli) return { tamam: false, hata: 'hata.disliYetmez' };
     durum.altin -= altin;
@@ -195,7 +227,7 @@ export class Oyun {
       this.ara += dt;
       if (this.ara >= veri.bolumArasi) {
         if (durum.kal) this.bolumeGit(durum.n);
-        else this.bolumeGit(savas.sonuc === 'kazandi' ? durum.n + 1 : yenilgiBolumu(durum.n, veri.yenilgideGeri));
+        else this.bolumeGit(savas.sonuc === 'kazandi' ? durum.n + 1 : yenilgiBolumu(durum.n, veri.yenilgideGeri - this.hayat.yenilgiGeri));
       }
       return depodan;
     }
@@ -203,7 +235,7 @@ export class Oyun {
     const olaylar: OyunOlayi[] = [...depodan, ...savastan];
     for (const olay of savastan) {
       if (olay.tur !== 'olum' || !olay.tip) continue;
-      const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele);
+      const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, 0, this.hayat);
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
       if (olay.tip === 'ortaboss' || olay.tip === 'boss') {
         this.bossOdulu(olay.tip);
@@ -228,6 +260,7 @@ export class Oyun {
       destekCanlari: durum.destekler.map((d) => s.destekOrani(d)),
       can: s.can,
       enCokCan: s.oyuncu.can,
+      kalkan: s.kalkan,
       dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris }) => ({ id, tip, yuva, can, enCokCan, giris })),
       mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek }) => ({ id, kaynak, hedef, yol, yetenek })),
       bossDurumlari: s.bossDurumlari,
@@ -281,5 +314,6 @@ export class Oyun {
   private savasiAyarla(): void {
     this.savas.olumsuz = this.admin.olumsuz;
     this.savas.destekSeviyeleri = this.durum.destekSeviye;
+    this.savas.hayat = this.hayat;
   }
 }

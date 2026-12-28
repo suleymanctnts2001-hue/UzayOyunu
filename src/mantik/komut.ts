@@ -3,6 +3,7 @@ import { ADMIN_ACIK, adminUygula, type AdminDurumu, type AdminIslemi } from './a
 import { DESTEKLER, destekSecimiCoz, type Destek, type DestekSecimi } from './destek';
 import type { Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
+import type { HayatBonusu } from './hayat';
 import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
 import type { OyunDurumu } from './kayit';
@@ -19,6 +20,7 @@ export type Komut =
   | { tur: 'yetenekArtir'; id: Yetenek }
   | { tur: 'yetenekGeriAl'; id?: Yetenek }
   | { tur: 'yetenekKusan'; yuva: number; id: Aktif | null }
+  | { tur: 'dugumAl'; id: string }
   | { tur: 'admin'; islem: AdminIslemi }
   | { tur: 'bolumSec'; n: number }
   | { tur: 'kal'; acik: boolean }
@@ -43,6 +45,13 @@ export interface EnvanterGoruntusu {
   destekler: DestekSecimi;
   yetenek: YetenekDurumu;
   acikYuva: number;
+  hayat: OyunDurumu['hayat'];
+  hayatBonusu: HayatBonusu;
+  yasamOzu: number;
+  cantaYeri: number;
+  sandikSiniri: Record<SandikTuru, number>;
+  /** Otomatik açma aralığı, saniye. */
+  otomatikAralik: number;
   n: number;
   enYuksek: number;
   yenilenBosslar: number[];
@@ -67,6 +76,12 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     destekler: durum.destekler,
     yetenek: oyun.yetenek,
     acikYuva: oyun.acikYuva,
+    hayat: durum.hayat,
+    hayatBonusu: oyun.hayat,
+    yasamOzu: durum.yasamOzu,
+    cantaYeri: oyun.depo.cantaYeri,
+    sandikSiniri: { normal: oyun.depo.sinir('normal'), boss: oyun.depo.sinir('boss') },
+    otomatikAralik: oyun.depo.otomatikAralik,
     n: durum.n,
     enYuksek: durum.enYuksek,
     yenilenBosslar: durum.yenilenBosslar,
@@ -96,6 +111,8 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
     }
     case 'admin':
       return adminUygula(oyun, k.islem) ? { tamam: true } : gecersiz;
+    case 'dugumAl':
+      return oyun.dugumAl(String(k.id));
     case 'bolumSec':
       return oyun.bolumSec(k.n);
     case 'kal':

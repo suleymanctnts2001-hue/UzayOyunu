@@ -4,6 +4,7 @@ import savasVerisi from '../veri/savas.json';
 import { bolumBul } from './bolum';
 import type { DusmanTipi } from './formuller';
 import { beklenenBolum } from './gelisimProfili';
+import type { HayatBonusu } from './hayat';
 import type { Rastgele } from './rastgele';
 
 export type Materyal =
@@ -46,19 +47,34 @@ export function materyalEkle(hedef: Materyaller, ek: Materyaller): void {
   }
 }
 
-export function oldurmeKazanci(n: number, tip: DusmanTipi, rastgele: Rastgele, reset = 0): Kazanc {
+/** Hayat ağacının bir öldürmenin kazancına çarpanları. */
+function kazancCarpanlari(tip: DusmanTipi, b?: HayatBonusu) {
+  if (!b) return { altin: 1, tecrube: 1, materyal: () => 1 };
+  const { boss } = dusmanVerisi.tipler[tip];
+  return {
+    altin: (1 + b.altin) * (boss ? 1 + b.bossAltin : 1),
+    tecrube: 1 + b.tecrube,
+    materyal: (ad: Materyal) =>
+      (1 + b.materyal) * (boss ? 1 + b.bossMateryal : 1) * (ad.startsWith('kristal') ? 1 + b.nadirMateryal : 1),
+  };
+}
+
+export function oldurmeKazanci(n: number, tip: DusmanTipi, rastgele: Rastgele, reset = 0, hayat?: HayatBonusu): Kazanc {
   const materyal: Materyaller = {};
-  for (const [ad, oran] of materyalOranlari(n, tip)) materyalEkle(materyal, { [ad]: sansliYuvarla(oran, rastgele) });
-  return { altin: oldurmeAltini(n, tip, reset), tecrube: oldurmeTecrubesi(n, tip, reset), materyal };
+  const kat = kazancCarpanlari(tip, hayat);
+  for (const [ad, oran] of materyalOranlari(n, tip)) materyalEkle(materyal, { [ad]: sansliYuvarla(oran * kat.materyal(ad), rastgele) });
+  const cift = hayat?.ciftAltin && rastgele() < hayat.ciftAltin ? 2 : 1;
+  return { altin: oldurmeAltini(n, tip, reset) * kat.altin * cift, tecrube: oldurmeTecrubesi(n, tip, reset) * kat.tecrube, materyal };
 }
 
 /** Bölümün tamamından beklenen ortalama kazanç. Kapalıyken kazanç bununla hesaplanır. */
-export function bolumKazanci(n: number, dalgalar: readonly (readonly DusmanTipi[])[], reset = 0): Kazanc {
+export function bolumKazanci(n: number, dalgalar: readonly (readonly DusmanTipi[])[], reset = 0, hayat?: HayatBonusu): Kazanc {
   const toplam: Kazanc = { altin: 0, tecrube: 0, materyal: {} };
   for (const tip of dalgalar.flat()) {
-    toplam.altin += oldurmeAltini(n, tip, reset);
-    toplam.tecrube += oldurmeTecrubesi(n, tip, reset);
-    materyalEkle(toplam.materyal, Object.fromEntries(materyalOranlari(n, tip)));
+    const kat = kazancCarpanlari(tip, hayat);
+    toplam.altin += oldurmeAltini(n, tip, reset) * kat.altin * (1 + (hayat?.ciftAltin ?? 0));
+    toplam.tecrube += oldurmeTecrubesi(n, tip, reset) * kat.tecrube;
+    materyalEkle(toplam.materyal, Object.fromEntries(materyalOranlari(n, tip).map(([ad, m]) => [ad, m * kat.materyal(ad)])));
   }
   return toplam;
 }

@@ -81,7 +81,7 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
     const satirlar = (s: number) => [
       el('p', {}, aciklama(id, s)), tur === 'aktif' && el('p', { className: 'bekleme' }, bekleme(s))];
     const takili = y.yuvalar.indexOf(id as Aktif);
-    const bedel = geriAlmaBedeli(seviye);
+    const bedel = geriAlmaBedeli(seviye, d.hayatBonusu.iadeUcreti);
     const kusan = (yuva: number, yeni: Aktif | null) => void gonder({ tur: 'yetenekKusan', yuva, id: yeni });
     return el('aside', { className: 'ykart kutu' },
       el('div', { className: 'ust' }, resim(yol(id)), el('div', {}, el('h3', {}, t(`yetenek.${id}`)),
@@ -102,7 +102,7 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
   };
 
   const harcanan = harcananPuan(y);
-  const toplamBedel = harcanan * geriAlmaBedeli(seviye);
+  const toplamBedel = harcanan * geriAlmaBedeli(seviye, d.hayatBonusu.iadeUcreti);
   const sifirla = async () => {
     const onayli = a.sifirlaOnayi;
     a.sifirlaOnayi = !onayli;

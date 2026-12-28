@@ -7,6 +7,7 @@ import { BOLUM_SAYISI, bolumBul, bolumYazisi } from '../src/mantik/bolum';
 import { destekBedeli, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
 import { esyaOzellikleri, YUVALAR } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
+import { DAL_DUGUMLERI, DALLAR, seviyesi, type HayatBonusu } from '../src/mantik/hayat';
 import type { Ozellikler } from '../src/mantik/formuller';
 import { yeniDurum } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
@@ -33,7 +34,18 @@ function puanDagit(oyun: Oyun): void {
     adaylar.sort((a, b) => (y.puan[a] ?? 0) - (y.puan[b] ?? 0));
     if (!adaylar.some((id) => oyun.yetenekArtir(id).tamam)) return;
   }
-  if (y.puan.plazma_mizragi && y.yuvalar[0] !== 'plazma_mizragi') oyun.yetenekKusan(0, 'plazma_mizragi');
+  if (oyun.acikYuva > 1) {
+    if (y.puan.plazma_mizragi && !y.yuvalar.includes('plazma_mizragi')) oyun.yetenekKusan(1, 'plazma_mizragi');
+  } else if (y.puan.plazma_mizragi && y.yuvalar[0] !== 'plazma_mizragi') oyun.yetenekKusan(0, 'plazma_mizragi');
+}
+
+/** Önce kök, sonra Savaş ve Dayanıklılık ağırlıklı, en ucuz düğümden başlayarak. */
+const DAL_SIRASI = ['savas', 'dayaniklilik', 'zenginlik', 'kesif', 'filo', 'atolye'];
+const ALIM_SIRASI = [...DAL_DUGUMLERI].sort((a, b) =>
+  a.halka - b.halka || DAL_SIRASI.indexOf(DALLAR[a.dal]!.ad) - DAL_SIRASI.indexOf(DALLAR[b.dal]!.ad));
+function agaciGelistir(oyun: Oyun): void {
+  if (!seviyesi(oyun.durum.hayat, 'kok') && !oyun.dugumAl('kok').tamam) return;
+  while (ALIM_SIRASI.some((d) => oyun.dugumAl(d.id).tamam));
 }
 
 async function sandiklariAc(oyun: Oyun): Promise<void> {
@@ -52,7 +64,7 @@ async function oyna(tohum: number) {
   let no = 0;
   const kaynak = new YerelKaynak(rastgeleKur(tohum + 99), () => String(no++));
   const oyun = new Oyun({ ...yeniDurum(0), destekler, otomatikAcma: false }, rastgeleKur(tohum), kaynak);
-  const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler; yetenek: SavasYetenekleri; destekSeviye: DestekSeviyeleri }>();
+  const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler; yetenek: SavasYetenekleri; destekSeviye: DestekSeviyeleri; hayat: HayatBonusu }>();
   let sure = 0;
   let yenilgi = 0;
   while (!gecis.has(BOLUM_SAYISI - 1) && sure < EN_COK_SAAT * 3600) {
@@ -64,6 +76,7 @@ async function oyna(tohum: number) {
       await sandiklariAc(oyun);
     }
     if (bosPuan(oyun.yetenek, oyun.seviye) > 0) puanDagit(oyun);
+    if (sure % 60 < ADIM) agaciGelistir(oyun);
     // Elindeki altın bedelin 2 katını geçince desteği geliştirir, hepsini harcamaz.
     for (const d of destekler) {
       if (oyun.durum.altin > 2 * destekBedeli(oyun.durum.destekSeviye[d]).altin) oyun.destekGelistir(d);
@@ -72,11 +85,13 @@ async function oyna(tohum: number) {
     if (oyun.savas.bitti('yenildi')) yenilgi++;
     const { n } = oyun.durum;
     if (oyun.savas.bitti('kazandi') && !gecis.has(n)) {
-      gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac('avci'), oyun.yetenek), destekSeviye: { ...oyun.durum.destekSeviye } });
+      gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac('avci'), oyun.yetenek), destekSeviye: { ...oyun.durum.destekSeviye }, hayat: oyun.hayat });
     }
   }
   return { oyun, gecis, sure, yenilgi };
 }
+
+const hayatOzu = (oyun: Oyun) => DAL_DUGUMLERI.reduce((t, d) => t + d.oz * seviyesi(oyun.durum.hayat, d.id), 0);
 
 console.log('Destekler:', destekler.join(' + '));
 const oyunlar = await Promise.all([1, 2, 3].map(oyna));
@@ -84,11 +99,12 @@ const { gecis } = oyunlar[0]!;
 
 let hedefDisi = 0;
 const satirlar = [];
-for (const [n, { saat, seviye, guc, yetenek, destekSeviye }] of gecis) {
+for (const [n, { saat, seviye, guc, yetenek, destekSeviye, hayat }] of gecis) {
   let sure = 0, kalan = 0, kazanan = 0;
   for (let i = 0; i < DENEME; i++) {
     const s = new Savas(n, guc, rastgeleKur(n * 100_003 + i), destekler, yetenek);
     s.destekSeviyeleri = destekSeviye;
+    s.hayat = hayat;
     while (s.sonuc === 'suruyor' && s.sure < 600) s.ilerle(ADIM);
     if (s.sonuc !== 'kazandi') continue;
     kazanan++;
@@ -111,6 +127,6 @@ for (const { oyun, gecis: g, sure, yenilgi } of oyunlar) {
   const { altin, yasamOzu, materyal } = oyun.durum;
   console.log(
     `Sektör ${g.has(BOLUM_SAYISI - 1) ? 'bitti' : 'BİTMEDİ'}: ${(sure / 3600).toFixed(1)} saat (hedef 24 saatlik kazanç = 2 gün), ` +
-      `seviye ${oyun.seviye} (hedef 35), ${yenilgi} yenilgi, altın ${Math.round(altin)}, öz ${yasamOzu}, ${JSON.stringify(materyal)}`,
+      `seviye ${oyun.seviye} (hedef 35), ${yenilgi} yenilgi, altın ${Math.round(altin)}, öz ${yasamOzu}, ağaçta ${hayatOzu(oyun)} öz, ${JSON.stringify(materyal)}`,
   );
 }

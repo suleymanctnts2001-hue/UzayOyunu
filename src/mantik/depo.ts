@@ -5,6 +5,7 @@ import { bolumBul } from './bolum';
 import { materyalEkle, type Materyaller } from './ekonomi';
 import { parcalamaKazanci, rastgeleMateryal, takilabilir, type Esya, type SandikTuru, type Yuva } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
+import { bosHayatBonusu, type HayatBonusu } from './hayat';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
 
@@ -16,6 +17,9 @@ export class Depo {
   /** Kaynaktan cevap beklenen işlem. Aynı anda tek işlem yürür, böylece hiçbir şey iki kez harcanmaz. */
   islem: Promise<unknown> | null = null;
 
+  /** Hayat ağacından gelen ekler, `Oyun` günceller. */
+  hayat: HayatBonusu = bosHayatBonusu();
+
   constructor(
     private readonly durum: OyunDurumu,
     private readonly kaynak: EsyaKaynagi,
@@ -23,14 +27,26 @@ export class Depo {
     private readonly olay: (o: { tur: 'sandik'; sandik: SandikTuru }) => void,
   ) {}
 
+  get cantaYeri(): number {
+    return veri.cantaYeri + this.hayat.cantaYeri;
+  }
+  /** Bu sandıktan en fazla kaç tane birikir? */
+  sinir(tur: SandikTuru): number {
+    return veri.sandiklar[tur].sinir + (tur === 'normal' ? this.hayat.normalStok : this.hayat.bossStok);
+  }
+  /** Otomatik açma aralığı, saniye. */
+  get otomatikAralik(): number {
+    return veri.otomatikAcma - this.hayat.otomatikKisalma;
+  }
+
   /** Oynanan süreyi sayar, zamanı gelen otomatik açmayı başlatır. */
   ilerle(dt: number): void {
     const { durum } = this;
     durum.sayac.oynanan += dt;
     if (!durum.otomatikAcma || this.islem) return;
-    if (durum.sayac.oynanan - durum.sayac.sonOtomatik < veri.otomatikAcma) return;
+    if (durum.sayac.oynanan - durum.sayac.sonOtomatik < this.otomatikAralik) return;
     const tur = durum.sandiklar.boss.length > 0 ? 'boss' : 'normal'; // Boss sandığı önceliklidir
-    if (durum.sandiklar[tur].length === 0 || durum.canta.length >= veri.cantaYeri) return;
+    if (durum.sandiklar[tur].length === 0 || durum.canta.length >= this.cantaYeri) return;
     durum.sayac.sonOtomatik = durum.sayac.oynanan;
     void this.sandikAc(tur);
   }
@@ -38,9 +54,9 @@ export class Depo {
   /** Düşman ölünce normal, orta ya da ana boss ölünce boss sandığı için sorulur. */
   sandikDene(tur: SandikTuru): void {
     const { durum } = this;
-    const { sinir, aralik } = veri.sandiklar[tur];
+    const { aralik } = veri.sandiklar[tur];
     const gecen = durum.sayac.oynanan - durum.sayac.sonSandik[tur];
-    if (this.islem || durum.sandiklar[tur].length >= sinir || gecen < aralik) return;
+    if (this.islem || durum.sandiklar[tur].length >= this.sinir(tur) || gecen < aralik) return;
     const { sektor } = bolumBul(durum.n);
     void this.yurut(async () => {
       if (!(await this.kaynak.sandikIste(tur, gecen))) return;
@@ -55,7 +71,7 @@ export class Depo {
     return this.sirayla(async () => {
       const sektor = durum.sandiklar[tur][0];
       if (sektor === undefined) return hata('hata.sandikYok');
-      if (durum.canta.length >= veri.cantaYeri) return hata('hata.cantaDolu');
+      if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
       const esya = await this.kaynak.sandikAc(tur, sektor);
       if (!esya) return hata('hata.islemOlmadi');
       durum.sandiklar[tur].shift();
@@ -99,7 +115,7 @@ export class Depo {
     const takili = durum.kusanilan[durum.sinif] ?? {};
     const esya = takili[yuva];
     if (!esya) return hata('hata.esyaYok');
-    if (durum.canta.length >= veri.cantaYeri) return hata('hata.cantaDolu');
+    if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
     delete takili[yuva];
     durum.canta.unshift(esya);
     return { tamam: true };
@@ -112,7 +128,7 @@ export class Depo {
       if (!esya) return hata('hata.esyaYok');
       if (!(await this.kaynak.tuket(esya))) return hata('hata.islemOlmadi'); // Önce tüketim, sonra ödül
       durum.canta = durum.canta.filter((e) => e !== esya);
-      const kazanc = parcalamaKazanci(esya, this.rastgele);
+      const kazanc = parcalamaKazanci(esya, this.rastgele, this.hayat);
       durum.altin += kazanc.altin;
       materyalEkle(durum.materyal, kazanc.materyal);
       return { tamam: true, ...kazanc };
