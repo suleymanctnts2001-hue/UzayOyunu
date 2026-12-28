@@ -153,9 +153,9 @@
     },
     "sembol": "sembol/sinif_bombaci.png",
     "seviyeArtisi": {
-      "saldiri": 1.033,
-      "can": 1.032,
-      "savunma": 1.031
+      "saldiri": 1.0345,
+      "can": 1.0325,
+      "savunma": 1.0325
     },
     "dlc": false,
     "kurallar": {}
@@ -205,9 +205,9 @@
     },
     "sembol": "sembol/sinif_keskin.png",
     "seviyeArtisi": {
-      "saldiri": 1.025,
-      "can": 1.025,
-      "savunma": 1.025
+      "saldiri": 1.027,
+      "can": 1.028,
+      "savunma": 1.028
     },
     "dlc": true,
     "kurallar": {

@@ -176,13 +176,20 @@ Her zorluğun 10. bölümünde kendi bossu çıkar, toplam 15 boss. Görseller `
 | Fırtına (DLC) | 9 | 110 | 4 | 0,95 | %5 | Vuruşu yakındaki 2 düşmana %40 hasarla sıçrar |
 | Taşıyıcı (DLC) | 10 | 130 | 6 | 0,8 | %4 | Gemi vuruşu %40 hasar verir. 3 dronun her biri saniyede 1 kez %25 vurur. Dronların canı yoktur, hedef alınmazlar |
 
-Seviye başına Saldırı, Can ve Savunma ×1,025; Muhafız saldırısı ×1,04, Bombacı saldırısı ×1,033, canı ×1,032, savunması ×1,031 (DENEME, `siniflar.json`). Kritik hasarı başlangıçta %150, Keskin'de %180.
+Seviye başına Saldırı, Can ve Savunma ×1,025; Muhafız saldırısı ×1,04, Bombacı saldırısı ×1,0345, canı ve savunması ×1,0325; Keskin saldırısı ×1,027, canı ve savunması ×1,028 (DENEME, `siniflar.json`). Kritik hasarı başlangıçta %150, Keskin'de %180.
 
 Uygulama kararları (11. adım, DENEME):
 - Sınıf, Düzen bölümünde seçilir. Her sınıf kaldığı bölümden devam eder, ilk kez oynanan sınıf seviyesine uygun bölümden başlar.
 - Sınıf değişince kapalıyken kazanç, yeni gemi bir bölüm geçene kadar durur.
 - Sandıktan yalnızca oynanabilen sınıfların silahı düşer (üç ücretsiz sınıf ve sahip olunan DLC sınıfları), üretim ve birleştirme oynanan sınıfın silahını verir.
-- Simülasyonda ilk tur: Avcı 295, Muhafız 266, Bombacı 285 saat (25, 22 ve 24 gün; 28.12.2026, sabit özelliklerle), 10 / 5 / 5 oyuncunun ortancası (hedef: fark %15'i geçmesin). Ölçmek için `SINIF=muhafiz npm run denge`.
+- Simülasyonda ilk tur (28.12.2026, sınıf başına 6 oyuncu, aynı destekler, sınıfın en iyi skil ikilisi; hedef: fark %15'i geçmesin). Ölçmek için `SINIF=muhafiz npm run denge`.
+
+  | Sınıf | Ortalama saat | Avcı'ya göre | Skil ikilisi |
+  |---|---|---|---|
+  | Avcı | 260 | | Plazma Mızrağı + Seri Atış |
+  | Muhafız | 294 | %13 yavaş | Şok Dalgası + Ayna Zırh |
+  | Bombacı | 250 | %4 hızlı | Ağır Bomba + Zırh Kıran |
+  | Keskin | 267 | %3 yavaş | Keskin Atış + Delici Mermi |
 
 ### DLC sınıfları (KURAL, 28.12.2026)
 - Sahip olunmayan sınıf Düzen'de **kilitli** ve **"DLC" etiketiyle** görünür. Gemisi, skilleri ve kısa tanıtımı **İncele** ile bakılabilir, oynanamaz.
