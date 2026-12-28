@@ -1,7 +1,7 @@
 {
-  "genislik": 1180,
-  "yukseklik": 176,
-  "menuBoyu": 44,
+  "genislik": 885,
+  "yukseklik": 220,
+  "menuBoyu": 42,
   "panelBoyu": 107.8,
   "yetenekKutusuBoyu": 52.8,
   "haritaHizi": 10,
@@ -10,53 +10,53 @@
   "kesikKose": 12,
   "yerlesim": {
     "oyuncu": {
-      "x": 512,
-      "y": 84,
+      "x": 345,
+      "y": 92,
       "genislik": 112,
       "salinim": 2.5,
       "periyot": 4.2
     },
     "destekler": [
       {
-        "x": 412,
-        "y": 50,
+        "x": 235,
+        "y": 62,
         "genislik": 62,
         "salinim": 3,
         "periyot": 3.4
       },
       {
-        "x": 412,
-        "y": 122,
+        "x": 275,
+        "y": 134,
         "genislik": 62,
         "salinim": 3,
         "periyot": 3.9
       }
     ],
     "tankOnde": {
-      "x": 632,
-      "y": 112
+      "x": 440,
+      "y": 130
     },
     "dusmanOlcegi": 0.9,
     "yuvalar": [
       {
-        "x": 800,
-        "y": 62
+        "x": 610,
+        "y": 82
       },
       {
-        "x": 840,
-        "y": 122
+        "x": 640,
+        "y": 146
       },
       {
-        "x": 975,
-        "y": 50
+        "x": 745,
+        "y": 66
       },
       {
-        "x": 1015,
+        "x": 780,
+        "y": 128
+      },
+      {
+        "x": 735,
         "y": 112
-      },
-      {
-        "x": 1000,
-        "y": 84
       }
     ]
   },

@@ -8,8 +8,8 @@ import { Gemi } from './gemi';
 const GIRIS = 0.9; // Soldan sahneye giriş süresi
 const TOPLANMA = 0.8; // Zaferden sonra kalkışa kadar bekleme
 const KALKIS = 1.3; // Sağdan çıkış süresi
-const YOL = 900; // Sahnenin sağından çıkana kadar olan yol
-const GERI = 640; // Sahnenin solundan görünmez olana kadar olan yol
+const YOL = 740; // Sahnenin sağından çıkana kadar olan yol
+const GERI = 470; // Sahnenin solundan görünmez olana kadar olan yol
 
 const sinirla = (x: number) => Math.max(0, Math.min(1, x));
 const yumusak = (x: number) => x * x * (3 - 2 * x);

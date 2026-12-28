@@ -58,9 +58,9 @@ const YETENEK_MERMISI: Partial<Record<Aktif, [string, number]>> = {
 };
 const YAZI_SURESI = 0.8;
 /** Alt sıradaki sandık, altın ve bölüm yazısının yüksekliği, şerit pikseli. */
-const SAYAC_Y = 160;
-const BOLUM_X = 560; // Dalga kutularının başladığı yer
-const YAZI_X = 720; // Bizim gemilerle düşmanların arasındaki boşluk
+const SAYAC_Y = 204;
+const BOLUM_X = 500; // Dalga kutularının başladığı yer
+const YAZI_X = 530; // Bizim gemilerle düşmanların arasındaki boşluk
 const AZ_CAN = 0.3; // Altında bar kırmızıya döner
 /** Beyaz iz canın arkasından yavaşça gelir. */
 const izle = (iz: number, can: number, dt: number) => (iz <= can ? can : iz + (can - iz) * Math.min(1, dt * 2.5));
@@ -331,7 +331,7 @@ export class SavasCizimi {
     this.panel.ciz(c, g, saniye, dt, (metin, x, y, boy, renk) => this.yaz(c, metin, x, y, boy, renk));
     const kose = this.panel.kutuKosesi;
     g.oyuncuDurumlari.forEach(({ ad, kat }, i) => {
-      const [x, y] = [kose.x + (6 + i * 24) * o, kose.y - 20 * o];
+      const [x, y] = [kose.x + (6 + i * 24) * o, kose.y + 18 * o];
       c.drawImage(this.r.durum[ad], x, y);
       if (kat > 1) this.yaz(c, String(kat), x + 15 * o, y + 14 * o, 9, '#ffffff');
     });
@@ -348,7 +348,7 @@ export class SavasCizimi {
     });
     if (this.duyuru) {
       if (saniye > this.duyuru.bitis) this.duyuru = null;
-      else this.yaz(c, this.duyuru.metin, YAZI_X * o, 40 * o, 14, '#ffe9a8');
+      else this.yaz(c, this.duyuru.metin, ayar.genislik / 2 * o, 24 * o, 14, '#ffe9a8');
     }
 
     this.yaz(c, bolumYazisi(g.n), (BOLUM_X - 8) * o, SAYAC_Y * o, 14, '#dff3ff', 'right');
@@ -379,7 +379,7 @@ export class SavasCizimi {
     }
     if (g.sonuc !== 'suruyor') {
       const kazandi = g.sonuc === 'kazandi';
-      this.yaz(c, this.t(kazandi ? 'serit.kazandi' : 'serit.yenildi'), YAZI_X * o, 66 * o, 20, kazandi ? '#8ff0b5' : '#ff9d8f');
+      this.yaz(c, this.t(kazandi ? 'serit.kazandi' : 'serit.yenildi'), YAZI_X * o, 88 * o, 20, kazandi ? '#8ff0b5' : '#ff9d8f');
     }
   }
 

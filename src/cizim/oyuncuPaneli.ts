@@ -75,9 +75,9 @@ export class OyuncuPaneli {
   private get kutuUst(): number {
     return Math.round((ayar.yukseklik - 2) * this.olcek) - this.kutu.height;
   }
-  /** Skill kutusunun üst kenarı ve solu, durum ikonları oraya dizilir. */
+  /** Skill kutusunun sağ üst köşesi, durum ikonları yanına dizilir. */
   get kutuKosesi(): { x: number; y: number } {
-    return { x: this.kutuSol, y: this.kutuUst };
+    return { x: this.kutuSol + this.kutu.width, y: this.kutuUst };
   }
   private yuvaAlani(i: number): Alan {
     const [x, y, en, boy] = bilgi.skill_kutusu_2.yuva[i] as Alan;
