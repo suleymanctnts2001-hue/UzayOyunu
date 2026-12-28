@@ -1,0 +1,22 @@
+{
+  "enYuksekSeviye": 99,
+  "tecrube": {
+    "aciklama": "Seviye L'ye toplam süre = saat * ((L-1)/(seviye-1))^us. TASARIM.md 1. bölümdeki gün tablosuna uyar: günde 8 saat açık, kalanında en çok 8 saat %50 kazanç, yani günde 12 saatlik kazanç.",
+    "saat": 24, "seviye": 35, "us": 2.56,
+    "saniyedeBirim": 0.24
+  },
+  "altin": { "taban": 5, "artis": 1.03 },
+  "odul": { "suru": 1, "hizli": 1, "agir": 1, "elit": 2, "miniboss": 5, "ortaboss": 10, "boss": 20 },
+  "materyal": {
+    "normal": { "disli": 0.08, "cevher": 0.1, "kristalMavi": 0.01, "kristalMor": 0.003 },
+    "miniboss": { "disli": 1, "cevher": 1, "kristalMavi": 0.05, "kristalMor": 0.015 },
+    "ortaboss": { "disli": 2, "cevher": 3, "kristalMavi": 0.5, "kristalMor": 0.1 },
+    "boss": { "disli": 4, "cevher": 5, "kristalMavi": 1, "kristalMor": 0.4 }
+  },
+  "boss": {
+    "ortaboss": { "ilkOz": 1, "ilkKart": 0, "kartSansi": 0.25 },
+    "boss": { "ilkOz": 2, "ilkKart": 1, "kartSansi": 0.25 }
+  },
+  "seviyeOzu": 1,
+  "kapali": { "enCokSaat": 8, "oran": 0.5, "enAzSaniye": 60 }
+}

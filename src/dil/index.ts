@@ -10,6 +10,31 @@ export function dilSec(sistemDili: string): Dil {
   return sistemDili.toLowerCase().startsWith('tr') ? 'tr' : 'en';
 }
 
-export function cevirici(dil: Dil): (anahtar: Anahtar) => string {
-  return (anahtar) => sozlukler[dil][anahtar];
+export type Cevir = (anahtar: Anahtar, degerler?: Record<string, string | number>) => string;
+
+/** Yazıdaki `{ad}` yerlerine verilen değerleri koyar. */
+export function cevirici(dil: Dil): Cevir {
+  return (anahtar, degerler = {}) =>
+    sozlukler[dil][anahtar].replace(/\{(\w+)\}/g, (tam, ad: string) => String(degerler[ad] ?? tam));
+}
+
+const EKLER = ['', 'K', 'M', 'B', 'T'];
+
+/** Büyük sayıları kısaltır: 1234 → 1,23K. */
+export function sayiYaz(sayi: number, dil: Dil): string {
+  let n = Math.floor(sayi);
+  let ek = 0;
+  while (n >= 1000 && ek < EKLER.length - 1) {
+    n /= 1000;
+    ek++;
+  }
+  const basamak = ek === 0 || n >= 100 ? 0 : n >= 10 ? 1 : 2;
+  const kirpik = Math.floor(n * 10 ** basamak) / 10 ** basamak;
+  return kirpik.toLocaleString(dil, { maximumFractionDigits: basamak }) + EKLER[ek];
+}
+
+export function sureYaz(saniye: number, t: Cevir): string {
+  const toplam = Math.floor(saniye / 60);
+  const saat = Math.floor(toplam / 60);
+  return saat > 0 ? t('sure.saatDakika', { saat, dakika: toplam % 60 }) : t('sure.dakika', { dakika: toplam });
 }

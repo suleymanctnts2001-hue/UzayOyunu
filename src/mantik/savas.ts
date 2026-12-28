@@ -1,11 +1,16 @@
+import destekVerisi from '../veri/destekler.json';
 import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/savas.json';
 import sektorler from '../veri/sektorler.json';
 import { bolumBul, type Bolum } from './bolum';
 import { alinanHasar, dusmanCan, dusmanSaldiri, type DusmanTipi, type Ozellikler } from './formuller';
+import type { Destek } from './destek';
 import type { Rastgele } from './rastgele';
 
-export const OYUNCU = 0; // Mermilerde ve olaylarda oyuncunun kimliği
+// Mermilerde ve olaylarda bizim gemilerin kimlikleri. Düşmanlarınki 1'den başlar.
+export const OYUNCU = 0;
+export const TANK = -1;
+export const SIFACI = -2;
 const BOSS_YUVASI = 4;
 
 export type BossDurumu = 'ofke' | 'hurdaZirhi';
@@ -35,12 +40,23 @@ export type SavasOlayi =
   | { tur: 'atis'; kaynak: number }
   | { tur: 'vurus'; hedef: number; hasar: number; kritik: boolean }
   | { tur: 'kacinma' }
-  | { tur: 'olum'; hedef: number }
+  | { tur: 'emme' }
+  | { tur: 'sifa'; miktar: number }
+  | { tur: 'olum'; hedef: number; tip?: DusmanTipi }
   | { tur: 'cagirma' };
 
 export type SavasSonucu = 'suruyor' | 'kazandi' | 'yenildi';
 
 const { tipler, mekanikler } = dusmanVerisi;
+
+const BOSS_TURU = { normal: 'miniboss', ortaboss: 'ortaboss', boss: 'boss' } as const;
+
+/** Her bölümün son dalgası bosstur: normalde mini boss, 5'te orta boss, 10'da ana boss. */
+export function bolumDalgalari(n: number): DusmanTipi[][] {
+  const { bolum, tur } = bolumBul(n);
+  const harfler = veri.harfler as Record<string, DusmanTipi>;
+  return [...veri.dalgalar[bolum - 1]!.map((d) => [...d].map((h) => harfler[h]!)), [BOSS_TURU[tur]]];
+}
 
 /** Tek bir bölümün savaşı. Pencere, saat ve çizim bilmez; `ilerle` ile adım adım yürür. */
 export class Savas {
@@ -52,7 +68,6 @@ export class Savas {
   can: number;
   dusmanlar: Dusman[] = [];
   mermiler: Mermi[] = [];
-  /** Yalnızca boss odasında dolu. */
   readonly bossMekanikleri: string[];
 
   private readonly dalgalar: DusmanTipi[][];
@@ -60,28 +75,30 @@ export class Savas {
   private oyuncuAtisi = 0;
   private araSayaci = 0;
   private sonKimlik = OYUNCU;
+  private sifaSayaci = 0;
   private bossSayaci = 0; // Bossun savaşa girdiğinden beri geçen süre
 
   constructor(
     n: number,
     readonly oyuncu: Ozellikler,
     private readonly rastgele: Rastgele,
+    readonly destekler: readonly Destek[] = [],
     private readonly reset = 0,
   ) {
     this.bolum = bolumBul(n);
-    const { sektor, zorluk, bolum, tur } = this.bolum;
+    const { sektor, zorluk, tur } = this.bolum;
     const s = sektorler[sektor - 1]!;
-    if (tur === 'normal') {
-      this.dalgalar = veri.dalgalar[bolum - 1] as DusmanTipi[][];
-      this.bossMekanikleri = [];
-    } else {
-      this.dalgalar = [[tur]];
-      // Mini boss 1. zorlukta 1, 2. zorlukta 2 mekanik kullanır.
-      this.bossMekanikleri = tur === 'boss' ? s.boss.mekanikler : s.miniboss.mekanikler.slice(0, zorluk);
-    }
+    this.dalgalar = bolumDalgalari(n);
+    const { mekanikler: hepsi } = s[BOSS_TURU[tur]] as { mekanikler: string[] };
+    // Orta boss 1. zorlukta 1, sonrakilerde 2 mekanik kullanır.
+    this.bossMekanikleri = tur === 'ortaboss' ? hepsi.slice(0, zorluk) : hepsi;
     this.dalgaSayisi = this.dalgalar.length;
     this.can = oyuncu.can;
     this.dalgaGetir();
+  }
+
+  bitti(sonuc: SavasSonucu): boolean {
+    return this.sonuc === sonuc;
   }
 
   get boss(): Dusman | undefined {
@@ -103,6 +120,7 @@ export class Savas {
 
     for (const d of this.dusmanlar) d.giris = Math.min(1, d.giris + dt / veri.girisSuresi);
     this.bossIlerle(dt);
+    this.sifaIlerle(dt);
     this.atislar(dt);
     this.mermileriIlerlet(dt);
 
@@ -124,7 +142,7 @@ export class Savas {
   private dalgaGetir(): void {
     this.araSayaci = 0;
     this.dalgalar[this.dalga]!.forEach((tip, i) =>
-      this.dusmanEkle(tip, tip === 'boss' || tip === 'miniboss' ? BOSS_YUVASI : i),
+      this.dusmanEkle(tip, tipler[tip].boss ? BOSS_YUVASI : i),
     );
   }
 
@@ -171,6 +189,16 @@ export class Savas {
     if (bos.length > 0) this.olaylar.push({ tur: 'cagirma' });
   }
 
+  private sifaIlerle(dt: number): void {
+    if (!this.destekler.includes('sifaci')) return;
+    const { sifaOrani, aralik } = destekVerisi.sifaci.etki;
+    this.sifaSayaci += dt;
+    // Can doluyken şifa boşa gitmez, hazır bekler.
+    if (this.sifaSayaci < aralik || this.can >= this.oyuncu.can) return;
+    this.sifaSayaci = 0;
+    this.atesEt(SIFACI, OYUNCU, this.oyuncu.can * sifaOrani, false);
+  }
+
   private hedefBul(): Dusman | undefined {
     return this.dusmanlar.find((d) => d.giris >= 1);
   }
@@ -181,7 +209,8 @@ export class Savas {
     const hedef = this.hedefBul();
     if (this.oyuncuAtisi <= 0 && hedef) {
       const kritik = this.rastgele() < o.kritikSansi;
-      this.atesEt(OYUNCU, hedef.id, o.saldiri * (kritik ? o.kritikHasari : 1), kritik);
+      const guc = this.destekler.includes('guclendirici') ? 1 + destekVerisi.guclendirici.etki.saldiri : 1;
+      this.atesEt(OYUNCU, hedef.id, o.saldiri * guc * (kritik ? o.kritikHasari : 1), kritik);
       this.oyuncuAtisi += 1 / o.saldiriHizi;
     }
     this.oyuncuAtisi = Math.max(this.oyuncuAtisi, 0); // Hedefsiz beklerken atış birikmez
@@ -194,7 +223,9 @@ export class Savas {
       if (d.atisaKalan > 0) continue;
       d.atisaKalan += 1 / tipler[d.tip].hiz;
       const destek = this.dusmanlar.reduce((t, e) => (e === d ? t : Math.max(t, tipler[e.tip].hasarDestegi)), 0);
-      this.atesEt(d.id, OYUNCU, d.saldiri * (1 + destek), false);
+      // Tank öne geçer ve atışların bir kısmını kendine çeker. Tank ölmez.
+      const tanka = this.destekler.includes('tank') && this.rastgele() < destekVerisi.tank.etki.emme;
+      this.atesEt(d.id, tanka ? TANK : OYUNCU, d.saldiri * (1 + destek), false);
     }
   }
 
@@ -208,7 +239,11 @@ export class Savas {
     const varanlar = this.mermiler.filter((m) => m.yol >= 1);
     this.mermiler = this.mermiler.filter((m) => m.yol < 1);
     for (const m of varanlar) {
-      if (m.hedef === OYUNCU) this.oyuncuyuVur(m);
+      if (m.hedef === TANK) this.olaylar.push({ tur: 'emme' });
+      else if (m.kaynak === SIFACI) {
+        this.can = Math.min(this.oyuncu.can, this.can + m.hasar);
+        this.olaylar.push({ tur: 'sifa', miktar: m.hasar });
+      } else if (m.hedef === OYUNCU) this.oyuncuyuVur(m);
       else this.dusmaniVur(m);
     }
   }
@@ -232,10 +267,10 @@ export class Savas {
     d.can -= hasar;
     this.olaylar.push({ tur: 'vurus', hedef: d.id, hasar, kritik: m.kritik });
     if (d.can > 0) return;
-    this.olaylar.push({ tur: 'olum', hedef: d.id });
+    this.olaylar.push({ tur: 'olum', hedef: d.id, tip: d.tip });
     // Boss ölünce çağırdığı dronelar da dağılır.
     const olenler = bossMu ? this.dusmanlar : [d];
-    for (const e of olenler) if (e !== d) this.olaylar.push({ tur: 'olum', hedef: e.id });
+    for (const e of olenler) if (e !== d) this.olaylar.push({ tur: 'olum', hedef: e.id, tip: e.tip });
     this.dusmanlar = this.dusmanlar.filter((e) => !olenler.includes(e));
     // Ölene giden mermiler sıradaki hedefe döner, hedef yoksa kaybolur.
     const siradaki = this.hedefBul();

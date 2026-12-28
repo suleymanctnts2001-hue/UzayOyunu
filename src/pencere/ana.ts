@@ -2,11 +2,14 @@ import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, Tray } from 'electron';
 import { cevirici, dilSec } from '../dil';
 import { bolumYazisi } from '../mantik/bolum';
+import { DESTEKLER, type DestekSecimi } from '../mantik/destek';
 import { kistir, varsayilanKonum, yapistir, type Nokta } from '../mantik/konum';
+import { yeniDurum } from '../mantik/kayit';
 import { Oyun } from '../mantik/oyun';
 import { rastgeleKur } from '../mantik/rastgele';
 import ayar from '../veri/serit.json';
 import { KANAL, type Kare } from './kanallar';
+import { KayitDosyasi } from './kayitDosyasi';
 import { konumOku, konumYaz } from './konumKaydi';
 
 const boyut = { width: ayar.genislik, height: ayar.yukseklik };
@@ -17,7 +20,12 @@ let tepsi: Tray | null = null; // Referans tutulmazsa simge bir süre sonra kayb
 function baslat(): void {
   const dil = dilSec(app.getLocale());
   const t = cevirici(dil);
-  const oyun = new Oyun(rastgeleKur(Date.now()));
+  const kayit = new KayitDosyasi(join(app.getPath('userData'), 'kayit.json'));
+  const oyun = new Oyun(kayit.oku() ?? yeniDurum(Date.now()), rastgeleKur(Date.now()));
+  let denemeModu = false; // Deneme menüsü kullanılınca gerçek kayda dokunulmaz
+  const kaydet = () => {
+    if (!denemeModu) kayit.yaz(oyun.durum);
+  };
   const kayitDosyasi = join(app.getPath('userData'), 'serit-konumu.json');
 
   const varsayilan = () => varsayilanKonum(screen.getPrimaryDisplay().workArea, boyut, ayar.kenarBoslugu);
@@ -47,6 +55,7 @@ function baslat(): void {
     },
   });
   pencere = p;
+  p.webContents.session.setSpellCheckerEnabled(false);
   p.setAlwaysOnTop(true, 'screen-saver');
   p.on('page-title-updated', (olay) => olay.preventDefault());
   p.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -61,7 +70,9 @@ function baslat(): void {
   };
 
   // GEÇİCİ: harita ekranı gelene kadar bossları denemek için (bölüm numaraları sıfırdan başlar).
-  const denemeBolumleri = [0, 9, 10, 19, 20, 29];
+  const denemeBolumleri = [0, 4, 9, 14, 19, 24, 29];
+  // GEÇİCİ: gerçek seçim envanterdeki Düzen bölümünde olacak.
+  const ikililer = DESTEKLER.flatMap((a, i) => DESTEKLER.slice(i + 1).map((b): DestekSecimi => [a, b]));
 
   const menu = () =>
     Menu.buildFromTemplate([
@@ -77,7 +88,23 @@ function baslat(): void {
       },
       {
         label: t('tepsi.bolumeGit'),
-        submenu: denemeBolumleri.map((n) => ({ label: bolumYazisi(n), click: () => oyun.bolumeGit(n) })),
+        submenu: denemeBolumleri.map((n) => ({ label: bolumYazisi(n), click: () => {
+          kaydet();
+          denemeModu = true;
+          oyun.denemeBolumu(n);
+        } })),
+      },
+      {
+        label: t('tepsi.destekler'),
+        submenu: ikililer.map((secim) => ({
+          label: secim.map((d) => t(`destek.${d}`)).join(' + '),
+          type: 'radio' as const,
+          checked: secim.every((d) => oyun.durum.destekler.includes(d)),
+          click: () => {
+            oyun.destekSec(secim);
+            menuyuYenile();
+          },
+        })),
       },
       { type: 'separator' },
       { label: t('tepsi.cikis'), click: () => app.quit() },
@@ -127,14 +154,26 @@ function baslat(): void {
   const tik = ayar.tikSuresi / 1000;
   let son = performance.now();
   let birikmis = 0;
+  // Kapalıyken kazanç, pencere hazır olunca gösterilsin diye bekletilir.
+  let bekleyen: Kare['olaylar'] = oyun.zamaniIsle(Date.now());
+  let hazir = false;
+  p.webContents.once('did-finish-load', () => setTimeout(() => (hazir = true), 1500));
+  setInterval(kaydet, ayar.kayitAraligi * 1000);
+  app.on('before-quit', kaydet);
   setInterval(() => {
     const simdi = performance.now();
     // Bilgisayar uykudan dönünce aradaki süre hızlıca oynatılmaz.
     birikmis = Math.min(birikmis + (simdi - son) / 1000, 1);
     son = simdi;
+    // Uzun boşluk uyku demektir, süre kapalıyken kazanç gibi işlenir.
+    bekleyen.push(...oyun.zamaniIsle(Date.now()));
     const olaylar: Kare['olaylar'] = [];
     for (; birikmis >= tik; birikmis -= tik) olaylar.push(...oyun.ilerle(tik));
     if (!p.isDestroyed() && p.isVisible()) {
+      if (hazir) {
+        olaylar.push(...bekleyen);
+        bekleyen = [];
+      }
       p.webContents.send(KANAL.kare, { goruntu: oyun.goruntu(), olaylar } satisfies Kare);
     }
   }, ayar.tikSuresi);
@@ -144,6 +183,8 @@ function baslat(): void {
   if (!app.isPackaged && gelistirmeAdresi) void p.loadURL(`${gelistirmeAdresi}?dil=${dil}`);
   else void p.loadFile(join(import.meta.dirname, '../renderer/index.html'), { query: { dil } });
 }
+
+app.commandLine.appendSwitch('disable-component-update'); // Oyun kendi başına internete çıkmaz
 
 if (app.requestSingleInstanceLock()) {
   app.on('second-instance', () => pencere?.showInactive());

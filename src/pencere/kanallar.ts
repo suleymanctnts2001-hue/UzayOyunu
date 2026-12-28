@@ -1,5 +1,4 @@
-import type { Goruntu } from '../mantik/oyun';
-import type { SavasOlayi } from '../mantik/savas';
+import type { Goruntu, OyunOlayi } from '../mantik/oyun';
 
 export const KANAL = {
   surukleBasla: 'serit:surukle-basla',
@@ -12,7 +11,7 @@ export const KANAL = {
 /** Oyunun çizime her adımda gönderdiği paket. */
 export interface Kare {
   goruntu: Goruntu;
-  olaylar: SavasOlayi[];
+  olaylar: OyunOlayi[];
 }
 
 export interface SeritKoprusu {

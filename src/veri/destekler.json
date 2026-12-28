@@ -1,17 +1,45 @@
 {
   "sifaci": {
     "gorselYan": "gemiler/destek_sifaci.png",
-    "motorlar": [{ "x": 0.02, "y": 0.525, "kalinlik": 0.2 }],
-    "alevRengi": "#3dff7a"
+    "motorlar": [
+      {
+        "x": 0.02,
+        "y": 0.525,
+        "kalinlik": 0.2
+      }
+    ],
+    "alevRengi": "#3dff7a",
+    "etki": {
+      "sifaOrani": 0.03,
+      "aralik": 4
+    }
   },
   "tank": {
     "gorselYan": "gemiler/destek_tank.png",
-    "motorlar": [{ "x": 0.02, "y": 0.597, "kalinlik": 0.2 }],
-    "alevRengi": "#38b6ff"
+    "motorlar": [
+      {
+        "x": 0.02,
+        "y": 0.597,
+        "kalinlik": 0.2
+      }
+    ],
+    "alevRengi": "#38b6ff",
+    "etki": {
+      "emme": 0.35
+    }
   },
   "guclendirici": {
     "gorselYan": "gemiler/destek_guclendirici.png",
-    "motorlar": [{ "x": 0.02, "y": 0.641, "kalinlik": 0.17 }],
-    "alevRengi": "#ffa62e"
+    "motorlar": [
+      {
+        "x": 0.02,
+        "y": 0.641,
+        "kalinlik": 0.17
+      }
+    ],
+    "alevRengi": "#ffa62e",
+    "etki": {
+      "saldiri": 0.2
+    }
   }
 }

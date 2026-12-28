@@ -42,6 +42,8 @@ export class Gemi {
   parlama = 0;
   /** Ateş edince 1 olur ve söner. */
   tepme = 0;
+  /** Yerleşimdeki yerinden anlık uzaklığı, şerit birimiyle (ölçeksiz). */
+  kayma = { x: 0, y: 0 };
   private readonly beyaz: HTMLCanvasElement;
 
   private constructor(
@@ -64,8 +66,8 @@ export class Gemi {
 
   /** Geminin o andaki merkezi, tuval pikseli olarak. */
   merkez(saniye: number): { x: number; y: number } {
-    const { yer, olcek } = this;
-    return { x: yer.x * olcek, y: yer.y * olcek + salinim(saniye, yer.salinim * olcek, yer.periyot, this.faz) };
+    const { yer, olcek, kayma } = this;
+    return { x: (yer.x + kayma.x) * olcek, y: (yer.y + kayma.y) * olcek + salinim(saniye, yer.salinim * olcek, yer.periyot, this.faz) };
   }
 
   /** Merminin çıktığı burun noktası. */

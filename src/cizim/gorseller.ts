@@ -1,6 +1,6 @@
 const adresler = import.meta.glob<string>(
   [
-    '../../gorseller/{gemiler,haritalar,efektler,durum}/*.png',
+    '../../gorseller/{gemiler,haritalar,efektler,durum,materyal}/*.png',
     '../../gorseller/efektler/mermi/*.png',
     '../../gorseller/dusmanlar/*/*.png',
   ],

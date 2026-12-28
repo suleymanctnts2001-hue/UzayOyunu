@@ -5,7 +5,7 @@ export const SEKTOR_BOLUMU = 30;
 /** Şu an oynanabilen bölüm sayısı, verisi yazılmış sektörlerden gelir. */
 export const BOLUM_SAYISI = sektorler.length * SEKTOR_BOLUMU;
 
-export type OdaTuru = 'normal' | 'miniboss' | 'boss';
+export type OdaTuru = 'normal' | 'ortaboss' | 'boss';
 
 export interface Bolum {
   n: number;
@@ -20,7 +20,7 @@ export function bolumBul(n: number): Bolum {
   const sektor = Math.floor(n / SEKTOR_BOLUMU) + 1;
   const zorluk = Math.floor((n % SEKTOR_BOLUMU) / ZORLUK_BOLUMU) + 1;
   const bolum = (n % ZORLUK_BOLUMU) + 1;
-  return { n, sektor, zorluk, bolum, tur: bolum < ZORLUK_BOLUMU ? 'normal' : zorluk === 3 ? 'boss' : 'miniboss' };
+  return { n, sektor, zorluk, bolum, tur: bolum === 10 ? 'boss' : bolum === 5 ? 'ortaboss' : 'normal' };
 }
 
 export function bolumYazisi(n: number): string {

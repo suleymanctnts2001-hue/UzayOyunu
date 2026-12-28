@@ -1,26 +1,40 @@
 {
   "formul": {
-    "canTaban": 40, "canArtis": 1.03,
-    "saldiriTaban": 2.3, "saldiriArtis": 1.022,
-    "kTaban": 10, "kArtis": 1.022,
+    "canTaban": 40,
+    "canArtis": 1.03,
+    "saldiriTaban": 3.0,
+    "saldiriArtis": 1.042,
+    "kTaban": 10,
+    "kArtis": 1.022,
     "resetArtisi": 0.05
   },
   "seviyeArtisi": 1.025,
   "mermiSuresi": 0.35,
   "girisSuresi": 1.1,
   "dalgaArasi": 0.5,
-  "bolumArasi": 1.8,
+  "bolumArasi": 2.8,
   "yenilgideGeri": 2,
   "dalgalar": [
-    [["suru", "suru", "suru", "suru"], ["suru", "suru", "suru", "suru"], ["suru", "suru", "suru", "hizli"]],
-    [["suru", "suru", "suru", "suru"], ["suru", "suru", "hizli", "hizli"], ["suru", "suru", "suru", "hizli"]],
-    [["suru", "suru", "suru", "hizli"], ["suru", "suru", "suru", "suru"], ["suru", "suru", "hizli", "agir"]],
-    [["suru", "suru", "hizli", "hizli"], ["suru", "suru", "suru", "agir"], ["suru", "hizli", "hizli", "agir"]],
-    [["suru", "suru", "suru", "suru"], ["suru", "suru", "hizli", "hizli"], ["suru", "suru", "agir", "elit"]],
-    [["suru", "suru", "suru", "agir"], ["suru", "hizli", "hizli", "hizli"], ["suru", "suru", "hizli", "elit"]],
-    [["suru", "suru", "hizli", "agir"], ["suru", "suru", "suru", "elit"], ["suru", "hizli", "hizli", "agir"]],
-    [["suru", "hizli", "hizli", "hizli"], ["suru", "suru", "agir", "agir"], ["suru", "suru", "hizli", "elit"]],
-    [["suru", "suru", "hizli", "agir"], ["suru", "suru", "suru", "elit"], ["hizli", "hizli", "agir", "elit"]]
+    ["SSS", "SSS", "SSH", "SSS", "SHH"],
+    ["SSS", "SSH", "SSS", "SHH", "SSH"],
+    ["SSH", "SSS", "SHH", "SSA", "SSH", "SHH"],
+    ["SSS", "SHH", "SSA", "SSH", "HHH", "SSA"],
+    ["SSH", "SSS", "SHH", "SSA", "SSS", "SHA", "SHH"],
+    ["SSH", "SSA", "SHH", "SSE", "SSS", "SHA", "SSH"],
+    ["SHH", "SSA", "SSH", "SSE", "HHH", "SSA", "SSS", "SHE"],
+    ["SSH", "HHH", "SSE", "SHA", "SSS", "SSE", "SHH", "SSA"],
+    ["SHH", "SSE", "SSA", "HHH", "SSS", "SHE", "SHA", "SSH", "SSE"],
+    ["SS", "SHH", "SSA", "SS", "SSE", "HH", "SHA", "SS", "SSE"]
   ],
-  "hedefSureler": { "normal": [20, 50], "miniboss": [25, 60], "boss": [40, 95] }
+  "hedefSureler": {
+    "normal": [45, 110],
+    "ortaboss": [70, 130],
+    "boss": [90, 170]
+  },
+  "harfler": {
+    "S": "suru",
+    "H": "hizli",
+    "A": "agir",
+    "E": "elit"
+  }
 }

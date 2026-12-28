@@ -31,9 +31,11 @@ Oyuncunun gemisi ekranın altındaki şeritte kendi kendine savaşır. Oyuncu sa
 
 - 5 sektör × 3 zorluk × 10 bölüm = **150 bölüm**.
 - Gösterim: `sektör-zorluk-bölüm`, örneğin `1-3-10`.
-- Her zorluğun 10. bölümü boss odasıdır. 1. ve 2. zorlukta **mini boss**, 3. zorlukta **ana boss**.
+- **Her bölümün son dalgası bosstur:** normal bölümde **mini boss**, 5. bölümde **orta boss**, 10. bölümde **ana boss**. Bu, 3 zorlukta da aynıdır. (28.12.2026'da değişti)
+- Orta ve ana bossun geldiği dalgada boss odası açılır.
 - 3. zorluk bitmeden sonraki sektör açılmaz.
-- Normal bölüm 3 dalgadır, toplam 12 düşman.
+- Bölümler **6-10 dalgadır**, bölüm ilerledikçe dalga sayısı artar. (28.12.2026'da değişti)
+- Bölüm geçilince bizim gemiler sağa uçup haritadan çıkar, sonra yeni bölüm gelir.
 - Gemi yenilirse **2 bölüm geri** gider ve oradan devam eder. Bulunduğu zorluğun 1. bölümünden geriye düşmez.
 - Oyuncu açtığı herhangi bir bölümü seçebilir ve "bu bölümde kal" seçeneğini açabilir.
 
@@ -54,7 +56,7 @@ Saldırı, Can, Savunma, Saldırı Hızı, Kritik Şansı, Kritik Hasarı, Can Y
 
 ```
 dusmanCan(n)     = 40  * 1.030^n * (1 + 0.05*r) * tip.can
-dusmanSaldiri(n) = 3.2 * 1.022^n * (1 + 0.05*r) * tip.saldiri
+dusmanSaldiri(n) = 3.0 * 1.042^n * (1 + 0.05*r) * tip.saldiri
 K(n)             = 10  * 1.022^n
 alinanHasar      = saldiri * K / (K + savunma)
 kritik           = hasar * kritikHasari
@@ -64,7 +66,8 @@ oldurmeAltini(n) = 5 * 1.030^n * (1 + 0.05*r)
 Can artışını %3'ün belirgin üstüne çıkarma: %4,7 denendi, 3. sektörden sonra oyun geçilemez oluyor.
 
 ### Hedef süreler
-- Normal bölüm 20-50 sn, mini boss 25-60 sn, ana boss 40-95 sn.
+DENEME, 6-10 dalgaya göre güncellendi:
+- Normal bölüm 45-110 sn, orta bosslu bölüm 70-130 sn, ana bosslu bölüm 90-170 sn (dalgalar dahil).
 
 ### Düşman tipleri
 Her sektörde aynı 4 görev vardır.
@@ -75,20 +78,23 @@ Her sektörde aynı 4 görev vardır.
 | Hızlı | 0,8 | 0,8 | 1,6 | Çok ateş eder |
 | Ağır | 2,0 | 1,3 | 0,6 | Yavaş, zırhlı |
 | Elit | 1,6 | 1,0 | 0,9 | Yanındakilere +%20 hasar veya iyileştirme verir |
-| Mini boss | 15 | 2,0 | 0,8 | 1 mekanik, 2. zorlukta 2 mekanik |
+| Mini boss | 5 | 1,4 | 0,8 | Her normal bölümün sonunda gelir, mekaniği yok. Elit görselinin büyüğü. |
+| Orta boss | 15 | 2,0 | 0,8 | 1 mekanik, 2. zorluktan sonra 2 mekanik |
 | Ana boss | 25 | 2,5 | 0,8 | Aşağıdaki mekanikler |
 
 Kovan sektöründe nadir çıkan **Dikenli Av** (`dusmanlar/ozel/dikenli_av.png`) bol materyal bırakır, az saldırır.
 
 ## 4. Sektörler
 
-| No | Sektör | Etkisi | Mini boss | Ana boss | Ana boss mekaniği |
+| No | Sektör | Etkisi | Orta boss | Ana boss | Ana boss mekaniği |
 |---|---|---|---|---|---|
 | 1 | Hurda Kuşağı | Yok | Demirdiş | Kara Amiral | 15 sn'de bir 2 drone çağırır |
 | 2 | Buz Halkası | Vuruşlar saldırı hızını %5 düşürür, en fazla 5 kez birikir | Kırağı Muhafızı | Kristal Dev | Buz zırhı hasarı %60 azaltır, 10 kritik vuruş kırar, 12 sn sonra yenilenir |
 | 3 | Kovan Bulutsusu | Zehir: 5 sn boyunca saniyede canın %0,5'i | Dikenli Avcı | Kovan Ana | Yaşayan her yavru için saniyede %0,4 iyileşir |
 | 4 | Güneş Ocağı | Yanma: savaş uzadıkça artan hasar | Kor Taşıyıcı | Alev Titanı | 20 sn'de bir büyük patlama, 2 sn önceden belli olur |
 | 5 | Boşluk Kapısı | Kalkan ve iyileştirme %30 zayıflar | Gölge Yargıç | Boşluk Efendisi | 3 aşama: %100-66 drone, %66-33 zırh, %33-0 büyük patlama |
+
+**Demirdiş mekanikleri:** Öfke (can %50 altında %30 hızlı ateş), 2. zorluktan sonra ayrıca Hurda Zırhı (12 sn'de bir 3 sn, %50 az hasar).
 
 ## 5. Sınıflar (KURAL)
 
@@ -168,13 +174,15 @@ DLC sınıflarının ağaçları daha sonra yazılacak.
 
 ## 7. Destek gemileri (KURAL)
 
-3 gemiden **2 farklı** gemi seçilir. Eşya takılmaz, ölmezler, yalnızca seviye alırlar. Seviye resette sıfırlanır.
+3 gemiden **2 farklı** gemi seçilir, üçü de seçilebilir. Seçim savaş şeridinde değil, envanterdeki **Düzen** bölümünde yapılır ve **Kaydet** ile uygulanır.
+
+Savaş başlayınca **Tank ana geminin önüne geçer**, Şifacı ve Güçlendirici arkada kalır. Eşya takılmaz, ölmezler, yalnızca seviye alırlar. Seviye resette sıfırlanır.
 
 | Gemi | Etki (seviye 1, DENEME) | Seviye başına |
 |---|---|---|
 | Şifacı | 4 sn'de bir canın %3'ü | +%2 etki |
-| Tank | Gelen hasarın %15'ini emer | +%1 etki |
-| Güçlendirici | Saldırı +%10 | +%2 etki |
+| Tank | Gelen atışların %35'ini üstüne çeker | +%1 etki |
+| Güçlendirici | Saldırı +%20 | +%2 etki |
 
 En yüksek seviye 99. Seviye maliyeti altın ve Dişli, seviye başına ×1,09.
 
@@ -434,6 +442,8 @@ Sesler varsayılan olarak **kısık** gelir, oyun arka planda çalışır. Kulla
 
 ## 18. Açık konular
 
+- Can barlarının görünüşü beğenilmedi, yenilenecek
+- Yeni boss düzeninde ödüller (şimdilik uygulanan): turda ilk yenilişte orta boss 1 öz, ana boss 2 öz ve 1 Veri Kartı; tekrarlarda ikisi de %25 kart. Toplam öz aynı kalır (15×1 + 15×2 = 45). 11. bölümdeki "mini boss 2, ana boss 5" bunun yerine geçmeli mi, onay bekliyor
 - Oyunun adı ve logosu
 - DLC sınıflarının yetenek ağaçları ve gemi görselleri
 - Seri dirençlerinin son hâli

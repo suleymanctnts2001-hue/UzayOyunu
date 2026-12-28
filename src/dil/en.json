@@ -9,5 +9,15 @@
   "serit.yenildi": "Ship retreating",
   "serit.kazandi": "Stage cleared",
   "serit.kacindi": "Dodged",
-  "tepsi.bolumeGit": "Go to stage (test)"
+  "tepsi.bolumeGit": "Go to stage (test, not saved)",
+  "dusman.devriyeLideri": "Patrol Leader",
+  "tepsi.destekler": "Support ships (test)",
+  "destek.sifaci": "Healer",
+  "destek.tank": "Tank",
+  "destek.guclendirici": "Booster",
+  "serit.seviye": "Lv {seviye}",
+  "serit.seviyeAtladi": "Level {seviye}!",
+  "serit.kapaliKazanc": "While away ({sure}): +{altin} gold, +{tecrube} XP",
+  "sure.saatDakika": "{saat}h {dakika}m",
+  "sure.dakika": "{dakika}m"
 }

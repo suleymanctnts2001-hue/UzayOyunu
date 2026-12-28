@@ -1,11 +1,12 @@
 {
   "tipler": {
-    "suru": { "can": 0.5, "saldiri": 0.6, "hiz": 1.0, "hasarDestegi": 0, "genislik": 50 },
-    "hizli": { "can": 0.8, "saldiri": 0.8, "hiz": 1.6, "hasarDestegi": 0, "genislik": 70 },
-    "agir": { "can": 2.0, "saldiri": 1.3, "hiz": 0.6, "hasarDestegi": 0, "genislik": 92 },
-    "elit": { "can": 1.6, "saldiri": 1.0, "hiz": 0.9, "hasarDestegi": 0.2, "genislik": 92 },
-    "miniboss": { "can": 15, "saldiri": 2.0, "hiz": 0.8, "hasarDestegi": 0, "genislik": 170 },
-    "boss": { "can": 25, "saldiri": 2.5, "hiz": 0.8, "hasarDestegi": 0, "genislik": 220 }
+    "suru": { "can": 0.5, "saldiri": 0.6, "hiz": 1.0, "hasarDestegi": 0, "genislik": 50, "gorsel": "suru", "boss": false },
+    "hizli": { "can": 0.8, "saldiri": 0.8, "hiz": 1.6, "hasarDestegi": 0, "genislik": 70, "gorsel": "hizli", "boss": false },
+    "agir": { "can": 2.0, "saldiri": 1.3, "hiz": 0.6, "hasarDestegi": 0, "genislik": 92, "gorsel": "agir", "boss": false },
+    "elit": { "can": 1.6, "saldiri": 1.0, "hiz": 0.9, "hasarDestegi": 0.2, "genislik": 92, "gorsel": "elit", "boss": false },
+    "miniboss": { "can": 5, "saldiri": 1.4, "hiz": 0.8, "hasarDestegi": 0, "genislik": 138, "gorsel": "elit", "boss": true },
+    "ortaboss": { "can": 15, "saldiri": 2.0, "hiz": 0.8, "hasarDestegi": 0, "genislik": 170, "gorsel": "miniboss", "boss": true },
+    "boss": { "can": 25, "saldiri": 2.5, "hiz": 0.8, "hasarDestegi": 0, "genislik": 220, "gorsel": "boss", "boss": true }
   },
   "mekanikler": {
     "ofke": { "canEsigi": 0.5, "hizCarpani": 1.3 },

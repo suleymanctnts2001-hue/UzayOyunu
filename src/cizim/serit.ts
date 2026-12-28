@@ -1,10 +1,8 @@
 import { cevirici, dilSec } from '../dil';
 import type { SeritKoprusu } from '../pencere/kanallar';
-import destekler from '../veri/destekler.json';
 import sektorler from '../veri/sektorler.json';
 import ayar from '../veri/serit.json';
-import siniflar from '../veri/siniflar.json';
-import { Gemi } from './gemi';
+import { Filo } from './filo';
 import { gorselYukle } from './gorseller';
 import { kayanHarita, sabitHarita } from './harita';
 import { SavasCizimi } from './savasCizimi';
@@ -29,20 +27,18 @@ function cerceveYolu(w: number, h: number, kose: number, ic: number): Path2D {
   return yol;
 }
 
-const t = cevirici(dilSec(new URLSearchParams(location.search).get('dil') ?? 'en'));
+const dil = dilSec(new URLSearchParams(location.search).get('dil') ?? 'en');
+const t = cevirici(dil);
 
 async function sahneKur(olcek: number) {
   const sektor = sektorler[0]!;
-  const { oyuncu, destekler: yerler } = ayar.yerlesim;
   const boy = ayar.yukseklik * olcek;
-  const [harita, bossHaritasi, sifaci, tank, avci] = await Promise.all([
+  const [harita, bossHaritasi, filo] = await Promise.all([
     gorselYukle(sektor.harita).then((r) => kayanHarita(r, sektor.bant, boy, ayar.haritaHizi * olcek)),
     gorselYukle(sektor.bossHaritasi).then((r) => sabitHarita(r, sektor.bossBandi, boy)),
-    Gemi.yukle(destekler.sifaci, yerler[0]!, olcek, 0),
-    Gemi.yukle(destekler.tank, yerler[1]!, olcek, 2.4),
-    Gemi.yukle(siniflar.avci, oyuncu, olcek, 4.1),
+    Filo.yukle(olcek),
   ]);
-  return { harita, bossHaritasi, destekler: [sifaci, tank], savas: await SavasCizimi.yukle(avci, olcek, t) };
+  return { harita, bossHaritasi, savas: await SavasCizimi.yukle(filo, olcek, t, dil) };
 }
 
 async function basla(): Promise<void> {
@@ -73,6 +69,8 @@ async function basla(): Promise<void> {
   window.serit.kareGelince((kare) => sahne?.savas.al(kare, performance.now() / 1000));
 
   let onceki = performance.now() / 1000;
+  let oncekiOda = false;
+  let odaDegisimi = -1;
   const ciz = () => {
     if (document.hidden || !sahne) return;
     const saniye = performance.now() / 1000;
@@ -81,8 +79,17 @@ async function basla(): Promise<void> {
     c.clearRect(0, 0, tuval.width, tuval.height);
     c.save();
     c.clip(dis);
-    (sahne.savas.bossOdasi ? sahne.bossHaritasi : sahne.harita).ciz(c, saniye);
-    for (const gemi of sahne.destekler) gemi.ciz(c, saniye);
+    const oda = sahne.savas.bossOdasi;
+    if (oda !== oncekiOda) {
+      oncekiOda = oda;
+      odaDegisimi = saniye;
+    }
+    (oda ? sahne.bossHaritasi : sahne.harita).ciz(c, saniye);
+    const karartma = 1 - (saniye - odaDegisimi) / 0.6; // Harita değişimi sert görünmesin
+    if (karartma > 0) {
+      c.fillStyle = `rgba(3, 8, 20, ${karartma})`;
+      c.fillRect(0, 0, tuval.width, tuval.height);
+    }
     sahne.savas.ciz(c, saniye, dt);
     c.restore();
     c.lineWidth = 5 * olcek;

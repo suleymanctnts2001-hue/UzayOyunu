@@ -2,14 +2,14 @@ import { bolumYazisi, bolumBul } from '../mantik/bolum';
 import { salinim } from '../mantik/hareket';
 import type { DusmanTipi } from '../mantik/formuller';
 import type { Goruntu } from '../mantik/oyun';
-import { OYUNCU, type BossDurumu } from '../mantik/savas';
-import type { Anahtar } from '../dil';
+import { OYUNCU, SIFACI, TANK, type BossDurumu } from '../mantik/savas';
+import { sayiYaz, sureYaz, type Anahtar, type Cevir, type Dil } from '../dil';
 import type { Kare } from '../pencere/kanallar';
 import dusmanVerisi from '../veri/dusmanlar.json';
 import savasVerisi from '../veri/savas.json';
 import sektorler from '../veri/sektorler.json';
 import ayar from '../veri/serit.json';
-import type { Gemi } from './gemi';
+import type { Filo } from './filo';
 import { boyutlandir, disCizgi, gorselYukle, siluet } from './gorseller';
 
 interface Nokta {
@@ -36,6 +36,7 @@ interface Yazi {
   x: number;
   y: number;
   gecen: number;
+  sure: number;
 }
 /** Düşmanın yalnızca çizimi ilgilendiren hâli. */
 interface DusmanIzi {
@@ -52,12 +53,12 @@ const DOSYA = Object.keys(dusmanVerisi.tipler) as DusmanTipi[];
 async function resimleriYukle(olcek: number) {
   const klasor = sektorler[0]!.dusmanKlasoru;
   const dusman = async (tip: DusmanTipi): Promise<[DusmanTipi, DusmanResmi]> => {
-    const kaynak = await gorselYukle(`${klasor}/${tip}.png`);
+    const kaynak = await gorselYukle(`${klasor}/${dusmanVerisi.tipler[tip].gorsel}.png`);
     const resim = disCizgi(boyutlandir(kaynak, dusmanVerisi.tipler[tip].genislik * olcek), olcek, '#a9b8d8');
     return [tip, { resim, beyaz: siluet(resim, '#ffffff') }];
   };
   const kucuk = async (yol: string, boy: number, ters = false) => boyutlandir(await gorselYukle(yol), boy * olcek, ters);
-  const [dusmanlar, plazma, dusmanMermisi, vurusMavi, vurusTuruncu, kritik, namlu, patlama, ofke, hurdaZirhi] =
+  const [dusmanlar, plazma, dusmanMermisi, vurusMavi, vurusTuruncu, kritik, namlu, sifaMermisi, sifaIsigi, kalkan, altin, isilti, patlama, ofke, hurdaZirhi] =
     await Promise.all([
       Promise.all(DOSYA.map(dusman)),
       kucuk('efektler/mermi/plazma.png', 34),
@@ -66,13 +67,18 @@ async function resimleriYukle(olcek: number) {
       kucuk('efektler/vurus_turuncu.png', 30),
       kucuk('efektler/kritik.png', 52),
       kucuk('efektler/namlu.png', 26),
+      kucuk('efektler/mermi/sifa.png', 26),
+      kucuk('efektler/sifa.png', 60),
+      kucuk('efektler/kalkan.png', 92),
+      kucuk('materyal/altin.png', 18),
+      kucuk('efektler/guc.png', 110),
       gorselYukle('efektler/patlama_8kare.png'),
       kucuk(DURUM_IKONU.ofke, 16),
       kucuk(DURUM_IKONU.hurdaZirhi, 16),
     ]);
   return {
     dusman: Object.fromEntries(dusmanlar) as Record<DusmanTipi, DusmanResmi>,
-    plazma, dusmanMermisi, vurusMavi, vurusTuruncu, kritik, namlu, patlama,
+    plazma, dusmanMermisi, vurusMavi, vurusTuruncu, kritik, namlu, sifaMermisi, sifaIsigi, kalkan, altin, isilti, patlama,
     durum: { ofke, hurdaZirhi } satisfies Record<BossDurumu, HTMLCanvasElement>,
   };
 }
@@ -85,46 +91,64 @@ export class SavasCizimi {
   private efektler: Efekt[] = [];
   private yazilar: Yazi[] = [];
   private oyuncuCani = 1;
+  private duyuru: { metin: string; bitis: number } | null = null;
 
   private constructor(
     private readonly r: Awaited<ReturnType<typeof resimleriYukle>>,
-    private readonly oyuncu: Gemi,
+    private readonly filo: Filo,
     private readonly olcek: number,
-    private readonly t: (anahtar: Anahtar) => string,
+    private readonly t: Cevir,
+    private readonly dil: Dil,
   ) {}
 
-  static async yukle(oyuncu: Gemi, olcek: number, t: (anahtar: Anahtar) => string): Promise<SavasCizimi> {
-    return new SavasCizimi(await resimleriYukle(olcek), oyuncu, olcek, t);
+  static async yukle(filo: Filo, olcek: number, t: Cevir, dil: Dil): Promise<SavasCizimi> {
+    return new SavasCizimi(await resimleriYukle(olcek), filo, olcek, t, dil);
   }
 
   get bossOdasi(): boolean {
-    return this.g !== null && bolumBul(this.g.n).tur !== 'normal';
+    // Oda, orta ve ana bossun geldiği son dalgada açılır.
+    const { g } = this;
+    return g !== null && bolumBul(g.n).tur !== 'normal' && g.dalga === g.dalgaSayisi - 1;
   }
 
   al({ goruntu, olaylar }: Kare, saniye: number): void {
     if (this.g?.savasNo !== goruntu.savasNo) {
       this.izler.clear();
       this.oyuncuCani = 1;
-    }
+      this.filo.gir(saniye);
+    } else if (this.g.sonuc === 'suruyor' && goruntu.sonuc !== 'suruyor') this.filo.cik(saniye, goruntu.sonuc);
     this.g = goruntu;
     this.gelisAni = saniye;
     for (const d of goruntu.dusmanlar) {
       if (!this.izler.has(d.id)) this.izler.set(d.id, { yer: this.yuvaYeri(d.yuva), parlama: 0, tepme: 0, can: 1 });
     }
     for (const olay of olaylar) {
+      if (olay.tur === 'altin') continue; // Sayaç görüntüden okunur
+      if (olay.tur === 'seviye') {
+        const yer = this.filo.gemiler.avci.merkez(saniye);
+        this.efektEkle(this.r.isilti, yer, 0.9);
+        this.yaziEkle(this.t('serit.seviyeAtladi', { seviye: olay.seviye }), '#ffd34d', 15, { x: yer.x, y: yer.y - 30 * this.olcek }, 1.6);
+        continue;
+      }
+      if (olay.tur === 'kapaliKazanc') {
+        const { sure, altin, tecrube } = olay.kazanc;
+        const degerler = { sure: sureYaz(sure, this.t), altin: sayiYaz(altin, this.dil), tecrube: sayiYaz(tecrube, this.dil) };
+        this.duyuru = { metin: this.t('serit.kapaliKazanc', degerler), bitis: saniye + 7 };
+        continue;
+      }
       const kimlik = 'hedef' in olay ? olay.hedef : 'kaynak' in olay ? olay.kaynak : OYUNCU;
-      const yer = kimlik === OYUNCU ? this.oyuncu.merkez(saniye) : this.izler.get(kimlik)?.yer;
+      const yer = this.gemiYeri(kimlik, saniye) ?? this.izler.get(kimlik)?.yer;
       if (!yer) continue;
       const iz = this.izler.get(kimlik);
       switch (olay.tur) {
         case 'atis':
           if (kimlik === OYUNCU) {
-            this.oyuncu.tepme = 1;
-            this.efektEkle(this.r.namlu, this.oyuncu.burun(saniye), 0.1);
+            this.filo.gemiler.avci.tepme = 1;
+            this.efektEkle(this.r.namlu, this.filo.gemiler.avci.burun(saniye), 0.1);
           } else if (iz) iz.tepme = 1;
           break;
         case 'vurus': {
-          if (kimlik === OYUNCU) this.oyuncu.parlama = 0.6;
+          if (kimlik === OYUNCU) this.filo.gemiler.avci.parlama = 0.6;
           else if (iz) iz.parlama = 1;
           const sac = { x: yer.x + this.sapma(18), y: yer.y + this.sapma(10) };
           this.efektEkle(kimlik === OYUNCU ? this.r.vurusTuruncu : olay.kritik ? this.r.kritik : this.r.vurusMavi, sac, 0.18);
@@ -136,20 +160,26 @@ export class SavasCizimi {
           );
           break;
         }
+        case 'emme':
+          this.filo.gemiler.tank.parlama = 0.5;
+          this.efektEkle(this.r.kalkan, this.filo.gemiler.tank.merkez(saniye), 0.35);
+          break;
+        case 'sifa':
+          this.efektEkle(this.r.sifaIsigi, yer, 0.4);
+          this.yaziEkle(`+${Math.max(1, Math.round(olay.miktar))}`, '#7dffa8', 13, { x: yer.x, y: yer.y - 18 * this.olcek });
+          break;
         case 'kacinma':
           this.yaziEkle(this.t('serit.kacindi'), '#9be7ff', 11, yer);
           break;
         case 'olum': {
-          const tip = this.sonTipler.get(kimlik);
+          const tip = olay.tip;
           const genislik = tip ? dusmanVerisi.tipler[tip].genislik : 130;
           this.efektler.push({ resim: this.r.patlama, kare: 8, boy: genislik * 1.35 * this.olcek, ...yer, gecen: 0, sure: 0.55 });
           break;
         }
       }
     }
-    this.sonTipler = new Map(goruntu.dusmanlar.map((d) => [d.id, d.tip]));
   }
-  private sonTipler = new Map<number, DusmanTipi>();
 
   ciz(c: CanvasRenderingContext2D, saniye: number, dt: number): void {
     const { g, olcek } = this;
@@ -175,20 +205,21 @@ export class SavasCizimi {
         c.globalAlpha = 1;
       }
       iz.can += (d.can / d.enCokCan - iz.can) * Math.min(1, dt * 12);
-      if (d.tip !== 'boss' && d.tip !== 'miniboss' && d.can < d.enCokCan) {
+      if (!dusmanVerisi.tipler[d.tip].boss && d.can < d.enCokCan) {
         const en = Math.min(resim.width * 0.8, 56 * olcek);
         this.bar(c, iz.yer.x - en / 2, ust - 6 * olcek, en, 3 * olcek, iz.can, '#ff5a4d');
       }
     }
 
-    if (g.sonuc !== 'yenildi') this.oyuncu.ciz(c, saniye);
+    this.filo.ciz(c, saniye, g.destekler, g.sonuc !== 'yenildi');
+    const { avci: oyuncu } = this.filo.gemiler;
     for (const m of g.mermiler) {
       const oyuncudan = m.kaynak === OYUNCU;
-      const bas = oyuncudan ? this.oyuncu.burun(saniye) : this.izler.get(m.kaynak)?.yer;
-      const son = m.hedef === OYUNCU ? this.oyuncu.merkez(saniye) : this.izler.get(m.hedef)?.yer;
+      const bas = oyuncudan ? oyuncu.burun(saniye) : (this.gemiYeri(m.kaynak, saniye) ?? this.izler.get(m.kaynak)?.yer);
+      const son = this.gemiYeri(m.hedef, saniye) ?? this.izler.get(m.hedef)?.yer;
       if (!bas || !son) continue;
       const yol = Math.min(1, m.yol + gecen / savasVerisi.mermiSuresi);
-      const resim = oyuncudan ? this.r.plazma : this.r.dusmanMermisi;
+      const resim = oyuncudan ? this.r.plazma : m.kaynak === SIFACI ? this.r.sifaMermisi : this.r.dusmanMermisi;
       c.drawImage(resim, bas.x + (son.x - bas.x) * yol - resim.width / 2, bas.y + (son.y - bas.y) * yol - resim.height / 2);
     }
 
@@ -201,31 +232,42 @@ export class SavasCizimi {
       c.globalAlpha = 1;
     }
     for (const y of this.yazilar) {
-      c.globalAlpha = Math.min(1, (1 - y.gecen / YAZI_SURESI) * 2);
+      c.globalAlpha = Math.min(1, (1 - y.gecen / y.sure) * 2);
       this.yaz(c, y.metin, y.x, y.y - y.gecen * 26 * olcek, y.boy, y.renk);
       c.globalAlpha = 1;
     }
-    this.arayuz(c, g, dt);
+    this.arayuz(c, g, dt, saniye);
   }
 
-  private arayuz(c: CanvasRenderingContext2D, g: Goruntu, dt: number): void {
+  private arayuz(c: CanvasRenderingContext2D, g: Goruntu, dt: number, saniye: number): void {
     const o = this.olcek;
     const en = c.canvas.width;
     this.oyuncuCani += (g.can / g.enCokCan - this.oyuncuCani) * Math.min(1, dt * 12);
     this.bar(c, 124 * o, 139 * o, 108 * o, 6 * o, this.oyuncuCani, this.oyuncuCani < 0.3 ? '#ff5a4d' : '#3ddc84');
 
+    this.bar(c, 124 * o, 148 * o, 108 * o, 3 * o, g.seviyeYolu, '#b98cff');
+    this.yaz(c, this.t('serit.seviye', { seviye: g.seviye }), 118 * o, 145 * o, 11, '#dcc8ff', 'right');
+    const altin = this.r.altin;
+    c.drawImage(altin, en - 28 * o, 137 * o - altin.height / 2);
+    this.yaz(c, sayiYaz(g.altin, this.dil), en - 33 * o, 137 * o, 12, '#ffd34d', 'right');
+    if (this.duyuru) {
+      if (saniye > this.duyuru.bitis) this.duyuru = null;
+      else this.yaz(c, this.duyuru.metin, en / 2, 44 * o, 13, '#ffe9a8');
+    }
+
     this.yaz(c, bolumYazisi(g.n), 22 * o, 15 * o, 13, '#dff3ff', 'left');
     if (g.dalgaSayisi > 1) {
       for (let i = 0; i < g.dalgaSayisi; i++) {
-        c.fillStyle = i <= g.dalga ? '#4cc3ff' : '#4cc3ff40';
+        const renk = i === g.dalgaSayisi - 1 ? '#ff6a5a' : '#4cc3ff';
+        c.fillStyle = i <= g.dalga ? renk : `${renk}40`;
         c.fillRect((74 + i * 11) * o, 12.5 * o, 8 * o, 5 * o);
       }
     }
 
     const oda = bolumBul(g.n);
-    const boss = g.dusmanlar.find((d) => d.tip === 'boss' || d.tip === 'miniboss');
+    const boss = g.dusmanlar.find((d) => dusmanVerisi.tipler[d.tip].boss);
     if (boss) {
-      const kunye = sektorler[oda.sektor - 1]![oda.tur === 'boss' ? 'boss' : 'miniboss'];
+      const kunye = sektorler[oda.sektor - 1]![oda.tur === 'normal' ? 'miniboss' : oda.tur];
       const x = en / 2 - 130 * o;
       this.bar(c, x, 20 * o, 260 * o, 7 * o, this.izler.get(boss.id)!.can, '#ff5a4d');
       this.yaz(c, this.t(`dusman.${kunye.ad}` as Anahtar), en / 2, 12 * o, 11, '#ffd9d2');
@@ -238,15 +280,20 @@ export class SavasCizimi {
   }
 
   private sondur(dt: number): void {
-    for (const varlik of [this.oyuncu, ...this.izler.values()]) {
+    for (const varlik of [...Object.values(this.filo.gemiler), ...this.izler.values()]) {
       varlik.parlama = Math.max(0, varlik.parlama - dt * 7);
       varlik.tepme = Math.max(0, varlik.tepme - dt * 8);
     }
     for (const e of [...this.efektler, ...this.yazilar]) e.gecen += dt;
     this.efektler = this.efektler.filter((e) => e.gecen < e.sure);
-    this.yazilar = this.yazilar.filter((y) => y.gecen < YAZI_SURESI);
+    this.yazilar = this.yazilar.filter((y) => y.gecen < y.sure);
   }
 
+  private gemiYeri(kimlik: number, saniye: number): Nokta | undefined {
+    const { avci, tank, sifaci } = this.filo.gemiler;
+    const gemi = kimlik === OYUNCU ? avci : kimlik === TANK ? tank : kimlik === SIFACI ? sifaci : undefined;
+    return gemi?.merkez(saniye);
+  }
   private yuvaYeri(yuva: number): Nokta {
     const y = ayar.yerlesim.yuvalar[yuva]!;
     return { x: y.x * this.olcek, y: y.y * this.olcek };
@@ -257,8 +304,8 @@ export class SavasCizimi {
   private efektEkle(resim: HTMLCanvasElement, yer: Nokta, sure: number): void {
     this.efektler.push({ resim, kare: 1, boy: resim.width, ...yer, gecen: 0, sure });
   }
-  private yaziEkle(metin: string, renk: string, boy: number, yer: Nokta): void {
-    this.yazilar.push({ metin, renk, boy, ...yer, gecen: 0 });
+  private yaziEkle(metin: string, renk: string, boy: number, yer: Nokta, sure = YAZI_SURESI): void {
+    this.yazilar.push({ metin, renk, boy, ...yer, gecen: 0, sure });
   }
   private bar(c: CanvasRenderingContext2D, x: number, y: number, en: number, boy: number, oran: number, renk: string): void {
     const p = this.olcek;
