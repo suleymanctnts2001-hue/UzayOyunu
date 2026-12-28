@@ -1,0 +1,292 @@
+{
+ "cerceve_kirmizi": {
+  "boyut": [
+   262,
+   237
+  ],
+  "pencere": [
+   29,
+   34,
+   205,
+   171
+  ]
+ },
+ "cerceve_yesil": {
+  "boyut": [
+   258,
+   238
+  ],
+  "pencere": [
+   28,
+   36,
+   201,
+   169
+  ]
+ },
+ "cerceve_mavi": {
+  "boyut": [
+   257,
+   237
+  ],
+  "pencere": [
+   29,
+   35,
+   200,
+   169
+  ]
+ },
+ "cerceve_pirinc": {
+  "boyut": [
+   259,
+   237
+  ],
+  "pencere": [
+   33,
+   34,
+   194,
+   168
+  ]
+ },
+ "cerceve_kilitli": {
+  "boyut": [
+   268,
+   265
+  ],
+  "pencere": [
+   34,
+   62,
+   200,
+   168
+  ]
+ },
+ "cerceve_secili": {
+  "boyut": [
+   263,
+   243
+  ],
+  "pencere": [
+   37,
+   45,
+   190,
+   157
+  ]
+ },
+ "cerceve_final": {
+  "boyut": [
+   375,
+   267
+  ],
+  "pencere": [
+   90,
+   48,
+   196,
+   172
+  ]
+ },
+ "cerceve_final_kilitli": {
+  "boyut": [
+   370,
+   295
+  ],
+  "pencere": [
+   89,
+   80,
+   193,
+   168
+  ]
+ },
+ "kilit": {
+  "boyut": [
+   146,
+   189
+  ]
+ },
+ "rozet": {
+  "boyut": [
+   207,
+   211
+  ]
+ },
+ "plaka_celik": {
+  "boyut": [
+   196,
+   141
+  ]
+ },
+ "plaka_pirinc": {
+  "boyut": [
+   201,
+   142
+  ]
+ },
+ "dugme_pirinc": {
+  "boyut": [
+   323,
+   127
+  ]
+ },
+ "dugme_yesil": {
+  "boyut": [
+   323,
+   127
+  ]
+ },
+ "dugme_celik": {
+  "boyut": [
+   331,
+   127
+  ]
+ },
+ "pencere": {
+  "boyut": [
+   1536,
+   1024
+  ]
+ },
+ "yerlesim": {
+  "aciklama": "pencere.png (1536x1024) uzerindeki pencere merkezleri. genislik = cercevenin toplam genisligi",
+  "seviyeler": [
+   1,
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   99
+  ],
+  "satir_y": [
+   211,
+   292,
+   370,
+   444,
+   515,
+   582,
+   649,
+   716,
+   783,
+   871
+  ],
+  "seviye_plakasi": {
+   "x": 109,
+   "genislik": 74
+  },
+  "pasif": {
+   "sutun_x": {
+    "saldiri": 265,
+    "savunma": 480,
+    "uzmanlik": 693
+   },
+   "kayma": [
+    -31,
+    31,
+    -31,
+    31,
+    -31,
+    31,
+    -31,
+    31,
+    -31
+   ],
+   "y_ek": -4,
+   "genislik": 67
+  },
+  "usta": {
+   "y": 865,
+   "genislik": 136
+  },
+  "aktif": {
+   "x": [
+    864,
+    959
+   ],
+   "satir": [
+    10,
+    30,
+    50,
+    70
+   ],
+   "y_ek": -6,
+   "genislik": 86
+  },
+  "nihai": {
+   "x": 911,
+   "y": 865,
+   "genislik": 150
+  },
+  "baslik": {
+   "pencere": [
+    767,
+    54
+   ],
+   "sinif": [
+    196,
+    66
+   ],
+   "puan": [
+    1364,
+    68
+   ],
+   "sutun_y": 149
+  },
+  "sag": {
+   "ad": [
+    1272,
+    152
+   ],
+   "alt_yazi": [
+    1272,
+    184
+   ],
+   "gorsel": [
+    1272,
+    327,
+    250
+   ],
+   "seviye_cubugu": [
+    1097,
+    448,
+    354,
+    11
+   ],
+   "bilgi": [
+    1092,
+    502,
+    358,
+    28
+   ],
+   "kusan": [
+    1174,
+    641,
+    176,
+    54
+   ],
+   "gelistir": [
+    1366,
+    641,
+    176,
+    54
+   ],
+   "yuvalar": [
+    [
+     1210,
+     787,
+     94
+    ],
+    [
+     1333,
+     787,
+     94
+    ]
+   ],
+   "sifirla": [
+    1272,
+    908,
+    330,
+    56
+   ]
+  }
+ }
+}

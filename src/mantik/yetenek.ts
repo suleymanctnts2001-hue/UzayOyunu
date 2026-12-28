@@ -3,83 +3,101 @@ import veri from '../veri/yetenekler.json';
 import type { Bonus } from './formuller';
 
 export type Aktif = keyof typeof veri.aktifler;
-export type Pasif = keyof typeof veri.pasifler;
+export type PasifTuru = keyof typeof veri.pasifler;
+/** "I" ve "II" ayrı ayrı alınır ama aynı bonusu verir, toplanır. */
+export type Pasif = PasifTuru | `${PasifTuru}_${1 | 2}`;
 export type Usta = keyof typeof veri.ustalar;
 export type Yetenek = Aktif | Pasif | Usta;
 export type AgacSinifi = keyof typeof veri.agaclar;
 export type YetenekTuru = 'aktif' | 'pasif' | 'usta';
+export const DAL_ADLARI = ['saldiri', 'savunma', 'uzmanlik'] as const;
+export type YetenekDali = (typeof DAL_ADLARI)[number];
 
 export interface AktifTanimi {
   bekleme: number;
+  hedef: 'tek' | 'cok' | 'kendi';
   /** Süreye dayalı: seviye atlayınca etkisi değil bekleme süresi iyileşir. */
   sureli: boolean;
   /** Can %50'nin altındayken kullanılır. */
   savunma: boolean;
+  /** Kullanıldıktan bu kadar saniye sonra etki eder, görüntünün vuruş karesine denk gelir. */
+  gecikme?: number;
+  /** Mermisi normal atıştan bu kadar kat hızlı gider. */
+  mermiHizi?: number;
+  /** `hasar` saniyeliktir. */
+  saniyelik?: boolean;
   /** Seviyeyle güçlenen değer. */
   ana?: string;
   etki: Record<string, number>;
 }
 export interface Agac {
-  kademeler: { aktif: Aktif[]; pasif: Pasif[] }[];
-  usta: Usta[];
+  /** Dalın pasifleri yukarıdan aşağı, `acilis.pasif` seviyeleriyle aynı sırada. */
+  dallar: Record<YetenekDali, { pasif: Pasif[]; usta: Usta }>;
+  /** `acilis.aktif` seviyelerinin her birinde iki aktif. */
+  aktif: Aktif[][];
+  nihai: Aktif;
 }
 /** Bir sınıfın harcanan puanları ve kuşanılan aktifleri. */
 export interface YetenekDurumu {
   puan: Partial<Record<Yetenek, number>>;
   yuvalar: (Aktif | null)[];
 }
+export interface YetenekYeri {
+  tur: YetenekTuru;
+  /** Açıldığı gemi seviyesi. */
+  seviye: number;
+  /** En az 1 puan isteyen, aynı dalda hemen üstteki pasif. */
+  onceki: Pasif | null;
+}
 
 export const YETENEK_YUVASI = 2;
 export const agac = (sinif: AgacSinifi) => veri.agaclar[sinif] as Agac;
 export const aktifTanimi = (id: Aktif) => veri.aktifler[id] as AktifTanimi;
 export const bosYetenek = (): YetenekDurumu => ({ puan: {}, yuvalar: [null, null] });
+export const agacAktifleri = (a: Agac): Aktif[] => [...a.aktif.flat(), a.nihai];
+export const agacUstalari = (a: Agac): Usta[] => DAL_ADLARI.map((d) => a.dallar[d].usta);
+export const agacPasifleri = (a: Agac): Pasif[] => DAL_ADLARI.flatMap((d) => a.dallar[d].pasif);
+/** `saldiri_2` → tür `saldiri`, sıra 2. Tek olan pasifin sırası 0'dır. */
+export function pasifTuru(id: Pasif): { tur: PasifTuru; sira: 0 | 1 | 2 } {
+  const m = /^(.+)_([12])$/.exec(id);
+  return m ? { tur: m[1] as PasifTuru, sira: Number(m[2]) as 1 | 2 } : { tur: id as PasifTuru, sira: 0 };
+}
 
-const USTA_KADEMESI = 4;
-
-export function yetenekYeri(a: Agac, id: Yetenek): { tur: YetenekTuru; kademe: number } | null {
-  if (a.usta.includes(id as Usta)) return { tur: 'usta', kademe: USTA_KADEMESI };
-  for (const [kademe, k] of a.kademeler.entries()) {
-    if (k.aktif.includes(id as Aktif)) return { tur: 'aktif', kademe };
-    if (k.pasif.includes(id as Pasif)) return { tur: 'pasif', kademe };
+export function yetenekYeri(a: Agac, id: Yetenek): YetenekYeri | null {
+  const { acilis } = veri;
+  if (id === a.nihai) return { tur: 'aktif', seviye: acilis.nihai, onceki: null };
+  const satir = a.aktif.findIndex((s) => s.includes(id as Aktif));
+  if (satir >= 0) return { tur: 'aktif', seviye: acilis.aktif[satir]!, onceki: null };
+  for (const ad of DAL_ADLARI) {
+    const { pasif, usta } = a.dallar[ad];
+    if (id === usta) return { tur: 'usta', seviye: acilis.usta, onceki: pasif.at(-1)! };
+    const i = pasif.indexOf(id as Pasif);
+    if (i >= 0) return { tur: 'pasif', seviye: acilis.pasif[i]!, onceki: pasif[i - 1] ?? null };
   }
   return null;
 }
+export const enYuksekPuan = (tur: YetenekTuru) => veri.enYuksek[tur];
 
 export const harcananPuan = (y: YetenekDurumu) => Object.values(y.puan).reduce((a, b) => a + b, 0);
 export const bosPuan = (y: YetenekDurumu, seviye: number) => seviye - harcananPuan(y);
-/** Bir puanı geri almanın altın bedeli. */
-export const geriAlmaBedeli = (seviye: number, indirim = 0) => Math.round(veri.geriAlmaAltini * seviye * (1 - indirim));
+/** Bütün puanları geri almanın altın bedeli. */
+export const sifirlamaBedeli = (y: YetenekDurumu, seviye: number, indirim = 0) =>
+  harcananPuan(y) * Math.round(veri.geriAlmaAltini * seviye * (1 - indirim));
 
-/**
- * Yeteneğin açılması için en az birine puan verilmiş olması gerekenler. Boşsa koşul yoktur.
- * Zincir: aktif → kendi pasifleri → sonraki kademenin aktifleri → ... → usta.
- */
-export function onKosullar(a: Agac, id: Yetenek): Yetenek[] {
-  const { tur, kademe } = yetenekYeri(a, id)!;
-  if (tur === 'pasif') return a.kademeler[kademe]!.aktif;
-  const onceki = a.kademeler[kademe - 1];
-  if (!onceki) return [];
-  return onceki.pasif.length > 0 ? onceki.pasif : onceki.aktif;
-}
-const kosulTamam = (a: Agac, y: YetenekDurumu, id: Yetenek) => {
-  const k = onKosullar(a, id);
-  return k.length === 0 || k.some((o) => (y.puan[o] ?? 0) > 0);
-};
-/** `id`nin son puanı geri alınırsa üstünde açık kalan yetenek olur mu? */
-export function geriAlmaKilitli(a: Agac, y: YetenekDurumu, id: Yetenek): boolean {
-  if ((y.puan[id] ?? 0) !== 1) return false;
-  const { [id]: _, ...puan } = y.puan;
-  return (Object.keys(puan) as Yetenek[]).some((x) => !kosulTamam(a, { ...y, puan }, x));
-}
-
-/** Puan verilemiyorsa nedenini, verilebiliyorsa null döner. */
-export function artirmaEngeli(a: Agac, y: YetenekDurumu, id: Yetenek, seviye: number): Anahtar | null {
+/** Seviyesi gelmemişse ya da üstteki pasif boşsa kilitlidir. */
+export function kilitNedeni(a: Agac, y: YetenekDurumu, id: Yetenek, seviye: number): Anahtar | null {
   const yer = yetenekYeri(a, id);
   if (!yer) return 'hata.islemOlmadi';
-  if (seviye < veri.kademeSeviyeleri[yer.kademe]!) return 'hata.seviyeYetmez';
-  if (!kosulTamam(a, y, id)) return 'hata.oncekiGerek';
-  if ((y.puan[id] ?? 0) >= (yer.tur === 'usta' ? 1 : veri.enYuksekSeviye)) return 'hata.enYuksek';
-  if (yer.tur === 'usta' && a.usta.some((u) => (y.puan[u] ?? 0) > 0)) return 'hata.tekUsta';
+  if (seviye < yer.seviye) return 'hata.seviyeYetmez';
+  return yer.onceki && !y.puan[yer.onceki] ? 'hata.oncekiGerek' : null;
+}
+/** Puan verilemiyorsa nedenini, verilebiliyorsa null döner. */
+export function artirmaEngeli(a: Agac, y: YetenekDurumu, id: Yetenek, seviye: number): Anahtar | null {
+  const kilit = kilitNedeni(a, y, id, seviye);
+  if (kilit) return kilit;
+  const { tur } = yetenekYeri(a, id)!;
+  if ((y.puan[id] ?? 0) >= enYuksekPuan(tur)) return 'hata.enYuksek';
+  if (tur === 'usta' && agacUstalari(a).some((u) => y.puan[u])) return 'hata.tekUsta';
   return bosPuan(y, seviye) < 1 ? 'hata.puanYok' : null;
 }
 
@@ -95,8 +113,11 @@ export function aktifDegerleri(id: Aktif, seviye: number): { etki: Record<string
 
 export function pasifBonuslari(y: YetenekDurumu): Bonus {
   const bonus: Bonus = {};
-  for (const [id, { deger, ...p }] of Object.entries(veri.pasifler) as [Pasif, { deger: number; bonus?: string }][]) {
-    if (p.bonus) bonus[p.bonus as keyof Bonus] = deger * (y.puan[id] ?? 0);
+  for (const [id, n] of Object.entries(y.puan) as [Pasif, number][]) {
+    const pasif = veri.pasifler[pasifTuru(id).tur];
+    if (!pasif) continue; // Aktif ya da usta
+    const ad = pasif.bonus as keyof Bonus;
+    bonus[ad] = (bonus[ad] ?? 0) + pasif.deger * n;
   }
   return bonus;
 }
@@ -108,7 +129,7 @@ export interface SavasYetenekleri {
 export function savasYetenekleri(a: Agac, y: YetenekDurumu): SavasYetenekleri {
   return {
     aktifler: y.yuvalar.flatMap((id) => (id && (y.puan[id] ?? 0) > 0 ? [{ id, seviye: y.puan[id]! }] : [])),
-    usta: a.usta.find((u) => (y.puan[u] ?? 0) > 0) ?? null,
+    usta: agacUstalari(a).find((u) => y.puan[u]) ?? null,
   };
 }
 
@@ -117,8 +138,8 @@ export function yetenekCoz(ham: unknown, sinif: AgacSinifi, seviye: number): Yet
   const sonuc = bosYetenek();
   const { puan, yuvalar } = (ham ?? {}) as Partial<YetenekDurumu>;
   const a = agac(sinif);
-  // Koşullar tutsun diye ağaçtaki sırayla işlenir.
-  for (const id of [...a.kademeler.flatMap((k) => [...k.aktif, ...k.pasif]), ...a.usta]) {
+  // Koşullar tutsun diye dalların sırasıyla işlenir.
+  for (const id of [...agacPasifleri(a), ...agacAktifleri(a), ...agacUstalari(a)]) {
     const n = puan?.[id] ?? 0;
     for (let i = 0; i < n && !artirmaEngeli(a, sonuc, id, seviye); i++) sonuc.puan[id] = (sonuc.puan[id] ?? 0) + 1;
   }

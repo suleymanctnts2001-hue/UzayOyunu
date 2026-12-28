@@ -16,7 +16,7 @@ import { yeniDurum, type Sinif } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
-import { agac, bosPuan, savasYetenekleri, type Aktif, type Pasif, type SavasYetenekleri, type Usta, type Yetenek } from '../src/mantik/yetenek';
+import { agac, agacPasifleri, bosPuan, savasYetenekleri, type Aktif, type PasifTuru, type SavasYetenekleri, type Usta, type Yetenek } from '../src/mantik/yetenek';
 import destekVerisi from '../src/veri/destekler.json';
 import { birlestirmeAdaylari } from '../src/mantik/uretim';
 import veri from '../src/veri/savas.json';
@@ -29,7 +29,8 @@ const destekler = (process.argv[3]?.split(',') ?? VARSAYILAN_DESTEKLER) as unkno
 const ADIM = 0.05;
 /** SINIF=muhafiz gibi, varsayılan avcı. */
 const SINIF = (process.env.SINIF ?? 'avci') as Sinif;
-/** Oyuncunun kuşandığı aktifler, tercih sırasıyla. Bir puanla açılan ötekiler yalnızca zinciri açar. */
+siniflar[SINIF].acik = true; // Seçimi kapalı sınıf da denenebilsin
+/** Oyuncunun kuşandığı aktifler, tercih sırasıyla. */
 const PLAN: Record<Sinif, { aktif: Aktif[]; usta: Usta }> = {
   avci: { aktif: ['plazma_mizragi', 'seri_atis'], usta: 'cift_atis' },
   muhafiz: { aktif: ['sok_dalgasi', 'ayna_zirh'], usta: 'savas_zirhi' },
@@ -47,7 +48,7 @@ if (process.env.BOSS) process.env.BOSS.split(',').forEach((x, i) => (sektorler[i
 // Sınıf denemesi: TEMEL='{"saldiri":10}', YETENEK='{"sok_dalgasi":{"hasar":3}}'
 Object.assign(siniflar[SINIF].temel, JSON.parse(process.env.TEMEL ?? '{}'));
 Object.assign(siniflar[SINIF].seviyeArtisi, JSON.parse(process.env.ARTIS ?? '{}'));
-for (const [ad, deger] of Object.entries(JSON.parse(process.env.PASIF ?? '{}'))) yetenekVerisi.pasifler[ad as Pasif].deger = deger as number;
+for (const [ad, deger] of Object.entries(JSON.parse(process.env.PASIF ?? '{}'))) yetenekVerisi.pasifler[ad as PasifTuru].deger = deger as number;
 for (const [ad, deger] of Object.entries(JSON.parse(process.env.YETENEK ?? '{}'))) Object.assign(yetenekVerisi.aktifler[ad as Aktif].etki, deger);
 if (process.env.SALDIRI) veri.formul.saldiriArtis = process.env.SALDIRI.split(',').map(Number);
 // Destek denemesi: DESTEK='{"tank":{"can":1}}'
@@ -59,12 +60,9 @@ const deger = (e: Parameters<typeof esyaOzellikleri>[0]) => Object.values(esyaOz
 
 /** Sıradan bir oyuncu gibi puan dağıtır: önce açık aktif, sonra pasifler sırayla. */
 function puanDagit(oyun: Oyun): void {
-  const { kademeler } = agac(SINIF);
   const y = oyun.yetenek;
   while (bosPuan(y, oyun.seviye) > 0) {
-    const adaylar: Yetenek[] = [plan.usta, ...kademeler.flatMap((k) => k.pasif), ...plan.aktif];
-    // Zinciri açmak için 1 puan yeten aktifler
-    for (const k of kademeler) if (!k.aktif.some((id) => y.puan[id])) adaylar.push(k.aktif.at(-1)!);
+    const adaylar: Yetenek[] = [plan.usta, ...agacPasifleri(agac(SINIF)), ...plan.aktif];
     adaylar.sort((a, b) => (y.puan[a] ?? 0) - (y.puan[b] ?? 0));
     if (!adaylar.some((id) => oyun.yetenekArtir(id).tamam)) return;
   }

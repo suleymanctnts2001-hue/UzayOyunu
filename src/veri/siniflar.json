@@ -1,5 +1,6 @@
 {
   "avci": {
+    "acik": true,
     "anaSilah": "plazma_topu",
     "yanSilah": "lazer",
     "gorselUst": "gemiler/avci_ust.png",
@@ -49,6 +50,7 @@
     }
   },
   "muhafiz": {
+    "acik": false,
     "anaSilah": "agir_top",
     "yanSilah": "sok_yayici",
     "gorselUst": "gemiler/muhafiz_ust.png",
@@ -103,6 +105,7 @@
     }
   },
   "bombaci": {
+    "acik": false,
     "anaSilah": "fuze_rampasi",
     "yanSilah": "bomba_atar",
     "gorselUst": "gemiler/bombaci_ust.png",

@@ -13,6 +13,9 @@ export interface Ayarlar {
   muzikSesi: SesDuzeyi;
   /** Oyun ya da film tam ekran açılınca şerit çekilir. */
   tamEkrandaGizle: boolean;
+  /** Daha az ve daha sönük skill efekti. */
+  efektAzalt: boolean;
+  sarsinti: boolean;
   /** Geliştirme: Özel Depo DLC'si varmış gibi davranır. Steam'de yerini gerçek DLC denetimi alır. */
   ozelDepoDeneme: boolean;
 }
@@ -25,14 +28,15 @@ export type SeritYeri = (typeof SERIT_YERLERI)[number];
 export type AyarIstegi = Partial<Ayarlar> & { konum?: SeritYeri };
 
 export const VARSAYILAN_AYARLAR: Ayarlar = {
-  dil: 'sistem', kareHizi: 30, seritBoyutu: 1, pencereBoyutu: 1, efektSesi: 'kisik', muzikSesi: 'kisik', tamEkrandaGizle: true, ozelDepoDeneme: false,
+  dil: 'sistem', kareHizi: 30, seritBoyutu: 1, pencereBoyutu: 1, efektSesi: 'kisik', muzikSesi: 'kisik', tamEkrandaGizle: true, efektAzalt: false, sarsinti: true, ozelDepoDeneme: false,
 };
 
 /** Bozuk ya da eksik değerlerin yerine `taban`daki gelir. */
 export function ayarCoz(ham: unknown, taban: Ayarlar = VARSAYILAN_AYARLAR): Ayarlar {
-  const { dil, kareHizi, seritBoyutu, pencereBoyutu, efektSesi, muzikSesi, tamEkrandaGizle, ozelDepoDeneme } = (typeof ham === 'object' && ham !== null ? ham : {}) as Partial<Ayarlar>;
+  const { dil, kareHizi, seritBoyutu, pencereBoyutu, efektSesi, muzikSesi, tamEkrandaGizle, efektAzalt, sarsinti, ozelDepoDeneme } = (typeof ham === 'object' && ham !== null ? ham : {}) as Partial<Ayarlar>;
   const boyut = (x: unknown, yedek: number) => (BOYUTLAR as readonly unknown[]).includes(x) ? (x as number) : yedek;
   const ses = (x: SesDuzeyi | undefined, yedek: SesDuzeyi) => (x && SES_DUZEYLERI.includes(x) ? x : yedek);
+  const anahtar = (x: unknown, yedek: boolean) => (typeof x === 'boolean' ? x : yedek);
   return {
     dil: DIL_SECENEKLERI.includes(dil as Dil) ? dil! : taban.dil,
     kareHizi: (KARE_HIZLARI as readonly unknown[]).includes(kareHizi) ? kareHizi! : taban.kareHizi,
@@ -40,7 +44,9 @@ export function ayarCoz(ham: unknown, taban: Ayarlar = VARSAYILAN_AYARLAR): Ayar
     pencereBoyutu: boyut(pencereBoyutu, taban.pencereBoyutu),
     efektSesi: ses(efektSesi, taban.efektSesi),
     muzikSesi: ses(muzikSesi, taban.muzikSesi),
-    tamEkrandaGizle: typeof tamEkrandaGizle === 'boolean' ? tamEkrandaGizle : taban.tamEkrandaGizle,
-    ozelDepoDeneme: typeof ozelDepoDeneme === 'boolean' ? ozelDepoDeneme : taban.ozelDepoDeneme,
+    tamEkrandaGizle: anahtar(tamEkrandaGizle, taban.tamEkrandaGizle),
+    efektAzalt: anahtar(efektAzalt, taban.efektAzalt),
+    sarsinti: anahtar(sarsinti, taban.sarsinti),
+    ozelDepoDeneme: anahtar(ozelDepoDeneme, taban.ozelDepoDeneme),
   };
 }

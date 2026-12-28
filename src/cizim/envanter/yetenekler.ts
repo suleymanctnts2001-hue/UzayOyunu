@@ -1,15 +1,16 @@
-import type { Cevir, Dil } from '../../dil';
+import type { Anahtar, Cevir, Dil } from '../../dil';
 import { sayiYaz } from '../../dil';
 import type { Komut, KomutSonucu } from '../../mantik/komut';
-import type { PencereDurumu } from '../../pencere/kanallar';
 import {
-  agac, geriAlmaKilitli, onKosullar, aktifTanimi, artirmaEngeli, bosPuan, geriAlmaBedeli, harcananPuan, yetenekYeri, YETENEK_YUVASI,
-  type Aktif, type Usta, type Yetenek,
+  agac, aktifDegerleri, aktifTanimi, artirmaEngeli, bosPuan, DAL_ADLARI, enYuksekPuan, harcananPuan, kilitNedeni, pasifTuru, sifirlamaBedeli,
+  yetenekYeri, YETENEK_YUVASI, type Aktif, type Pasif, type Yetenek, type YetenekDali,
 } from '../../mantik/yetenek';
-import siniflar from '../../veri/siniflar.json';
+import type { PencereDurumu } from '../../pencere/kanallar';
+import parcalar from '../../../gorseller/yetenek_ekrani/parcalar.json';
 import veri from '../../veri/yetenekler.json';
-import { beklemeYazisi, yetenekAciklamasi } from '../yetenekYazisi';
-import { basiliTut, el, resim } from './el';
+import { gorselAdresi } from '../gorseller';
+import { degerYazisi, pasifDegeri, yetenekAciklamasi, yetenekAdi, yetenekIkonu } from '../yetenekYazisi';
+import { basiliTut, el, resim, type Cocuk } from './el';
 
 export interface PanelOrtak {
   d: PencereDurumu;
@@ -22,104 +23,212 @@ export interface PanelOrtak {
 export interface YetenekArayuzu {
   secili: Yetenek | null;
   sifirlaOnayi: boolean;
+  /** Kuşan düğmesi iki yuvaya ayrıldı. */
+  yuvaSecimi: boolean;
+  sonTik: { id: Yetenek; an: number } | null;
 }
+export const yeniYetenekArayuzu = (): YetenekArayuzu => ({ secili: null, sifirlaOnayi: false, yuvaSecimi: false, sonTik: null });
 
-const KADEME_RENGI = ['#38b6ff', '#ff6a4a', '#4ade80', '#c58bff'];
-const USTA_RENGI = '#ffb638';
+// Bütün ölçüler 1536×1024'lük pencere.png pikselidir, CSS hepsini birlikte küçültür.
+const Y = parcalar.yerlesim;
+type Cerceve = 'kirmizi' | 'yesil' | 'mavi' | 'pirinc' | 'kilitli' | 'secili' | 'final' | 'final_kilitli';
+const DAL: Record<YetenekDali, { cerceve: Cerceve; renk: string }> = {
+  saldiri: { cerceve: 'kirmizi', renk: '#e2504a' },
+  savunma: { cerceve: 'yesil', renk: '#4fc34a' },
+  uzmanlik: { cerceve: 'mavi', renk: '#4a97e8' },
+};
+const CIFT_TIK = 350;
+/** Kaydırmalı listenin üst kenarı ve boyu. */
+const LISTE = { ust: 178, boy: 764 };
+/** Pencere bundan darsa yazılar okunmaz: soldaki liste büyür ve aşağı kayar. */
+const DAR_PENCERE = 760;
+const DAR_BUYUTME = 1.35;
+
+const yer = (x: number, y: number, en: number, boy: number) => `left:${x}px;top:${y}px;width:${en}px;height:${boy}px`;
+/** Ortası verilen kutu. */
+const ortali = ([x, y, en, boy]: readonly number[]) => yer(x! - en! / 2, y! - boy! / 2, en!, boy!);
+const yazi = (sinif: string, [x, y]: readonly number[], ...ic: Cocuk[]) => el('div', { className: `yy ${sinif}`, stil: `left:${x}px;top:${y}px` }, ...ic);
+const zemin = (ad: string) => `background-image:url("${gorselAdresi(`yetenek_ekrani/${ad}.png`)}")`;
 
 export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: YetenekArayuzu): HTMLElement {
   const { sinif, seviye, yetenek: y } = d;
   const agaci = agac(sinif);
+  const dar = innerWidth < DAR_PENCERE;
   const puan = (id: Yetenek) => y.puan[id] ?? 0;
-  const yol = (id: Yetenek) => `yetenekler/${yetenekYeri(agaci, id)!.tur}/${id}.png`;
-  const ustaMi = (id: Yetenek) => agaci.usta.includes(id as Usta);
-  const enCok = (id: Yetenek) => (ustaMi(id) ? 1 : veri.enYuksekSeviye);
-  const sec = (id: Yetenek) => {
+  const artir = (id: Yetenek) => gonder({ tur: 'yetenekArtir', id });
+  const secili = (a.secili ??= y.yuvalar[0] ?? agaci.dallar.saldiri.pasif[0]!);
+
+  const tikla = (id: Yetenek) => {
+    // Panel her tıklamada yeniden kurulduğu için çift tıklama elle sayılır.
+    const simdi = Date.now();
+    const cift = a.sonTik?.id === id && simdi - a.sonTik.an < CIFT_TIK;
+    a.sonTik = cift ? null : { id, an: simdi };
+    if (a.secili !== id) a.yuvaSecimi = false;
     a.secili = id;
-    ciz();
-  };
-
-  const dugum = (id: Yetenek, renk: string) => {
-    const kosullar = onKosullar(agaci, id);
-    const acik = seviye >= veri.kademeSeviyeleri[yetenekYeri(agaci, id)!.kademe]! && (!kosullar.length || kosullar.some((o) => puan(o) > 0));
-    return el('button', {
-      className: `dugum ${yetenekYeri(agaci, id)!.tur}${puan(id) ? ' alinmis' : ''}${acik ? '' : ' kilitli'}${a.secili === id ? ' secili' : ''}`,
-      stil: `--c:${renk}`, title: t(`yetenek.${id}`), onclick: () => sec(id),
-    }, el('span', { className: 'simge kutu' }, resim(yol(id)), !acik && resim('menu/kilit.png', 'kilit')),
-      el('span', { className: 'ad' }, t(`yetenek.${id}`)), el('b', {}, `${puan(id)}/${enCok(id)}`));
-  };
-  const kademe = (no: number, baslik: string, satirlar: HTMLElement[]) => {
-    const acik = seviye >= veri.kademeSeviyeleri[no]!;
-    return el('div', { className: `kademe${acik ? '' : ' kapali'}` }, el('h3', {}, baslik), ...satirlar);
-  };
-  const seviyesi = (no: number) => veri.kademeSeviyeleri[no]!;
-  const agacEl = el('div', { className: 'agac' },
-    ...agaci.kademeler.map((k, i) => kademe(i, t('yetenekEkrani.kademe', { no: i + 1, seviye: seviyesi(i) }), [
-      el('div', { className: 'sira' }, ...k.aktif.map((id) => dugum(id, KADEME_RENGI[i]!))),
-      ...(k.pasif.length ? [el('div', { className: 'sira dal' }, ...k.pasif.map((id) => dugum(id, '#8f7bff')))] : []),
-    ])),
-    kademe(4, t('yetenekEkrani.ustaKademe', { seviye: seviyesi(4) }), [
-      el('div', { className: 'sira' }, ...agaci.usta.map((id) => dugum(id, USTA_RENGI))),
-    ]));
-
-  const aciklama = (id: Yetenek, sv: number) => yetenekAciklamasi(t, dil, sinif, id, sv);
-
-  const kart = (): HTMLElement => {
-    const id = a.secili;
-    if (!id) return el('aside', { className: 'ykart kutu' }, el('p', { className: 'bosyazi' }, t('yetenekEkrani.sec')));
-    const { tur } = yetenekYeri(agaci, id)!;
-    const sv = puan(id);
-    const engel = artirmaEngeli(agaci, y, id, seviye);
-    const bekleme = (s: number) => beklemeYazisi(t, dil, id as Aktif, s);
-    const satirlar = (s: number) => [
-      el('p', {}, aciklama(id, s)), tur === 'aktif' && el('p', { className: 'bekleme' }, bekleme(s))];
-    const takili = y.yuvalar.indexOf(id as Aktif);
-    const bedel = geriAlmaBedeli(seviye, d.hayatBonusu.iadeUcreti);
-    const kusan = (yuva: number, yeni: Aktif | null) => void gonder({ tur: 'yetenekKusan', yuva, id: yeni });
-    return el('aside', { className: 'ykart kutu' },
-      el('div', { className: 'ust' }, resim(yol(id)), el('div', {}, el('h3', {}, t(`yetenek.${id}`)),
-        el('span', { className: `tur ${tur}` }, t(`yetenekEkrani.${tur}`)),
-        el('b', {}, t('yetenekEkrani.seviye', { simdi: sv, enCok: enCok(id) })))),
-      ...satirlar(Math.max(1, sv)),
-      sv > 0 && sv < enCok(id) && el('div', { className: 'sonraki' }, el('h4', {}, t('yetenekEkrani.sonraki')), ...satirlar(sv + 1)),
-      tur === 'aktif' && el('p', { className: 'not' }, t(aktifTanimi(id as Aktif).savunma ? 'yetenekEkrani.savunmaTuru' : 'yetenekEkrani.saldiriTuru')),
-      el('div', { className: 'alt' },
-        engel && el('p', { className: 'eksi' }, engel === 'hata.oncekiGerek'
-          ? t('yetenekEkrani.onceki', { adlar: onKosullar(agaci, id).map((o) => t(`yetenek.${o}`)).join(', ') }) : t(engel)),
-        el('button', { className: 'dugme ana kutu', disabled: !!engel, title: t('dugme.basiliTut'), ...basiliTut(() => gonder({ tur: 'yetenekArtir', id })) }, t('dugme.gelistir')),
-        tur === 'aktif' && sv > 0 && el('div', { className: 'takma' }, ...Array.from({ length: d.acikYuva }, (_, i) =>
-          el('button', { className: 'dugme kutu', onclick: () => kusan(i, takili === i ? null : (id as Aktif)) },
-            takili === i ? t('dugme.yetenekCikar') : d.acikYuva === 1 ? t('dugme.yetenekKusan') : t('dugme.yuvayaTak', { no: i + 1 })))),
-        sv > 0 && el('button', {
-          className: 'dugme kucuk kutu', disabled: d.altin < bedel || geriAlmaKilitli(agaci, y, id), title: geriAlmaKilitli(agaci, y, id) ? t('hata.ustuAcik') : '', onclick: () => void gonder({ tur: 'yetenekGeriAl', id }),
-        }, t('dugme.geriAl', { altin: sayiYaz(bedel, dil) }))));
-  };
-
-  const harcanan = harcananPuan(y);
-  const toplamBedel = harcanan * geriAlmaBedeli(seviye, d.hayatBonusu.iadeUcreti);
-  const sifirla = async () => {
-    const onayli = a.sifirlaOnayi;
-    a.sifirlaOnayi = !onayli;
-    if (onayli) await gonder({ tur: 'yetenekGeriAl' });
+    if (cift) void artir(id);
     else ciz();
   };
+
+  // --- Soldaki liste ---
+  const kat = dar ? DAR_BUYUTME : 1;
+  const satirY = (no: number) => (no - LISTE.ust) * kat;
+  const dugum = (id: Yetenek, x: number, sy: number, genislik: number, acikCerceve: Cerceve, enCokKat: number) => {
+    const { tur } = yetenekYeri(agaci, id)!;
+    const kilitli = kilitNedeni(agaci, y, id, seviye) !== null;
+    const buyuk = acikCerceve === 'final';
+    const ad: Cerceve = kilitli ? (buyuk ? 'final_kilitli' : 'kilitli') : secili === id && !buyuk ? 'secili' : acikCerceve;
+    const { boyut, pencere } = parcalar[`cerceve_${ad}`] as { boyut: [number, number]; pencere: [number, number, number, number] };
+    const oran = (genislik * Math.min(kat, enCokKat)) / boyut[0];
+    const [px, py, pen, pboy] = pencere.map((n) => n * oran) as [number, number, number, number];
+    const yuva = y.yuvalar.slice(0, d.acikYuva).indexOf(id as Aktif);
+    const adi = yetenekAdi(t, sinif, id);
+    return el('button', {
+      className: `ydugum${kilitli ? ' kilitli' : puan(id) ? '' : ' bos'}${secili === id ? ' secili' : ''}`,
+      stil: yer(x - px - pen / 2, satirY(sy) - py - pboy / 2, boyut[0] * oran, boyut[1] * oran),
+      title: `${adi}\n${yetenekAciklamasi(t, dil, sinif, id, Math.max(1, puan(id)))}`,
+      ariaLabel: `${adi} ${puan(id)}/${enYuksekPuan(tur)}`,
+      ariaPressed: String(secili === id),
+      onclick: () => tikla(id),
+    },
+    // İkon pencereden 1 piksel taşar ki çerçeveyle arasında boşluk kalmasın; köşeleri pencere gibi kesiktir.
+    el('span', { className: 'ikon', stil: yer(px - 1, py - 1, pen + 2, pboy + 2) }, resim(yetenekIkonu(sinif, id))),
+    el('span', { className: 'cerceve', stil: zemin(`cerceve_${ad}`) }),
+    el('b', { stil: `left:${px + pen / 2}px;top:${py + pboy * 1.115}px` }, `${puan(id)}/${enYuksekPuan(tur)}`),
+    yuva >= 0 && el('i', { stil: `${zemin('rozet')};left:${px + pen + 2}px;top:${py - 2}px` }, String(yuva + 1)));
+  };
+
+  const cizgiler: string[] = [];
+  const dallar = DAL_ADLARI.flatMap((ad) => {
+    const { pasif, usta } = agaci.dallar[ad];
+    const sutun = Y.pasif.sutun_x[ad];
+    const noktalar: { id: Yetenek; x: number; y: number }[] = [
+      ...pasif.map((id, i) => ({ id: id as Yetenek, x: sutun + Y.pasif.kayma[i]!, y: Y.satir_y[i]! + Y.pasif.y_ek })),
+      { id: usta, x: sutun, y: Y.usta.y },
+    ];
+    noktalar.slice(1).forEach((n, i) => {
+      const o = noktalar[i]!;
+      const orta = satirY(i === noktalar.length - 2 ? n.y - 54 : (o.y + n.y) / 2 + 5);
+      const yol = `M${o.x} ${satirY(o.y)}V${orta}H${n.x}V${satirY(n.y)}`;
+      const acik = puan(n.id) > 0;
+      cizgiler.push(`<path d="${yol}" stroke="#08090c" stroke-width="7"/><path d="${yol}" stroke="${acik ? DAL[ad].renk : '#4a4e57'}" stroke-width="${acik ? 3.5 : 2.5}"/>`);
+    });
+    return noktalar.map(({ id, x, y: sy }) => id === usta
+      ? dugum(id, x, sy, Y.usta.genislik, 'final', 1.2) : dugum(id, x, sy, Y.pasif.genislik, DAL[ad].cerceve, DAR_BUYUTME));
+  });
+  const aktifler = [
+    ...agaci.aktif.flatMap((cift, i) => cift.map((id, k) =>
+      dugum(id, Y.aktif.x[k]!, Y.satir_y[Y.seviyeler.indexOf(Y.aktif.satir[i]!)]! + Y.aktif.y_ek, Y.aktif.genislik, 'pirinc', 1.08))),
+    dugum(agaci.nihai, Y.nihai.x, Y.nihai.y, Y.nihai.genislik, 'final', 1.2),
+  ];
+  const plakalar = Y.seviyeler.map((sv, i) => {
+    const ad = [...veri.acilis.aktif, veri.acilis.nihai].includes(sv) ? 'plaka_pirinc' : 'plaka_celik';
+    const [en, boy] = parcalar[ad].boyut as [number, number];
+    const g = Y.seviye_plakasi.genislik;
+    return el('div', { className: `plaka${seviye < sv ? ' uzak' : ''}`, stil: `${zemin(ad)};${ortali([Y.seviye_plakasi.x, satirY(Y.satir_y[i]!), g, (g * boy) / en])}` },
+      el('small', {}, t('yetenekEkrani.sv')), el('b', {}, String(sv)));
+  });
+  const svg = el('div', { className: 'baglar' });
+  svg.innerHTML = `<svg width="1040" height="${LISTE.boy * kat}" fill="none">${cizgiler.join('')}</svg>`;
+  const liste = el('div', { className: `yliste${dar ? ' kayan' : ''}`, stil: yer(0, LISTE.ust, 1026, LISTE.boy) },
+    el('div', { stil: `position:relative;height:${LISTE.boy * kat}px` }, svg, ...plakalar, ...dallar, ...aktifler));
+
+  // --- Sağdaki bilgi paneli ---
+  const { tur, seviye: acilis, onceki } = yetenekYeri(agaci, secili)!;
+  const sv = puan(secili);
+  const enCok = enYuksekPuan(tur);
+  const engel = artirmaEngeli(agaci, y, secili, seviye);
+  const satir = (ad: string, simdi: string, sonra?: string, kotu = false) => el('div', { className: 'satir' },
+    el('span', {}, ad), el('b', { className: kotu ? 'eksi' : '' }, simdi), sonra !== undefined && sonra !== simdi && el('b', { className: 'arti' }, `> ${sonra}`));
+  const aktifSatirlari = (id: Aktif) => {
+    const tanim = aktifTanimi(id);
+    const simdi = aktifDegerleri(id, Math.max(1, sv));
+    const sonra = aktifDegerleri(id, sv > 0 && sv < enCok ? sv + 1 : Math.max(1, sv));
+    const yaz = (ad: string, x: number) => degerYazisi(t, dil, ad, x);
+    const etkiler = Object.keys(simdi.etki);
+    return [
+      ...etkiler.map((ad) => satir(t(`bilgi.${ad === 'hasar' && tanim.saniyelik ? 'saniyelik' : ad}` as Anahtar), yaz(ad, simdi.etki[ad]!), yaz(ad, sonra.etki[ad]!))),
+      etkiler.length < 2 && satir(t(tanim.savunma ? 'bilgi.kullanim' : 'bilgi.hedef'), tanim.savunma ? t('bilgi.canAz', { oran: yuzde(veri.savunmaCanEsigi) }) : t(`bilgi.hedef.${tanim.hedef}`)),
+      satir(t('bilgi.bekleme'), yaz('bekleme', simdi.bekleme), yaz('bekleme', sonra.bekleme)),
+    ];
+  };
+  const pasifSatirlari = (id: Pasif) => {
+    const { tur: p, sira } = pasifTuru(id);
+    const yaz = (n: number) => `${p === 'bekleme' ? '-' : '+'}${yuzde(pasifDegeri(id, n))}`;
+    return [
+      satir(t(`yetenek.${p}`), yaz(sv), sv < enCok ? yaz(sv + 1) : undefined),
+      sira > 0 && satir(t('bilgi.toplam'), yaz(puan(`${p}_1`) + puan(`${p}_2`))),
+      p === 'kalkan_gucu' && satir(t('bilgi.dalgaKalkani'), `+${yuzde(pasifDegeri(id, sv) * veri.kalkanGucuDalgaPayi)}`),
+    ];
+  };
+  const [bx, by, ben, bboy] = Y.sag.bilgi as [number, number, number, number];
+  const bilgi = el('div', { className: 'bilgi', stil: `left:${bx}px;top:${by - bboy / 2}px;width:${ben}px` },
+    ...(tur === 'aktif' ? aktifSatirlari(secili as Aktif) : tur === 'pasif' ? pasifSatirlari(secili as Pasif)
+      : [el('p', {}, `${yetenekAciklamasi(t, dil, sinif, secili, 1)} ${t('yetenekEkrani.tekUsta')}`)]),
+    onceki && satir(t('bilgi.sart'), yetenekAdi(t, sinif, onceki), undefined, !puan(onceki)),
+    satir(t('bilgi.acilis'), t('bilgi.seviye', { n: acilis }), undefined, seviye < acilis));
+
+  const dugme = (ad: 'pirinc' | 'yesil' | 'celik', alan: readonly number[], metin: string, ozellik: Partial<HTMLButtonElement>) =>
+    el('button', { className: `ydugme ${ad}`, stil: `${ortali(alan)};${zemin(`dugme_${ad}`)}`, ...ozellik }, metin);
+  const takili = y.yuvalar.slice(0, d.acikYuva).indexOf(secili as Aktif);
+  const kusan = (yuva: number) => {
+    a.yuvaSecimi = false;
+    void gonder({ tur: 'yetenekKusan', yuva, id: takili === yuva ? null : (secili as Aktif) });
+  };
+  const kusanDugmeleri = () => {
+    const [x, ky, en, boy] = Y.sag.kusan as [number, number, number, number];
+    if (a.yuvaSecimi && d.acikYuva > 1) {
+      return [0, 1].map((i) => dugme(takili === i ? 'celik' : 'pirinc', [x + (i ? en / 4 : -en / 4), ky, en / 2 - 4, boy], t('yetenekEkrani.yuva', { no: i + 1 }),
+        { className: 'ydugme yarim', title: t(takili === i ? 'dugme.yetenekCikar' : 'dugme.yetenekKusan'), onclick: () => kusan(i) }));
+    }
+    return [dugme('pirinc', Y.sag.kusan, takili >= 0 ? t('yetenekEkrani.yuva', { no: takili + 1 }) : t('dugme.yetenekKusan'), {
+      disabled: sv === 0,
+      title: t(sv === 0 ? 'hata.yetenekAcilmadi' : d.acikYuva > 1 ? 'yetenekEkrani.yuvaSec' : takili >= 0 ? 'dugme.yetenekCikar' : 'dugme.yetenekKusan'),
+      onclick: () => {
+        if (d.acikYuva < 2) return kusan(0);
+        a.yuvaSecimi = true;
+        ciz();
+      },
+    })];
+  };
+  const gelistirYeri = tur === 'aktif' ? Y.sag.gelistir : [Y.sag.ad[0]!, ...Y.sag.gelistir.slice(1)];
+  const [cx, cy, cen, cboy] = Y.sag.seviye_cubugu as [number, number, number, number];
   const yuvalar = Array.from({ length: YETENEK_YUVASI }, (_, i) => {
+    const [x, yy, g] = Y.sag.yuvalar[i] as [number, number, number];
     const id = y.yuvalar[i];
-    if (i >= d.acikYuva) return el('div', { className: 'yyuva kutu bos', title: t('yetenekEkrani.yuvaKilitli') }, resim('menu/kilit.png'), el('span', {}, t('yetenekEkrani.yuvaKilitli')));
-    return id
-      ? el('button', { className: 'yyuva kutu', stil: '--c:#ffb638', onclick: () => sec(id) }, resim(yol(id)), el('span', {}, t(`yetenek.${id}`)))
-      : el('div', { className: 'yyuva kutu bos' }, el('span', {}, t('yetenekEkrani.yuvaBos')));
+    const stil = ortali([x, yy, g, g * 0.95]);
+    if (i >= d.acikYuva) return el('div', { className: 'yyuva', stil, title: t('yetenekEkrani.yuvaKilitli') }, resim('yetenek_ekrani/kilit.png', 'kilit'));
+    if (!id) return el('div', { className: 'yyuva', stil, title: t('yetenekEkrani.yuvaBos') }, String(i + 1));
+    return el('button', { className: 'yyuva', stil, title: t(`yetenek.${id}`), onclick: () => { a.secili = id; a.yuvaSecimi = false; ciz(); } }, resim(yetenekIkonu(sinif, id)));
   });
 
-  return el('section', { className: 'yetenekler' },
-    el('aside', { className: 'ygemi kutu' },
-      el('h3', {}, `${t(`sinif.${sinif}`)} · ${t('serit.seviye', { seviye })}`),
-      resim(siniflar[sinif].gorselUst),
-      el('div', { className: 'puan' }, el('b', {}, String(bosPuan(y, seviye))), el('span', {}, t('yetenekEkrani.puan'))),
-      el('p', {}, `${t('yetenekEkrani.harcanan')}: ${harcanan}`),
-      harcanan > 0 && el('button', { className: `dugme kucuk kutu${a.sifirlaOnayi ? ' uyari' : ''}`, disabled: d.altin < toplamBedel, onclick: () => void sifirla() },
-        t(a.sifirlaOnayi ? 'dugme.sifirlaOnay' : 'dugme.sifirla', { altin: sayiYaz(toplamBedel, dil) }))),
-    el('div', { className: 'yorta' }, el('div', { className: 'agacKutusu kutu' }, agacEl),
-      el('div', { className: 'yyuvalar' }, el('h4', {}, t('yetenekEkrani.kusanilan')), ...yuvalar)),
-    kart());
+  // --- Puanları Sıfırla ---
+  const bedel = sifirlamaBedeli(y, seviye, d.hayatBonusu.iadeUcreti);
+  const onayla = (acik: boolean) => { a.sifirlaOnayi = acik; ciz(); };
+  const onay = a.sifirlaOnayi && el('div', { className: 'yperde' }, el('div', { className: 'yonay', role: 'alertdialog' },
+    el('h3', {}, t('yetenekEkrani.sifirla')),
+    el('p', {}, t('yetenekEkrani.sifirlaSoru', { puan: harcananPuan(y), altin: sayiYaz(bedel, dil) })),
+    d.altin < bedel && el('p', { className: 'eksi' }, t('hata.altinYetmez')),
+    dugme('yesil', [150, 212, 200, 62], t('dugme.yetenekSifirla'), { disabled: d.altin < bedel, onclick: () => { a.sifirlaOnayi = false; void gonder({ tur: 'yetenekSifirla' }); } }),
+    dugme('celik', [370, 212, 200, 62], t('dugme.vazgec'), { onclick: () => onayla(false) })));
+
+  const bos = bosPuan(y, seviye);
+  const baslik = (x: number, ad: Anahtar, sinifAdi = '') => yazi(`dal ${sinifAdi}`, [x, Y.baslik.sutun_y], t(ad));
+  const [gx, gy, gb] = Y.sag.gorsel as [number, number, number];
+  return el('section', { className: 'yetenekEkrani', stil: zemin('pencere') },
+    yazi('pencereAdi', Y.baslik.pencere, t('sekme.yetenek')),
+    yazi('sinifAdi', Y.baslik.sinif, t(`sinif.${sinif}`), el('b', {}, t('bilgi.seviye', { n: seviye }))),
+    yazi(`puanYazisi${bos > 0 ? ' var' : ''}`, Y.baslik.puan, t('yetenekEkrani.puanlar', { bos, tum: seviye })),
+    ...DAL_ADLARI.map((ad) => baslik(Y.pasif.sutun_x[ad], `yetenekEkrani.dal.${ad}`)), baslik(Y.nihai.x, 'yetenekEkrani.aktifler', 'altin'),
+    liste,
+    el('div', { className: 'gorsel', stil: ortali([gx, gy, gb, gb]) }, resim(yetenekIkonu(sinif, secili))),
+    yazi('ad', Y.sag.ad, yetenekAdi(t, sinif, secili)),
+    yazi('altYazi', Y.sag.alt_yazi, t(`yetenekEkrani.${tur}`), el('b', {}, t('yetenekEkrani.seviye', { simdi: sv, enCok }))),
+    el('div', { className: 'cubuk', stil: yer(cx, cy, cen, cboy) }, ...Array.from({ length: enCok }, (_, i) => el('i', { className: i < sv ? 'dolu' : '' }))),
+    bilgi,
+    ...(tur === 'aktif' ? kusanDugmeleri() : []),
+    dugme('yesil', gelistirYeri, t('dugme.gelistir'), { disabled: !!engel, title: t(engel ?? 'dugme.basiliTut'), ...basiliTut(() => artir(secili)) }),
+    ...yuvalar,
+    yazi('not', [Y.sag.ad[0]!, 859], t('yetenekEkrani.otomatik')),
+    dugme('celik', Y.sag.sifirla, t('yetenekEkrani.sifirla'), { disabled: harcananPuan(y) === 0, onclick: () => onayla(true) }),
+    onay);
 }

@@ -28,7 +28,7 @@ export type Komut =
   | { tur: 'reset'; onay: true }
   | { tur: 'otomatikAcma'; acik: boolean }
   | { tur: 'yetenekArtir'; id: Yetenek }
-  | { tur: 'yetenekGeriAl'; id?: Yetenek }
+  | { tur: 'yetenekSifirla' }
   | { tur: 'yetenekKusan'; yuva: number; id: Aktif | null }
   | { tur: 'dugumAl'; id: string }
   | { tur: 'admin'; islem: AdminIslemi }
@@ -160,8 +160,8 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       return DESTEKLER.includes(k.destek) ? oyun.destekGelistir(k.destek) : gecersiz;
     case 'yetenekArtir':
       return oyun.yetenekArtir(k.id);
-    case 'yetenekGeriAl':
-      return oyun.yetenekGeriAl(k.id);
+    case 'yetenekSifirla':
+      return oyun.yetenekSifirla();
     case 'yetenekKusan':
       return oyun.yetenekKusan(k.yuva, k.id);
     case 'otomatikAcma':

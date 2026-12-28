@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { seviyeEsigi } from '../src/mantik/ekonomi';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import type { Ozellikler } from '../src/mantik/formuller';
@@ -33,7 +33,7 @@ describe('Bombacı', () => {
       return [...new Set(vuruslar(yurut(s, 4), () => true).map((h) => +h.toFixed(4)))].sort();
     };
     expect(olc({})).toEqual([0.4, 1]);
-    expect(olc({ alanHasari: 0.5, patlamaGenisligi: 0.2 })).toEqual([0.72, 1]);
+    expect(olc({ alanHasari: 0.5, patlamaGenisligi: 0.2 })).toEqual([0.9, 1]);
   });
   it('Füze Yağmuru herkese 5 kez %70 vurur', () => {
     const s = kur(ozellik('bombaci', { cevreHasari: 0 }), ['fuze_yagmuru']);
@@ -59,22 +59,6 @@ describe('Bombacı', () => {
     // İlk normal atış da vurur: Yanan Hedef'te o da artar
     expect(olc(null)).toBeCloseTo(3.6 + 1);
     expect(olc('yanan_hedef')).toBeCloseTo((3.6 + 1) * 1.2);
-  });
-  it('Mayın sonraki dalga yerleşince herkese patlar', () => {
-    const s = kur(ozellik('bombaci', { cevreHasari: 0 }), ['mayin_hatti']);
-    yurut(s, 2);
-    expect(s.mayinli).toBe(true);
-    s.adminDalga(1);
-    s.dusmanlar.forEach((d) => (d.can = d.enCokCan = 1e6));
-    const adet = s.dusmanlar.length;
-    const hasar = vuruslar(yurut(s, 3), (o) => o.yetenek === 'mayin_hatti');
-    expect(hasar).toHaveLength(adet);
-    expect(hasar[0]).toBeCloseTo(2.5);
-  });
-  it('Mayın son dalgada harcanmaz', () => {
-    const s = kur(ozellik('bombaci'), ['mayin_hatti']);
-    s.adminDalga(s.dalgaSayisi - 1);
-    expect(yurut(s, 3).some((o) => o.tur === 'yetenek')).toBe(false);
   });
   it('Duman Perdesi atışların %60ını ıskalatır', () => {
     const s = kur(ozellik('bombaci', { saldiri: 0, savunma: 1e9 }), ['duman_perdesi']);
@@ -121,8 +105,10 @@ describe('Muhafız', () => {
     const s = kur(ozellik('muhafiz', { can: 1000, kalkanGucu: 0.5 }), ['enerji_kalkani'], 'patlayan_kalkan');
     sustur(s);
     s.can = 400;
+    // Dalga başı kalkanı (1000 × 0,5 × 0,4 × 1,5) üstüne eklenir.
     yurut(s, 1.2);
-    expect(s.kalkan).toBeCloseTo(450);
+    expect(s.kalkan).toBeCloseTo(300 + 450);
+    s.kalkan -= 300;
     const olaylar = yurut(s, 4);
     expect(s.kalkan).toBe(0);
     expect(vuruslar(olaylar, (o) => Math.abs(o.hasar - 3) < 1e-9)).toHaveLength(s.dusmanlar.length);
@@ -144,14 +130,13 @@ describe('Muhafız', () => {
     expect(olc(0.2, [])).toBeCloseTo(20);
     expect(olc(0.2, ['ayna_zirh'])).toBeCloseTo(70);
   });
-  it('Son Siper savunmayı ikiye katlar, Son Direniş az canda %30 azaltır', () => {
-    const ilk = (aktif: Aktif[], usta: SavasYetenekleri['usta'], savunma = 10) => {
-      const s = kur(ozellik('muhafiz', { saldiri: 0, savunma, can: 1000 }), aktif, usta);
+  it('Son Direniş az canda %30 azaltır', () => {
+    const ilk = (usta: SavasYetenekleri['usta']) => {
+      const s = kur(ozellik('muhafiz', { saldiri: 0, can: 1000 }), [], usta);
       s.can = 200;
       return (yurut(s, 6).filter((o) => o.tur === 'vurus' && o.hedef === 0).at(0) as { hasar: number }).hasar;
     };
-    expect(ilk(['son_siper'], null)).toBeCloseTo(ilk([], null, 20));
-    expect(ilk([], 'son_direnis')).toBeCloseTo(ilk([], null) * 0.7);
+    expect(ilk('son_direnis')).toBeCloseTo(ilk(null) * 0.7);
   });
   it('Savaş Zırhı savunmanın %20sini saldırıya ekler', () => {
     const s = kur(ozellik('muhafiz', { savunma: 50 }), [], 'savas_zirhi');
@@ -161,6 +146,19 @@ describe('Muhafız', () => {
 });
 
 describe('sınıf değiştirme', () => {
+  const kapat = (kapali: boolean) => { siniflar.muhafiz.acik = siniflar.bombaci.acik = !kapali; };
+  beforeEach(() => kapat(false));
+  afterAll(() => kapat(true));
+  it('kapalı sınıf seçilemez, onunla kalmış kayıt Avcı ile sürer', () => {
+    const o = oyunKur({ n: 20, enYuksek: 20 });
+    o.sinifSec('muhafiz');
+    o.bolumeGit(4);
+    const kayit = JSON.stringify(o.durum);
+    kapat(true);
+    const donen = kayitCoz(kayit);
+    expect([donen.sinif, donen.n, donen.sinifBolumu.muhafiz, donen.enYuksek]).toEqual(['avci', 20, 4, 20]);
+    expect(oyunKur().sinifSec('bombaci').tamam).toBe(false);
+  });
   const oyunKur = (ek: Partial<OyunDurumu> = {}) => new Oyun({ ...yeniDurum(0), ...ek }, rastgeleKur(1), new YerelKaynak(rastgeleKur(2), () => 'x'));
   it('seviye, yetenek ve ekipman ayrıdır, kaldığı bölüme döner', async () => {
     const o = oyunKur({ tecrube: { avci: seviyeEsigi(40) }, n: 45, enYuksek: 45, kararli: { n: 44, sure: 60 }, altin: 100 });

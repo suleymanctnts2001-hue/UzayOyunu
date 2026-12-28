@@ -351,6 +351,114 @@ Baştaki sayı gereken reset sayısıdır.
 - `sinif_tasiyici.png` 128×128
 - `steam_damga.png` 128×128
 
+## skill_efektleri
+Skill efektleri. `_8kare` dosyaları yatay 8 karedir, her kare 320×320. Hangi skillde kullanıldıkları `src/veri/skillEfektleri.json` içindedir.
+
+- `duman.png` 300×195
+- `emp_8kare.png` 2560×320
+- `final_parlama.png` 300×250
+- `isi_dalgasi.png` 300×187
+- `kale_kalkani.png` 300×194
+- `kalkan_vurusu.png` 300×261
+- `kara_delik_8kare.png` 2560×320
+- `kiyamet_8kare.png` 2560×320
+- `kume_bombasi.png` 300×164
+- `lazer_vurus.png` 300×231
+- `mizrak_vurus.png` 300×199
+- `onarim_dronu.png` 300×258
+- `plazma_mizragi.png` 300×94
+- `yercekimi_alani.png` 300×198
+- `zirh_kiran.png` 300×82
+
+## yetenek_ekrani
+Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi ve `yerlesim` altında 1536×1024'e göre bütün konumlar.
+
+- `cerceve_final.png` 375×267
+- `cerceve_final_kilitli.png` 370×295
+- `cerceve_kilitli.png` 268×265
+- `cerceve_kirmizi.png` 262×237
+- `cerceve_mavi.png` 257×237
+- `cerceve_pirinc.png` 259×237
+- `cerceve_secili.png` 263×243
+- `cerceve_yesil.png` 258×238
+- `dugme_celik.png` 331×127
+- `dugme_pirinc.png` 323×127
+- `dugme_yesil.png` 323×127
+- `kilit.png` 146×189
+- `pencere.png` 1536×1024
+- `plaka_celik.png` 196×141
+- `plaka_pirinc.png` 201×142
+- `rozet.png` 207×211
+
+## yetenek_ikonlari/pasif
+
+- `alan_hasari.png` 256×256
+- `bekleme.png` 256×256
+- `boss_hasari.png` 256×256
+- `can.png` 256×256
+- `can_yenileme.png` 256×256
+- `kacinma.png` 256×256
+- `kalkan_gucu.png` 256×256
+- `kritik_hasari.png` 256×256
+- `kritik_sansi.png` 256×256
+- `patlama_genisligi.png` 256×256
+- `saldiri.png` 256×256
+- `saldiri_hizi.png` 256×256
+- `savunma.png` 256×256
+- `yanma.png` 256×256
+- `yansitma.png` 256×256
+- `yavaslatma.png` 256×256
+
+## yetenek_ikonlari/avci
+
+- `asiri_yuk.png` 256×256
+- `cift_lazer.png` 256×256
+- `emp_darbesi.png` 256×256
+- `fuze_salvosu.png` 256×256
+- `hayalet_kopya.png` 256×256
+- `kacis.png` 256×256
+- `kara_delik.png` 256×256
+- `plazma_mizragi.png` 256×256
+- `seri_atis.png` 256×256
+
+## yetenek_ikonlari/muhafiz
+
+- `acil_onarim.png` 256×256
+- `ayna_zirh.png` 256×256
+- `enerji_kalkani.png` 256×256
+- `kale_modu.png` 256×256
+- `kalkan_vurusu.png` 256×256
+- `kiskirtma.png` 256×256
+- `onarim_dronu.png` 256×256
+- `sok_dalgasi.png` 256×256
+- `yercekimi_alani.png` 256×256
+
+## yetenek_ikonlari/bombaci
+
+- `agir_bomba.png` 256×256
+- `duman_perdesi.png` 256×256
+- `fuze_yagmuru.png` 256×256
+- `hali_bombardimani.png` 256×256
+- `isi_dalgasi.png` 256×256
+- `kiyamet_bombasi.png` 256×256
+- `kume_bombasi.png` 256×256
+- `napalm.png` 256×256
+- `zirh_kiran.png` 256×256
+
+## yetenek_ikonlari/usta
+
+- `cift_atis.png` 256×256
+- `kulden_dogus.png` 256×256
+- `kusatma.png` 256×256
+- `patlayan_kalkan.png` 256×256
+- `savas_zirhi.png` 256×256
+- `son_direnis.png` 256×256
+- `yanan_hedef.png` 256×256
+- `zaman_kirici.png` 256×256
+- `zincir_patlama.png` 256×256
+
+> Aşağıdaki `yetenekler/` klasörü artık **kullanılmıyor**, yerine `yetenek_ikonlari/` geçti.
+
 ## yetenekler/aktif
 
 - `acil_onarim.png` 128×128

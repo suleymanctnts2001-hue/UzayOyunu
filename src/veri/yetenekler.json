@@ -1,395 +1,99 @@
 {
-  "enYuksekSeviye": 10,
+  "acilis": { "pasif": [1, 10, 20, 30, 40, 50, 60, 70, 80], "usta": 99, "aktif": [10, 30, 50, 70], "nihai": 99 },
+  "enYuksek": { "pasif": 5, "aktif": 10, "usta": 1 },
   "seviyeKazanci": 0.08,
   "seviyeBeklemeKisalmasi": 0.03,
   "savunmaCanEsigi": 0.5,
   "geriAlmaAltini": 20,
-  "kademeSeviyeleri": [
-    1,
-    15,
-    30,
-    50,
-    75
-  ],
+  "vurusYanmaSuresi": 3,
+  "vurusYavaslatmaSuresi": 2,
+  "kalkanGucuDalgaPayi": 0.4,
+  "bossSersemPayi": 0.25,
   "agaclar": {
     "avci": {
-      "kademeler": [
-        {
-          "aktif": [
-            "seri_atis"
-          ],
-          "pasif": [
-            "saldiri",
-            "can",
-            "kritik_sansi"
-          ]
-        },
-        {
-          "aktif": [
-            "plazma_mizragi"
-          ],
-          "pasif": [
-            "saldiri_hizi",
-            "savunma",
-            "kritik_hasari"
-          ]
-        },
-        {
-          "aktif": [
-            "kacis"
-          ],
-          "pasif": [
-            "boss_hasari",
-            "can_yenileme",
-            "bekleme"
-          ]
-        },
-        {
-          "aktif": [
-            "fuze_salvosu",
-            "asiri_yuk"
-          ],
-          "pasif": []
-        }
-      ],
-      "usta": [
-        "cift_atis",
-        "kulden_dogus",
-        "zaman_kirici"
-      ]
+      "dallar": {
+        "saldiri": {"pasif": ["saldiri_1", "saldiri_hizi_1", "boss_hasari_1", "yanma", "alan_hasari_1", "saldiri_2", "saldiri_hizi_2", "boss_hasari_2", "alan_hasari_2"], "usta": "cift_atis"},
+        "savunma": {"pasif": ["can_1", "savunma_1", "can_yenileme_1", "kacinma", "kalkan_gucu", "can_2", "savunma_2", "yansitma", "can_yenileme_2"], "usta": "kulden_dogus"},
+        "uzmanlik": {"pasif": ["kritik_sansi_1", "kritik_hasari_1", "bekleme_1", "yavaslatma_1", "kritik_sansi_2", "kritik_hasari_2", "patlama_genisligi", "bekleme_2", "yavaslatma_2"], "usta": "zaman_kirici"}
+      },
+      "aktif": [["seri_atis", "cift_lazer"], ["plazma_mizragi", "kacis"], ["fuze_salvosu", "emp_darbesi"], ["asiri_yuk", "hayalet_kopya"]],
+      "nihai": "kara_delik"
     },
     "muhafiz": {
-      "kademeler": [
-        {
-          "aktif": [
-            "sok_dalgasi"
-          ],
-          "pasif": [
-            "can",
-            "savunma",
-            "saldiri"
-          ]
-        },
-        {
-          "aktif": [
-            "enerji_kalkani"
-          ],
-          "pasif": [
-            "kalkan_gucu",
-            "can_yenileme",
-            "yansitma"
-          ]
-        },
-        {
-          "aktif": [
-            "acil_onarim"
-          ],
-          "pasif": [
-            "boss_hasari",
-            "bekleme",
-            "yavaslatma"
-          ]
-        },
-        {
-          "aktif": [
-            "ayna_zirh",
-            "son_siper"
-          ],
-          "pasif": []
-        }
-      ],
-      "usta": [
-        "savas_zirhi",
-        "son_direnis",
-        "patlayan_kalkan"
-      ]
+      "dallar": {
+        "saldiri": {"pasif": ["saldiri_1", "boss_hasari_1", "yansitma_1", "saldiri_hizi", "alan_hasari_1", "saldiri_2", "boss_hasari_2", "yansitma_2", "alan_hasari_2"], "usta": "savas_zirhi"},
+        "savunma": {"pasif": ["can_1", "savunma_1", "can_yenileme_1", "kalkan_gucu_1", "kacinma", "can_2", "savunma_2", "kalkan_gucu_2", "can_yenileme_2"], "usta": "son_direnis"},
+        "uzmanlik": {"pasif": ["bekleme_1", "yavaslatma_1", "kritik_sansi_1", "kritik_hasari", "patlama_genisligi", "bekleme_2", "yavaslatma_2", "yanma", "kritik_sansi_2"], "usta": "patlayan_kalkan"}
+      },
+      "aktif": [["sok_dalgasi", "kalkan_vurusu"], ["enerji_kalkani", "kiskirtma"], ["acil_onarim", "onarim_dronu"], ["ayna_zirh", "yercekimi_alani"]],
+      "nihai": "kale_modu"
     },
     "bombaci": {
-      "kademeler": [
-        {
-          "aktif": [
-            "fuze_yagmuru"
-          ],
-          "pasif": [
-            "saldiri",
-            "alan_hasari",
-            "can"
-          ]
-        },
-        {
-          "aktif": [
-            "agir_bomba"
-          ],
-          "pasif": [
-            "patlama_genisligi",
-            "savunma",
-            "kritik_sansi"
-          ]
-        },
-        {
-          "aktif": [
-            "duman_perdesi"
-          ],
-          "pasif": [
-            "yanma",
-            "kacinma",
-            "bekleme"
-          ]
-        },
-        {
-          "aktif": [
-            "napalm",
-            "mayin_hatti"
-          ],
-          "pasif": []
-        }
-      ],
-      "usta": [
-        "zincir_patlama",
-        "kusatma",
-        "yanan_hedef"
-      ]
+      "dallar": {
+        "saldiri": {"pasif": ["saldiri_1", "alan_hasari_1", "yanma_1", "boss_hasari", "saldiri_hizi_1", "saldiri_2", "alan_hasari_2", "yanma_2", "saldiri_hizi_2"], "usta": "zincir_patlama"},
+        "savunma": {"pasif": ["can_1", "savunma_1", "kacinma_1", "can_yenileme", "kalkan_gucu", "can_2", "savunma_2", "kacinma_2", "yansitma"], "usta": "kusatma"},
+        "uzmanlik": {"pasif": ["patlama_genisligi_1", "kritik_sansi_1", "bekleme_1", "kritik_hasari_1", "yavaslatma", "patlama_genisligi_2", "kritik_sansi_2", "bekleme_2", "kritik_hasari_2"], "usta": "yanan_hedef"}
+      },
+      "aktif": [["fuze_yagmuru", "kume_bombasi"], ["agir_bomba", "zirh_kiran"], ["duman_perdesi", "isi_dalgasi"], ["napalm", "hali_bombardimani"]],
+      "nihai": "kiyamet_bombasi"
     }
   },
   "aktifler": {
-    "seri_atis": {
-      "bekleme": 12,
-      "sureli": true,
-      "savunma": false,
-      "etki": {
-        "hizCarpani": 3,
-        "sure": 3
-      }
-    },
-    "plazma_mizragi": {
-      "bekleme": 10,
-      "sureli": false,
-      "savunma": false,
-      "ana": "hasar",
-      "etki": {
-        "hasar": 5
-      }
-    },
-    "kacis": {
-      "bekleme": 20,
-      "sureli": true,
-      "savunma": true,
-      "etki": {
-        "sure": 2
-      }
-    },
-    "fuze_salvosu": {
-      "bekleme": 14,
-      "sureli": false,
-      "savunma": false,
-      "ana": "hasar",
-      "etki": {
-        "hasar": 0.8,
-        "adet": 6
-      }
-    },
-    "asiri_yuk": {
-      "bekleme": 25,
-      "sureli": true,
-      "savunma": false,
-      "etki": {
-        "kritik": 0.3,
-        "sure": 8
-      }
-    },
-    "sok_dalgasi": {
-      "bekleme": 12,
-      "sureli": false,
-      "savunma": false,
-      "ana": "hasar",
-      "etki": {
-        "hasar": 2,
-        "sure": 2,
-        "yavaslatma": 0.3
-      }
-    },
-    "enerji_kalkani": {
-      "bekleme": 18,
-      "sureli": false,
-      "savunma": true,
-      "ana": "kalkan",
-      "etki": {
-        "kalkan": 0.3,
-        "sure": 4
-      }
-    },
-    "acil_onarim": {
-      "bekleme": 22,
-      "sureli": false,
-      "savunma": true,
-      "ana": "sifa",
-      "etki": {
-        "sifa": 0.25,
-        "sure": 5
-      }
-    },
-    "ayna_zirh": {
-      "bekleme": 20,
-      "sureli": true,
-      "savunma": false,
-      "etki": {
-        "yansitma": 0.5,
-        "sure": 5
-      }
-    },
-    "son_siper": {
-      "bekleme": 24,
-      "sureli": true,
-      "savunma": true,
-      "etki": {
-        "savunmaCarpani": 2,
-        "sure": 6
-      }
-    },
-    "fuze_yagmuru": {
-      "bekleme": 14,
-      "sureli": false,
-      "savunma": false,
-      "ana": "hasar",
-      "etki": {
-        "hasar": 0.7,
-        "adet": 5
-      }
-    },
-    "agir_bomba": {
-      "bekleme": 12,
-      "sureli": false,
-      "savunma": false,
-      "ana": "hasar",
-      "etki": {
-        "hasar": 4.5,
-        "cevre": 1.5
-      }
-    },
-    "duman_perdesi": {
-      "bekleme": 20,
-      "sureli": true,
-      "savunma": true,
-      "etki": {
-        "isabet": 0.6,
-        "sure": 4
-      }
-    },
-    "napalm": {
-      "bekleme": 16,
-      "sureli": false,
-      "savunma": false,
-      "ana": "hasar",
-      "etki": {
-        "hasar": 0.6,
-        "sure": 6
-      }
-    },
-    "mayin_hatti": {
-      "bekleme": 18,
-      "sureli": false,
-      "savunma": false,
-      "ana": "hasar",
-      "etki": {
-        "hasar": 2.5
-      }
-    }
+    "seri_atis": {"bekleme": 12, "hedef": "tek", "sureli": true, "savunma": false, "etki": {"hizCarpani": 3, "sure": 3}},
+    "cift_lazer": {"bekleme": 14, "hedef": "tek", "sureli": false, "savunma": false, "saniyelik": true, "ana": "hasar", "etki": {"hasar": 0.9, "sure": 4}},
+    "plazma_mizragi": {"bekleme": 10, "mermiHizi": 1.3, "hedef": "tek", "sureli": false, "savunma": false, "ana": "hasar", "etki": {"hasar": 5}},
+    "kacis": {"bekleme": 20, "hedef": "kendi", "sureli": true, "savunma": true, "etki": {"sure": 2}},
+    "fuze_salvosu": {"bekleme": 14, "mermiHizi": 0.55, "hedef": "cok", "sureli": false, "savunma": false, "ana": "hasar", "etki": {"hasar": 0.8, "adet": 6}},
+    "emp_darbesi": {"bekleme": 22, "gecikme": 0.45, "hedef": "cok", "sureli": true, "savunma": false, "etki": {"sure": 2, "bossSure": 0.5}},
+    "asiri_yuk": {"bekleme": 25, "hedef": "kendi", "sureli": true, "savunma": false, "etki": {"kritik": 0.3, "sure": 8}},
+    "hayalet_kopya": {"bekleme": 28, "hedef": "tek", "sureli": true, "savunma": false, "etki": {"hasar": 0.5, "sure": 8}},
+    "kara_delik": {"bekleme": 32, "gecikme": 0.45, "hedef": "cok", "sureli": false, "savunma": false, "saniyelik": true, "ana": "hasar", "etki": {"hasar": 1.5, "sure": 4}},
+    "sok_dalgasi": {"bekleme": 12, "hedef": "cok", "sureli": false, "savunma": false, "ana": "hasar", "etki": {"hasar": 2, "sure": 2, "yavaslatma": 0.3}},
+    "kalkan_vurusu": {"bekleme": 12, "hedef": "tek", "sureli": false, "savunma": false, "ana": "hasar", "etki": {"hasar": 3.5, "sersem": 1}},
+    "enerji_kalkani": {"bekleme": 18, "hedef": "kendi", "sureli": false, "savunma": true, "ana": "kalkan", "etki": {"kalkan": 0.3, "sure": 4}},
+    "kiskirtma": {"bekleme": 20, "hedef": "cok", "sureli": true, "savunma": false, "etki": {"azaltma": 0.3, "sure": 5}},
+    "acil_onarim": {"bekleme": 22, "hedef": "kendi", "sureli": false, "savunma": true, "ana": "sifa", "etki": {"sifa": 0.25, "sure": 5}},
+    "onarim_dronu": {"bekleme": 24, "hedef": "kendi", "sureli": false, "savunma": true, "ana": "sifa", "etki": {"sifa": 0.32, "sure": 8}},
+    "ayna_zirh": {"bekleme": 20, "hedef": "kendi", "sureli": true, "savunma": false, "etki": {"yansitma": 0.5, "sure": 5}},
+    "yercekimi_alani": {"bekleme": 22, "hedef": "cok", "sureli": false, "savunma": false, "saniyelik": true, "ana": "hasar", "etki": {"hasar": 0.4, "yavaslatma": 0.5, "sure": 4}},
+    "kale_modu": {"bekleme": 32, "hedef": "kendi", "sureli": true, "savunma": true, "etki": {"savunmaCarpani": 3, "sure": 6}},
+    "fuze_yagmuru": {"bekleme": 14, "mermiHizi": 0.55, "hedef": "cok", "sureli": false, "savunma": false, "ana": "hasar", "etki": {"hasar": 0.7, "adet": 5}},
+    "kume_bombasi": {"bekleme": 13, "mermiHizi": 0.6, "hedef": "cok", "sureli": false, "savunma": false, "ana": "hasar", "etki": {"hasar": 0.6, "adet": 6}},
+    "agir_bomba": {"bekleme": 12, "mermiHizi": 0.6, "hedef": "cok", "sureli": false, "savunma": false, "ana": "hasar", "etki": {"hasar": 4.5, "cevre": 1.5}},
+    "zirh_kiran": {"bekleme": 12, "hedef": "tek", "sureli": false, "savunma": false, "ana": "hasar", "etki": {"hasar": 3.5, "zayiflik": 0.25, "sure": 5}},
+    "duman_perdesi": {"bekleme": 20, "hedef": "cok", "sureli": true, "savunma": true, "etki": {"isabet": 0.6, "sure": 4}},
+    "isi_dalgasi": {"bekleme": 18, "hedef": "cok", "sureli": false, "savunma": false, "saniyelik": true, "ana": "hasar", "etki": {"hasar": 0.45, "sure": 5}},
+    "napalm": {"bekleme": 16, "hedef": "cok", "sureli": false, "savunma": false, "saniyelik": true, "ana": "hasar", "etki": {"hasar": 0.6, "sure": 6}},
+    "hali_bombardimani": {"bekleme": 20, "hedef": "cok", "sureli": false, "savunma": false, "saniyelik": true, "ana": "hasar", "etki": {"hasar": 0.8, "sure": 5}},
+    "kiyamet_bombasi": {"bekleme": 32, "gecikme": 0.45, "hedef": "cok", "sureli": false, "savunma": false, "ana": "hasar", "etki": {"hasar": 9}}
   },
   "pasifler": {
-    "saldiri": {
-      "deger": 0.015,
-      "bonus": "saldiriOrani"
-    },
-    "saldiri_hizi": {
-      "deger": 0.01,
-      "bonus": "hizOrani"
-    },
-    "boss_hasari": {
-      "deger": 0.02,
-      "bonus": "bossHasari"
-    },
-    "can": {
-      "deger": 0.02,
-      "bonus": "canOrani"
-    },
-    "savunma": {
-      "deger": 0.015,
-      "bonus": "savunmaOrani"
-    },
-    "can_yenileme": {
-      "deger": 0.03,
-      "bonus": "canYenilemeOrani"
-    },
-    "kritik_sansi": {
-      "deger": 0.005,
-      "bonus": "kritikSansi"
-    },
-    "kritik_hasari": {
-      "deger": 0.02,
-      "bonus": "kritikHasari"
-    },
-    "bekleme": {
-      "deger": 0.01,
-      "bonus": "beklemeAzaltma"
-    },
-    "kacinma": {
-      "deger": 0.005,
-      "bonus": "kacinma"
-    },
-    "yansitma": {
-      "deger": 0.02,
-      "bonus": "yansitma"
-    },
-    "kalkan_gucu": {
-      "deger": 0.03,
-      "bonus": "kalkanGucu"
-    },
-    "yavaslatma": {
-      "deger": 0.01,
-      "bonus": "yavaslatma"
-    },
-    "alan_hasari": {
-      "deger": 0.02,
-      "bonus": "alanHasari"
-    },
-    "patlama_genisligi": {
-      "deger": 0.05,
-      "bonus": "patlamaGenisligi"
-    },
-    "yanma": {
-      "deger": 0.03,
-      "bonus": "yanmaHasari"
-    }
+    "saldiri": {"deger": 0.015, "bonus": "saldiriOrani"},
+    "saldiri_hizi": {"deger": 0.01, "bonus": "hizOrani"},
+    "boss_hasari": {"deger": 0.02, "bonus": "bossHasari"},
+    "can": {"deger": 0.02, "bonus": "canOrani"},
+    "savunma": {"deger": 0.015, "bonus": "savunmaOrani"},
+    "can_yenileme": {"deger": 0.03, "bonus": "canYenilemeOrani"},
+    "kritik_sansi": {"deger": 0.005, "bonus": "kritikSansi"},
+    "kritik_hasari": {"deger": 0.02, "bonus": "kritikHasari"},
+    "bekleme": {"deger": 0.01, "bonus": "beklemeAzaltma"},
+    "kacinma": {"deger": 0.005, "bonus": "kacinma"},
+    "yansitma": {"deger": 0.02, "bonus": "yansitma"},
+    "kalkan_gucu": {"deger": 0.03, "bonus": "kalkanGucu"},
+    "yavaslatma": {"deger": 0.01, "bonus": "yavaslatma"},
+    "alan_hasari": {"deger": 0.02, "bonus": "alanHasari"},
+    "patlama_genisligi": {"deger": 0.02, "bonus": "patlamaGenisligi"},
+    "yanma": {"deger": 0.02, "bonus": "yanmaHasari"}
   },
   "ustalar": {
-    "cift_atis": {
-      "aralik": 10,
-      "kat": 2
-    },
-    "kulden_dogus": {
-      "can": 0.3
-    },
-    "zaman_kirici": {
-      "sure": 0.2
-    },
-    "savas_zirhi": {
-      "oran": 0.2
-    },
-    "son_direnis": {
-      "esik": 0.3,
-      "azaltma": 0.3
-    },
-    "patlayan_kalkan": {
-      "hasar": 3
-    },
-    "zincir_patlama": {
-      "hasar": 1
-    },
-    "kusatma": {
-      "azaltma": 0.04
-    },
-    "yanan_hedef": {
-      "hasar": 0.2
-    }
+    "cift_atis": {"aralik": 10, "kat": 2},
+    "kulden_dogus": {"can": 0.3},
+    "zaman_kirici": {"sure": 0.2},
+    "savas_zirhi": {"oran": 0.2},
+    "son_direnis": {"esik": 0.3, "azaltma": 0.3},
+    "patlayan_kalkan": {"hasar": 3},
+    "zincir_patlama": {"hasar": 1},
+    "kusatma": {"azaltma": 0.04},
+    "yanan_hedef": {"hasar": 0.2}
   }
 }

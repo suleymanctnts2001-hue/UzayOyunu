@@ -36,14 +36,14 @@ function anaGemiler({ d, t, sinifaGec }: DuzenOrtak): HTMLElement[] {
   return [
     el('p', {}, t('duzen.gemiAciklama')),
     el('div', { className: 'siniflar' },
-      ...SINIFLAR.map((s) => {
+      ...SINIFLAR.filter((s) => siniflar[s].acik).map((s) => {
         const secilen = s === d.sinif;
         return el('div', { className: `sinif kutu${secilen ? ' secili' : ''}` },
           resim(siniflar[s].gorselYan), el('b', {}, resim(siniflar[s].sembol), t(`sinif.${s}`)),
           el('span', { className: 'seviye' }, t('destek.seviye', { seviye: d.sinifSeviyeleri[s] })), el('p', {}, t(`sinif.${s}.not`)),
           el('button', { className: 'dugme kutu', disabled: secilen, ariaPressed: String(secilen), onclick: () => sinifaGec(s) }, t(secilen ? 'dugme.gemiSecili' : 'dugme.gemiSec')));
       }),
-      ...gelecek.siniflar.map((s) => el('div', { className: 'sinif yakinda kutu' },
+      ...[...SINIFLAR.filter((s) => !siniflar[s].acik), ...gelecek.siniflar].map((s) => el('div', { className: 'sinif yakinda kutu' },
         resim(`sembol/sinif_${s}.png`), el('b', {}, t(`sinif.${s}` as Anahtar)), el('span', {}, t('duzen.yakinda'))))),
   ];
 }

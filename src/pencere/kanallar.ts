@@ -34,7 +34,7 @@ export interface Kare {
 }
 
 /** Şeridin sayfa yenilenmeden değişen ayarları. */
-export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi'> & { gorunur: boolean };
+export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti'> & { gorunur: boolean };
 
 export interface SeritKoprusu {
   surukleBasla(): void;

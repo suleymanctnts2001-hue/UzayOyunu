@@ -47,7 +47,10 @@ export class Gemi {
   /** Verilirse geminin kenarını bu renkte ince bir çizgi sarar. */
   cizgi: string | null = null;
   private cizgiResmi: { renk: string; resim: HTMLCanvasElement } | null = null;
+  /** Kaçış Manevrası'nda gemi yukarı aşağı süzülür, şerit birimiyle. */
+  suzulme = 0;
   private readonly beyaz: HTMLCanvasElement;
+  private kopya: HTMLCanvasElement | null = null;
 
   private constructor(
     private readonly resim: HTMLCanvasElement,
@@ -70,13 +73,25 @@ export class Gemi {
   /** Geminin o andaki merkezi, tuval pikseli olarak. */
   merkez(saniye: number): { x: number; y: number } {
     const { yer, olcek, kayma } = this;
-    return { x: (yer.x + kayma.x) * olcek, y: (yer.y + kayma.y) * olcek + salinim(saniye, yer.salinim * olcek, yer.periyot, this.faz) };
+    return { x: (yer.x + kayma.x) * olcek, y: (yer.y + kayma.y + this.suzulme) * olcek + salinim(saniye, yer.salinim * olcek, yer.periyot, this.faz) };
   }
 
   /** Merminin çıktığı burun noktası. */
   burun(saniye: number): { x: number; y: number } {
     const { x, y } = this.merkez(saniye);
     return { x: x + this.resim.width * 0.48, y: y + this.resim.height * 0.06 };
+  }
+
+  /** Geminin saydam mavi ikizi. */
+  kopyaCiz(c: CanvasRenderingContext2D, saniye: number, uzak: { x: number; y: number }, alfa = 0.5): void {
+    this.kopya ??= siluet(this.resim, '#6fa8ff');
+    const m = this.merkez(saniye);
+    const [x, y] = [Math.round(m.x + uzak.x * this.olcek - this.resim.width / 2), Math.round(m.y + uzak.y * this.olcek - this.resim.height / 2)];
+    c.globalAlpha = alfa + 0.08 * Math.sin(saniye * 7);
+    c.drawImage(this.resim, x, y);
+    c.globalAlpha *= 0.7;
+    c.drawImage(this.kopya, x, y);
+    c.globalAlpha = 1;
   }
 
   ciz(c: CanvasRenderingContext2D, saniye: number): void {

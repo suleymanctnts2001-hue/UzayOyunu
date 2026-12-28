@@ -9,7 +9,7 @@ import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type Sandik
 import { hayatCoz, type HayatDurumu } from './hayat';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 8;
+export const KAYIT_SURUMU = 9;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 export const SINIFLAR = Object.keys(siniflar) as Sinif[];
@@ -108,6 +108,8 @@ const GOCLER: Gocler = {
   6: (eski) => ({ ...eski, sinifBolumu: {} }),
   // 8. sürüm: Bozucu ve Yağmacı
   7: (eski) => ({ ...eski, destekSeviye: { ...ilkDestekSeviyeleri(), ...(eski['destekSeviye'] as object | undefined) } }),
+  // 9. sürüm: yeni yetenek ağacı. Verilmiş puanlar ücretsiz geri döner.
+  8: (eski) => ({ ...eski, yetenek: {} }),
 };
 
 export class YeniSurumHatasi extends Error {}
@@ -198,20 +200,26 @@ export function kayitCoz(metin: string): OyunDurumu {
   const yetenekler = Object.entries((k['yetenek'] ?? {}) as object)
     .filter(([s]) => s in siniflar)
     .map(([s, y]) => [s, yetenekCoz(y, s as Sinif, seviyeBul(tecrube[s as Sinif] ?? 0))]);
+  const sinifBolumu: OyunDurumu['sinifBolumu'] = Object.fromEntries(Object.entries((k['sinifBolumu'] ?? {}) as object).filter(([s]) => s in siniflar).map(([s, n]) => [s, bolum(n, 'sinifBolumu')]));
+  const kayitli = typeof k['sinif'] === 'string' && k['sinif'] in siniflar ? (k['sinif'] as Sinif) : 'avci';
+  const n = bolum(k['n'], 'n');
+  // Seçimi kapalı sınıfla kalmış kayıt Avcı'yla, onun kaldığı bölümden sürer. Öteki sınıfın ilerlemesi saklanır.
+  const sinif = siniflar[kayitli].acik ? kayitli : 'avci';
+  if (sinif !== kayitli) sinifBolumu[kayitli] = n;
   return {
     surum: KAYIT_SURUMU,
     sonZaman: sayi(k['sonZaman'], 'sonZaman'),
-    sinif: typeof k['sinif'] === 'string' && k['sinif'] in siniflar ? (k['sinif'] as Sinif) : 'avci',
+    sinif,
     tecrube,
     altin: sayi(k['altin'], 'altin'),
     yasamOzu: sayi(k['yasamOzu'], 'yasamOzu'),
     materyal: sayilar(k['materyal'], 'materyal'),
-    n: bolum(k['n'], 'n'),
-    sinifBolumu: Object.fromEntries(Object.entries((k['sinifBolumu'] ?? {}) as object).filter(([s]) => s in siniflar).map(([s, n]) => [s, bolum(n, 'sinifBolumu')])),
+    n: sinif === kayitli ? n : (sinifBolumu.avci ?? 0),
+    sinifBolumu,
     // Son bölümü geçmiş eski kayıtta, sonradan eklenen sektör hemen açılır.
     enYuksek: bolum(enYuksek + (yenilenBosslar.includes(enYuksek) ? 1 : 0), 'enYuksek'),
     yenilenBosslar,
-    kararli: kararli ? { n: bolum(kararli.n, 'kararli'), sure: Math.max(1, sayi(kararli.sure, 'kararli')) } : null,
+    kararli: kararli && sinif === kayitli ? { n: bolum(kararli.n, 'kararli'), sure: Math.max(1, sayi(kararli.sure, 'kararli')) } : null,
     destekler: destekSecimiCoz(k['destekler']),
     destekSeviye: Object.fromEntries(
       DESTEKLER.map((d) => [d, tamSayi((k['destekSeviye'] as DestekSeviyeleri | undefined)?.[d], 1, DESTEK_EN_YUKSEK, 'destekSeviye')]),

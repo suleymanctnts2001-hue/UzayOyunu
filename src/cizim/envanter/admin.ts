@@ -1,7 +1,10 @@
 import { ADMIN_HIZLARI, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
 import { BOLUM_SAYISI, bolumBul, bolumYazisi } from '../../mantik/bolum';
 import { SETLER } from '../../mantik/esya';
-import { el } from './el';
+import { SINIFLAR } from '../../mantik/kayit';
+import { agac, agacAktifleri } from '../../mantik/yetenek';
+import { yetenekIkonu } from '../yetenekYazisi';
+import { el, resim } from './el';
 import type { PanelOrtak } from './yetenekler';
 
 const SEVIYELER = [1, 10, 15, 30, 50, 75, 99];
@@ -27,6 +30,14 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
     el('div', { className: 'aikili' },
       grup(t('admin.savas'), ...(['dalgayiGec', 'bossaGit', 'bolumuGec', 'beklemeSifirla', 'turuBitir'] as const).map((is) => dugme(t(`admin.${is}`), { is }))),
       grup(t('admin.hiz'), ...ADMIN_HIZLARI.map((kat) => dugme(`${kat}×`, { is: 'hiz', kat }, admin.hiz === kat)))),
+    el('div', { className: 'agrup' }, el('h3', {}, t('admin.skill')), el('p', { className: 'anot' }, t('admin.skillAciklama')),
+      ...SINIFLAR.map((s) => el('div', { className: 'askiller' }, el('span', {}, t(`sinif.${s}`)), ...agacAktifleri(agac(s)).map((id) => {
+        const b = dugme('', { is: 'skill', id });
+        b.title = t(`yetenek.${id}`);
+        b.dataset['skill'] = id;
+        b.append(resim(yetenekIkonu(s, id)), el('small', {}, t(`yetenek.${id}`)));
+        return b;
+      })))),
     el('div', { className: 'agrup' }, el('h3', {}, t('admin.bolum')), ...zorluklar),
     el('div', { className: 'aikili' },
       grup(t('admin.seviye'), ...SEVIYELER.map((s) => dugme(String(s), { is: 'seviye', seviye: s }, d.seviye === s))),

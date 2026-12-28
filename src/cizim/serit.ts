@@ -56,8 +56,13 @@ let acik = true;
 /** Pencere gizlenince Electron sayfaya her zaman haber vermez, çizimi ana süreç durdurur. */
 let gorunurluk = (_gorunur: boolean) => {};
 window.serit.sesGelince((sesler) => sesler.forEach((s) => ses.cal(s)));
-window.serit.ayarGelince(({ gorunur, ...ayari }) => {
+/** Sahne yeniden kurulunca da geçerli kalan efekt ayarı. */
+let efektAyari = { efektAzalt: VARSAYILAN_AYARLAR.efektAzalt, sarsinti: VARSAYILAN_AYARLAR.sarsinti };
+let sahneyiAyarla = () => {};
+window.serit.ayarGelince(({ gorunur, efektAzalt, sarsinti, ...ayari }) => {
   ses.ayarla(ayari);
+  efektAyari = { efektAzalt, sarsinti };
+  sahneyiAyarla();
   if (gorunur === acik) return;
   acik = gorunur;
   ses.gorunurluk(gorunur);
@@ -91,7 +96,9 @@ async function basla(): Promise<void> {
     dis = cerceveYolu(tuval.width, tuval.height, ayar.kesikKose * yeni, 0);
     cizgi = cerceveYolu(tuval.width, tuval.height, ayar.kesikKose * yeni, yeni);
     sahne = yeniSahne;
+    sahneyiAyarla();
   };
+  sahneyiAyarla = () => sahne?.ayarla(efektAyari);
   window.addEventListener('resize', () => void boyutla());
   await boyutla();
   window.serit.kareGelince((kare) => {

@@ -11,6 +11,8 @@ import { sayfaYukle } from './sayfa';
 import { KANAL, SEKMELER, type PencereDurumu, type Sekme } from './kanallar';
 
 const BOYUT = { width: 1180, height: 664 };
+/** Yetenek ekranı 1536×1024'lük görselinin oranındadır. */
+const YETENEK_BOYUTU = { width: 1180, height: 787 };
 
 /** Şeride bitişik açılan ana pencere: envanter, yetenekler, düzen. */
 export class EnvanterPenceresi {
@@ -47,8 +49,10 @@ export class EnvanterPenceresi {
     const sekme = istenen && SEKMELER.includes(istenen) ? istenen : this.sekme;
     if (this.p && (!istenen || sekme === this.sekme)) return this.kapat();
     this.sekme = sekme;
-    if (this.p) this.sekmeyiBildir();
-    else this.ac();
+    if (this.p) {
+      this.yerles();
+      this.sekmeyiBildir();
+    } else this.ac();
   }
 
   kapat(): void {
@@ -65,7 +69,7 @@ export class EnvanterPenceresi {
   yerles(): void {
     if (!this.p) return;
     const serit = this.serit.getBounds();
-    this.p.setBounds(bitisikYer(serit, screen.getDisplayMatching(serit).workArea, buyut(BOYUT, this.ayarlar().ayarlar.pencereBoyutu)));
+    this.p.setBounds(bitisikYer(serit, screen.getDisplayMatching(serit).workArea, buyut(this.sekme === 'yetenek' ? YETENEK_BOYUTU : BOYUT, this.ayarlar().ayarlar.pencereBoyutu)));
   }
 
   sekmeyiBildir(): void {

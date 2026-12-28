@@ -39,11 +39,11 @@ export class OyuncuPaneli {
     this.zemin = zeminCiz(olcek);
   }
 
-  static async yukle(olcek: number, aktifler: readonly Aktif[], lvl: string): Promise<OyuncuPaneli> {
+  static async yukle(olcek: number, aktifler: Partial<Record<Aktif, string>>, lvl: string): Promise<OyuncuPaneli> {
     const yuva = (YUVALAR[0]![2] + YUVALAR[0]![4]) * olcek;
     const [kilit, ...ikonlar] = await Promise.all([
       gorselYukle('menu/kilit.png').then((g) => boyutlandir(g, yuva * 0.5)),
-      ...aktifler.map(async (id) => [id, boyutlandir(await gorselYukle(`yetenekler/aktif/${id}.png`), yuva)] as const),
+      ...Object.entries(aktifler).map(async ([id, yol]) => [id, boyutlandir(await gorselYukle(yol), yuva)] as const),
     ]);
     return new OyuncuPaneli(olcek, kilit, Object.fromEntries(ikonlar), lvl);
   }

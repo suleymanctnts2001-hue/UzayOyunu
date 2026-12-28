@@ -29,6 +29,8 @@ export function ayarPaneli({ d, t, gonder }: PanelOrtak, ayarlar: Ayarlar): HTML
       ...KARE_HIZLARI.map((n) => dugme(t('ayar.kare.deger', { n }), ayarlar.kareHizi === n, () => ayarla({ kareHizi: n })))),
     satir(t('ayar.tamEkran'), t('ayar.tamEkran.aciklama'),
       anahtar(t(ayarlar.tamEkrandaGizle ? 'ayar.acik' : 'ayar.kapali'), ayarlar.tamEkrandaGizle, (x) => ayarla({ tamEkrandaGizle: x }))),
+    ...(['efektAzalt', 'sarsinti'] as const).map((ad) => satir(t(`ayar.${ad}`), t(`ayar.${ad}.aciklama`),
+      anahtar(t(ayarlar[ad] ? 'ayar.acik' : 'ayar.kapali'), ayarlar[ad], (x) => ayarla({ [ad]: x })))),
     satir(t('ayar.sandik'), null,
       anahtar(t('sandik.otomatik', { dk: d.otomatikAralik / 60 }), d.otomatikAcma, (acik) => void gonder({ tur: 'otomatikAcma', acik }))),
     ADMIN_ACIK && satir(t('ayar.ozelDepo'), t('ayar.ozelDepo.aciklama'),

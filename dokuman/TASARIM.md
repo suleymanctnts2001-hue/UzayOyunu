@@ -110,6 +110,7 @@ Uygulama kararları (9. adım, DENEME):
 - Temel oyunda **Avcı, Muhafız, Bombacı**. DLC'de **Keskin, Hayalet, Fırtına, Taşıyıcı**.
 - Kod 7 sınıfa göre yazılır, üçü de oynanabilir (28.12.2026). Yeni sınıf eklemek veri ve görsel eklemekten ibaret olmalı.
 - Her sınıfın seviyesi, yetenek ağacı ve kuşandığı ekipman ayrıdır. Çanta, altın, materyal ve hayat ağacı ortaktır.
+- Muhafız ve Bombacı'nın seçimi şimdilik **kapalıdır** (28.12.2026), kodu ve verisi hazırdır. `siniflar.json` içindeki `acik` ile açılır. Kapalı sınıfta kalmış kayıt Avcı ile sürer, o sınıfın ilerlemesi saklanır.
 - En yüksek seviye **99**. Her seviye 1 yetenek puanı ve 1 Yaşam Özü verir.
 
 | Sınıf | Saldırı | Can | Savunma | Hız | Kritik | Not |
@@ -128,70 +129,134 @@ Uygulama kararları (11. adım, DENEME):
 
 ## 6. Yetenek ağacı (KURAL)
 
-- Sınıf başına 5 aktif, 9 pasif, 3 usta pasif.
-- Aktifler ve pasifler 10 seviyedir, seviye başına 1 puan. Usta pasif 1 puandır ve **3'ünden yalnızca 1'i** seçilir.
-- Kuşanılan aktif sayısı: başlangıçta 1, hayat ağacının köküyle **2**. Pasifler yuva kaplamaz.
-- **Öncekini açmadan sonraki açılmaz** (28.12.2026): Pasif, kendi kademesinin aktifini ister. Sonraki kademe, önceki kademenin pasiflerinden (4. kademede aktiflerinden) en az birini ister. Üstünde açık yetenek varken son puan geri alınamaz.
-- Puanlar altın karşılığında geri alınabilir.
-- Yetenekler **kendiliğinden** kullanılır: saldırı yetenekleri hazır olunca, savunma yetenekleri can %50'nin altına inince. İkisi hazırsa önce 1. yuva çalışır.
+28.12.2026'da baştan yazıldı, önceki ağacın yerine geçer.
 
-| Kademe | Açılış | İçerik |
-|---|---|---|
-| 1 | Seviye 1 | 1 aktif, 3 pasif |
-| 2 | Seviye 15 | 1 aktif, 3 pasif |
-| 3 | Seviye 30 | 1 aktif, 3 pasif |
-| 4 | Seviye 50 | 2 aktif |
-| 5 | Seviye 75 | 3 usta pasif |
+- **27 pasif:** Saldırı, Savunma ve Uzmanlık dallarında 9'ar. Açılış seviyeleri 1, 10, 20, 30, 40, 50, 60, 70, 80. Her biri 5 seviye. Şart: gemi seviyesi ve aynı dalda üstteki pasifte en az 1 puan.
+- "I" ve "II" aynı bonusu verir, toplanır.
+- **3 usta pasif:** seviye 99, 1 puan, dalın 9. pasifinde en az 1 puan ister. **Yalnızca 1'i** seçilir.
+- **9 aktif skill:** seviye 10, 30, 50 ve 70'te ikişer, 99'da 1 nihai skill. Her biri 10 seviye. Pasiflere bağlı değildir. Hepsi öğrenilebilir, **2'si** kuşanılır. 2. yuva hayat ağacının köküyle açılır.
+- Her gemi seviyesi 1 puan verir. Puanlar tek tek geri alınmaz: **Puanları Sıfırla** hepsini altın karşılığında geri verir ve onay sorar.
+- Skiller savaşta **kendiliğinden** kullanılır: saldırı skilleri hazır olunca, savunma skilleri can %50'nin altına inince. İkisi hazırsa önce 1. yuva çalışır.
+- Aktif skill her seviyede ana etkisinden %8 kazanır. Süreye dayalı olanlarda (S) bunun yerine bekleme süresi %3 kısalır (DENEME).
+- Yetenek düzeni değişince eski kayıttaki puanlar ücretsiz geri verilir (kayıt sürümü 9).
 
-**Ekran:** Ortadaki ağaç **aşağı doğru kayar**, usta pasifler en alttadır. Solda gemi, sağda yetenek kartı, altta 2 yuva sabittir.
-
-Aktif yetenek her seviyede ana etkisinden %8 kazanır. Süreye dayalı olanlarda (S) bunun yerine bekleme süresi %3 kısalır.
+### Ekran
+Görünüş `referans/yetenek_ekrani.png`, parçalar `gorseller/yetenek_ekrani/`, ikonlar `gorseller/yetenek_ikonlari/`.
+- Zemin `pencere.png`. Bütün konumlar `parcalar.json` içindeki `yerlesim`den okunur, 1536×1024'e göredir ve pencereyle orantılı ölçeklenir. Hepsi tek ekrana sığar. Pencere çok küçülürse yalnızca soldaki liste kayar.
+- Soldan sağa: seviye plakaları, Saldırı, Savunma, Uzmanlık, Aktif Skiller, bilgi paneli.
+- Çizim sırası: bağlantı çizgisi, ikon, çerçeve, seviye yazısı. İkon çerçevenin penceresini doldurur ve onun şekline göre kırpılır.
+- Çerçeve: Saldırı kırmızı, Savunma yeşil, Uzmanlık mavi, aktifler pirinç, seçili `cerceve_secili`, 99. seviye `cerceve_final`. Kilitli olan gri ikon ve kilitli çerçeve, açık ama puansız olan soluk renkli.
+- Tıklayınca sağda adı, büyük görseli, seviyesi, şimdiki ve sonraki değeri görünür. Aktifte Kuşan / Yuva 1 / Yuva 2 ve Geliştir, pasifte yalnızca Geliştir vardır. Çift tıklama 1 puan verir. Geliştir'e basılı tutunca art arda verir.
+- Kuşanılan skillin üstünde `rozet.png` ve yuva numarası durur. Bütün yazılar kodla yazılır.
 
 ### Avcı
-| Kademe | Aktif | Etki | Bekleme |
+| Seviye | Saldırı | Savunma | Uzmanlık |
 |---|---|---|---|
-| 1 | Seri Atış (S) | 3 sn 3 kat saldırı hızı | 12 sn |
-| 2 | Plazma Mızrağı | Tek hedefe %500 | 10 sn |
-| 3 | Kaçış Manevrası (S, savunma) | 2 sn hasar almaz | 20 sn |
-| 4 | Füze Salvosu | 6 füze, her biri %80 | 14 sn |
-| 4 | Aşırı Yük (S) | 8 sn +%30 kritik şansı | 25 sn |
+| 1 | Saldırı I | Can I | Kritik Şansı I |
+| 10 | Saldırı Hızı I | Savunma I | Kritik Hasarı I |
+| 20 | Boss Hasarı I | Can Yenileme I | Bekleme Süresi I |
+| 30 | Yanma | Kaçınma | Yavaşlatma I |
+| 40 | Alan Hasarı I | Kalkan Gücü | Kritik Şansı II |
+| 50 | Saldırı II | Can II | Kritik Hasarı II |
+| 60 | Saldırı Hızı II | Savunma II | Patlama Genişliği |
+| 70 | Boss Hasarı II | Yansıtma | Bekleme Süresi II |
+| 80 | Alan Hasarı II | Can Yenileme II | Yavaşlatma II |
+| 99 (usta) | **Çift Atış** | **Külden Doğuş** | **Zaman Kırıcı** |
 
-Pasifler: Saldırı, Can, Kritik Şansı / Saldırı Hızı, Savunma, Kritik Hasarı / Boss Hasarı, Can Yenileme, Bekleme Süresi.
-Usta: **Çift Atış** (her 10. atış iki kat), **Külden Doğuş** (bölümde bir kez %30 canla döner), **Zaman Kırıcı** (kritik vuruş beklemeyi 0,2 sn kısaltır).
+Ustalar: **Çift Atış** (her 10. atış iki kat), **Külden Doğuş** (bölümde bir kez %30 canla döner), **Zaman Kırıcı** (kritik vuruş beklemeyi 0,2 sn kısaltır).
+
+| Seviye | Aktif | Etki | Bekleme |
+|---|---|---|---|
+| 10 | Seri Atış (S) | 3 sn boyunca 3 kat hızlı ateş eder | 12 sn |
+| 10 | Çift Lazer | 4 sn boyunca hedefe saniyede %90 ek hasar verir | 14 sn |
+| 30 | Plazma Mızrağı | Tek hedefe %500 hasar verir | 10 sn |
+| 30 | Kaçış Manevrası (S, savunma) | 2 sn boyunca hasar almaz | 20 sn |
+| 50 | Füze Salvosu | 6 füze atar, her biri %80 hasar verir | 14 sn |
+| 50 | EMP Darbesi (S) | Düşmanlar 2 sn, bosslar 0,5 sn ateş edemez | 22 sn |
+| 70 | Aşırı Yük (S) | 8 sn boyunca kritik şansı +%30 | 25 sn |
+| 70 | Hayalet Kopya (S) | Geminin kopyası 8 sn boyunca %50 hasarla ateş eder | 28 sn |
+| 99 | Kara Delik | 4 sn boyunca bütün düşmanları çeker, saniyede %150 hasar verir | 32 sn |
 
 ### Muhafız
-| Kademe | Aktif | Etki | Bekleme |
-|---|---|---|---|
-| 1 | Şok Dalgası | Herkese %200, 2 sn yavaşlatma | 12 sn |
-| 2 | Enerji Kalkanı (savunma) | 4 sn, canın %30'u kadar kalkan | 18 sn |
-| 3 | Acil Onarım (savunma) | 5 sn'de %25 can | 22 sn |
-| 4 | Ayna Zırh (S) | 5 sn gelen hasarın %50'sini yansıtır | 20 sn |
-| 4 | Son Siper (S, savunma) | 6 sn savunma 2 kat | 24 sn |
+Seçimi kapalıdır (5. bölüm). Pasif dağılımı ve yeni skillerin sayıları **öneridir, onay bekliyor**.
 
-Pasifler: Can, Savunma, Saldırı / Kalkan Gücü, Can Yenileme, Yansıtma / Boss Hasarı, Bekleme Süresi, Yavaşlatma.
-Usta: **Savaş Zırhı** (savunmanın %20'si saldırıya eklenir), **Son Direniş** (can %30 altındayken hasar %30 azalır), **Patlayan Kalkan** (kalkan bitince %300 hasar).
+| Seviye | Saldırı | Savunma | Uzmanlık |
+|---|---|---|---|
+| 1 | Saldırı I | Can I | Bekleme Süresi I |
+| 10 | Boss Hasarı I | Savunma I | Yavaşlatma I |
+| 20 | Yansıtma I | Can Yenileme I | Kritik Şansı I |
+| 30 | Saldırı Hızı | Kalkan Gücü I | Kritik Hasarı |
+| 40 | Alan Hasarı I | Kaçınma | Patlama Genişliği |
+| 50 | Saldırı II | Can II | Bekleme Süresi II |
+| 60 | Boss Hasarı II | Savunma II | Yavaşlatma II |
+| 70 | Yansıtma II | Kalkan Gücü II | Yanma |
+| 80 | Alan Hasarı II | Can Yenileme II | Kritik Şansı II |
+| 99 (usta) | **Savaş Zırhı** | **Son Direniş** | **Patlayan Kalkan** |
+
+Ustalar: **Savaş Zırhı** (savunmanın %20'si saldırıya eklenir), **Son Direniş** (can %30 altındayken hasar %30 azalır), **Patlayan Kalkan** (kalkan bitince %300 hasar).
+
+| Seviye | Aktif | Etki | Bekleme |
+|---|---|---|---|
+| 10 | Şok Dalgası | Bütün düşmanlara %200 hasar verir ve 2 sn boyunca ateşlerini %30 yavaşlatır | 12 sn |
+| 10 | Kalkan Vuruşu | Hedefe %350 hasar verir ve 1 sn durdurur | 12 sn |
+| 30 | Enerji Kalkanı (savunma) | 4 sn boyunca canın %30 kadarı kalkan verir | 18 sn |
+| 30 | Kışkırtma (S) | 5 sn boyunca bütün atışlar sana gelir, alınan hasar %30 azalır | 20 sn |
+| 50 | Acil Onarım (savunma) | 5 saniyede canın %25 kadarını yeniler | 22 sn |
+| 50 | Onarım Dronu (savunma) | 8 saniyede canın %32 kadarını yeniler | 24 sn |
+| 70 | Ayna Zırh (S) | 5 sn boyunca gelen hasarın %50 kadarını yansıtır | 20 sn |
+| 70 | Yerçekimi Alanı | 4 sn boyunca düşman ateşini %50 yavaşlatır, saniyede %40 hasar verir | 22 sn |
+| 99 | Kale Modu (S, savunma) | 6 sn boyunca savunma 3 kat olur | 32 sn |
 
 ### Bombacı
-| Kademe | Aktif | Etki | Bekleme |
-|---|---|---|---|
-| 1 | Füze Yağmuru | Herkese 5 kez %70 | 14 sn |
-| 2 | Ağır Bomba | Hedefe %450, çevreye %150 | 12 sn |
-| 3 | Duman Perdesi (S, savunma) | 4 sn düşman isabeti -%60 | 20 sn |
-| 4 | Yakıcı Napalm | 6 sn, saniyede %60 | 16 sn |
-| 4 | Mayın Hattı | Sonraki dalga girerken %250 | 18 sn |
+Seçimi kapalıdır (5. bölüm). Pasif dağılımı ve yeni skillerin sayıları **öneridir, onay bekliyor**.
 
-Pasifler: Saldırı, Alan Hasarı, Can / Patlama Genişliği, Savunma, Kritik Şansı / Yanma Hasarı, Kaçınma, Bekleme Süresi.
-Usta: **Zincir Patlama** (ölen düşman %100 hasarla patlar), **Kuşatma** (yaşayan her düşman için %4 hasar azaltma), **Yanan Hedef** (yanan düşman %20 fazla hasar alır).
+| Seviye | Saldırı | Savunma | Uzmanlık |
+|---|---|---|---|
+| 1 | Saldırı I | Can I | Patlama Genişliği I |
+| 10 | Alan Hasarı I | Savunma I | Kritik Şansı I |
+| 20 | Yanma I | Kaçınma I | Bekleme Süresi I |
+| 30 | Boss Hasarı | Can Yenileme | Kritik Hasarı I |
+| 40 | Saldırı Hızı I | Kalkan Gücü | Yavaşlatma |
+| 50 | Saldırı II | Can II | Patlama Genişliği II |
+| 60 | Alan Hasarı II | Savunma II | Kritik Şansı II |
+| 70 | Yanma II | Kaçınma II | Bekleme Süresi II |
+| 80 | Saldırı Hızı II | Yansıtma | Kritik Hasarı II |
+| 99 (usta) | **Zincir Patlama** | **Kuşatma** | **Yanan Hedef** |
+
+Ustalar: **Zincir Patlama** (ölen düşman %100 hasarla patlar), **Kuşatma** (yaşayan her düşman için %4 hasar azaltma), **Yanan Hedef** (yanan düşman %20 fazla hasar alır).
+
+| Seviye | Aktif | Etki | Bekleme |
+|---|---|---|---|
+| 10 | Füze Yağmuru | Bütün düşmanlara 5 kez %70 hasar verir | 14 sn |
+| 10 | Küme Bombası | 6 küçük bomba saçar, her biri %60 hasar verir | 13 sn |
+| 30 | Ağır Bomba | Hedefe %450, çevresine %150 hasar verir | 12 sn |
+| 30 | Zırh Kıran | Hedefe %350 hasar verir, hedef 5 sn boyunca %25 fazla hasar alır | 12 sn |
+| 50 | Duman Perdesi (S, savunma) | 4 sn boyunca düşman isabeti %60 azalır | 20 sn |
+| 50 | Isı Dalgası | 5 sn boyunca bütün düşmanlara saniyede %45 hasar verir | 18 sn |
+| 70 | Napalm | 6 sn boyunca bütün düşmanları yakar, saniyede %60 hasar verir | 16 sn |
+| 70 | Halı Bombardımanı | 5 sn boyunca bütün düşmanlara saniyede %80 hasar yağdırır | 20 sn |
+| 99 | Kıyamet Bombası | Bütün düşmanlara %900 hasar verir | 32 sn |
 
 ### Pasif değerleri, seviye başına (DENEME)
-Saldırı %1,5 · Saldırı Hızı %1 · Boss Hasarı %2 · Can %2 · Savunma %1,5 · Can Yenileme %3 · Kritik Şansı 0,5 puan · Kritik Hasarı 2 puan · Bekleme -%1 · Yansıtma 2 puan · Kalkan Gücü %3 · Yavaşlatma 1 puan · Alan Hasarı %2 · Patlama Genişliği %5 · Kaçınma 0,5 puan · Yanma %3
+Saldırı %1,5 · Saldırı Hızı %1 · Boss Hasarı %2 · Can %2 · Savunma %1,5 · Can Yenileme %3 · Kritik Şansı 0,5 puan · Kritik Hasarı 2 puan · Bekleme Süresi -%1 · Yansıtma 2 puan · Kalkan Gücü %3 · Yavaşlatma 1 puan · Alan Hasarı %2 · Patlama Genişliği 2 puan · Kaçınma 0,5 puan · Yanma %2
 
-Uygulama kararları (11. adım, DENEME):
-- Alan Hasarı birden çok düşmana vuran her hasarı, Patlama Genişliği yalnızca atışların ve Ağır Bomba'nın çevreye verdiği payı artırır.
-- Şok Dalgası düşman ateşini %30 yavaşlatır, Yavaşlatma pasifi buna eklenir.
+Uygulama kararları (DENEME):
+- **Yanma:** normal atış hedefi yakar, hasarın bu kadarı 3 saniyede ek olarak verilir. Napalm'ın hasarını da artırır.
+- **Yavaşlatma:** normal atış hedefin ateşini 2 sn yavaşlatır. Yavaşlatan skillere de eklenir.
+- **Patlama Genişliği:** atışların çevreye verdiği paya eklenir, çevreye vurmayan gemiye de pay kazandırır.
+- **Kalkan Gücü:** kalkanları güçlendirir, her dalga canın bu değerin %40'ı kadar kalkanla başlar.
+- **Alan Hasarı** birden çok düşmana vuran her hasarı artırır.
+- EMP Darbesi, Kara Delik ve Kıyamet Bombası'nın etkisi 0,45 sn sonra başlar, görüntünün vuruş karesine denk gelir. Kalkan Vuruşu bossu 4'te 1 süre durdurur.
+- Şok Dalgası düşman ateşini %30 yavaşlatır.
 - Yansıtma, savunmadan önceki hasar üzerinden hesaplanır.
-- Mayın Hattı son dalgada kullanılmaz, çünkü ardından dalga gelmez.
 - Patlayan Kalkan, kalkan kırılınca da süresi dolunca da patlar.
+
+### Skill efektleri
+Örnek `referans/skill_onizleme.gif`. Eşleşmeler `src/veri/skillEfektleri.json`, yeni görseller `gorseller/skill_efektleri/`.
+- Efektler gemilerin üstünde, barların ve panelin altında çizilir, şeridin dışına taşan kısım kırpılır. Hasarı oyun mantığı verir.
+- Aynı anda en fazla 12 efekt olur. Ayarlardaki **Efektleri azalt** bunu 5'e indirir ve efektleri soldurur, **Ekran sarsıntısı** kapatılabilir. Sarsıntı yalnızca gemileri ve efektleri oynatır.
+- Kara Delik: 1-3. kareler açılış, 4-6 dönüş, 7 kapanış, 8 parlama. Normal düşmanlar merkeze çekilir, ölenler küçülerek içine girer. Boss çekilmez, yalnızca titrer. Boss örtülmesin diye delik onun önünde açılır.
+- Admin panelindeki **Skill dene** düğmeleri 27 skilli kuşanmadan bir kez oynatır.
 
 DLC sınıflarının ağaçları daha sonra yazılacak.
 
@@ -506,7 +571,7 @@ Uygulama (DENEME):
 
 1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Şeridin altında **menü çubuğu** vardır (Envanter, Yetenekler, Düzen...). Düğmeye basınca ana pencere **savaş alanının hemen üstüne bitişik** ve şeritle aynı katmanda açılır, aynı düğmeye yeniden basınca kapanır.
 2. **Envanter:** Ortada geminin üstten görünümü, solda 5 ve sağda 5 yuva, eşya ızgarası, eşya kartı, sandıklar. Kartta kuşanılan eşyayla karşılaştırma. Özelliklerin yanındaki büyüteç ayrıntılı özellik ekranını açar. Rütbe düğmesi terfi ekranını açar.
-3. **Yetenekler:** Aşağı kayan ağaç.
+3. **Yetenekler:** 3 pasif dalı, aktif skiller ve bilgi paneli tek ekranda (6. bölüm).
 4. **Hayat Ağacı:** Gezilen harita.
 5. **Harita:** Sektör, zorluk ve bölüm seçimi.
 6. **Düzen:** iki bölüm, ana gemi (7 yer, DLC olanlar "Yakında") ve destek (5 gemi, 2 seçim, seviye).
@@ -546,7 +611,7 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - Koyu düşmanlara 1 piksellik açık dış çizgi eklenir.
 - `_8kare` dosyaları yatay 8 karelik animasyondur, kareler eşit genişliktedir. Patlama 192 px, diğerleri 256 px.
 - Can barları `gorseller/bar/` içindedir, pencere ve dilim ölçüleri `bar.json`'dadır. Dolgu pencereye kesilir, çerçeve üstüne çizilir. Bunlar yalnızca düşman ve bosslar içindir. Ana boss kendi sektörünün çerçevesini, mini ve orta boss altın çerçeveyi kullanır. Az önce kaybedilen can beyaz iz bırakır. Örnek: `referans/can_barlari.png`.
-- Yetenek vuruşları pembe, normal vuruş beyaz, kritik sarıdır. Seviye oyuncu panelindedir.
+- Yetenek vuruşlarının sayısı pembe, normal vuruş beyaz, kritik sarıdır. Seviye oyuncu panelindedir.
 - Şerit 885×220, menü çubuğu 42 pikseldir. Gemiler alt çubuğun üstünde durur. Ekran daha darsa hepsi aynı oranda küçülür. Yerleşim `serit.json` içindedir.
 - **Alt çubuk:** Şeridin altı boydan boya koyu mavi cam bir çubuktur, üst kenarı neon ışıklıdır, sol yanı biraz yükselir. Kodla çizilir. Soldan sağa: seviye ("LVL" ve sayı), eğik can barı (%30 altında kırmızı, kalkan altında parlak çizgi), tecrübe, 2 yetenek, bölüm göstergesi, sandıklar, altın. Ana geminin üstünde bar olmaz. `gorseller/panel/` artık kullanılmıyor.
 - **Bölüm göstergesi:** "1-3-5" yazısı yerine gezegen simgesi, sektör adı, zorluk için 3 elmas, "Bölüm 5" ve eğik dalga kutuları. Son dalga (boss) kırmızıdır.

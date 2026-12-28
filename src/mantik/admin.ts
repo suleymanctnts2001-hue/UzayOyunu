@@ -9,7 +9,8 @@ import { materyalEkle, seviyeEsigi, type Materyal } from './ekonomi';
 import { esyaYap, sec, SETLER, YUVALAR, type SandikTuru, type SetAdi } from './esya';
 import { DUGUMLER } from './hayat';
 import type { Oyun } from './oyun';
-import { bosYetenek } from './yetenek';
+import { bosYetenek, type Aktif } from './yetenek';
+import yetenekVerisi from '../veri/yetenekler.json';
 
 export const ADMIN_ACIK: boolean = true;
 export const ADMIN_HIZLARI = [1, 2, 5, 10] as const;
@@ -20,6 +21,7 @@ export type AdminIslemi =
   | { is: 'seviye'; seviye: number }
   | { is: 'hiz'; kat: number }
   | { is: 'set'; set: SetAdi }
+  | { is: 'skill'; id: Aktif }
   | { is: 'olumsuz'; acik: boolean };
 
 export interface AdminDurumu {
@@ -103,6 +105,10 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       break;
     case 'beklemeSifirla':
       savas.adminBeklemeSifirla();
+      break;
+    case 'skill':
+      if (!Object.hasOwn(yetenekVerisi.aktifler, k.id)) return false;
+      savas.adminSkill(k.id);
       break;
     case 'hiz':
       if (!(ADMIN_HIZLARI as readonly number[]).includes(k.kat)) return false;

@@ -17,7 +17,7 @@ import type { OyunDurumu, Sinif } from './kayit';
 import type { Rastgele } from './rastgele';
 import { resetAcik, yeniTur } from './reset';
 import {
-  agac, artirmaEngeli, bosYetenek, geriAlmaBedeli, geriAlmaKilitli, harcananPuan, pasifBonuslari, savasYetenekleri, YETENEK_YUVASI,
+  agac, agacAktifleri, artirmaEngeli, bosYetenek, harcananPuan, pasifBonuslari, sifirlamaBedeli, savasYetenekleri, YETENEK_YUVASI,
   type Aktif, type Yetenek, type YetenekDurumu,
 } from './yetenek';
 import { Savas, type YetenekGoruntusu, type BossDurumu, type OyuncuDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
@@ -38,14 +38,13 @@ export interface Goruntu {
   can: number;
   enCokCan: number;
   kalkan: number;
-  dusmanlar: Pick<Dusman, 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'>[];
+  dusmanlar: Pick<Dusman, 'sersem' | 'yanik' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'>[];
   mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol' | 'yetenek'>[];
   bossDurumlari: BossDurumu[];
   oyuncuDurumlari: OyuncuDurumu[];
   yetenekler: YetenekGoruntusu[];
+  etkinSkiller: Aktif[];
   sinif: OyunDurumu['sinif'];
-  yaniyor: boolean;
-  mayinli: boolean;
   guclu: boolean;
   /** 2 yetenek yuvası, boş olan null. */
   yuvalar: ({ id: Aktif; seviye: number } | null | 'kilitli')[];
@@ -160,7 +159,7 @@ export class Oyun {
     if (engel) return { tamam: false, hata: engel };
     y.puan[id] = (y.puan[id] ?? 0) + 1;
     // İlk açılan aktif boş yuvaya kendiliğinden girer, yeni oyuncu yeteneksiz kalmaz.
-    if (agac(this.durum.sinif).kademeler.some((k) => k.aktif.includes(id as Aktif)) && !y.yuvalar.includes(id as Aktif)) {
+    if (agacAktifleri(agac(this.durum.sinif)).includes(id as Aktif) && !y.yuvalar.includes(id as Aktif)) {
       const bos = y.yuvalar.findIndex((a, i) => a === null && i < this.acikYuva);
       if (bos >= 0) y.yuvalar[bos] = id as Aktif;
     }
@@ -168,20 +167,15 @@ export class Oyun {
     return { tamam: true };
   }
 
-  /** `id` verilirse o yetenekten 1 puan, verilmezse bütün puanlar altınla geri alınır. */
-  yetenekGeriAl(id?: Yetenek): Sonuc {
+  /** Bütün puanlar altın karşılığında geri alınır. */
+  yetenekSifirla(): Sonuc {
     const { durum } = this;
     const y = this.yetenek;
-    const adet = id ? Math.min(1, y.puan[id] ?? 0) : harcananPuan(y);
-    if (adet === 0) return { tamam: false, hata: 'hata.puanYok' };
-    if (id && geriAlmaKilitli(agac(durum.sinif), y, id)) return { tamam: false, hata: 'hata.ustuAcik' };
-    const bedel = adet * geriAlmaBedeli(this.seviye, this.hayat.iadeUcreti);
+    if (harcananPuan(y) === 0) return { tamam: false, hata: 'hata.puanVerilmedi' };
+    const bedel = sifirlamaBedeli(y, this.seviye, this.hayat.iadeUcreti);
     if (durum.altin < bedel) return { tamam: false, hata: 'hata.altinYetmez' };
     durum.altin -= bedel;
-    if (id && y.puan[id]! > 1) y.puan[id]!--;
-    else if (id) delete y.puan[id];
-    else y.puan = {};
-    y.yuvalar = y.yuvalar.map((a) => (a && y.puan[a] ? a : null));
+    Object.assign(y, bosYetenek());
     this.gucuYenile();
     return { tamam: true };
   }
@@ -190,7 +184,7 @@ export class Oyun {
   yetenekKusan(yuva: number, id: Aktif | null): Sonuc {
     const y = this.yetenek;
     if (!Number.isInteger(yuva) || yuva < 0 || yuva >= this.acikYuva) return { tamam: false, hata: 'hata.yuvaKilitli' };
-    if (id !== null && !(agac(this.durum.sinif).kademeler.some((k) => k.aktif.includes(id)) && y.puan[id])) {
+    if (id !== null && !(agacAktifleri(agac(this.durum.sinif)).includes(id) && y.puan[id])) {
       return { tamam: false, hata: 'hata.yetenekAcilmadi' };
     }
     const eski = id === null ? -1 : y.yuvalar.indexOf(id);
@@ -214,7 +208,7 @@ export class Oyun {
     if (id === 'kok') {
       // Yeni açılan yuvaya, puan verilmiş ama takılmamış ilk aktif girer.
       const y = this.yetenek;
-      const bekleyen = agac(durum.sinif).kademeler.flatMap((k) => k.aktif).find((x) => y.puan[x] && !y.yuvalar.includes(x));
+      const bekleyen = agacAktifleri(agac(durum.sinif)).find((x) => y.puan[x] && !y.yuvalar.includes(x));
       if (bekleyen) y.yuvalar[1] ??= bekleyen;
     }
     this.gucuYenile();
@@ -265,7 +259,7 @@ export class Oyun {
    */
   sinifSec(sinif: Sinif): Sonuc {
     const { durum } = this;
-    if (!Object.hasOwn(siniflar, sinif)) return { tamam: false, hata: 'hata.islemOlmadi' };
+    if (!Object.hasOwn(siniflar, sinif) || !siniflar[sinif].acik) return { tamam: false, hata: 'hata.islemOlmadi' };
     if (sinif === durum.sinif) return { tamam: true };
     durum.sinifBolumu[durum.sinif] = durum.n;
     durum.sinif = sinif;
@@ -334,14 +328,12 @@ export class Oyun {
       can: s.can,
       enCokCan: s.oyuncu.can,
       kalkan: s.kalkan,
-      dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris }) => ({ id, tip, yuva, can, enCokCan, giris })),
+      dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, yanik: { ...yanik } })),
       mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek }) => ({ id, kaynak, hedef, yol, yetenek })),
       bossDurumlari: s.bossDurumlari,
       oyuncuDurumlari: s.oyuncuDurumlari,
-      yetenekler: s.yetenekGoruntusu,
+      yetenekler: s.yetenekGoruntusu, etkinSkiller: s.etkinSkiller,
       sinif: durum.sinif,
-      yaniyor: s.yaniyor,
-      mayinli: s.mayinli,
       guclu: s.guclu,
       yuvalar: Array.from({ length: YETENEK_YUVASI }, (_, i) => {
         const id = this.yetenek.yuvalar[i];

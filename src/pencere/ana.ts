@@ -100,8 +100,8 @@ function baslat(): void {
   // Gizli şerit çizmez ve ses çıkarmaz.
   const ayariBildir = () => {
     if (p.isDestroyed()) return;
-    const { efektSesi, muzikSesi } = ayarlar;
-    p.webContents.send(KANAL.seritAyari, { efektSesi, muzikSesi, gorunur: p.isVisible() } satisfies SeritAyari);
+    const { efektSesi, muzikSesi, efektAzalt, sarsinti } = ayarlar;
+    p.webContents.send(KANAL.seritAyari, { efektSesi, muzikSesi, efektAzalt, sarsinti, gorunur: p.isVisible() } satisfies SeritAyari);
   };
   p.on('show', ayariBildir);
   p.on('hide', ayariBildir);

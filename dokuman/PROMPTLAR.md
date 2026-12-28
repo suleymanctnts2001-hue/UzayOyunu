@@ -28,7 +28,7 @@ Envanter ekranını referans/envanter.png görünüşünde yap: ortada Avcı'nı
 
 ## 5. Yetenek ağacı
 ```
-TASARIM.md 6. bölüme göre Avcı'nın yetenek ağacını yap. Ekran referans/yetenek_agaci.png görünüşünde olsun ama ağaç aşağı doğru kaysın, usta pasifler en altta dursun. Aktifler savaşta kendiliğinden kullanılsın, efektleri görünsün. Ağaç veriden çizilsin; Muhafız ve Bombacı'nın verisini de ekle ama seçimi kapalı tut.
+TASARIM.md 6. bölüme göre Avcı'nın yetenek ağacını yap. Ekran referans/yetenek_ekrani.png görünüşünde olsun. Aktifler savaşta kendiliğinden kullanılsın, efektleri görünsün. Ağaç veriden çizilsin; Muhafız ve Bombacı'nın verisini de ekle ama seçimi kapalı tut.
 ```
 
 ## 6. Destek gemileri ve harita

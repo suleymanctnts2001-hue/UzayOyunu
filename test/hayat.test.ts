@@ -89,9 +89,9 @@ describe('düğüm alma', () => {
   });
   it('kök, puan verilmiş ikinci aktifi yeni yuvaya takar', () => {
     const o = kur({ altin: 5000, yasamOzu: 10, tecrube: { avci: seviyeEsigi(20) } });
-    for (const id of ['seri_atis', 'can', 'plazma_mizragi'] as const) o.yetenekArtir(id);
+    for (const id of ['seri_atis', 'can_1', 'cift_lazer'] as const) o.yetenekArtir(id);
     o.dugumAl('kok');
-    expect(o.yetenek.yuvalar).toEqual(['seri_atis', 'plazma_mizragi']);
+    expect(o.yetenek.yuvalar).toEqual(['seri_atis', 'cift_lazer']);
     expect(o.savas.yetenekGoruntusu).toHaveLength(2);
   });
 });

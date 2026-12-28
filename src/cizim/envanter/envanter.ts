@@ -6,7 +6,7 @@ import { adminPaneli } from './admin';
 import { ayarPaneli } from './ayarlar';
 import { hayatAlinabilir, hayatPaneli, type HayatArayuzu } from './hayat';
 import { haritaPaneli, yeniHaritaArayuzu } from './harita';
-import { yetenekPaneli, type YetenekArayuzu } from './yetenekler';
+import { yetenekPaneli, yeniYetenekArayuzu } from './yetenekler';
 import { el, materyalGorseli, resim } from './el';
 import { ekYaz, islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
 import { ekipmanRozetleri, setListesi } from './setler';
@@ -63,7 +63,7 @@ const ekranAc = (x: typeof buyukEkran) => {
 };
 let haritaArayuzu = yeniHaritaArayuzu();
 const hayatArayuzu: HayatArayuzu = { secili: 'kok', harita: null };
-const yetenekArayuzu: YetenekArayuzu = { secili: null, sifirlaOnayi: false };
+const yetenekArayuzu = yeniYetenekArayuzu();
 const uretimArayuzu = yeniUretimArayuzu();
 const islemeArayuzu: IslemeArayuzu = { id: null, onay: false };
 let parcalaOnayi: string | null = null;
@@ -273,8 +273,7 @@ const silahSinifi = (e: Esya) => t(`sinif.${SINIFLAR.find((s) => takilabilir(e, 
 
 async function sinifaGec(sinif: Sinif): Promise<void> {
   if (!(await gonder({ tur: 'sinifSec', sinif }))) return;
-  yetenekArayuzu.secili = null; // Öteki sınıfın yeteneği bu ağaçta yoktur
-  yetenekArayuzu.sifirlaOnayi = false;
+  Object.assign(yetenekArayuzu, yeniYetenekArayuzu()); // Öteki sınıfın yeteneği bu ağaçta yoktur
   bildir(t('bildirim.gemiSecildi', { sinif: t(`sinif.${sinif}`) }));
   ciz();
 }
@@ -318,6 +317,8 @@ function esyaGoster(e: Esya, materyal: Materyaller = {}, tur?: SandikTuru): void
   document.querySelector(`[data-esya="${e.id}"]`)?.scrollIntoView({ block: 'nearest' });
 }
 
+const bildirimYazisi = () => el('div', { className: `bildirim ${bildirim?.kotu ? 'eksi' : 'arti'}`, role: 'status' }, bildirim?.metin ?? '');
+
 function altBar(): HTMLElement {
   const sandikDugmesi = (tur: SandikTuru) => el('button', {
     className: 'sandik kutu', disabled: d!.sandiklar[tur] === 0, title: t(`sandik.${tur}`), onclick: () => void sandikAc(tur),
@@ -326,7 +327,7 @@ function altBar(): HTMLElement {
   kutu.onchange = () => void gonder({ tur: 'otomatikAcma', acik: kutu.checked });
   return el('footer', {},
     el('div', { className: 'kese kutu' }, resim('materyal/altin.png'), Math.floor(d!.altin).toLocaleString(dil)),
-    el('div', { className: `bildirim ${bildirim?.kotu ? 'eksi' : 'arti'}`, role: 'status' }, bildirim?.metin ?? ''),
+    bildirimYazisi(),
     el('label', {}, kutu, t('sandik.otomatik', { dk: d!.otomatikAralik / 60 })),
     sandikDugmesi('normal'), sandikDugmesi('boss'));
 }
@@ -355,7 +356,7 @@ function terfiGoster(reset: number, odul: string): void {
 }
 
 /** Yeniden çizimde kaydırması korunan bölüm. */
-const KAYAN = '.izgara, .bliste, .ayarlar, .agac, .admin';
+const KAYAN = '.izgara, .bliste, .ayarlar, .yliste, .admin';
 function ciz(): void {
   if (!d) return;
   const yazilan = document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'text' ? document.activeElement : null;
@@ -382,11 +383,12 @@ function ciz(): void {
   ];
   ekranYeni = false;
   const perde = document.querySelector('.acilis');
-  kok.className = 'kutu';
-  kok.replaceChildren(
-    el('header', {}, resim(SEKME_IKONU[sekme]), el('h1', {}, t(`sekme.${sekme}`)),
-      el('button', { className: 'kapat kutu', title: t('dugme.kapat'), ariaLabel: t('dugme.kapat'), onclick: () => window.envanter.kapat() }, '✕')),
-    ...icerik, altBar());
+  const kapat = el('button', { className: 'kapat kutu', title: t('dugme.kapat'), ariaLabel: t('dugme.kapat'), onclick: () => window.envanter.kapat() }, '✕');
+  // Yetenek ekranının kendi çerçevesi ve başlığı vardır.
+  const cerceveli = sekme === 'yetenek';
+  kok.className = cerceveli ? 'cerceveli' : 'kutu';
+  if (cerceveli) kok.replaceChildren(...icerik, kapat, bildirimYazisi());
+  else kok.replaceChildren(el('header', {}, resim(SEKME_IKONU[sekme]), el('h1', {}, t(`sekme.${sekme}`)), kapat), ...icerik, altBar());
   const islenen = esyaBul(islemeArayuzu.id);
   if (islenen) kok.append(islemePenceresi(ortak, islenen.esya, islemeArayuzu));
   if (perde) kok.append(perde);
@@ -399,7 +401,10 @@ window.addEventListener('keydown', (olay) => {
   if (olay.key !== 'Escape') return;
   const perde = document.querySelector('.acilis');
   if (perde) perde.remove();
-  else if (islemeArayuzu.id) {
+  else if (yetenekArayuzu.sifirlaOnayi) {
+    yetenekArayuzu.sifirlaOnayi = false;
+    ciz();
+  } else if (islemeArayuzu.id) {
     islemeArayuzu.id = null;
     ciz();
   } else window.envanter.kapat();
@@ -461,7 +466,10 @@ surukleKur({
 
 // Küçük ekranda pencere küçülür, içerik de onunla aynı oranda küçülür.
 const olcekle = () => (kok.style.zoom = String(innerWidth / kok.offsetWidth));
-window.addEventListener('resize', olcekle);
+window.addEventListener('resize', () => {
+  olcekle();
+  if (sekme === 'yetenek') ciz(); // Dar pencerede listesi kayar
+});
 window.addEventListener('click', (olay) => {
   if ((olay.target as Element).closest('button:not(:disabled), input')) window.envanter.dugmeSesi();
 }, true);
@@ -473,7 +481,7 @@ window.envanter.sekmeGelince((yeni) => {
   buyukEkran = null;
   haritaArayuzu = yeniHaritaArayuzu();
   resetOnayiniTemizle();
-  yetenekArayuzu.sifirlaOnayi = false;
+  yetenekArayuzu.sifirlaOnayi = yetenekArayuzu.yuvaSecimi = false;
   islemeArayuzu.id = null;
   document.querySelector('.acilis')?.remove();
   ciz();

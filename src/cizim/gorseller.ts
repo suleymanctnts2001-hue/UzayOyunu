@@ -1,8 +1,8 @@
 const adresler = import.meta.glob<string>(
   [
-    '../../gorseller/{gemiler,haritalar,efektler,durum,materyal,menu,harita_ekrani,hayat_agaci,bar,panel,sandiklar,sembol,rutbe}/*.png',
+    '../../gorseller/{gemiler,haritalar,efektler,durum,materyal,menu,harita_ekrani,hayat_agaci,bar,panel,sandiklar,sembol,rutbe,yetenek_ekrani,skill_efektleri}/*.png',
     '../../gorseller/efektler/mermi/*.png',
-    '../../gorseller/{dusmanlar,esyalar,yetenekler}/*/*.png',
+    '../../gorseller/{dusmanlar,esyalar,yetenek_ikonlari}/*/*.png',
   ],
   { query: '?url', import: 'default', eager: true },
 );
@@ -26,15 +26,6 @@ export function renkCevir(kaynak: HTMLCanvasElement, suzgec: string): HTMLCanvas
   const [tuval, c] = tuvalAc(kaynak.width, kaynak.height);
   c.filter = suzgec;
   c.drawImage(kaynak, 0, 0);
-  return tuval;
-}
-
-/** Görselin arkasına renkli parıltı ekler, yetenek mermileri normal atıştan böyle ayrılır. */
-export function parlat(kaynak: HTMLCanvasElement, renk: string, kalinlik: number): HTMLCanvasElement {
-  const [tuval, c] = tuvalAc(kaynak.width + kalinlik * 4, kaynak.height + kalinlik * 4);
-  c.shadowColor = renk;
-  c.shadowBlur = kalinlik * 2;
-  for (let i = 0; i < 3; i++) c.drawImage(kaynak, kalinlik * 2, kalinlik * 2);
   return tuval;
 }
 
