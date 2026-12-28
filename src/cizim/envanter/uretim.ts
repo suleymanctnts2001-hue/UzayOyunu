@@ -1,74 +1,102 @@
-import type { Anahtar } from '../../dil';
-import { sayiYaz } from '../../dil';
+import { sayiYaz, type Anahtar } from '../../dil';
 import { bolumBul } from '../../mantik/bolum';
 import type { Materyal } from '../../mantik/ekonomi';
-import { YUVALAR, type Esya, type Yuva } from '../../mantik/esya';
-import { bedelEngeli, sektorUretilir, TARIFLER, uretimBedeli, uretimOranlari, type Tarif } from '../../mantik/uretim';
+import type { Esya } from '../../mantik/esya';
+import { bedelEngeli, BIRLESTIRME_ADEDI, birlestirmeAdaylari, sektorUretilir, TARIFLER, uretimBedeli, uretimOranlari, type Tarif } from '../../mantik/uretim';
 import veri from '../../veri/esyalar.json';
-import siniflar from '../../veri/siniflar.json';
 import type { PencereDurumu } from '../../pencere/kanallar';
 import { el, materyalGorseli, resim } from './el';
 import type { EsyaOrtak } from './isleme';
 
 export interface UretimArayuzu {
-  yuva: Yuva;
   /** null: ulaşılan en ileri sektör. */
   sektor: number | null;
+  /** Birleştirilecek nadirlik. */
+  nadirlik: number;
+  /** Oyuncunun elle değiştirdiği seçim. null: en değersizler kendiliğinden seçilir. */
+  secilen: string[] | null;
 }
+export const yeniUretimArayuzu = (): UretimArayuzu => ({ sektor: null, nadirlik: 0, secilen: null });
 const sektoru = (d: PencereDurumu, a: UretimArayuzu) => a.sektor ?? bolumBul(d.enYuksek).sektor;
 
 /** Altın sürekli değiştiği için ekran yalnızca bir tarif alınır ya da alınamaz olunca yenilenir. */
 export const uretilebilenler = (d: PencereDurumu, a: UretimArayuzu) =>
   TARIFLER.map((tarif) => bedelEngeli(uretimBedeli(tarif, sektoru(d, a), d.hayatBonusu), d));
 
-export function uretimPaneli(
-  ortak: EsyaOrtak & { ozellikYazisi(e: Esya): string; goster(e: Esya): void }, a: UretimArayuzu,
-): HTMLElement {
+export function uretimPaneli(ortak: EsyaOrtak & { goster(e: Esya): void }, a: UretimArayuzu): HTMLElement {
   const { d, t, dil, gonder, ciz, yuzde } = ortak;
   const sektor = sektoru(d, a);
-  const ornek = (yuva: Yuva, nadirlik = 0): Esya => ({
-    id: '', yuva, model: yuva === 'anaSilah' || yuva === 'yanSilah' ? siniflar[d.sinif][yuva] : veri.parcalar[yuva].model,
-    sektor, nadirlik, set: null, satilabilir: false,
-  });
-  const uret = async (tarif: Tarif) => {
-    const sonuc = await gonder({ tur: 'uret', tarif, yuva: a.yuva, sektor });
-    if (sonuc?.esya) ortak.goster(sonuc.esya);
-  };
+  const seri = t(`seri.${veri.seriler[sektor - 1]}` as Anahtar);
+  const nadirlikAdi = (i: number) => el('b', { stil: `color:${veri.nadirlikler[i]!.renk}` }, t(`nadirlik.${veri.nadirlikler[i]!.ad}` as Anahtar));
 
-  const sektorler = veri.seriler.map((seri, i) => el('button', {
-    className: `kutu${i + 1 === sektor ? ' secili' : ''}`, disabled: !sektorUretilir(i + 1, d.enYuksek), onclick: () => { a.sektor = i + 1; ciz(); },
-  }, resim(materyalGorseli(`cevher${i + 1}` as Materyal)), t(`seri.${seri}` as Anahtar)));
-  const parcalar = YUVALAR.map((yuva) => el('button', {
-    className: `uparca kutu${yuva === a.yuva ? ' secili' : ''}`, onclick: () => { a.yuva = yuva; ciz(); },
-  }, ortak.esyaResmi(ornek(yuva)), el('span', {}, t(`yuva.${yuva}`))));
+  const sektorler = veri.seriler.map((ad, i) => el('button', {
+    className: `kutu${i + 1 === sektor ? ' secili' : ''}`, disabled: !sektorUretilir(i + 1, d.enYuksek),
+    onclick: () => { a.sektor = i + 1; a.secilen = null; ciz(); },
+  }, resim(materyalGorseli(`cevher${i + 1}` as Materyal)), t(`seri.${ad}` as Anahtar)));
 
   const tarifKarti = (tarif: Tarif) => {
     const bedel = uretimBedeli(tarif, sektor, d.hayatBonusu);
     const engel = d.canta.length >= d.cantaYeri ? 'hata.cantaDolu' : bedelEngeli(bedel, d);
     const kalem = (gorsel: string, ad: Anahtar, gereken: number, olan: number) =>
       el('span', { className: olan >= gereken ? '' : 'eksi', title: t(ad) }, resim(gorsel), `${sayiYaz(olan, dil)} / ${sayiYaz(gereken, dil)}`);
+    const uret = async () => {
+      const sonuc = await gonder({ tur: 'uret', tarif, sektor });
+      if (sonuc?.esya) ortak.goster(sonuc.esya);
+    };
     return el('div', { className: `tarif kutu ${tarif}` },
       el('h3', {}, t(`uretim.${tarif}`)),
-      el('div', { className: 'oranlar' }, ...uretimOranlari(tarif, d.hayatBonusu).flatMap((oran, i) => {
-        if (oran === 0) return [];
-        const { ad, renk } = veri.nadirlikler[i]!;
-        return [el('div', {}, el('b', { stil: `color:${renk}` }, t(`nadirlik.${ad}` as Anahtar)),
-          el('i', {}, el('u', { stil: `width:${oran * 100}%;background:${renk}` })), el('span', {}, yuzde(oran)),
-          el('em', {}, ortak.ozellikYazisi(ornek(a.yuva, i))))];
-      })),
+      el('div', { className: 'oranlar' }, ...uretimOranlari(tarif, d.hayatBonusu).flatMap((oran, i) => (oran === 0 ? [] : [
+        el('div', {}, nadirlikAdi(i), el('i', {}, el('u', { stil: `width:${oran * 100}%;background:${veri.nadirlikler[i]!.renk}` })), el('span', {}, yuzde(oran)))]))),
       el('div', { className: 'bedel' },
         ...(Object.entries(bedel.materyal) as [Materyal, number][]).map(([ad, n]) => kalem(materyalGorseli(ad), `materyal.${ad}`, n, d.materyal[ad] ?? 0)),
         kalem('materyal/altin.png', 'materyal.altin', bedel.altin, d.altin)),
-      el('button', { className: 'dugme ana kutu', disabled: engel !== null, onclick: () => void uret(tarif) }, t(engel ?? 'uretim.uret')));
+      el('button', { className: 'dugme ana kutu', disabled: engel !== null, onclick: () => void uret() }, t(engel ?? 'uretim.uret')));
   };
 
-  const secilen = ornek(a.yuva);
   return el('section', { className: 'uretim' },
-    el('div', { className: 'usol kutu' },
-      el('div', { className: 'useriler' }, ...sektorler), el('div', { className: 'uparcalar' }, ...parcalar)),
-    el('div', { className: 'usag' },
-      el('div', { className: 'ubaslik kutu' }, ortak.esyaResmi(secilen),
-        el('div', {}, el('h2', {}, ortak.esyaAdi(secilen)),
-          el('p', {}, t(a.yuva.endsWith('Silah') ? 'uretim.aciklamaSilah' : 'uretim.aciklama')))),
-      el('div', { className: 'tarifler' }, ...TARIFLER.map(tarifKarti))));
+    el('div', { className: 'useriler kutu' }, ...sektorler),
+    el('div', { className: 'usol' },
+      el('div', { className: 'ubaslik' }, el('h2', {}, t('uretim.baslik')), el('p', {}, t('uretim.aciklama', { seri }))),
+      el('div', { className: 'tarifler' }, ...TARIFLER.map(tarifKarti))),
+    birlestirme(ortak, a, sektor, seri, nadirlikAdi));
+}
+
+/** Aynı seri ve nadirlikten 9 eşya, bir üst nadirlikten rastgele 1 eşya olur. */
+function birlestirme(
+  ortak: EsyaOrtak & { goster(e: Esya): void }, a: UretimArayuzu, sektor: number, seri: string, nadirlikAdi: (i: number) => HTMLElement,
+): HTMLElement {
+  const { d, t, gonder, ciz } = ortak;
+  const adaylar = birlestirmeAdaylari(d.canta, sektor, a.nadirlik);
+  const kimlikler = new Set(adaylar.map((e) => e.id));
+  const secilen = (a.secilen ?? adaylar.slice(0, BIRLESTIRME_ADEDI).map((e) => e.id)).filter((id) => kimlikler.has(id));
+  const satilabilir = adaylar.filter((e) => e.satilabilir && secilen.includes(e.id)).length;
+  const degistir = (id: string) => {
+    if (!secilen.includes(id) && secilen.length >= BIRLESTIRME_ADEDI) secilen.shift(); // En eski seçim düşer
+    a.secilen = secilen.includes(id) ? secilen.filter((x) => x !== id) : [...secilen, id];
+    ciz();
+  };
+  const birlestir = async () => {
+    const sonuc = await gonder({ tur: 'birlestir', idler: secilen });
+    if (!sonuc?.esya) return;
+    a.secilen = null;
+    ortak.goster(sonuc.esya);
+  };
+  const hazir = secilen.length === BIRLESTIRME_ADEDI;
+  return el('div', { className: 'birlestir kutu' },
+    el('div', { className: 'ubaslik' }, el('h2', {}, t('birlestir.baslik')), el('p', {}, t('birlestir.aciklama', { adet: BIRLESTIRME_ADEDI, seri }))),
+    el('div', { className: 'bnadirlik' }, ...veri.nadirlikler.slice(0, -1).map((_, i) => {
+      const adet = birlestirmeAdaylari(d.canta, sektor, i).length;
+      return el('button', { className: `kutu${i === a.nadirlik ? ' secili' : ''}`, onclick: () => { a.nadirlik = i; a.secilen = null; ciz(); } },
+        nadirlikAdi(i), el('span', { className: adet >= BIRLESTIRME_ADEDI ? 'arti' : '' }, `${adet}/${BIRLESTIRME_ADEDI}`));
+    })),
+    adaylar.length === 0 ? el('p', { className: 'bbos' }, t('birlestir.bos'))
+      : el('div', { className: 'bliste' }, ...adaylar.map((e) => el('button', {
+          className: `hucre kutu${secilen.includes(e.id) ? ' alinan' : ''}`, stil: `--c:${ortak.renk(e)}`, title: ortak.esyaAdi(e),
+          ariaPressed: String(secilen.includes(e.id)), onclick: () => degistir(e.id),
+        }, ortak.esyaResmi(e), e.satilabilir && resim('sembol/steam_damga.png', 'damga')))),
+    el('div', { className: 'balt' },
+      el('p', { className: satilabilir ? 'buyari' : '' }, ...(satilabilir ? [t('birlestir.satilabilir', { adet: satilabilir })]
+        : [nadirlikAdi(a.nadirlik), ' → ', nadirlikAdi(a.nadirlik + 1)])),
+      el('button', { className: 'dugme ana kutu', disabled: !hazir, onclick: () => void birlestir() },
+        t('birlestir.dugme', { adet: secilen.length, hedef: BIRLESTIRME_ADEDI }))));
 }

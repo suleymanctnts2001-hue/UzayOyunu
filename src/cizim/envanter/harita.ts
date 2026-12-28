@@ -5,6 +5,7 @@ import type { DusmanTipi } from '../../mantik/formuller';
 import { bolumDalgalari } from '../../mantik/savas';
 import dusmanVerisi from '../../veri/dusmanlar.json';
 import sektorler from '../../veri/sektorler.json';
+import galaksiler from '../../veri/galaksiler.json';
 import harita from '../../veri/harita.json';
 import { gorselAdresi } from '../gorseller';
 import { anahtar } from './ayarlar';
@@ -20,9 +21,11 @@ export interface HaritaArayuzu {
   gorunum: 'galaksi' | 'sektor' | 'reset';
   /** Seçilenler. Boşsa oyunun o anki yeri gösterilir. */
   sektor: number | null; // 1-5
+  /** Bakılan galaksinin sırası, 0'dan başlar. Boşsa seçili sektörünki. */
+  galaksi: number | null;
   n: number | null;
 }
-export const yeniHaritaArayuzu = (): HaritaArayuzu => ({ gorunum: 'galaksi', sektor: null, n: null });
+export const yeniHaritaArayuzu = (): HaritaArayuzu => ({ gorunum: 'galaksi', sektor: null, galaksi: null, n: null });
 
 export function haritaPaneli(o: EsyaOrtak & { resetBitti(altin: number, oz: number): void }, a: HaritaArayuzu): HTMLElement {
   if (a.gorunum === 'reset') {
@@ -58,14 +61,38 @@ function yol(noktalar: readonly { x: number; y: number }[], gecilen: number): SV
 const arkaPlan = (gorsel: string, ...cocuklar: (Node | false)[]) =>
   el('section', { className: 'harita', stil: `background-image:url("${gorselAdresi(gorsel)}")` }, ...cocuklar);
 
+/** Sektörün galaksisi, 0'dan başlar. */
+const galaksisi = (sektor: number) => galaksiler.findIndex((g) => (g.sektorler as number[]).includes(sektor));
+
 function galaksiEkrani({ d, t, ciz }: PanelOrtak, a: HaritaArayuzu): HTMLElement {
   const secili = a.sektor ?? bolumBul(d.n).sektor;
+  const no = a.galaksi ?? galaksisi(secili);
+  const galaksi = galaksiler[no]!;
+  const icindekiler: readonly number[] = galaksi.sektorler;
   const bas = (s: number) => (s - 1) * SEKTOR_BOLUMU;
   const hazir = (s: number) => bas(s) < BOLUM_SAYISI; // Verisi yazılmış sektörler
   const acik = (s: number) => hazir(s) && bas(s) <= d.enYuksek;
   const gecilen = (s: number) => (hazir(s) ? gecilenSayisi(d, bas(s), SEKTOR_BOLUMU) : 0);
   const bitenZorluk = (s: number, z: number) => hazir(s) && gecilenSayisi(d, bas(s) + z * ZORLUK_BOLUMU, ZORLUK_BOLUMU) === ZORLUK_BOLUMU;
-  const acikSayisi = harita.filter((_, i) => acik(i + 1)).length;
+  const acikSayisi = icindekiler.filter(acik).length;
+  const bitenBolum = icindekiler.reduce((x, s) => x + gecilen(s), 0);
+  const gec = (yeni: number) => {
+    a.galaksi = yeni;
+    a.sektor = galaksisi(secili) === yeni ? secili : (galaksiler[yeni]!.sektorler[0] ?? secili);
+    ciz();
+  };
+  const ok = (metin: string, hedef: number) =>
+    el('button', { className: 'gok', disabled: !galaksiler[hedef], ariaLabel: t(metin === '‹' ? 'harita.oncekiGalaksi' : 'harita.sonrakiGalaksi'), onclick: () => gec(hedef) }, metin);
+  const baslik = el('div', { className: 'gbaslik kutu' }, ok('‹', no - 1),
+    el('div', {}, el('b', {}, t(`galaksi.${galaksi.ad}` as Anahtar)),
+      el('span', {}, icindekiler.length ? t('harita.galaksiYolu', { gecilen: bitenBolum, toplam: icindekiler.length * SEKTOR_BOLUMU }) : t('harita.yakindaKisa'))),
+    ok('›', no + 1));
+  if (icindekiler.length === 0) {
+    const bos = arkaPlan('harita_ekrani/galaksi_arka_plan.png', baslik,
+      el('div', { className: 'gyakinda' }, resim('menu/kilit.png'), el('h2', {}, t(`galaksi.${galaksi.ad}` as Anahtar)), el('p', {}, t('harita.galaksiYakinda'))));
+    bos.classList.add('uzak');
+    return bos;
+  }
   const gir = (s: number) => {
     a.gorunum = 'sektor';
     a.sektor = s;
@@ -84,9 +111,9 @@ function galaksiEkrani({ d, t, ciz }: PanelOrtak, a: HaritaArayuzu): HTMLElement
     el('button', { className: 'dugme ana kutu', disabled: !acik(secili), onclick: () => gir(secili) }, t('harita.gir')));
 
   return arkaPlan('harita_ekrani/galaksi_arka_plan.png',
-    yol(harita, acikSayisi - 1),
-    ...harita.map((s, i) => {
-      const no = i + 1;
+    yol(icindekiler.map((s) => harita[s - 1]!), acikSayisi - 1),
+    ...icindekiler.map((no) => {
+      const s = harita[no - 1]!;
       return el('button', {
         className: `sektor${acik(no) ? '' : ' kilitli'}${no === secili ? ' secili' : ''}`, stil: `left:${s.x}%;top:${s.y}%`,
         onclick: () => { a.sektor = no; ciz(); }, ondblclick: () => { if (acik(no)) gir(no); },
@@ -96,6 +123,7 @@ function galaksiEkrani({ d, t, ciz }: PanelOrtak, a: HaritaArayuzu): HTMLElement
         el('span', { className: 'ad kutu' }, t(`sektor.${s.ad}` as Anahtar)),
         el('span', { className: 'isaretler' }, ...Array.from({ length: ZORLUK }, (_, z) => el('i', { className: bitenZorluk(no, z) ? 'yanik' : '' }))));
     }),
+    baslik,
     el('button', {
       className: `rgiris kutu${d.reset.acik ? ' acik' : ''}`, title: t(d.reset.acik ? 'reset.acikIpucu' : 'reset.kilitli'),
       onclick: () => { resetOnayiniTemizle(); a.gorunum = 'reset'; ciz(); },

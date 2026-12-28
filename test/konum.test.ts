@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ayarCoz, VARSAYILAN_AYARLAR } from '../src/mantik/ayarlar';
-import { hazirKonum, bitisikYer, kistir, konumCoz, sigdir, varsayilanKonum, yapistir } from '../src/mantik/konum';
+import { hazirKonum, bitisikYer, kistir, konumCoz, sigdir, varsayilanKonum, yapistir, yenidenBoyutla } from '../src/mantik/konum';
 
 const alan = { x: 0, y: 0, width: 1920, height: 1040 }; // 1080p, altta 40 px görev çubuğu
 const boyut = { width: 720, height: 160 };
@@ -28,6 +28,14 @@ describe('şerit konumu', () => {
   it('ekrandan geniş şerit oranını koruyarak küçülür', () => {
     expect(sigdir({ width: 1180, height: 220 }, alan)).toEqual({ width: 1180, height: 220 });
     expect(sigdir({ width: 1180, height: 220 }, { ...alan, width: 590 })).toEqual({ width: 590, height: 110 });
+  });
+  it('boyut değişip geri dönünce aynı yerde kalır', () => {
+    for (const x of [0, 8, 600, 1192, 1200]) {
+      const buyuk = { width: 1080, height: 240 };
+      const ara = { ...yenidenBoyutla({ x, y: 880, ...boyut }, alan, buyuk), ...buyuk };
+      expect(ara.y).toBe(800);
+      expect(Math.abs(yenidenBoyutla(ara, alan, boyut).x - x)).toBeLessThanOrEqual(1);
+    }
   });
   it('bozuk kaydı reddeder', () => {
     for (const ham of [null, 3, {}, { x: '1', y: 2 }, { x: 1, y: null }]) expect(konumCoz(ham)).toBeNull();
@@ -59,6 +67,7 @@ describe('ayarlar', () => {
   });
   it('bozuk değer yerine eskisi kalır', () => {
     for (const ham of [null, 3, { dil: 'xx', kareHizi: 1e9 }]) expect(ayarCoz(ham)).toEqual(VARSAYILAN_AYARLAR);
-    expect(ayarCoz({ kareHizi: 60 }, { dil: 'en', kareHizi: 30, ozelDepoDeneme: true })).toEqual({ dil: 'en', kareHizi: 60, ozelDepoDeneme: true });
+    expect(ayarCoz({ kareHizi: 60, seritBoyutu: 1.25, pencereBoyutu: 9 }, { ...VARSAYILAN_AYARLAR, dil: 'en', ozelDepoDeneme: true }))
+      .toEqual({ dil: 'en', kareHizi: 60, seritBoyutu: 1.25, pencereBoyutu: 1, ozelDepoDeneme: true });
   });
 });

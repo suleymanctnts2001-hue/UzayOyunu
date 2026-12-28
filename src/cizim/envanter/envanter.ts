@@ -10,7 +10,7 @@ import { yetenekPaneli, type YetenekArayuzu } from './yetenekler';
 import { basiliTut, el, materyalGorseli, resim } from './el';
 import { ekYaz, islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
 import { ekipmanRozetleri, setListesi } from './setler';
-import { uretilebilenler, uretimPaneli, type UretimArayuzu } from './uretim';
+import { uretilebilenler, uretimPaneli, yeniUretimArayuzu } from './uretim';
 import { ekYuvaSayisi } from '../../mantik/uretim';
 import { bolumBul } from '../../mantik/bolum';
 import { resetOnayiniTemizle } from './reset';
@@ -52,18 +52,19 @@ let duzenSecimi: Destek[] | null = null; // null: kayıtlı seçim gösteriliyor
 let haritaArayuzu = yeniHaritaArayuzu();
 const hayatArayuzu: HayatArayuzu = { secili: 'kok', harita: null };
 const yetenekArayuzu: YetenekArayuzu = { secili: null, sifirlaOnayi: false };
-const uretimArayuzu: UretimArayuzu = { yuva: 'anaSilah', sektor: null };
+const uretimArayuzu = yeniUretimArayuzu();
 const islemeArayuzu: IslemeArayuzu = { id: null, onay: false };
 let parcalaOnayi: string | null = null;
 let bildirim: { metin: string; kotu: boolean } | null = null;
 let bildirimSayaci = 0;
 let mesgul = false;
 let suruklenen: Esya | null = null;
-/** Bir sayfadaki göz sayısı: 3 sıra, 8 sütun. */
-const SAYFA = 24;
+/** Bir sayfadaki göz sayısı: 5 sıra, 8 sütun. Sayfa aşağı kayar. */
+const SAYFA = 40;
 let sayfa = 0;
 const sayfayaGit = (e: Esya) => (sayfa = Math.floor((e.goz ?? 0) / SAYFA));
 /** Sürüklerken üstünde beklenen sayfa düğmesi. */
+const basaSar = () => document.querySelector('.izgara')?.scrollTo(0, 0);
 let beklenenSayfa: { no: number; sayac: number } | null = null;
 
 const renk = (e: Esya) => veri.nadirlikler[e.nadirlik]!.renk;
@@ -74,10 +75,6 @@ const esyaAdi = (e: Esya) => t('esya.ad', {
 const yuzde = (x: number) => yuzdeYaz(x, dil);
 const ozellikYaz = (ad: EsyaOzelligi, x: number) =>
   ORAN_MI.has(ad) ? yuzde(x) : x.toLocaleString(dil, { maximumFractionDigits: 1 });
-
-/** Ana özellikler tek satırda, üretim ekranındaki örnekler için. */
-const ozellikYazisi = (e: Esya) => (Object.entries(esyaOzellikleri(e)) as [EsyaOzelligi, number][])
-  .map(([ad, x]) => `${t(`ozellik.${ad}`)} +${ozellikYaz(ad, x)}`).join(' · ');
 
 function bildir(metin: string, kotu = false): void {
   bildirim = { metin, kotu };
@@ -194,7 +191,7 @@ function izgara(): HTMLElement {
   const hucreler = gozler.slice(sayfa * SAYFA, (sayfa + 1) * SAYFA);
   if (suzgec !== 'tumu') while (hucreler.length < SAYFA) hucreler.push(bosHucre());
   const sayfalar = Array.from({ length: sayfaSayisi }, (_, i) => {
-    const dugme = el('button', { className: `kutu${i === sayfa ? ' secili' : ''}`, title: t('canta.sayfa', { no: i + 1 }), onclick: () => { sayfa = i; ciz(); } }, String(i + 1));
+    const dugme = el('button', { className: `kutu${i === sayfa ? ' secili' : ''}`, title: t('canta.sayfa', { no: i + 1 }), onclick: () => { sayfa = i; basaSar(); ciz(); } }, String(i + 1));
     dugme.dataset['sayfa'] = String(i);
     return dugme;
   });
@@ -327,6 +324,7 @@ function esyaGoster(e: Esya, materyal: Materyaller = {}, tur?: SandikTuru): void
   document.querySelector('.acilis')?.remove();
   kok.append(perde);
   ciz();
+  document.querySelector(`[data-esya="${e.id}"]`)?.scrollIntoView({ block: 'nearest' });
 }
 
 function altBar(): HTMLElement {
@@ -346,26 +344,28 @@ function resetBitti(altin: number, oz: number): void {
   bildir(t('bildirim.reset', { altin: sayiYaz(altin, dil), oz }));
   secili = null;
   sayfa = 0;
-  uretimArayuzu.sektor = null;
+  Object.assign(uretimArayuzu, yeniUretimArayuzu());
   ciz();
 }
 
+/** Yeniden çizimde kaydırması korunan bölüm. */
+const KAYAN = '.izgara, .bliste, .ayarlar, .agac, .admin';
 function ciz(): void {
   if (!d) return;
   const yazilan = document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'text' ? document.activeElement : null;
-  const kaydirma = document.querySelector('.izgara, .agac, .admin')?.scrollTop ?? 0;
+  const kaydirma = document.querySelector(KAYAN)?.scrollTop ?? 0;
   const ortak = ortakKur();
   const icerik = sekme === 'duzen' ? [duzenPaneli()]
     : sekme === 'yetenek' ? [yetenekPaneli(ortak, yetenekArayuzu)]
     : sekme === 'hayat' ? [hayatPaneli(ortak, hayatArayuzu)]
-    : sekme === 'uretim' ? [uretimPaneli({ ...ortak, ozellikYazisi, goster: esyaGoster }, uretimArayuzu)]
+    : sekme === 'uretim' ? [uretimPaneli({ ...ortak, goster: esyaGoster }, uretimArayuzu)]
     : sekme === 'harita' ? [haritaPaneli({ ...ortak, resetBitti }, haritaArayuzu)]
     : sekme === 'ayarlar' ? [ayarPaneli(ortak, d.ayarlar)]
     : sekme === 'admin' && d.admin ? [adminPaneli(ortak, d.admin)] : [
     gemiPaneli(),
     el('section', { className: 'sag' },
       el('div', { className: `suzgec${suruklenen ? ' surukleniyor' : ''}` }, ...SUZGECLER.map((s) => {
-        const dugme = el('button', { className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; sayfa = 0; ciz(); } }, t(`suzgec.${s}`));
+        const dugme = el('button', { className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; sayfa = 0; basaSar(); ciz(); } }, t(`suzgec.${s}`));
         if (s === 'depo') dugme.dataset['depo'] = '';
         return dugme;
       }), el('span', { className: 'yer' }, t('canta.yer', { dolu: d.canta.length, yer: d.cantaYeri }))),
@@ -380,7 +380,7 @@ function ciz(): void {
   const islenen = esyaBul(islemeArayuzu.id);
   if (islenen) kok.append(islemePenceresi(ortak, islenen.esya, islemeArayuzu));
   if (perde) kok.append(perde);
-  const yeni = document.querySelector('.izgara, .agac, .admin');
+  const yeni = document.querySelector(KAYAN);
   if (yeni) yeni.scrollTop = kaydirma;
   if (yazilan?.isConnected) yazilan.focus(); // Yeniden çizim yazmayı bölmesin
 }
@@ -426,7 +426,7 @@ surukleKur({
     if (no === (beklenenSayfa?.no ?? null)) return;
     sayfaBeklemesiniBitir();
     if (no === null || no === sayfa) return;
-    beklenenSayfa = { no, sayac: window.setTimeout(() => { sayfa = no; ciz(); }, 350) };
+    beklenenSayfa = { no, sayac: window.setTimeout(() => { sayfa = no; basaSar(); ciz(); }, 350) };
   },
   birak: (id, hedef) => {
     const e = suruklenen;

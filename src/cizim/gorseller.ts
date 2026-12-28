@@ -69,3 +69,16 @@ export function disCizgi(resim: HTMLCanvasElement, kalinlik: number, renk: strin
   c.drawImage(resim, k, k);
   return tuval;
 }
+
+/** Şeridin köşeleri kesik dış hattı. */
+export function cerceveYolu(w: number, h: number, kose: number, ic: number): Path2D {
+  const yol = new Path2D();
+  yol.moveTo(kose, ic);
+  yol.lineTo(w - ic, ic);
+  yol.lineTo(w - ic, h - kose);
+  yol.lineTo(w - kose, h - ic);
+  yol.lineTo(ic, h - ic);
+  yol.lineTo(ic, kose);
+  yol.closePath();
+  return yol;
+}

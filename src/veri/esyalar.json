@@ -153,7 +153,7 @@
     }
   },
   "otomatikAcma": 900,
-  "cantaYeri": 60,
+  "cantaYeri": 120,
   "parcala": {
     "altin": [
       20,
@@ -290,10 +290,10 @@
   "uretimAltinArtisi": 2.4,
   "uretim": {
     "temel": {
-      "altin": 500,
-      "cevher": 20,
+      "altin": 1500,
+      "cevher": 60,
       "materyal": {
-        "disli": 10
+        "disli": 30
       },
       "oranlar": [
         0.5,
@@ -304,11 +304,11 @@
       ]
     },
     "gelismis": {
-      "altin": 3000,
-      "cevher": 60,
+      "altin": 10000,
+      "cevher": 160,
       "materyal": {
-        "kristalMavi": 10,
-        "kristalMor": 3
+        "kristalMavi": 30,
+        "kristalMor": 10
       },
       "oranlar": [
         0,
@@ -320,5 +320,6 @@
     }
   },
   "resetAltinOrani": 0.5,
-  "ozelDepoYeri": 4
+  "ozelDepoYeri": 4,
+  "birlestirmeAdedi": 9
 }

@@ -92,14 +92,14 @@ describe('depo', () => {
   });
   it('çanta doluyken sandık açılmaz ve harcanmaz', async () => {
     const o = kur();
-    o.durum.canta = Array.from({ length: 60 }, (_, i) => esya({ id: String(i) }));
+    o.durum.canta = Array.from({ length: o.depo.cantaYeri }, (_, i) => esya({ id: String(i) }));
     o.durum.sandiklar.normal = [1];
     expect(await o.depo.sandikAc('normal')).toEqual({ tamam: false, hata: 'hata.cantaDolu' });
     expect(o.durum.sandiklar.normal).toEqual([1]);
   });
   it('kaynak onaylamazsa ya da hata verirse hiçbir şey harcanmaz', async () => {
     for (const cevap of [async () => false, async () => { throw new Error('ağ yok'); }]) {
-      const o = kur({ sandikIste: async () => true, sandikAc: async () => null, tuket: cevap, sandikTuket: cevap });
+      const o = kur({ sandikIste: async () => true, sandikAc: async () => null, tuket: cevap, tuketHepsi: cevap, sandikTuket: cevap });
       o.durum.canta = [esya()];
       o.durum.sandiklar.boss = [1];
       const hatalar = [await o.depo.parcala('a'), await o.depo.sandikAc('boss')];
@@ -141,7 +141,7 @@ describe('çantada yer değiştirme', () => {
     expect(yer()).toEqual({ a: 37, b: 1, c: 2 }); // Boş göz: bırakılan yerde kalır
     await komutUygula(o, { tur: 'tasi', id: 'b', goz: 37 });
     expect(yer()).toEqual({ a: 1, b: 37, c: 2 }); // Dolu göz: yer değiştirirler
-    for (const goz of [-1, 60, 1.5, NaN]) expect((await komutUygula(o, { tur: 'tasi', id: 'a', goz })).tamam).toBe(false);
+    for (const goz of [-1, 120, 1.5, NaN]) expect((await komutUygula(o, { tur: 'tasi', id: 'a', goz })).tamam).toBe(false);
     expect(kayitCoz(JSON.stringify(o.durum)).canta).toEqual(o.durum.canta);
     // Kuşanınca gözü boşalır, çıkarınca istenen göze, orası doluysa ilk boş göze döner
     await komutUygula(o, { tur: 'kusan', id: 'b' });

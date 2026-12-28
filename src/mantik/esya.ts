@@ -117,7 +117,7 @@ export function agirlikliSec(oranlar: readonly number[], rastgele: Rastgele): nu
   return son;
 }
 
-const sec = <T>(liste: readonly T[], rastgele: Rastgele): T => liste[Math.floor(rastgele() * liste.length)]!;
+export const sec = <T>(liste: readonly T[], rastgele: Rastgele): T => liste[Math.floor(rastgele() * liste.length)]!;
 
 /** Yalnızca oynanabilen sınıfların silahları çıkar. */
 export function esyaUret(id: string, tur: SandikTuru, sektor: number, rastgele: Rastgele): Esya {

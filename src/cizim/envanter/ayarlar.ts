@@ -1,4 +1,4 @@
-import { DIL_SECENEKLERI, KARE_HIZLARI, SERIT_YERLERI, type Ayarlar } from '../../mantik/ayarlar';
+import { BOYUTLAR, DIL_SECENEKLERI, KARE_HIZLARI, SERIT_YERLERI, type Ayarlar } from '../../mantik/ayarlar';
 import { ADMIN_ACIK } from '../../mantik/admin';
 import { el } from './el';
 import type { PanelOrtak } from './yetenekler';
@@ -21,6 +21,8 @@ export function ayarPaneli({ d, t, gonder }: PanelOrtak, ayarlar: Ayarlar): HTML
     satir(t('ayar.dil'), null, ...DIL_SECENEKLERI.map((x) => dugme(t(`ayar.dil.${x}`), ayarlar.dil === x, () => ayarla({ dil: x })))),
     satir(t('ayar.konum'), t('ayar.konum.aciklama'),
       ...SERIT_YERLERI.map((x) => dugme(t(`ayar.konum.${x}`), false, () => ayarla({ konum: x })))),
+    ...(['seritBoyutu', 'pencereBoyutu'] as const).map((ad) => satir(t(`ayar.${ad}`), t(`ayar.${ad}.aciklama`),
+      ...BOYUTLAR.map((n) => dugme(t(`ayar.boyut.${n}`), ayarlar[ad] === n, () => ayarla({ [ad]: n }))))),
     satir(t('ayar.kare'), t('ayar.kare.aciklama'),
       ...KARE_HIZLARI.map((n) => dugme(t('ayar.kare.deger', { n }), ayarlar.kareHizi === n, () => ayarla({ kareHizi: n })))),
     satir(t('ayar.sandik'), null,

@@ -5,7 +5,7 @@ import { cevirici, dilSec } from '../dil';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
 import { ADMIN_ACIK } from '../mantik/admin';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
-import { hazirKonum, konumCoz, sigdir, varsayilanKonum, yapistir, type Nokta } from '../mantik/konum';
+import { buyut, hazirKonum, konumCoz, sigdir, varsayilanKonum, yapistir, yenidenBoyutla, type Nokta } from '../mantik/konum';
 import { yeniDurum } from '../mantik/kayit';
 import { Oyun } from '../mantik/oyun';
 import { rastgeleKur } from '../mantik/rastgele';
@@ -34,16 +34,17 @@ function baslat(): void {
   const kaydet = () => {
     if (!oyun.admin.kullanildi) kayit.yaz(oyun.durum); // Admin paneli gerçek kaydı bozmasın
   };
+  const tamBoyut = () => buyut(TAM_BOYUT, ayarlar.seritBoyutu);
   const kayitDosyasi = join(app.getPath('userData'), 'serit-konumu.json');
 
-  const alanBul = (konum: Nokta) => screen.getDisplayMatching({ ...konum, ...TAM_BOYUT }).workArea;
+  const alanBul = (konum: Nokta) => screen.getDisplayMatching({ ...konum, ...tamBoyut() }).workArea;
   const varsayilan = () => {
     const alan = screen.getPrimaryDisplay().workArea;
-    return varsayilanKonum(alan, sigdir(TAM_BOYUT, alan), ayar.kenarBoslugu);
+    return varsayilanKonum(alan, sigdir(tamBoyut(), alan), ayar.kenarBoslugu);
   };
   const yapisik = (konum: Nokta) => {
     const alan = alanBul(konum);
-    return yapistir(konum, alan, sigdir(TAM_BOYUT, alan), ayar.yapismaMesafesi);
+    return yapistir(konum, alan, sigdir(tamBoyut(), alan), ayar.yapismaMesafesi);
   };
 
   const kayitli = oku(kayitDosyasi, konumCoz);
@@ -54,7 +55,7 @@ function baslat(): void {
   session.defaultSession.setSpellCheckerEnabled(false);
   const p = new BrowserWindow({
     ...ilk,
-    ...sigdir(TAM_BOYUT, alanBul(ilk)),
+    ...sigdir(tamBoyut(), alanBul(ilk)),
     show: false,
     frame: false,
     transparent: true,
@@ -81,7 +82,7 @@ function baslat(): void {
   // Boyut her seferinde birlikte verilir: Windows'ta %125 gibi ölçeklerde yalnızca konum
   // değiştirmek pencereyi her adımda biraz büyütür.
   const tasi = (konum: Nokta) => {
-    p.setBounds({ ...konum, ...sigdir(TAM_BOYUT, alanBul(konum)) });
+    p.setBounds({ ...konum, ...sigdir(tamBoyut(), alanBul(konum)) });
     envanter.yerles();
   };
   const tasiVeKaydet = (konum: Nokta) => {
@@ -118,14 +119,20 @@ function baslat(): void {
   ipcMain.on(KANAL.ayar, (_olay, istek: AyarIstegi) => {
     if (istek?.konum && SERIT_YERLERI.includes(istek.konum)) {
       const alan = alanBul(p.getBounds());
-      tasiVeKaydet(hazirKonum(istek.konum, alan, sigdir(TAM_BOYUT, alan), ayar.kenarBoslugu));
+      tasiVeKaydet(hazirKonum(istek.konum, alan, sigdir(tamBoyut(), alan), ayar.kenarBoslugu));
     }
     const yeni = ayarCoz(istek, ayarlar);
     const dilDegisti = yeni.dil !== ayarlar.dil;
+    const eskiBoyut = ayarlar.seritBoyutu;
     const kareDegisti = yeni.kareHizi !== ayarlar.kareHizi;
     ayarlar = yeni;
     yaz(ayarDosyasi, ayarlar);
     dlcDenetle();
+    if (yeni.seritBoyutu !== eskiBoyut) {
+      const eski = p.getBounds();
+      const alan = screen.getDisplayMatching(eski).workArea;
+      tasiVeKaydet(yapisik(yenidenBoyutla(eski, alan, sigdir(tamBoyut(), alan))));
+    } else envanter.yerles();
     if (!dilDegisti && !kareDegisti) return;
     seridiYukle();
     if (!dilDegisti) return;

@@ -21,7 +21,8 @@ export type Komut =
   | { tur: 'kartBas'; id: string; onay: boolean }
   | { tur: 'yenidenIsle'; id: string; yuva: number }
   | { tur: 'islemeSec'; id: string; yeni: boolean }
-  | { tur: 'uret'; tarif: Tarif; yuva: Yuva; sektor: number }
+  | { tur: 'uret'; tarif: Tarif; sektor: number }
+  | { tur: 'birlestir'; idler: string[] }
   | { tur: 'depoyaKoy'; id: string; yer?: number }
   | { tur: 'depodanAl'; id: string }
   | { tur: 'reset'; onay: true }
@@ -122,7 +123,9 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
     case 'reset':
       return k.onay === true ? oyun.resetle() : gecersiz;
     case 'uret':
-      return TARIFLER.includes(k.tarif) && YUVALAR.includes(k.yuva) ? depo.uret(k.tarif, k.yuva, k.sektor) : gecersiz;
+      return TARIFLER.includes(k.tarif) ? depo.uret(k.tarif, k.sektor) : gecersiz;
+    case 'birlestir':
+      return Array.isArray(k.idler) ? depo.birlestir(k.idler.map(String)) : gecersiz;
     case 'yenidenIsle':
       return depo.yenidenIsle(String(k.id), k.yuva);
     case 'kartBas':

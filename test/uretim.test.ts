@@ -8,7 +8,7 @@ import { komutUygula } from '../src/mantik/komut';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
-import { islemeBedeli, uretimBedeli, uretimOranlari } from '../src/mantik/uretim';
+import { birlestirmeAdaylari, islemeBedeli, uretimBedeli, uretimOranlari } from '../src/mantik/uretim';
 import veri from '../src/veri/esyalar.json';
 
 const esya = (ek: Partial<Esya> = {}): Esya => ({
@@ -150,29 +150,28 @@ describe('setler ve seriler', () => {
 });
 
 describe('üretim', () => {
-  it('bedeli alır, seçilen parçayı satılamaz üretir', () => {
+  it('bedeli alır, rastgele parçayı satılamaz üretir', () => {
     const oyun = kur();
-    const sonuc = oyun.depo.uret('gelismis', 'motor', 1);
+    const sonuc = oyun.depo.uret('gelismis', 1);
     if (!sonuc.tamam) throw new Error(sonuc.hata);
-    expect(sonuc.esya).toMatchObject({ yuva: 'motor', sektor: 1, satilabilir: false });
+    expect(sonuc.esya).toMatchObject({ sektor: 1, satilabilir: false });
     expect(sonuc.esya.nadirlik).toBeGreaterThanOrEqual(2);
-    expect(sonuc.esya.set).not.toBeNull();
-    expect(oyun.durum.materyal).toMatchObject({ cevher1: 440, kristalMavi: 90, kristalMor: 47 });
+    expect(oyun.durum.materyal).toMatchObject({ cevher1: 340, kristalMavi: 70, kristalMor: 40 });
   });
   it('ulaşılmamış sektör, yetersiz materyal ve dolu çanta reddedilir', () => {
     const oyun = kur();
-    expect(oyun.depo.uret('temel', 'motor', 2)).toMatchObject({ hata: 'hata.sektorKilitli' });
-    oyun.durum.materyal.cevher1 = 19;
-    expect(oyun.depo.uret('temel', 'motor', 1)).toMatchObject({ hata: 'hata.materyalYetmez' });
+    expect(oyun.depo.uret('temel', 2)).toMatchObject({ hata: 'hata.sektorKilitli' });
+    oyun.durum.materyal.cevher1 = 59;
+    expect(oyun.depo.uret('temel', 1)).toMatchObject({ hata: 'hata.materyalYetmez' });
     expect(oyun.durum.materyal.disli).toBe(500);
     oyun.durum.materyal.cevher1 = 500;
     while (oyun.durum.canta.length < oyun.depo.cantaYeri) oyun.durum.canta.push(esya({ id: `d${oyun.durum.canta.length}` }));
-    expect(oyun.depo.uret('temel', 'motor', 1)).toMatchObject({ hata: 'hata.cantaDolu' });
+    expect(oyun.depo.uret('temel', 1)).toMatchObject({ hata: 'hata.cantaDolu' });
   });
   it('geçersiz komutlar reddedilir', async () => {
     const oyun = kur(esya());
-    for (const k of [{ tur: 'uret', tarif: 'constructor', yuva: 'motor', sektor: 1 }, { tur: 'uret', tarif: 'temel', yuva: 'x', sektor: 1 },
-      { tur: 'uret', tarif: 'temel', yuva: 'motor', sektor: 1.5 }, { tur: 'yenidenIsle', id: 'a', yuva: '__proto__' }]) {
+    for (const k of [{ tur: 'uret', tarif: 'constructor', sektor: 1 }, { tur: 'birlestir', idler: 'aaaaaaaaa' },
+      { tur: 'uret', tarif: 'temel', sektor: 1.5 }, { tur: 'yenidenIsle', id: 'a', yuva: '__proto__' }]) {
       expect((await komutUygula(oyun, k as never)).tamam).toBe(false);
     }
   });
@@ -181,8 +180,38 @@ describe('üretim', () => {
     const oranlar = uretimOranlari('temel', b);
     expect(oranlar.reduce((x, y) => x + y)).toBeCloseTo(1);
     expect(oranlar[2]).toBeCloseTo(0.225);
-    expect(uretimBedeli('temel', 1, b).materyal).toEqual({ cevher1: 16, disli: 8 });
+    expect(uretimBedeli('temel', 1, b).materyal).toEqual({ cevher1: 48, disli: 24 });
     expect(islemeBedeli(esya(), b)).toEqual({ altin: veri.isleme.altin * 0.75, materyal: { veriKarti: 1 } });
+  });
+});
+
+describe('birleştirme', () => {
+  const dokuz = (ek: (i: number) => Partial<Esya> = () => ({})) => Array.from({ length: 9 }, (_, i) => esya({ id: `b${i}`, sektor: 2, nadirlik: 2, ekler: [], ...ek(i) }));
+  const idler = dokuz().map((e) => e.id);
+  it('aynı seri ve nadirlikten 9 eşya bir üst nadirlikten 1 eşya olur', async () => {
+    const oyun = kur();
+    oyun.durum.canta = [...dokuz(), esya({ id: 'kalan' })];
+    const sonuc = await oyun.depo.birlestir(idler);
+    if (!sonuc.tamam) throw new Error(sonuc.hata);
+    expect(sonuc.esya).toMatchObject({ sektor: 2, nadirlik: 3, satilabilir: false });
+    expect(oyun.durum.canta.map((e) => e.id).sort()).toEqual([sonuc.esya.id, 'kalan'].sort());
+  });
+  it('eksik, tekrarlı, karışık ya da Efsanevi eşyalar birleşmez', async () => {
+    const dene = async (canta: Esya[], kimlik = idler) => {
+      const oyun = kur();
+      oyun.durum.canta = canta;
+      expect(await oyun.depo.birlestir(kimlik)).toMatchObject({ hata: 'hata.birlestirilemez' });
+      expect(oyun.durum.canta).toHaveLength(canta.length);
+    };
+    await dene(dokuz(), idler.slice(1));
+    await dene(dokuz(), [...idler.slice(1), 'b1']);
+    await dene(dokuz((i) => ({ sektor: i ? 2 : 1 })));
+    await dene(dokuz((i) => ({ nadirlik: i ? 2 : 3 })));
+    await dene(dokuz(() => ({ nadirlik: 4 })));
+  });
+  it('en değersiz eşyalar önce seçilir', () => {
+    const liste = birlestirmeAdaylari(dokuz((i) => (i === 0 ? { satilabilir: true } : i === 1 ? { ekler: [{ ad: 'altin', deger: 0.03 }] } : { satilabilir: false })), 2, 2);
+    expect(liste.slice(-2).map((e) => e.id)).toEqual(['b0', 'b1']);
   });
 });
 

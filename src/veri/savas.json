@@ -3,7 +3,7 @@
     "canTaban": 52,
     "canArtis": 1.03,
     "saldiriTaban": 3.0,
-    "saldiriArtis": [1.112, 1.03, 1.022, 1.013, 1.004],
+    "saldiriArtis": [1.112, 1.03, 1.022, 1.013, 1.0],
     "kTaban": 10,
     "kArtis": 1.022,
     "resetArtisi": 0.05

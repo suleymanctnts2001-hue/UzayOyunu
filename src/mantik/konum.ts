@@ -28,6 +28,8 @@ export function hazirKonum(yer: SeritYeri, alan: Dikdortgen, boyut: Boyut, boslu
   return kistir({ x: yer === 'sol' ? alan.x + bosluk : alan.x + (alan.width - boyut.width) / 2, y: sag.y }, alan, boyut);
 }
 
+export const buyut = ({ width, height }: Boyut, kat: number): Boyut => ({ width: Math.round(width * kat), height: Math.round(height * kat) });
+
 /** Ekrandan geniş pencere aynı oranda küçülür. */
 export function sigdir(boyut: Boyut, alan: Dikdortgen): Boyut {
   const oran = Math.min(1, alan.width / boyut.width);
@@ -48,6 +50,13 @@ export function yapistir(konum: Nokta, alan: Dikdortgen, boyut: Boyut, mesafe: n
   const icerde = kistir(konum, alan, boyut);
   const taban = kistir({ x: icerde.x, y: alan.y + alan.height - boyut.height }, alan, boyut);
   return taban.y - icerde.y <= mesafe ? taban : icerde;
+}
+
+/** Boyut değişince alt kenar yerinde kalır, sağa dayalı şerit sağda, ortadaki ortada durur. */
+export function yenidenBoyutla(eski: Dikdortgen, alan: Dikdortgen, yeni: Boyut): Nokta {
+  const bosluk = alan.width - eski.width;
+  const oran = bosluk > 0 ? (eski.x - alan.x) / bosluk : 0.5;
+  return kistir({ x: alan.x + oran * (alan.width - yeni.width), y: eski.y + eski.height - yeni.height }, alan, yeni);
 }
 
 /** Diskten okunan konum bozuksa null döner. */

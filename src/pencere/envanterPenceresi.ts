@@ -4,7 +4,7 @@ import type { Dil } from '../dil';
 import type { Ayarlar } from '../mantik/ayarlar';
 import { envanterGoruntusu, komutUygula, type Komut, type KomutSonucu } from '../mantik/komut';
 import { resetAcik } from '../mantik/reset';
-import { bitisikYer } from '../mantik/konum';
+import { bitisikYer, buyut } from '../mantik/konum';
 import type { Oyun } from '../mantik/oyun';
 import { sayfaYukle } from './sayfa';
 import { KANAL, SEKMELER, type PencereDurumu, type Sekme } from './kanallar';
@@ -61,7 +61,7 @@ export class EnvanterPenceresi {
   yerles(): void {
     if (!this.p) return;
     const serit = this.serit.getBounds();
-    this.p.setBounds(bitisikYer(serit, screen.getDisplayMatching(serit).workArea, BOYUT));
+    this.p.setBounds(bitisikYer(serit, screen.getDisplayMatching(serit).workArea, buyut(BOYUT, this.ayarlar().ayarlar.pencereBoyutu)));
   }
 
   sekmeyiBildir(): void {

@@ -6,7 +6,7 @@
 import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU } from '../src/mantik/bolum';
 import { destekBedeli, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
 import { ekipmanEtkisi, type EkipmanEtkisi } from '../src/mantik/ekipman';
-import { esyaOzellikleri, YUVALAR, type Esya } from '../src/mantik/esya';
+import { esyaOzellikleri, YUVALAR } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { DAL_DUGUMLERI, DALLAR, seviyesi, type HayatBonusu } from '../src/mantik/hayat';
 import { beklenenSeviye } from '../src/mantik/gelisimProfili';
@@ -17,6 +17,7 @@ import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
 import { agac, bosPuan, savasYetenekleri, type SavasYetenekleri, type Yetenek } from '../src/mantik/yetenek';
 import destekVerisi from '../src/veri/destekler.json';
+import { birlestirmeAdaylari } from '../src/mantik/uretim';
 import veri from '../src/veri/savas.json';
 import sektorler from '../src/veri/sektorler.json';
 
@@ -70,18 +71,36 @@ async function uretVeBas(oyun: Oyun): Promise<void> {
   const { sektor } = bolumBul(durum.enYuksek);
   const takili = () => durum.kusanilan.avci ?? {};
   for (let i = 0; i < 5; i++) {
-    const zayif = [...YUVALAR].sort((a, b) => puan(takili()[a]) - puan(takili()[b]))[0]!;
-    if (!depo.uret('gelismis', zayif, sektor).tamam && !depo.uret('temel', zayif, sektor).tamam) break;
-    const yeni = durum.canta.find((e) => e.id.startsWith('u'));
-    const eski = takili()[zayif];
-    if (yeni && (!eski || deger(yeni) > deger(eski))) depo.kusan(yeni.id);
+    const ilk = depo.uret('gelismis', sektor);
+    const sonuc = ilk.tamam ? ilk : depo.uret('temel', sektor);
+    if (!sonuc.tamam) break;
+    uretilen++;
+    const eski = takili()[sonuc.esya.yuva];
+    if (!eski || deger(sonuc.esya) > deger(eski)) depo.kusan(sonuc.esya.id);
   }
   // Kartlar önce uzun süre kalacak Epik ve Efsanevi parçalara
   for (const e of Object.values(takili()).sort((a, b) => b.nadirlik - a.nadirlik)) {
     while (e.sektor === sektor && e.nadirlik >= 2 && (await depo.kartBas(e.id, true)).tamam);
   }
 }
-const puan = (e?: Esya) => (e ? e.sektor * 10 + e.nadirlik : 0);
+let uretilen = 0;
+let birlesen = 0;
+
+/** O sektörün eşyalarını 9 olana kadar biriktirir, eskileri parçalar. */
+async function birlestirVeParcala(oyun: Oyun): Promise<void> {
+  const { depo, durum } = oyun;
+  const { sektor } = bolumBul(durum.enYuksek);
+  for (let nadirlik = 0; nadirlik < 4; nadirlik++) {
+    for (;;) {
+      const sonuc = await depo.birlestir(birlestirmeAdaylari(durum.canta, sektor, nadirlik).slice(0, 9).map((e) => e.id));
+      if (!sonuc.tamam) break;
+      birlesen++;
+      const eski = durum.kusanilan.avci?.[sonuc.esya.yuva];
+      if (!eski || deger(sonuc.esya) > deger(eski)) depo.kusan(sonuc.esya.id);
+    }
+  }
+  for (const e of [...durum.canta]) if (e.sektor < sektor) await depo.parcala(e.id);
+}
 
 async function sandiklariAc(oyun: Oyun): Promise<void> {
   const { depo, durum } = oyun;
@@ -92,7 +111,7 @@ async function sandiklariAc(oyun: Oyun): Promise<void> {
     if (iyi && (!takili || deger(iyi) > deger(takili))) depo.kusan(iyi.id);
   }
   if (URETIM) await uretVeBas(oyun);
-  for (const e of [...durum.canta]) await depo.parcala(e.id);
+  await birlestirVeParcala(oyun);
   oyun.gucuYenile();
 }
 
@@ -141,6 +160,7 @@ console.log('Destekler:', destekler.join(' + '));
 const oyunlar = await Promise.all(tohumlar.map(oyna));
 const { gecis } = oyunlar[0]!;
 
+console.log(`Üretilen: ${uretilen}, birleştirme: ${birlesen}`);
 let hedefDisi = 0;
 const satirlar = [];
 for (const [n, { saat, seviye, guc, yetenek, destekSeviye, hayat, ekipman }] of gecis) {

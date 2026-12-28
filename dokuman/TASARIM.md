@@ -57,7 +57,7 @@ Saldırı, Can, Savunma, Saldırı Hızı, Kritik Şansı, Kritik Hasarı, Can Y
 ```
 dusmanCan(n)     = 52  * 1.030^n * (1 + 0.05*r) * tip.can
 dusmanSaldiri(n) = 3.0 * artis(n) * (1 + 0.05*r) * tip.saldiri
-artis(n)         = her sektörün 30 bölümü kendi oranıyla: 1.112 / 1.030 / 1.022 / 1.013 / 1.004
+artis(n)         = her sektörün 30 bölümü kendi oranıyla: 1.112 / 1.030 / 1.022 / 1.013 / 1.000
 K(n)             = 10  * 1.022^n
 alinanHasar      = saldiri * K / (K + savunma)
 kritik           = hasar * kritikHasari
@@ -199,7 +199,7 @@ Savaş başlayınca **Tank ana geminin önüne geçer**, Şifacı ve Güçlendir
 | Gemi | Can | Savunma | Atışlardan payı |
 |---|---|---|---|
 | Şifacı | ×0,5 | ×1 | %6 |
-| Tank | ×0,8 | ×1,5 | %35 |
+| Tank | ×0,95 | ×1,5 | %35 |
 | Güçlendirici | ×0,5 | ×1 | %6 |
 
 En yüksek seviye 99. Seviye maliyeti altın ve Dişli, ilk seviye 1.500 altın ve 12 Dişli (DENEME), seviye başına ×1,09.
@@ -299,14 +299,17 @@ Yalnızca 8 ortak parçada, Nadir ve üstünde. Set, eşya çıkarken rastgele b
 Nadirliğe göre altın ve 1 / 2 / 4 / 8 / 16 rastgele materyal. İyi eşyada kristal çıkma şansı yüksektir.
 
 ### Üretim
-Oyuncu parçayı ve sektörü seçer. Nadirlik ve set rastgele gelir. Üretilen eşya **satılamaz**.
+Oyuncu yalnızca **seriyi** (Hurda, Buzul...) seçer. Parça, nadirlik ve set rastgele gelir. Üretim bilerek zordur. Üretilen eşya **satılamaz**.
 
 | Tarif | Maliyet (DENEME) | Sıradan | Sıra dışı | Nadir | Epik | Efsanevi |
 |---|---|---|---|---|---|---|
-| Temel | 20 sektör cevheri, 10 Dişli, altın | %50 | %30 | %15 | %4,5 | %0,5 |
-| Gelişmiş | 60 sektör cevheri, 10 Mavi Kristal, 3 Mor Kristal, altın | - | - | %75 | %22 | %3 |
+| Temel | 60 sektör cevheri, 30 Dişli, altın | %50 | %30 | %15 | %4,5 | %0,5 |
+| Gelişmiş | 160 sektör cevheri, 30 Mavi Kristal, 10 Mor Kristal, altın | - | - | %75 | %22 | %3 |
 
-Uygulama kararları (8. adım, DENEME): altın Temel 500, Gelişmiş 3.000, her sektörde 2,4 katı. Yalnızca ulaşılmış sektörün eşyası üretilir. Silahlar oynanan sınıfın silahıdır.
+Uygulama kararları (8. adım, DENEME): altın Temel 1.500, Gelişmiş 10.000, her sektörde 2,4 katı. Yalnızca ulaşılmış sektörün eşyası üretilir. Silahlar oynanan sınıfın silahıdır.
+
+### Birleştirme
+Aynı seriden ve aynı nadirlikten **9 eşya**, aynı serinin bir üst nadirliğinden rastgele 1 eşya olur (ör. 9 Nadir Hurda → 1 Epik Hurda). Efsanevi birleşmez. Yalnızca çantadaki eşyalar kullanılır, sonuç satılamaz. En değersizler kendiliğinden seçilir, oyuncu seçimi değiştirebilir. Satılabilir eşya kullanılacaksa ekranda yazar. Steam'de 9 eşya tek takasta tüketilir.
 
 ## 9. Sandıklar (KURAL)
 
@@ -326,7 +329,7 @@ Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
 - Eşyanın sektörü, sandığın düştüğü sektördür.
 - **Elle açma** her an yapılabilir. **Otomatik açma** açılıp kapatılır, 15 dakikada 1 sandık açar, boss sandığına öncelik verir.
 - Stok doluyken yeni sandık düşmez.
-- Çanta 60 yer, hayat ağacıyla 140. Sayfa başına 24 göz vardır (60 yer 3 sayfa). Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer.
+- Çanta 120 yer, hayat ağacıyla 200. Sayfa başına 40 göz vardır (120 yer 3 sayfa) ve sayfa aşağı kayar. Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer.
 - Sandık ve anahtar **gerçek parayla satılmaz**.
 - Örnek envanter ekranında sayaçlar ters: normal sandık /10, boss sandığı /5 olmalı.
 
@@ -460,6 +463,7 @@ Uygulama (DENEME):
 Butonlar, çerçeveler, barlar ve kartlar **kodla** çizilir. Görünüş `referans` klasöründeki gibidir: koyu lacivert panel, ince neon mavi kenar, kesik köşe, altın renkli ana düğme.
 
 ### Harita ekranı
+- Sektörler **galaksilere** ayrılır (`galaksiler.json`). İlk 5 sektör Samanyolu'dur. Üstteki oklarla galaksi değişir, 2. Galaksi şimdilik "Yakında" yazar. Yeni galaksi oyunu büyütmek için eklenecek.
 
 Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritasi.png` ve `referans/sektor_haritasi.png` yalnızca görünüş örneğidir.
 
@@ -491,11 +495,12 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - `_8kare` dosyaları yatay 8 karelik animasyondur, kareler eşit genişliktedir. Patlama 192 px, diğerleri 256 px.
 - Can barları `gorseller/bar/` içindedir, pencere ve dilim ölçüleri `bar.json`'dadır. Dolgu pencereye kesilir, çerçeve üstüne çizilir. Bunlar yalnızca düşman ve bosslar içindir. Ana boss kendi sektörünün çerçevesini, mini ve orta boss altın çerçeveyi kullanır. Az önce kaybedilen can beyaz iz bırakır. Örnek: `referans/can_barlari.png`.
 - Yetenek vuruşları pembe, normal vuruş beyaz, kritik sarıdır. Seviye oyuncu panelindedir.
-- Şerit 885×220, menü çubuğu 42 pikseldir. Gemiler panelin hemen üstünde ve sağında durur. Ekran daha darsa hepsi aynı oranda küçülür. Yerleşim `serit.json` içindedir.
-- **Oyuncu paneli** sol alttadır (`gorseller/panel/`, ölçüler `panel.json`, örnek `referans/sol_alt_panel.png`): portre, can (%30 altında kırmızı ve yanıp söner), kalkan, tecrübe, seviye. Dolgular soldan kırpılır. Kalkan dolgusu, o savaşta aldığı en yüksek kalkana göredir. Ana geminin üstünde bar olmaz.
-- **Skill kutusu** panelin sağındadır: hazır yetenek altın kenarlı, süresi süren pembe kenarlı, bekleyen kararmış ve saniyeli. 2. yuva açılana kadar kilit, boş yuvada soluk artı. Tıklayınca Yetenekler açılır.
+- Şerit 885×220, menü çubuğu 42 pikseldir. Gemiler panelin hemen üstünde durur. Ekran daha darsa hepsi aynı oranda küçülür. Yerleşim `serit.json` içindedir.
+- **Oyuncu paneli** sol altta 282×48'lik tek bir ince çubuktur ve kodla çizilir: portre, can (%30 altında kırmızı), can barının altında parlak çizgi olarak kalkan, seviye, tecrübe ve 2 yetenek yuvası. Ana geminin üstünde bar olmaz. `gorseller/panel/` artık kullanılmıyor.
+- **Yetenek yuvaları:** hazır yetenek altın kenarlı, süresi süren pembe kenarlı, bekleyen kararmış ve saniyeli. 2. yuva açılana kadar kilit, boş yuvada artı. Tıklayınca Yetenekler açılır.
+- Şerit ve ana pencere Ayarlar'dan ayrı ayrı %80, %100, %125, %150 yapılır. Ekrana sığmayan küçülür.
 - Destek gemilerinin üstünde yalnızca 54×4 yeşil bar vardır, %30 altında kırmızıdır.
-- Gemiler skill kutusunun sağında durur, hiçbiri panelin ya da boss barının altında kalmaz.
+- Hiçbir gemi panelin ya da boss barının altında kalmaz.
 - Motor alevi, namlu parlaması, geri tepme, beyaz yanıp sönme ve hasar sayıları kodla yapılır.
 
 ## 16. Ses listesi
@@ -520,5 +525,5 @@ Sesler varsayılan olarak **kısık** gelir, oyun arka planda çalışır. Kulla
 - Seri dirençlerinin son hâli
 - Özel Depo'dan 1 yuvanın herkese ücretsiz verilmesi (öneri)
 - Fiyat ve DLC paketleri
-- Tur süresi (hedef 30 gün), set ve Yeniden İşle kullanmayan simülasyon oyuncusuyla: Tank + Şifacı 24, Güçlendirici + Şifacı 26-30, Tank + Güçlendirici 19 gün. Resetten sonraki 2. tur 18 gün (Tank + Şifacı). Şifacısız düzenin hızlı olması 11. adımda sınıflarla birlikte gözden geçirilecek.
+- Tur süresi (hedef 30 gün), set ve Yeniden İşle kullanmayan simülasyon oyuncusuyla: Tank + Şifacı 27-32, Güçlendirici + Şifacı 32, Tank + Güçlendirici 25 gün (zor üretim ve birleştirmeyle).
 - Admin paneli geçicidir. Steam sürümünden önce `src/mantik/admin.ts` içindeki `ADMIN_ACIK` kapatılır.

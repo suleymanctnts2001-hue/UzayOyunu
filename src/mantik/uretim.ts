@@ -58,3 +58,18 @@ export function islemeEngeli(e: Esya, yuva: number): Anahtar | null {
   const sabit = e.islemeYuvalari ?? [];
   return sabit.includes(yuva) || sabit.length < islemeHakki(e) ? null : 'hata.islemeSabit';
 }
+
+export const BIRLESTIRME_ADEDI = veri.birlestirmeAdedi;
+
+/** Çantada birleştirilebilecek eşyalar. En değersizi (kart basılmamış, satılamaz) başta gelir. */
+export function birlestirmeAdaylari(canta: readonly Esya[], sektor: number, nadirlik: number): Esya[] {
+  const deger = (e: Esya) => (e.ekler?.length ?? 0) * 2 + Number(e.satilabilir);
+  return canta.filter((e) => e.sektor === sektor && e.nadirlik === nadirlik && !e.bekleyenEk).sort((a, b) => deger(a) - deger(b));
+}
+
+/** Farklı 9 eşya, aynı seri ve nadirlik, en üst nadirlik değil. */
+export const birlestirilir = (esyalar: readonly Esya[]) => {
+  const ilk = esyalar[0];
+  return !!ilk && new Set(esyalar).size === BIRLESTIRME_ADEDI && ilk.nadirlik < veri.nadirlikler.length - 1 &&
+    esyalar.every((e) => e.sektor === ilk.sektor && e.nadirlik === ilk.nadirlik && !e.bekleyenEk);
+};

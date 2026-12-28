@@ -59,8 +59,8 @@ const YETENEK_MERMISI: Partial<Record<Aktif, [string, number]>> = {
 const YAZI_SURESI = 0.8;
 /** Alt sıradaki sandık, altın ve bölüm yazısının yüksekliği, şerit pikseli. */
 const SAYAC_Y = 204;
-const BOLUM_X = 500; // Dalga kutularının başladığı yer
-const YAZI_X = 530; // Bizim gemilerle düşmanların arasındaki boşluk
+const BOLUM_X = 460; // Dalga kutularının başladığı yer
+const YAZI_X = 470; // Bizim gemilerle düşmanların arasındaki boşluk
 const AZ_CAN = 0.3; // Altında bar kırmızıya döner
 /** Beyaz iz canın arkasından yavaşça gelir. */
 const izle = (iz: number, can: number, dt: number) => (iz <= can ? can : iz + (can - iz) * Math.min(1, dt * 2.5));
@@ -332,10 +332,10 @@ export class SavasCizimi {
   private arayuz(c: CanvasRenderingContext2D, g: Goruntu, dt: number, saniye: number): void {
     const o = this.olcek;
     const en = c.canvas.width;
-    this.panel.ciz(c, g, saniye, dt, (metin, x, y, boy, renk) => this.yaz(c, metin, x, y, boy, renk));
-    const kose = this.panel.kutuKosesi;
+    this.panel.ciz(c, g, saniye, dt, (metin, x, y, boy, renk, hiza) => this.yaz(c, metin, x, y, boy, renk, hiza));
+    const kose = this.panel.durumYeri;
     g.oyuncuDurumlari.forEach(({ ad, kat }, i) => {
-      const [x, y] = [kose.x + (6 + i * 24) * o, kose.y + 18 * o];
+      const [x, y] = [kose.x + (6 + i * 24) * o, kose.y];
       c.drawImage(this.r.durum[ad], x, y);
       if (kat > 1) this.yaz(c, String(kat), x + 15 * o, y + 14 * o, 9, '#ffffff');
     });

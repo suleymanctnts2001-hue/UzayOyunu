@@ -107,7 +107,7 @@ describe('bonuslar', () => {
   });
   it('çanta 140, sandık 12/6, otomatik açma 10 dakika, iade ve destek ucuzlar', () => {
     const { depo } = kur({ hayat: dolu() });
-    expect([depo.cantaYeri, depo.sinir('normal'), depo.sinir('boss'), depo.otomatikAralik]).toEqual([140, 12, 6, 600]);
+    expect([depo.cantaYeri, depo.sinir('normal'), depo.sinir('boss'), depo.otomatikAralik]).toEqual([200, 12, 6, 600]);
     const o = kur({ hayat: { ...dolu() }, altin: 1500, materyal: { disli: 12 } });
     o.destekGelistir('tank');
     expect(o.durum.altin).toBeCloseTo(1500 * 0.33, 0);

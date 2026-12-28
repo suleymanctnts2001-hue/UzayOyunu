@@ -28,7 +28,7 @@ function kur(kaynak: Partial<EsyaKaynagi> = {}, hayat: Record<string, number> = 
   });
   const oyun = new Oyun(durum, r, {
     sandikIste: (...a) => yerel.sandikIste(...a), sandikAc: (...a) => yerel.sandikAc(...a),
-    tuket: async () => true, sandikTuket: async () => true, ...kaynak,
+    tuket: async () => true, tuketHepsi: async () => true, sandikTuket: async () => true, ...kaynak,
   });
   return { oyun, durum };
 }
