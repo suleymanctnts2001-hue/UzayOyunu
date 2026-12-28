@@ -1,3 +1,4 @@
+import type { Ayarlar, AyarIstegi } from '../mantik/ayarlar';
 import type { EnvanterGoruntusu, Komut, KomutSonucu } from '../mantik/komut';
 import type { Goruntu, OyunOlayi } from '../mantik/oyun';
 
@@ -12,12 +13,15 @@ export const KANAL = {
   envanter: 'envanter:durum',
   sekme: 'envanter:sekme',
   komut: 'envanter:komut',
+  ayar: 'envanter:ayar',
   kapat: 'envanter:kapat',
 } as const;
 
 /** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
-export const SEKMELER = ['envanter', 'yetenek', 'duzen', 'admin'] as const;
+export const SEKMELER = ['envanter', 'yetenek', 'duzen', 'harita', 'ayarlar', 'admin'] as const;
 export type Sekme = (typeof SEKMELER)[number];
+
+export type PencereDurumu = EnvanterGoruntusu & { ayarlar: Ayarlar };
 
 /** Oyunun çizime her adımda gönderdiği paket. */
 export interface Kare {
@@ -38,8 +42,9 @@ export interface SeritKoprusu {
 }
 
 export interface EnvanterKoprusu {
-  durumGelince(dinleyici: (durum: EnvanterGoruntusu) => void): void;
+  durumGelince(dinleyici: (durum: PencereDurumu) => void): void;
   sekmeGelince(dinleyici: (sekme: Sekme) => void): void;
   komut(komut: Komut): Promise<KomutSonucu>;
+  ayarla(istek: AyarIstegi): void;
   kapat(): void;
 }

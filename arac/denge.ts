@@ -4,7 +4,7 @@
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
 import { BOLUM_SAYISI, bolumBul, bolumYazisi } from '../src/mantik/bolum';
-import { VARSAYILAN_DESTEKLER, type DestekSecimi } from '../src/mantik/destek';
+import { destekBedeli, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
 import { esyaOzellikleri, YUVALAR } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import type { Ozellikler } from '../src/mantik/formuller';
@@ -52,7 +52,7 @@ async function oyna(tohum: number) {
   let no = 0;
   const kaynak = new YerelKaynak(rastgeleKur(tohum + 99), () => String(no++));
   const oyun = new Oyun({ ...yeniDurum(0), destekler, otomatikAcma: false }, rastgeleKur(tohum), kaynak);
-  const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler; yetenek: SavasYetenekleri }>();
+  const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler; yetenek: SavasYetenekleri; destekSeviye: DestekSeviyeleri }>();
   let sure = 0;
   let yenilgi = 0;
   while (!gecis.has(BOLUM_SAYISI - 1) && sure < EN_COK_SAAT * 3600) {
@@ -64,11 +64,15 @@ async function oyna(tohum: number) {
       await sandiklariAc(oyun);
     }
     if (bosPuan(oyun.yetenek, oyun.seviye) > 0) puanDagit(oyun);
+    // Elindeki altın bedelin 2 katını geçince desteği geliştirir, hepsini harcamaz.
+    for (const d of destekler) {
+      if (oyun.durum.altin > 2 * destekBedeli(oyun.durum.destekSeviye[d]).altin) oyun.destekGelistir(d);
+    }
     if (!suruyordu) continue;
     if (oyun.savas.bitti('yenildi')) yenilgi++;
     const { n } = oyun.durum;
     if (oyun.savas.bitti('kazandi') && !gecis.has(n)) {
-      gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac('avci'), oyun.yetenek) });
+      gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac('avci'), oyun.yetenek), destekSeviye: { ...oyun.durum.destekSeviye } });
     }
   }
   return { oyun, gecis, sure, yenilgi };
@@ -80,10 +84,11 @@ const { gecis } = oyunlar[0]!;
 
 let hedefDisi = 0;
 const satirlar = [];
-for (const [n, { saat, seviye, guc, yetenek }] of gecis) {
+for (const [n, { saat, seviye, guc, yetenek, destekSeviye }] of gecis) {
   let sure = 0, kalan = 0, kazanan = 0;
   for (let i = 0; i < DENEME; i++) {
     const s = new Savas(n, guc, rastgeleKur(n * 100_003 + i), destekler, yetenek);
+    s.destekSeviyeleri = destekSeviye;
     while (s.sonuc === 'suruyor' && s.sure < 600) s.ilerle(ADIM);
     if (s.sonuc !== 'kazandi') continue;
     kazanan++;

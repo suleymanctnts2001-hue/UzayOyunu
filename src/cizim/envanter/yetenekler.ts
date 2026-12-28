@@ -1,6 +1,7 @@
 import type { Anahtar, Cevir, Dil } from '../../dil';
 import { sayiYaz } from '../../dil';
-import type { EnvanterGoruntusu, Komut, KomutSonucu } from '../../mantik/komut';
+import type { Komut, KomutSonucu } from '../../mantik/komut';
+import type { PencereDurumu } from '../../pencere/kanallar';
 import {
   agac, aktifDegerleri, aktifTanimi, artirmaEngeli, bosPuan, geriAlmaBedeli, harcananPuan, yetenekYeri, YETENEK_YUVASI,
   type Aktif, type Pasif, type Usta, type Yetenek,
@@ -10,7 +11,7 @@ import veri from '../../veri/yetenekler.json';
 import { el, resim } from './el';
 
 export interface PanelOrtak {
-  d: EnvanterGoruntusu;
+  d: PencereDurumu;
   t: Cevir;
   dil: Dil;
   gonder(komut: Komut): Promise<(KomutSonucu & { tamam: true }) | null>;

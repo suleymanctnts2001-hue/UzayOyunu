@@ -1,0 +1,29 @@
+import { DIL_SECENEKLERI, KARE_HIZLARI, SERIT_YERLERI, type Ayarlar } from '../../mantik/ayarlar';
+import veri from '../../veri/esyalar.json';
+import { el } from './el';
+import type { PanelOrtak } from './yetenekler';
+
+export function anahtar(metin: string, acik: boolean, degisti: (acik: boolean) => void, kapali = false): HTMLElement {
+  const e = el('button', { className: 'anahtar', disabled: kapali, onclick: () => degisti(!acik) }, el('i'), metin);
+  e.setAttribute('role', 'switch');
+  e.setAttribute('aria-checked', String(acik));
+  return e;
+}
+
+export function ayarPaneli({ d, t, gonder }: PanelOrtak, ayarlar: Ayarlar): HTMLElement {
+  const { ayarla } = window.envanter;
+  const dugme = (metin: string, secili: boolean, onclick: () => void) =>
+    el('button', { className: `adugme kutu${secili ? ' secili' : ''}`, onclick }, metin);
+  const satir = (baslik: string, aciklama: string | null, ...icerik: HTMLElement[]) =>
+    el('div', { className: 'ayar' }, el('div', {}, el('h3', {}, baslik), aciklama !== null && el('p', {}, aciklama)),
+      el('div', { className: 'adizi' }, ...icerik));
+  return el('section', { className: 'ayarlar kutu' },
+    satir(t('ayar.dil'), null, ...DIL_SECENEKLERI.map((x) => dugme(t(`ayar.dil.${x}`), ayarlar.dil === x, () => ayarla({ dil: x })))),
+    satir(t('ayar.konum'), t('ayar.konum.aciklama'),
+      ...SERIT_YERLERI.map((x) => dugme(t(`ayar.konum.${x}`), false, () => ayarla({ konum: x })))),
+    satir(t('ayar.kare'), t('ayar.kare.aciklama'),
+      ...KARE_HIZLARI.map((n) => dugme(t('ayar.kare.deger', { n }), ayarlar.kareHizi === n, () => ayarla({ kareHizi: n })))),
+    satir(t('ayar.sandik'), null,
+      anahtar(t('sandik.otomatik', { dk: veri.otomatikAcma / 60 }), d.otomatikAcma, (acik) => void gonder({ tur: 'otomatikAcma', acik }))),
+    satir(t('ayar.ses'), t('ayar.ses.aciklama'), anahtar(t('ayar.kapali'), false, () => {}, true)));
+}

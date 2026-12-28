@@ -15,7 +15,8 @@
     },
     "can": 0.5,
     "savunma": 1,
-    "hedefPayi": 0.06
+    "hedefPayi": 0.06,
+    "seviyeArtisi": 0.02
   },
   "tank": {
     "gorselYan": "gemiler/destek_tank.png",
@@ -29,7 +30,8 @@
     "alevRengi": "#38b6ff",
     "can": 1.1,
     "savunma": 1.5,
-    "hedefPayi": 0.35
+    "hedefPayi": 0.35,
+    "seviyeArtisi": 0.01
   },
   "guclendirici": {
     "gorselYan": "gemiler/destek_guclendirici.png",
@@ -46,6 +48,7 @@
     },
     "can": 0.5,
     "savunma": 1,
-    "hedefPayi": 0.06
+    "hedefPayi": 0.06,
+    "seviyeArtisi": 0.02
   }
 }

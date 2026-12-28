@@ -23,6 +23,17 @@ export function bolumBul(n: number): Bolum {
   return { n, sektor, zorluk, bolum, tur: bolum === 10 ? 'boss' : bolum === 5 ? 'ortaboss' : 'normal' };
 }
 
+export interface Ilerleme {
+  enYuksek: number;
+  yenilenBosslar: readonly number[];
+}
+/** Son bölümün ötesi olmadığı için onun geçildiği yenilen bosstan anlaşılır. */
+export const bolumGecildi = ({ enYuksek, yenilenBosslar }: Ilerleme, n: number) => n < enYuksek || yenilenBosslar.includes(n);
+
+/** `bas`tan başlayan `adet` bölümün kaçı geçildi? */
+export const gecilenSayisi = (i: Ilerleme, bas: number, adet: number) =>
+  Array.from({ length: adet }, (_, k) => bas + k).filter((n) => bolumGecildi(i, n)).length;
+
 export function bolumYazisi(n: number): string {
   const b = bolumBul(n);
   return `${b.sektor}-${b.zorluk}-${b.bolum}`;

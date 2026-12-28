@@ -1,9 +1,9 @@
 {
   "formul": {
     "canTaban": 40,
-    "canArtis": 1.04,
+    "canArtis": 1.03,
     "saldiriTaban": 3.0,
-    "saldiriArtis": 1.066,
+    "saldiriArtis": 1.082,
     "kTaban": 10,
     "kArtis": 1.022,
     "resetArtisi": 0.05

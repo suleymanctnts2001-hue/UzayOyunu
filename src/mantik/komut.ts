@@ -1,6 +1,6 @@
 import type { Anahtar } from '../dil';
 import { ADMIN_ACIK, adminUygula, type AdminDurumu, type AdminIslemi } from './admin';
-import { destekSecimiCoz, type DestekSecimi } from './destek';
+import { DESTEKLER, destekSecimiCoz, type Destek, type DestekSecimi } from './destek';
 import type { Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
 import type { Ozellikler } from './formuller';
@@ -20,6 +20,9 @@ export type Komut =
   | { tur: 'yetenekGeriAl'; id?: Yetenek }
   | { tur: 'yetenekKusan'; yuva: number; id: Aktif | null }
   | { tur: 'admin'; islem: AdminIslemi }
+  | { tur: 'bolumSec'; n: number }
+  | { tur: 'kal'; acik: boolean }
+  | { tur: 'destekGelistir'; destek: Destek }
   | { tur: 'duzenKaydet'; destekler: DestekSecimi };
 
 export type KomutSonucu =
@@ -41,6 +44,10 @@ export interface EnvanterGoruntusu {
   yetenek: YetenekDurumu;
   acikYuva: number;
   n: number;
+  enYuksek: number;
+  yenilenBosslar: number[];
+  kal: boolean;
+  destekSeviye: OyunDurumu['destekSeviye'];
   /** Admin paneli kapalıysa null. */
   admin: AdminDurumu | null;
 }
@@ -61,6 +68,10 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     yetenek: oyun.yetenek,
     acikYuva: oyun.acikYuva,
     n: durum.n,
+    enYuksek: durum.enYuksek,
+    yenilenBosslar: durum.yenilenBosslar,
+    kal: durum.kal,
+    destekSeviye: durum.destekSeviye,
     admin: ADMIN_ACIK ? oyun.admin : null,
   };
 }
@@ -85,6 +96,13 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
     }
     case 'admin':
       return adminUygula(oyun, k.islem) ? { tamam: true } : gecersiz;
+    case 'bolumSec':
+      return oyun.bolumSec(k.n);
+    case 'kal':
+      durum.kal = k.acik === true;
+      return { tamam: true };
+    case 'destekGelistir':
+      return DESTEKLER.includes(k.destek) ? oyun.destekGelistir(k.destek) : gecersiz;
     case 'yetenekArtir':
       return oyun.yetenekArtir(k.id);
     case 'yetenekGeriAl':

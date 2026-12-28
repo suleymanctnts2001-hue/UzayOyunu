@@ -18,5 +18,6 @@
     "boss": { "ilkOz": 2, "ilkKart": 1, "kartSansi": 0.25 }
   },
   "seviyeOzu": 1,
+  "destek": { "enYuksekSeviye": 99, "altin": 1500, "disli": 12, "artis": 1.09 },
   "kapali": { "enCokSaat": 8, "oran": 0.5, "enAzSaniye": 60 }
 }

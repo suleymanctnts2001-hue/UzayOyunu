@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, Tray } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, session, Tray } from 'electron';
 import { cevirici, dilSec } from '../dil';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
-import { kistir, varsayilanKonum, yapistir, type Nokta } from '../mantik/konum';
+import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
+import { hazirKonum, kistir, konumCoz, varsayilanKonum, yapistir, type Nokta } from '../mantik/konum';
 import { yeniDurum } from '../mantik/kayit';
 import { Oyun } from '../mantik/oyun';
 import { rastgeleKur } from '../mantik/rastgele';
@@ -11,7 +12,8 @@ import ayar from '../veri/serit.json';
 import { EnvanterPenceresi } from './envanterPenceresi';
 import { KANAL, type Kare, type Sekme } from './kanallar';
 import { KayitDosyasi } from './kayitDosyasi';
-import { konumOku, konumYaz } from './konumKaydi';
+import { oku, yaz } from './kucukKayit';
+import { sayfaYukle } from './sayfa';
 
 const boyut = { width: ayar.genislik, height: ayar.yukseklik + ayar.menuBoyu };
 
@@ -19,8 +21,10 @@ let pencere: BrowserWindow | null = null;
 let tepsi: Tray | null = null; // Referans tutulmazsa simge bir süre sonra kaybolur.
 
 function baslat(): void {
-  const dil = dilSec(app.getLocale());
-  const t = cevirici(dil);
+  const ayarDosyasi = join(app.getPath('userData'), 'ayarlar.json');
+  let ayarlar = oku(ayarDosyasi, ayarCoz);
+  const dilBul = () => (ayarlar.dil === 'sistem' ? dilSec(app.getLocale()) : ayarlar.dil);
+  let t = cevirici(dilBul());
   const kayit = new KayitDosyasi(join(app.getPath('userData'), 'kayit.json'));
   const oyun = new Oyun(kayit.oku() ?? yeniDurum(Date.now()), rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
   const kaydet = () => {
@@ -31,9 +35,12 @@ function baslat(): void {
   const varsayilan = () => varsayilanKonum(screen.getPrimaryDisplay().workArea, boyut, ayar.kenarBoslugu);
   const alanBul = (konum: Nokta) => screen.getDisplayMatching({ ...konum, ...boyut }).workArea;
 
-  const kayitli = konumOku(kayitDosyasi);
+  const kayitli = oku(kayitDosyasi, konumCoz);
   const ilk = kayitli ? kistir(kayitli, alanBul(kayitli), boyut) : varsayilan();
 
+  // Pencere açılmadan önce kapatılmazsa sözlük indirmeye başlar.
+  session.defaultSession.setSpellCheckerLanguages([]);
+  session.defaultSession.setSpellCheckerEnabled(false);
   const p = new BrowserWindow({
     ...ilk,
     ...boyut,
@@ -55,7 +62,6 @@ function baslat(): void {
     },
   });
   pencere = p;
-  p.webContents.session.setSpellCheckerEnabled(false);
   p.setAlwaysOnTop(true, 'screen-saver');
   p.on('page-title-updated', (olay) => olay.preventDefault());
   p.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -69,10 +75,10 @@ function baslat(): void {
   };
   const tasiVeKaydet = (konum: Nokta) => {
     tasi(konum);
-    konumYaz(kayitDosyasi, konum);
+    yaz(kayitDosyasi, konum);
   };
 
-  const envanter = new EnvanterPenceresi(p, oyun, dil, t('oyun.ad'), kaydet);
+  const envanter = new EnvanterPenceresi(p, oyun, () => ({ dil: dilBul(), ayarlar }), t('oyun.ad'), kaydet);
   ipcMain.on(KANAL.tikla, (_olay, sekme?: Sekme) => envanter.sec(sekme));
   p.on('hide', () => envanter.kapat());
 
@@ -95,6 +101,23 @@ function baslat(): void {
       { type: 'separator' },
       { label: t('tepsi.cikis'), click: () => app.quit() },
     ]);
+
+  const seridiYukle = () => sayfaYukle(p, 'index.html', { dil: dilBul(), kare: String(ayarlar.kareHizi) });
+  ipcMain.on(KANAL.ayar, (_olay, istek: AyarIstegi) => {
+    if (istek?.konum && SERIT_YERLERI.includes(istek.konum)) {
+      tasiVeKaydet(hazirKonum(istek.konum, alanBul(p.getBounds()), boyut, ayar.kenarBoslugu));
+    }
+    const yeni = ayarCoz(istek, ayarlar);
+    if (yeni.dil === ayarlar.dil && yeni.kareHizi === ayarlar.kareHizi) return;
+    const dilDegisti = yeni.dil !== ayarlar.dil;
+    ayarlar = yeni;
+    yaz(ayarDosyasi, ayarlar);
+    seridiYukle();
+    if (!dilDegisti) return;
+    t = cevirici(dilBul());
+    menuyuYenile();
+    envanter.yukle();
+  });
 
   const simgeYolu = app.isPackaged
     ? join(process.resourcesPath, 'tepsi.png')
@@ -144,8 +167,12 @@ function baslat(): void {
   let bekleyen: Kare['olaylar'] = oyun.zamaniIsle(Date.now());
   let hazir = false;
   p.webContents.once('did-finish-load', () => setTimeout(() => (hazir = true), 1500));
+  p.webContents.on('did-finish-load', () => envanter.sekmeyiBildir());
   setInterval(kaydet, ayar.kayitAraligi * 1000);
-  app.on('before-quit', kaydet);
+  app.on('before-quit', () => {
+    kaydet();
+    envanter.yokEt();
+  });
   setInterval(() => {
     const simdi = performance.now();
     // Bilgisayar uykudan dönünce aradaki süre hızlıca oynatılmaz.
@@ -167,9 +194,7 @@ function baslat(): void {
   }, ayar.tikSuresi);
 
   p.once('ready-to-show', () => p.showInactive());
-  const gelistirmeAdresi = process.env['ELECTRON_RENDERER_URL'];
-  if (!app.isPackaged && gelistirmeAdresi) void p.loadURL(`${gelistirmeAdresi}?dil=${dil}`);
-  else void p.loadFile(join(import.meta.dirname, '../renderer/index.html'), { query: { dil } });
+  seridiYukle();
 }
 
 app.commandLine.appendSwitch('disable-component-update'); // Oyun kendi başına internete çıkmaz

@@ -5,7 +5,7 @@ import yetenekVerisi from '../veri/yetenekler.json';
 import sektorler from '../veri/sektorler.json';
 import { bolumBul, type Bolum } from './bolum';
 import { alinanHasar, dusmanCan, dusmanSaldiri, type DusmanTipi, type Ozellikler } from './formuller';
-import type { Destek } from './destek';
+import { destekCarpani, ilkDestekSeviyeleri, type Destek } from './destek';
 import {
   aktifDegerleri, aktifTanimi, type Aktif, type SavasYetenekleri,
 } from './yetenek';
@@ -92,6 +92,7 @@ export class Savas {
   sure = 0;
   /** Admin panelinden açılır. */
   olumsuz = false;
+  destekSeviyeleri = ilkDestekSeviyeleri();
   can: number;
   dusmanlar: Dusman[] = [];
   mermiler: Mermi[] = [];
@@ -253,6 +254,9 @@ export class Savas {
     if (bos.length > 0) this.olaylar.push({ tur: 'cagirma' });
   }
 
+  private destekGucu(d: Destek): number {
+    return destekCarpani(d, this.destekSeviyeleri[d]);
+  }
   destekOrani(d: Destek): number {
     return this.destekCani[d] ?? 0;
   }
@@ -265,7 +269,7 @@ export class Savas {
     let zar = this.rastgele();
     for (const d of this.destekler) {
       if (!this.yasiyor(d)) continue;
-      zar -= destekVerisi[d].hedefPayi;
+      zar -= destekVerisi[d].hedefPayi * (d === 'tank' ? this.destekGucu(d) : 1);
       if (zar < 0) return DESTEK_KIMLIGI[d];
     }
     return OYUNCU;
@@ -303,7 +307,7 @@ export class Savas {
     const yarali = this.can < this.oyuncu.can || this.destekler.some((d) => this.yasiyor(d) && this.destekOrani(d) < 1);
     if (!yarali) return;
     this.sifaSayaci = 0;
-    this.atesEt(SIFACI, OYUNCU, this.oyuncu.can * sifaOrani, false);
+    this.atesEt(SIFACI, OYUNCU, this.oyuncu.can * sifaOrani * this.destekGucu('sifaci'), false);
   }
 
   /** Süreli bir etkinin değeri, etkin değilse `yoksa`. */
@@ -371,7 +375,7 @@ export class Savas {
   }
 
   private vurusGucu(kritik: boolean): number {
-    const guc = this.yasiyor('guclendirici') ? 1 + destekVerisi.guclendirici.etki.saldiri : 1;
+    const guc = this.yasiyor('guclendirici') ? 1 + destekVerisi.guclendirici.etki.saldiri * this.destekGucu('guclendirici') : 1;
     return this.oyuncu.saldiri * guc * (kritik ? this.oyuncu.kritikHasari : 1);
   }
 

@@ -1,11 +1,13 @@
 import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI } from './bolum';
-import { destekSecimiCoz, type DestekSecimi } from './destek';
+import {
+  DESTEK_EN_YUKSEK, DESTEKLER, destekSecimiCoz, ilkDestekSeviyeleri, type DestekSecimi, type DestekSeviyeleri,
+} from './destek';
 import { seviyeBul, type Materyaller } from './ekonomi';
 import { SETLER, YUVALAR, type Esya, type Kusanilan, type SandikTuru } from './esya';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 3;
+export const KAYIT_SURUMU = 4;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 
@@ -26,6 +28,9 @@ export interface OyunDurumu {
   /** Son kazanılan bölüm ve ne kadar sürdüğü, kapalıyken kazanç için. */
   kararli: { n: number; sure: number } | null;
   destekler: DestekSecimi;
+  destekSeviye: DestekSeviyeleri;
+  /** Açıksa kazanınca da yenilince de aynı bölüm yinelenir. */
+  kal: boolean;
   canta: Esya[];
   kusanilan: Partial<Record<Sinif, Kusanilan>>;
   /** Açılmamış sandıklar, her biri düştüğü sektörle. */
@@ -60,6 +65,8 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   yenilenBosslar: [],
   kararli: null,
   destekler: destekSecimiCoz(null),
+  destekSeviye: ilkDestekSeviyeleri(),
+  kal: false,
   ...bosDepo(),
   yetenek: {},
   kokAcik: false,
@@ -73,6 +80,8 @@ const GOCLER: Gocler = {
   1: (eski) => ({ ...eski, ...bosDepo() }),
   // 3. sürüm: yetenek ağacı
   2: (eski) => ({ ...eski, yetenek: {}, kokAcik: false }),
+  // 4. sürüm: destek seviyeleri ve bölümde kalma
+  3: (eski) => ({ ...eski, destekSeviye: ilkDestekSeviyeleri(), kal: false }),
 };
 
 export class YeniSurumHatasi extends Error {}
@@ -153,6 +162,10 @@ export function kayitCoz(metin: string): OyunDurumu {
     yenilenBosslar: Object.values(sayilar<number[]>(k['yenilenBosslar'], 'yenilenBosslar')),
     kararli: kararli ? { n: bolum(kararli.n, 'kararli'), sure: Math.max(1, sayi(kararli.sure, 'kararli')) } : null,
     destekler: destekSecimiCoz(k['destekler']),
+    destekSeviye: Object.fromEntries(
+      DESTEKLER.map((d) => [d, tamSayi((k['destekSeviye'] as DestekSeviyeleri | undefined)?.[d], 1, DESTEK_EN_YUKSEK, 'destekSeviye')]),
+    ) as DestekSeviyeleri,
+    kal: k['kal'] === true,
     canta: canta.map(esya),
     kusanilan: Object.fromEntries(takili),
     sandiklar: { normal: sandik(sandiklar.normal), boss: sandik(sandiklar.boss) },

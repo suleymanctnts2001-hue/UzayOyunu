@@ -1,5 +1,6 @@
 import { cevirici, dilSec } from '../dil';
 import { ADMIN_ACIK } from '../mantik/admin';
+import { VARSAYILAN_AYARLAR } from '../mantik/ayarlar';
 import { SEKMELER, type SeritKoprusu } from '../pencere/kanallar';
 import { el, resim } from './envanter/el';
 import { SEKME_IKONU } from './sekmeler';
@@ -30,7 +31,9 @@ function cerceveYolu(w: number, h: number, kose: number, ic: number): Path2D {
   return yol;
 }
 
-const dil = dilSec(new URLSearchParams(location.search).get('dil') ?? 'en');
+const sorgu = new URLSearchParams(location.search);
+const dil = dilSec(sorgu.get('dil') ?? 'en');
+const kareHizi = Number(sorgu.get('kare')) || VARSAYILAN_AYARLAR.kareHizi;
 const t = cevirici(dil);
 
 /** Savaş alanının altındaki çubuk, ana pencerenin bölümlerini açar. */
@@ -114,7 +117,7 @@ async function basla(): Promise<void> {
     c.stroke(cizgi);
   };
   ciz();
-  setInterval(ciz, 1000 / ayar.kareHizi);
+  setInterval(ciz, 1000 / kareHizi);
 }
 
 void basla();

@@ -56,7 +56,7 @@ Saldırı, Can, Savunma, Saldırı Hızı, Kritik Şansı, Kritik Hasarı, Can Y
 
 ```
 dusmanCan(n)     = 40  * 1.030^n * (1 + 0.05*r) * tip.can
-dusmanSaldiri(n) = 3.0 * 1.066^n * (1 + 0.05*r) * tip.saldiri
+dusmanSaldiri(n) = 3.0 * 1.082^n * (1 + 0.05*r) * tip.saldiri
 K(n)             = 10  * 1.022^n
 alinanHasar      = saldiri * K / (K + savunma)
 kritik           = hasar * kritikHasari
@@ -192,7 +192,7 @@ Savaş başlayınca **Tank ana geminin önüne geçer**, Şifacı ve Güçlendir
 | Tank | ×1,1 | ×1,5 | %35 |
 | Güçlendirici | ×0,5 | ×1 | %6 |
 
-En yüksek seviye 99. Seviye maliyeti altın ve Dişli, seviye başına ×1,09.
+En yüksek seviye 99. Seviye maliyeti altın ve Dişli, ilk seviye 1.500 altın ve 12 Dişli (DENEME), seviye başına ×1,09.
 
 ## 8. Ekipman (KURAL)
 

@@ -1,13 +1,15 @@
 import { cevirici, dilSec, sayiYaz, type Anahtar } from '../../dil';
-import { DESTEKLER, type Destek } from '../../mantik/destek';
+import { DESTEK_EN_YUKSEK, destekBedeli, destekCarpani, DESTEKLER, type Destek } from '../../mantik/destek';
 import type { Materyal, Materyaller } from '../../mantik/ekonomi';
 import { esyaOzellikleri, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
 import { adminPaneli } from './admin';
+import { ayarPaneli } from './ayarlar';
+import { haritaPaneli, yeniHaritaArayuzu } from './harita';
 import { yetenekPaneli, type YetenekArayuzu } from './yetenekler';
-import { el, resim } from './el';
+import { el, materyalGorseli, resim } from './el';
 import { surukleKur } from './surukle';
-import type { EnvanterGoruntusu, Komut } from '../../mantik/komut';
-import type { EnvanterKoprusu, Sekme } from '../../pencere/kanallar';
+import type { Komut } from '../../mantik/komut';
+import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
 import { SEKME_IKONU } from '../sekmeler';
 import destekVerisi from '../../veri/destekler.json';
 import veri from '../../veri/esyalar.json';
@@ -30,20 +32,17 @@ const SANDIK: Record<SandikTuru, { kapali: string; acilis: string }> = {
   normal: { kapali: 'sandiklar/normal_kapali.png', acilis: 'sandiklar/normal_acilis_8kare.png' },
   boss: { kapali: 'sandiklar/boss_kapali.png', acilis: 'sandiklar/boss_acilis_8kare.png' },
 };
-const MATERYAL: Record<Materyal, string> = {
-  disli: 'disli', cevher1: 'cevher_1_hurda', cevher2: 'cevher_2_buzul', cevher3: 'cevher_3_kovan', cevher4: 'cevher_4_gunes',
-  cevher5: 'cevher_5_bosluk', kristalMavi: 'kristal_mavi', kristalMor: 'kristal_mor', veriKarti: 'veri_karti',
-};
 const SUZGECLER = ['tumu', 'silah', 'modul', 'materyal'] as const;
 const ORAN_MI: ReadonlySet<EsyaOzelligi> = new Set([
   'kritikHasari', 'yetenekHasari', 'saldiriOrani', 'beklemeAzaltma', 'kritikSansi', 'hizOrani',
 ]);
 
-let d: EnvanterGoruntusu | null = null;
+let d: PencereDurumu | null = null;
 let sekme: Sekme = 'envanter';
 let suzgec: (typeof SUZGECLER)[number] = 'tumu';
 let secili: string | null = null;
 let duzenSecimi: Destek[] | null = null; // null: kayıtlı seçim gösteriliyor
+let haritaArayuzu = yeniHaritaArayuzu();
 const yetenekArayuzu: YetenekArayuzu = { secili: null, sifirlaOnayi: false };
 let parcalaOnayi: string | null = null;
 let bildirim: { metin: string; kotu: boolean } | null = null;
@@ -135,7 +134,7 @@ function izgara(): HTMLElement {
   const esyalar = d!.canta.filter((e) => suzgec === 'tumu' || (suzgec === 'silah' ? silahMi(e) : suzgec === 'modul' && !silahMi(e)));
   const hucreler: HTMLElement[] = suzgec === 'materyal'
     ? materyaller.map(([ad, n]) => el('div', { className: 'hucre kutu', title: t(`materyal.${ad}`) },
-        resim(`materyal/${MATERYAL[ad]}.png`), el('span', { className: 'adet' }, sayiYaz(n, dil))))
+        resim(materyalGorseli(ad)), el('span', { className: 'adet' }, sayiYaz(n, dil))))
     : esyalar.map((e) => el('button', {
         esya: e.id,
         className: `hucre kutu${secili === e.id ? ' secili' : ''}`, stil: `--c:${renk(e)}`, title: esyaAdi(e),
@@ -205,23 +204,35 @@ function duzenPaneli(): HTMLElement {
     }
   };
   const { sifaci, tank, guclendirici } = destekVerisi;
+  const carpan = (x: Destek) => destekCarpani(x, d!.destekSeviye[x]);
   const etki: Record<Destek, string> = {
-    sifaci: t('destek.sifaci.etki', { sn: sifaci.etki.aralik, oran: yuzde(sifaci.etki.sifaOrani) }),
-    tank: t('destek.tank.etki', { oran: yuzde(tank.hedefPayi) }),
-    guclendirici: t('destek.guclendirici.etki', { oran: yuzde(guclendirici.etki.saldiri) }),
+    sifaci: t('destek.sifaci.etki', { sn: sifaci.etki.aralik, oran: yuzde(sifaci.etki.sifaOrani * carpan('sifaci')) }),
+    tank: t('destek.tank.etki', { oran: yuzde(tank.hedefPayi * carpan('tank')) }),
+    guclendirici: t('destek.guclendirici.etki', { oran: yuzde(guclendirici.etki.saldiri * carpan('guclendirici')) }),
   };
   return el('section', { className: 'duzen kutu' },
     el('div', {}, el('h2', {}, t('duzen.baslik')), el('p', {}, t('duzen.aciklama'))),
-    el('div', { className: 'destekler' }, ...DESTEKLER.map((x) => el('button', {
-      className: `destek kutu${secim.includes(x) ? ' secili' : ''}`, ariaPressed: String(secim.includes(x)), onclick: () => degistir(x),
-    }, resim(destekVerisi[x].gorselYan), el('b', {}, t(`destek.${x}`)), el('p', {}, etki[x]),
-      el('span', { className: 'durum' }, t(secim.includes(x) ? 'duzen.secili' : 'duzen.sec'))))),
+    el('div', { className: 'destekler' }, ...DESTEKLER.map((x) => {
+      const seviye = d!.destekSeviye[x];
+      const bedel = destekBedeli(seviye);
+      const secilen = secim.includes(x);
+      const yeter = d!.altin >= bedel.altin && (d!.materyal.disli ?? 0) >= bedel.disli;
+      return el('div', { className: `destek kutu${secilen ? ' secili' : ''}` },
+        resim(destekVerisi[x].gorselYan), el('b', {}, t(`destek.${x}`)), el('span', { className: 'seviye' }, t('destek.seviye', { seviye })),
+        el('p', {}, etki[x]),
+        el('button', { className: 'dugme kutu', ariaPressed: String(secilen), onclick: () => degistir(x) }, t(secilen ? 'duzen.secili' : 'dugme.destekSec')),
+        el('button', {
+          className: 'dugme gelistir kutu', disabled: !yeter || seviye >= DESTEK_EN_YUKSEK, title: t('dugme.destekGelistir'),
+          onclick: () => void gonder({ tur: 'destekGelistir', destek: x }),
+        }, ...(seviye >= DESTEK_EN_YUKSEK ? [t('dugme.enYuksek')] : [
+          t('dugme.destekGelistir'), resim('materyal/altin.png'), sayiYaz(bedel.altin, dil), resim('materyal/disli.png'), sayiYaz(bedel.disli, dil)])));
+    })),
     el('div', { className: 'alt' }, el('p', {}, t(degisti ? 'duzen.kaydedilmedi' : secim.length < 2 ? 'duzen.eksik' : 'duzen.guncel')),
       el('button', { className: 'dugme ana kutu', disabled: !degisti, onclick: () => void kaydet() }, t('dugme.kaydet'))));
 }
 
 const materyalListesi = (m: Materyaller) => (Object.entries(m) as [Materyal, number][]).map(([ad, n]) =>
-  el('span', { title: t(`materyal.${ad}`) }, resim(`materyal/${MATERYAL[ad]}.png`), `×${n}`));
+  el('span', { title: t(`materyal.${ad}`) }, resim(materyalGorseli(ad)), `×${n}`));
 
 async function sandikAc(tur: SandikTuru): Promise<void> {
   const sonuc = await gonder({ tur: 'sandikAc', sandik: tur });
@@ -265,6 +276,8 @@ function ciz(): void {
   const ortak = { d, t, dil, gonder, ciz, yuzde };
   const icerik = sekme === 'duzen' ? [duzenPaneli()]
     : sekme === 'yetenek' ? [yetenekPaneli(ortak, yetenekArayuzu)]
+    : sekme === 'harita' ? [haritaPaneli(ortak, haritaArayuzu)]
+    : sekme === 'ayarlar' ? [ayarPaneli(ortak, d.ayarlar)]
     : sekme === 'admin' && d.admin ? [adminPaneli(ortak, d.admin)] : [
     gemiPaneli(),
     el('section', { className: 'sag' },
@@ -318,6 +331,7 @@ olcekle();
 window.envanter.sekmeGelince((yeni) => {
   sekme = yeni;
   duzenSecimi = null;
+  haritaArayuzu = yeniHaritaArayuzu();
   yetenekArayuzu.sifirlaOnayi = false;
   document.querySelector('.acilis')?.remove();
   ciz();
@@ -326,7 +340,8 @@ let onceki = '';
 window.envanter.durumGelince((yeni) => {
   d = yeni;
   // Savaş sürerken yalnızca altın değişir, o zaman bütün pencere yeniden kurulmaz.
-  const metin = JSON.stringify({ ...yeni, altin: 0 });
+  const yeterler = DESTEKLER.map((x) => yeni.altin >= destekBedeli(yeni.destekSeviye[x]).altin);
+  const metin = JSON.stringify({ ...yeni, altin: 0, yeterler });
   if (metin === onceki) {
     const kese = document.querySelector('.kese');
     if (kese?.lastChild) kese.lastChild.textContent = Math.floor(yeni.altin).toLocaleString(dil);

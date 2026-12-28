@@ -1,3 +1,5 @@
+import type { SeritYeri } from './ayarlar';
+
 /** Şeridin ekrandaki yeri. Electron'a bağlı değildir, testlerle doğrulanır. */
 export interface Dikdortgen {
   x: number;
@@ -17,6 +19,13 @@ export interface Boyut {
 /** Sağ altta, görev çubuğunun hemen üstünde. `alan` görev çubuğu hariç ekrandır. */
 export function varsayilanKonum(alan: Dikdortgen, boyut: Boyut, bosluk: number): Nokta {
   return kistir({ x: alan.x + alan.width - boyut.width - bosluk, y: alan.y + alan.height - boyut.height }, alan, boyut);
+}
+
+/** Ayarlardaki hazır yerler, hepsi görev çubuğunun üstünde. */
+export function hazirKonum(yer: SeritYeri, alan: Dikdortgen, boyut: Boyut, bosluk: number): Nokta {
+  const sag = varsayilanKonum(alan, boyut, bosluk);
+  if (yer === 'sag') return sag;
+  return kistir({ x: yer === 'sol' ? alan.x + bosluk : alan.x + (alan.width - boyut.width) / 2, y: sag.y }, alan, boyut);
 }
 
 /** Şeridi alanın içinde tutar. Alan şeritten küçükse sol üst köşe görünür kalır. */

@@ -1,6 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import type { EnvanterGoruntusu } from '../mantik/komut';
-import { KANAL, type EnvanterKoprusu, type Kare, type Sekme, type SeritKoprusu } from './kanallar';
+import { KANAL, type EnvanterKoprusu, type Kare, type PencereDurumu, type Sekme, type SeritKoprusu } from './kanallar';
 
 const serit: SeritKoprusu = {
   surukleBasla: () => ipcRenderer.send(KANAL.surukleBasla),
@@ -17,12 +16,13 @@ const serit: SeritKoprusu = {
 };
 const envanter: EnvanterKoprusu = {
   durumGelince: (dinleyici) => {
-    ipcRenderer.on(KANAL.envanter, (_olay, durum: EnvanterGoruntusu) => dinleyici(durum));
+    ipcRenderer.on(KANAL.envanter, (_olay, durum: PencereDurumu) => dinleyici(durum));
   },
   sekmeGelince: (dinleyici) => {
     ipcRenderer.on(KANAL.sekme, (_olay, sekme: Sekme) => dinleyici(sekme));
   },
   komut: (komut) => ipcRenderer.invoke(KANAL.komut, komut),
+  ayarla: (istek) => ipcRenderer.send(KANAL.ayar, istek),
   kapat: () => ipcRenderer.send(KANAL.kapat),
 };
 

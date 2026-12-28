@@ -2,7 +2,7 @@ import ekonomi from '../veri/ekonomi.json';
 import veri from '../veri/savas.json';
 import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI, bolumBul, yenilgiBolumu } from './bolum';
-import type { DestekSecimi } from './destek';
+import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
 import { yeniAdmin, type AdminDurumu } from './admin';
 import { Depo, type Sonuc } from './depo';
 import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
@@ -95,7 +95,7 @@ export class Oyun {
   gucuYenile(): void {
     this.savas.ozellikGuncelle(this.ozellikler);
     this.savas.yetenekleriKur(this.savasYetenekleri());
-    this.savas.olumsuz = this.admin.olumsuz;
+    this.savasiAyarla();
   }
 
   private savasYetenekleri() {
@@ -152,6 +152,27 @@ export class Oyun {
     this.savasBaslat(Math.max(0, Math.min(n, BOLUM_SAYISI - 1)));
   }
 
+  /** Haritadan seçim: yalnızca ulaşılmış bölümlere gidilir. */
+  bolumSec(n: number): Sonuc {
+    if (!Number.isInteger(n) || n < 0 || n > this.durum.enYuksek) return { tamam: false, hata: 'hata.bolumKilitli' };
+    this.bolumeGit(n);
+    return { tamam: true };
+  }
+
+  destekGelistir(d: Destek): Sonuc {
+    const { durum } = this;
+    const seviye = durum.destekSeviye[d];
+    if (seviye >= DESTEK_EN_YUKSEK) return { tamam: false, hata: 'hata.enYuksek' };
+    const { altin, disli } = destekBedeli(seviye);
+    if (durum.altin < altin) return { tamam: false, hata: 'hata.altinYetmez' };
+    if ((durum.materyal.disli ?? 0) < disli) return { tamam: false, hata: 'hata.disliYetmez' };
+    durum.altin -= altin;
+    durum.materyal.disli! -= disli;
+    durum.destekSeviye[d]++;
+    this.gucuYenile();
+    return { tamam: true };
+  }
+
   /** Yeni seçim, bölümün baştan başlamasıyla geçerli olur. */
   destekSec(secim: DestekSecimi): void {
     this.durum.destekler = secim;
@@ -173,7 +194,8 @@ export class Oyun {
     if (savas.sonuc !== 'suruyor') {
       this.ara += dt;
       if (this.ara >= veri.bolumArasi) {
-        this.bolumeGit(savas.sonuc === 'kazandi' ? durum.n + 1 : yenilgiBolumu(durum.n, veri.yenilgideGeri));
+        if (durum.kal) this.bolumeGit(durum.n);
+        else this.bolumeGit(savas.sonuc === 'kazandi' ? durum.n + 1 : yenilgiBolumu(durum.n, veri.yenilgideGeri));
       }
       return depodan;
     }
@@ -253,6 +275,11 @@ export class Oyun {
     this.ara = 0;
     this.savasNo++;
     this.savas = new Savas(n, this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri());
+    this.savasiAyarla();
+  }
+
+  private savasiAyarla(): void {
     this.savas.olumsuz = this.admin.olumsuz;
+    this.savas.destekSeviyeleri = this.durum.destekSeviye;
   }
 }

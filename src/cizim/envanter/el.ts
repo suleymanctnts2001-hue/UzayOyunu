@@ -1,4 +1,11 @@
+import type { Materyal } from '../../mantik/ekonomi';
 import { gorselAdresi } from '../gorseller';
+
+const MATERYAL: Record<Materyal, string> = {
+  disli: 'disli', cevher1: 'cevher_1_hurda', cevher2: 'cevher_2_buzul', cevher3: 'cevher_3_kovan', cevher4: 'cevher_4_gunes',
+  cevher5: 'cevher_5_bosluk', kristalMavi: 'kristal_mavi', kristalMor: 'kristal_mor', veriKarti: 'veri_karti',
+};
+export const materyalGorseli = (ad: Materyal) => `materyal/${MATERYAL[ad]}.png`;
 
 export type Cocuk = Node | string | null | false;
 export function el<K extends keyof HTMLElementTagNameMap>(
