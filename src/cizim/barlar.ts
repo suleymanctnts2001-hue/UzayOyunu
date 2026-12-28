@@ -16,6 +16,14 @@ interface Kunye {
   dilim?: number[];
 }
 
+export interface BarDegeri {
+  oran: number;
+  renk: Dolgu;
+  iz?: number;
+  /** Boşalan yerde koyu hâliyle görünen sıradaki bar. */
+  arka?: Dolgu | null;
+  izRengi?: string;
+}
 /** Çizileceği boyuta hazırlanmış can barı: çerçeve ve pencerelerine kesilmiş dolgular. */
 export class Bar {
   private constructor(
@@ -63,19 +71,28 @@ export class Bar {
   }
 
   /** `iz`, az önce kaybedilen canı beyaz gösterir. */
-  ciz(c: CanvasRenderingContext2D, sol: number, ust: number, degerler: { oran: number; renk: Dolgu; iz?: number }[]): void {
+  ciz(c: CanvasRenderingContext2D, sol: number, ust: number, degerler: BarDegeri[]): void {
     const x = Math.round(sol);
     const y = Math.round(ust);
     this.pencereler.forEach((p, i) => {
-      const { oran, renk, iz = 0 } = degerler[i]!;
+      const { oran, renk, iz = 0, arka, izRengi = '#f2f6ff' } = degerler[i]!;
       const en = (o: number) => Math.round(p.en * Math.max(0, Math.min(1, o)));
-      c.fillStyle = '#050b1ce0';
+      if (arka) c.drawImage(this.dolgular[i]![arka]!, x + p.x, y + p.y);
+      c.fillStyle = arka ? '#050b1cb8' : '#050b1ce0';
       c.fillRect(x + p.x, y + p.y, p.en, p.boy);
-      c.fillStyle = '#f2f6ff';
+      c.fillStyle = izRengi;
       if (iz > oran) c.fillRect(x + p.x, y + p.y, en(iz), p.boy);
       const dolu = oran > 0 ? Math.max(1, en(oran)) : 0;
       if (dolu > 0) c.drawImage(this.dolgular[i]![renk]!, 0, 0, dolu, p.boy, x + p.x, y + p.y, dolu, p.boy);
     });
     c.drawImage(this.cerceve, x, y);
+  }
+
+  /** Bütün pencereleri beyaza boyar, bar kırılınca. */
+  parlat(c: CanvasRenderingContext2D, sol: number, ust: number, alfa: number): void {
+    c.globalAlpha = alfa;
+    c.fillStyle = '#ffffff';
+    for (const p of this.pencereler) c.fillRect(Math.round(sol) + p.x, Math.round(ust) + p.y, p.en, p.boy);
+    c.globalAlpha = 1;
   }
 }

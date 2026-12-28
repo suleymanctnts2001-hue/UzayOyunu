@@ -50,7 +50,7 @@
     }
   },
   "muhafiz": {
-    "acik": false,
+    "acik": true,
     "anaSilah": "agir_top",
     "yanSilah": "sok_yayici",
     "gorselUst": "gemiler/muhafiz_ust.png",
@@ -105,7 +105,7 @@
     }
   },
   "bombaci": {
-    "acik": false,
+    "acik": true,
     "anaSilah": "fuze_rampasi",
     "yanSilah": "bomba_atar",
     "gorselUst": "gemiler/bombaci_ust.png",

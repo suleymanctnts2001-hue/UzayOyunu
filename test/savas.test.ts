@@ -9,6 +9,7 @@ import { beklenenBolum, beklenenSeviye } from '../src/mantik/gelisimProfili';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
+import bosslar from '../src/veri/bosslar.json';
 import sektorler from '../src/veri/sektorler.json';
 import siniflar from '../src/veri/siniflar.json';
 
@@ -48,7 +49,7 @@ describe('bölümler', () => {
     expect(sonBoss).toEqual([m, m, m, m, 'ortaboss', m, m, m, m, 'boss']);
   });
   it('her bossun adı dil dosyasında var', () => {
-    for (const s of sektorler) for (const b of [s.miniboss, s.ortaboss, s.boss]) expect(tr).toHaveProperty([`dusman.${b.ad}`]);
+    for (const s of sektorler) for (const b of [s.miniboss, s.ortaboss, ...bosslar.bosslar.flat()]) expect(tr).toHaveProperty([`dusman.${b.ad}`]);
   });
 });
 
@@ -93,8 +94,8 @@ describe('savaş', () => {
     expect(olaylar.some((o) => o.tur === 'kacinma')).toBe(true);
   });
   it('elit, yanındakilerin hasarını %20 artırır ama kendisininkini artırmaz', () => {
-    const s = new Savas(5, { ...olumsuz, saldiri: 1e-9 }, rastgeleKur(1));
-    s.dalga = 3;
+    const s = new Savas(7, { ...olumsuz, saldiri: 1e-9 }, rastgeleKur(1));
+    s.dalga = 2; // SSE
     s.dusmanlar = [];
     s['dalgaGetir']();
     const hasarlar = new Map<number, number>();
@@ -107,11 +108,9 @@ describe('savaş', () => {
 });
 
 describe('boss mekanikleri', () => {
-  it('Demirdiş 1. zorlukta 1, 2. zorlukta 2 mekanik kullanır', () => {
+  it('orta boss 1. zorlukta 1, 2. zorlukta 2 mekanik kullanır', () => {
     const mekanik = (n: number) => new Savas(n, temel, rastgeleKur(1)).bossMekanikleri;
-    expect(mekanik(4)).toEqual(['ofke']);
-    expect(mekanik(24)).toEqual(mekanik(14));
-    expect(mekanik(14)).toEqual(['ofke', 'hurdaZirhi']);
+    expect([mekanik(4), mekanik(14), mekanik(24)]).toEqual([['ofke'], ['ofke', 'hurdaZirhi'], ['ofke', 'hurdaZirhi']]);
   });
   it('hurda zırhı hasarı yarıya indirir', () => {
     const s = bossDalgasi(14, olumsuz);
@@ -130,27 +129,10 @@ describe('boss mekanikleri', () => {
     s.boss!.can = s.boss!.enCokCan * 0.49;
     expect(s.bossDurumlari).toEqual(['ofke']);
   });
-  it('Kara Amiral 15 saniyede bir 2 drone çağırır, en fazla 4 drone olur', () => {
-    const s = bossDalgasi(29, { ...olumsuz, saldiri: 1e-9 });
-    yurut(s, 15.5);
-    expect(s.dusmanlar).toHaveLength(1);
-    yurut(s, 1);
-    expect(s.dusmanlar).toHaveLength(3);
-    yurut(s, 60);
-    expect(s.dusmanlar).toHaveLength(5);
-  });
-  it('boss ölünce dronelar da dağılır', () => {
-    const s = bossDalgasi(29, { ...olumsuz, saldiri: 1e-9 });
-    yurut(s, 20);
-    s['dusmaniVur']({ hedef: s.boss!.id, hasar: 1e9, kritik: false });
-    s.ilerle(0.05);
-    expect(s.sonuc).toBe('kazandi');
-  });
 });
 
 describe('sektör etkileri ve bosslar', () => {
   const zayif = { ...olumsuz, saldiri: 1e-9, canYenileme: 0 };
-  const boss = (sektor: number) => bossDalgasi(sektor * 30 - 1, zayif);
   const ilk = (sektor: number) => new Savas((sektor - 1) * 30, zayif, rastgeleKur(1));
   it('buz: vuruşlar hızı düşürür, en fazla 5 birikir ve sonra geçer', () => {
     const s = ilk(2);
@@ -183,52 +165,6 @@ describe('sektör etkileri ve bosslar', () => {
     s.can = 0.5 * s.oyuncu.can;
     s['gemiyiIyilestir'](0.1 * s.oyuncu.can);
     expect(s.can / s.oyuncu.can).toBeCloseTo(0.57);
-  });
-  it('Kristal Dev: 10 kritik zırhı kırar, 12 saniye sonra yenilenir', () => {
-    const s = boss(2);
-    yurut(s, 2);
-    const vur = () => {
-      const once = s.boss!.can;
-      s['dusmaniVur']({ hedef: s.boss!.id, hasar: 1, kritik: true });
-      return once - s.boss!.can;
-    };
-    for (let i = 0; i < 10; i++) expect(vur()).toBeCloseTo(0.4);
-    expect(vur()).toBeCloseTo(1);
-    yurut(s, 11);
-    expect(s.bossDurumlari).toEqual([]);
-    yurut(s, 1.2);
-    expect(s.bossDurumlari).toEqual(['buzZirhi']);
-  });
-  it('Kovan Ana yaşayan yavru başına iyileşir', () => {
-    const s = boss(3);
-    yurut(s, 4);
-    expect(s.dusmanlar).toHaveLength(3);
-    s.boss!.can = 0.5 * s.boss!.enCokCan;
-    yurut(s, 5);
-    expect(s.boss!.can / s.boss!.enCokCan).toBeCloseTo(0.54, 2);
-  });
-  it('Alev Titanı 20 saniyede bir patlar, 2 saniye önce uyarır', () => {
-    const s = boss(4);
-    let uyari = 0;
-    const patlamalar: number[] = [];
-    for (let i = 0; i < 850; i++) {
-      if (s.bossDurumlari.includes('patlama')) uyari ||= s.sure;
-      if (s.ilerle(0.05).some((o) => o.tur === 'patlama')) patlamalar.push(s.sure);
-    }
-    expect(patlamalar).toHaveLength(2);
-    expect(patlamalar[1]! - patlamalar[0]!).toBeCloseTo(20, 0);
-    expect(patlamalar[0]! - uyari).toBeCloseTo(2, 0);
-  });
-  it('Boşluk Efendisi 3 aşamalıdır', () => {
-    const s = boss(5);
-    yurut(s, 4);
-    expect(s.dusmanlar.length).toBeGreaterThan(1);
-    expect(s.bossDurumlari).toEqual([]);
-    s.boss!.can = 0.5 * s.boss!.enCokCan;
-    expect(s.bossDurumlari).toEqual(['hurdaZirhi']);
-    s.boss!.can = 0.3 * s.boss!.enCokCan;
-    expect(yurut(s, 9).some((o) => o.tur === 'patlama')).toBe(true);
-    expect(s.bossDurumlari).not.toContain('hurdaZirhi');
   });
   it('Dikenli Av yalnızca kovanda, nadiren çıkar', () => {
     const say = (n: number) => Array.from({ length: 400 }, (_, i) => new Savas(n, zayif, rastgeleKur(i))['dalgalar'].flat().filter((t) => t === 'dikenliAv').length).reduce((a, b) => a + b);

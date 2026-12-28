@@ -1,6 +1,7 @@
 import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/savas.json';
-import { SEKTOR_BOLUMU } from './bolum';
+import bossVerisi from '../veri/bosslar.json';
+import { bolumBul, SEKTOR_BOLUMU } from './bolum';
 
 export interface Ozellikler {
   saldiri: number;
@@ -34,18 +35,21 @@ export interface Ozellikler {
 const EKLENENLER = ['alanHasari', 'patlamaGenisligi', 'yanmaHasari', 'yansitma', 'kalkanGucu', 'yavaslatma'] as const;
 export type DusmanTipi = keyof typeof dusmanVerisi.tipler;
 
+/** Bossun çarpanları zorluğa göre değişir, ötekiler sabittir. */
+const carpan = (n: number, tip: DusmanTipi) => (tip === 'boss' ? bossVerisi.zorluklar[bolumBul(n).zorluk - 1]! : dusmanVerisi.tipler[tip]);
+
 const f = veri.formul;
 const resetCarpani = (reset: number) => 1 + f.resetArtisi * reset;
 
 export const dusmanCan = (n: number, tip: DusmanTipi, reset = 0) =>
-  f.canTaban * f.canArtis ** n * resetCarpani(reset) * dusmanVerisi.tipler[tip].can;
+  f.canTaban * f.canArtis ** n * resetCarpani(reset) * carpan(n, tip).can;
 
 /** Saldırı her sektörde kendi oranıyla büyür: önceki sektörlerin 30'ar bölümü üst üste biner. */
 const saldiriCarpani = (n: number) =>
   f.saldiriArtis.reduce((t, artis, i) => t * artis ** Math.max(0, Math.min(SEKTOR_BOLUMU, n - i * SEKTOR_BOLUMU)), 1);
 
 export const dusmanSaldiri = (n: number, tip: DusmanTipi, reset = 0) =>
-  f.saldiriTaban * saldiriCarpani(n) * resetCarpani(reset) * dusmanVerisi.tipler[tip].saldiri;
+  f.saldiriTaban * saldiriCarpani(n) * resetCarpani(reset) * carpan(n, tip).saldiri;
 
 export const alinanHasar = (saldiri: number, savunma: number, n: number) => {
   const k = f.kTaban * f.kArtis ** n;

@@ -44,9 +44,9 @@ export class Gemi {
   tepme = 0;
   /** Yerleşimdeki yerinden anlık uzaklığı, şerit birimiyle (ölçeksiz). */
   kayma = { x: 0, y: 0 };
-  /** Verilirse geminin kenarını bu renkte ince bir çizgi sarar. */
-  cizgi: string | null = null;
-  private cizgiResmi: { renk: string; resim: HTMLCanvasElement } | null = null;
+  /** Geminin kenarını saran ince çizgilerin renkleri, içten dışa. */
+  cizgiler: readonly string[] = [];
+  private readonly cizgiResimleri = new Map<string, HTMLCanvasElement>();
   /** Kaçış Manevrası'nda gemi yukarı aşağı süzülür, şerit birimiyle. */
   suzulme = 0;
   private readonly beyaz: HTMLCanvasElement;
@@ -94,6 +94,13 @@ export class Gemi {
     c.globalAlpha = 1;
   }
 
+  private cizgiResmi(renk: string, kalin: number): HTMLCanvasElement {
+    const anahtar = renk + kalin;
+    let resim = this.cizgiResimleri.get(anahtar);
+    if (!resim) this.cizgiResimleri.set(anahtar, (resim = kenarCizgisi(this.resim, kalin, renk)));
+    return resim;
+  }
+
   ciz(c: CanvasRenderingContext2D, saniye: number): void {
     const { resim, alev, olcek } = this;
     const m = this.merkez(saniye);
@@ -106,11 +113,13 @@ export class Gemi {
     });
     c.globalCompositeOperation = 'source-over';
     c.drawImage(resim, sol, ust);
-    if (this.cizgi) {
-      const kalin = 1.8 * olcek;
-      if (this.cizgiResmi?.renk !== this.cizgi) this.cizgiResmi = { renk: this.cizgi, resim: kenarCizgisi(resim, kalin, this.cizgi) };
-      c.globalAlpha = 0.8 + 0.2 * Math.sin(saniye * 4);
-      c.drawImage(this.cizgiResmi.resim, sol - kalin, ust - kalin);
+    if (this.cizgiler.length > 0) {
+      c.globalAlpha = 0.85 + 0.15 * Math.sin(saniye * 4);
+      // Dıştaki önce çizilir, içteki onun üstünü kapatır: yan yana ince hatlar kalır.
+      for (let i = this.cizgiler.length - 1; i >= 0; i--) {
+        const kalin = 1.8 * olcek * (i + 1);
+        c.drawImage(this.cizgiResmi(this.cizgiler[i]!, kalin), sol - kalin, ust - kalin);
+      }
       c.globalAlpha = 1;
     }
     if (this.parlama > 0) {

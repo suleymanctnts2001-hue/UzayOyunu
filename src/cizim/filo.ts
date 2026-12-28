@@ -39,6 +39,9 @@ export class Filo {
     return new Filo(Object.fromEntries(cift) as Record<Destek | Sinif, Gemi>);
   }
 
+  /** Bossun çekişi: bütün filo bu kadar sağa kayar, şerit birimi. */
+  cekilme = 0;
+
   gir(saniye: number): void {
     this.girisAni = saniye;
     this.cikis = null;
@@ -64,6 +67,7 @@ export class Filo {
       kayma +=
         this.cikis.sonuc === 'kazandi' ? YOL * sinirla((t - TOPLANMA) / KALKIS) ** 2 : -GERI * sinirla((t - 0.3) / 1) ** 2;
     }
+    kayma += this.cekilme * 0.55;
     const [ilk, ikinci] = ayar.yerlesim.destekler;
     secim.forEach((d, i) => {
       const yer = i === 0 ? ilk! : ikinci!;
@@ -75,7 +79,7 @@ export class Filo {
         y: yer.y - ilk!.y + (tankOnde.y - yer.y) * onde,
       };
     });
-    this.ana.kayma = { x: kayma, y: 0 };
+    this.ana.kayma = { x: kayma + this.cekilme * 0.45, y: 0 };
     const yasiyor = (d: Destek) => (canlar[secim.indexOf(d)] ?? 0) > 0; // Ölen destek süresi dolunca döner
     for (const d of secim) if (d !== 'tank' && yasiyor(d)) this.gemiler[d].ciz(c, saniye);
     if (anaGemi) this.ana.ciz(c, saniye);

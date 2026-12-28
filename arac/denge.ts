@@ -22,7 +22,7 @@ import { birlestirmeAdaylari } from '../src/mantik/uretim';
 import veri from '../src/veri/savas.json';
 import siniflar from '../src/veri/siniflar.json';
 import yetenekVerisi from '../src/veri/yetenekler.json';
-import sektorler from '../src/veri/sektorler.json';
+import bossVerisi from '../src/veri/bosslar.json';
 
 const DENEME = Number(process.argv[2] ?? 200);
 const destekler = (process.argv[3]?.split(',') ?? VARSAYILAN_DESTEKLER) as unknown as DestekSecimi;
@@ -44,7 +44,7 @@ const tohumlar = process.argv[4] ? [Number(process.argv[4])] : [1, 2, 3];
 /** Günde 8 saat açık, kalanında en çok 8 saat %50 kazanç. */
 const GUNLUK_SAAT = 12;
 // Farklı saldırı artışlarını denemek için: SALDIRI=1.097,1.03,1.03,1.03,1.03
-if (process.env.BOSS) process.env.BOSS.split(',').forEach((x, i) => (sektorler[i]!.boss.can = Number(x)));
+if (process.env.BOSS) process.env.BOSS.split(',').forEach((x, i) => (bossVerisi.bosslar[Math.floor(i / 3)]![i % 3]!.can = Number(x)));
 // Sınıf denemesi: TEMEL='{"saldiri":10}', YETENEK='{"sok_dalgasi":{"hasar":3}}'
 Object.assign(siniflar[SINIF].temel, JSON.parse(process.env.TEMEL ?? '{}'));
 Object.assign(siniflar[SINIF].seviyeArtisi, JSON.parse(process.env.ARTIS ?? '{}'));

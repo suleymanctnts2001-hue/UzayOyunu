@@ -1,22 +1,143 @@
 {
   "tipler": {
-    "suru": { "can": 0.5, "saldiri": 0.6, "hiz": 1.0, "hasarDestegi": 0, "genislik": 50, "gorsel": "suru", "boss": false },
-    "hizli": { "can": 0.8, "saldiri": 0.8, "hiz": 1.6, "hasarDestegi": 0, "genislik": 70, "gorsel": "hizli", "boss": false },
-    "agir": { "can": 2.0, "saldiri": 1.3, "hiz": 0.6, "hasarDestegi": 0, "genislik": 92, "gorsel": "agir", "boss": false },
-    "elit": { "can": 1.6, "saldiri": 1.0, "hiz": 0.9, "hasarDestegi": 0.2, "genislik": 92, "gorsel": "elit", "boss": false },
-    "dikenliAv": { "can": 1.5, "saldiri": 0.3, "hiz": 0.7, "hasarDestegi": 0, "genislik": 88, "gorsel": "dikenli_av", "boss": false },
-    "miniboss": { "can": 5, "saldiri": 1.4, "hiz": 0.8, "hasarDestegi": 0, "genislik": 138, "gorsel": "elit", "boss": true },
-    "ortaboss": { "can": 15, "saldiri": 2.0, "hiz": 0.8, "hasarDestegi": 0, "genislik": 170, "gorsel": "miniboss", "boss": true },
-    "boss": { "can": 25, "saldiri": 2.5, "hiz": 0.8, "hasarDestegi": 0, "genislik": 220, "gorsel": "boss", "boss": true }
+    "suru": {
+      "can": 0.5,
+      "saldiri": 0.6,
+      "hiz": 1.0,
+      "hasarDestegi": 0,
+      "genislik": 50,
+      "gorsel": "suru",
+      "boss": false
+    },
+    "hizli": {
+      "can": 0.8,
+      "saldiri": 0.8,
+      "hiz": 1.6,
+      "hasarDestegi": 0,
+      "genislik": 70,
+      "gorsel": "hizli",
+      "boss": false
+    },
+    "agir": {
+      "can": 2.0,
+      "saldiri": 1.3,
+      "hiz": 0.6,
+      "hasarDestegi": 0,
+      "genislik": 92,
+      "gorsel": "agir",
+      "boss": false
+    },
+    "elit": {
+      "can": 1.6,
+      "saldiri": 1.0,
+      "hiz": 0.9,
+      "hasarDestegi": 0.2,
+      "genislik": 92,
+      "gorsel": "elit",
+      "boss": false
+    },
+    "kamikaze": {
+      "can": 0.4,
+      "saldiri": 2.5,
+      "hiz": 1.8,
+      "hasarDestegi": 0,
+      "genislik": 66,
+      "gorsel": "kamikaze",
+      "boss": false
+    },
+    "nisanci": {
+      "can": 0.7,
+      "saldiri": 2.2,
+      "hiz": 0.35,
+      "hasarDestegi": 0,
+      "genislik": 122,
+      "gorsel": "nisanci",
+      "boss": false
+    },
+    "kalkanci": {
+      "can": 1.8,
+      "saldiri": 0.5,
+      "hiz": 0.7,
+      "hasarDestegi": 0,
+      "genislik": 88,
+      "gorsel": "kalkanci",
+      "boss": false
+    },
+    "yuva": {
+      "can": 2.5,
+      "saldiri": 0.4,
+      "hiz": 0.5,
+      "hasarDestegi": 0,
+      "genislik": 116,
+      "gorsel": "yuva",
+      "boss": false
+    },
+    "dikenliAv": {
+      "can": 1.5,
+      "saldiri": 0.3,
+      "hiz": 0.7,
+      "hasarDestegi": 0,
+      "genislik": 88,
+      "gorsel": "dikenli_av",
+      "boss": false
+    },
+    "miniboss": {
+      "can": 5,
+      "saldiri": 1.4,
+      "hiz": 0.8,
+      "hasarDestegi": 0,
+      "genislik": 138,
+      "gorsel": "elit",
+      "boss": true
+    },
+    "ortaboss": {
+      "can": 10,
+      "saldiri": 1.7,
+      "hiz": 0.8,
+      "hasarDestegi": 0,
+      "genislik": 170,
+      "gorsel": "agir",
+      "boss": true
+    },
+    "boss": {
+      "can": 25,
+      "saldiri": 2.5,
+      "hiz": 0.8,
+      "hasarDestegi": 0,
+      "genislik": 220,
+      "gorsel": "boss",
+      "boss": true
+    }
   },
   "mekanikler": {
-    "ofke": { "canEsigi": 0.5, "hizCarpani": 1.3 },
-    "hurdaZirhi": { "aralik": 12, "sure": 3, "hasarAzaltma": 0.5 },
-    "droneCagir": { "aralik": 15, "adet": 2, "enFazla": 4, "tip": "suru" },
-    "yavruCagir": { "ilk": 1, "aralik": 15, "adet": 2, "enFazla": 4, "tip": "suru", "sifaOrani": 0.004 },
-    "buzZirhi": { "hasarAzaltma": 0.6, "kritik": 10, "yenilenme": 12 },
-    "buyukPatlama": { "aralik": 20, "uyari": 2, "hasar": 3 },
-    "ucAsama": { "esikler": [0.66, 0.33], "droneIlk": 1, "patlamaAraligi": 8 }
+    "ofke": {
+      "canEsigi": 0.5,
+      "hizCarpani": 1.3
+    },
+    "hurdaZirhi": {
+      "aralik": 12,
+      "sure": 3,
+      "hasarAzaltma": 0.5
+    }
   },
-  "ozelAv": { "tip": "dikenliAv", "sektor": 3, "sans": 0.03 }
+  "kamikaze": {
+    "ucusSuresi": 6
+  },
+  "nisanci": {
+    "nisan": 1
+  },
+  "kalkanci": {
+    "kalkan": 0.6
+  },
+  "yuva": {
+    "aralik": 6,
+    "enCok": 3,
+    "tip": "suru",
+    "beklenen": 1.5
+  },
+  "ozelAv": {
+    "tip": "dikenliAv",
+    "sektor": 3,
+    "sans": 0.03
+  }
 }

@@ -1,0 +1,490 @@
+{
+  "bar": 3,
+  "barKalkani": 1,
+  "giris": 2.5,
+  "uyariYazisi": 1.5,
+  "ofkeHizi": 1.2,
+  "ilkSaldiri": 4,
+  "boyOrani": [
+    0.86,
+    0.91,
+    0.97
+  ],
+  "zorluklar": [
+    {
+      "can": 15,
+      "saldiri": 2.0
+    },
+    {
+      "can": 15,
+      "saldiri": 2.0
+    },
+    {
+      "can": 25,
+      "saldiri": 2.5
+    }
+  ],
+  "bosslar": [
+    [
+      {
+        "ad": "hurdaYiyen",
+        "gorsel": "1_hurda/1_hurda_yiyen",
+        "can": 1,
+        "ozel": {
+          "ad": "isirik",
+          "tur": "saldiri",
+          "aralik": 12,
+          "uyari": 2,
+          "hedef": "gemi",
+          "darbeler": [
+            {
+              "an": 0.35,
+              "hasar": 2.2
+            }
+          ]
+        }
+      },
+      {
+        "ad": "demirdis",
+        "gorsel": "1_hurda/2_demirdis",
+        "can": 1,
+        "ozel": {
+          "ad": "testere",
+          "tur": "saldiri",
+          "aralik": 10,
+          "uyari": 2,
+          "hedef": "gemi",
+          "darbeler": [
+            {
+              "an": 0,
+              "hasar": 1.2
+            },
+            {
+              "an": 0.6,
+              "hasar": 1.2
+            }
+          ],
+          "ucus": 0.45
+        }
+      },
+      {
+        "ad": "karaAmiral",
+        "gorsel": "1_hurda/3_kara_amiral",
+        "can": 1,
+        "ozel": {
+          "ad": "suruCagrisi",
+          "tur": "cagir",
+          "ilk": 1,
+          "aralik": 15,
+          "adet": 2,
+          "enFazla": 4,
+          "tip": "suru"
+        },
+        "ikinci": {
+          "ad": "yaylim",
+          "tur": "saldiri",
+          "aralik": 10,
+          "uyari": 2,
+          "hedef": "karisik",
+          "darbeler": [
+            {
+              "an": 0.0,
+              "hasar": 0.6
+            },
+            {
+              "an": 0.18,
+              "hasar": 0.6
+            },
+            {
+              "an": 0.36,
+              "hasar": 0.6
+            },
+            {
+              "an": 0.54,
+              "hasar": 0.6
+            },
+            {
+              "an": 0.72,
+              "hasar": 0.6
+            },
+            {
+              "an": 0.8999999999999999,
+              "hasar": 0.6
+            }
+          ],
+          "ucus": 0.4
+        }
+      }
+    ],
+    [
+      {
+        "ad": "buzYilani",
+        "gorsel": "2_buz/1_buz_yilani",
+        "can": 1,
+        "ozel": {
+          "ad": "buzNefesi",
+          "tur": "saldiri",
+          "aralik": 12,
+          "uyari": 2,
+          "hedef": "gemi",
+          "darbeler": [
+            {
+              "an": 0.0,
+              "hasar": 0.4
+            },
+            {
+              "an": 0.25,
+              "hasar": 0.4
+            },
+            {
+              "an": 0.5,
+              "hasar": 0.4
+            },
+            {
+              "an": 0.75,
+              "hasar": 0.4
+            }
+          ],
+          "etki": {
+            "tur": "yavaslama",
+            "oran": 0.15,
+            "sure": 4
+          },
+          "sure": 1
+        }
+      },
+      {
+        "ad": "kiragiMuhafizi",
+        "gorsel": "2_buz/2_kiragi_muhafizi",
+        "can": 1,
+        "ozel": {
+          "ad": "kalkan",
+          "tur": "kalkan",
+          "ilk": 1,
+          "aralik": 12,
+          "sure": 4,
+          "azaltma": 0.5
+        }
+      },
+      {
+        "ad": "kristalDev",
+        "gorsel": "2_buz/3_kristal_dev",
+        "can": 0.45,
+        "ozel": {
+          "ad": "buzZirhi",
+          "tur": "buzZirhi",
+          "azaltma": 0.6,
+          "kritik": 10,
+          "yenilenme": 12
+        },
+        "ikinci": {
+          "ad": "yumruk",
+          "tur": "saldiri",
+          "aralik": 10,
+          "uyari": 2,
+          "hedef": "gemi",
+          "darbeler": [
+            {
+              "an": 0.2,
+              "hasar": 2.4
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "ad": "zehirSolucani",
+        "gorsel": "3_kovan/1_zehir_solucani",
+        "can": 1,
+        "ozel": {
+          "ad": "asit",
+          "tur": "saldiri",
+          "aralik": 10,
+          "uyari": 2,
+          "hedef": "gemi",
+          "darbeler": [
+            {
+              "an": 0,
+              "hasar": 1.2
+            }
+          ],
+          "ucus": 0.55,
+          "etki": {
+            "tur": "zehir",
+            "oran": 0.01,
+            "sure": 5
+          }
+        }
+      },
+      {
+        "ad": "dikenliAvci",
+        "gorsel": "3_kovan/2_dikenli_avci",
+        "can": 1,
+        "ozel": {
+          "ad": "pence",
+          "tur": "saldiri",
+          "aralik": 10,
+          "uyari": 2,
+          "hedef": "gemi",
+          "darbeler": [
+            {
+              "an": 0.1,
+              "hasar": 0.9
+            },
+            {
+              "an": 0.6,
+              "hasar": 1.8
+            }
+          ]
+        }
+      },
+      {
+        "ad": "kovanAna",
+        "gorsel": "3_kovan/3_kovan_ana",
+        "can": 0.6,
+        "ozel": {
+          "ad": "yavruCagrisi",
+          "tur": "cagir",
+          "ilk": 1,
+          "aralik": 15,
+          "adet": 2,
+          "enFazla": 4,
+          "tip": "suru",
+          "sifaOrani": 0.004
+        },
+        "ikinci": {
+          "ad": "zehirBulutu",
+          "tur": "saldiri",
+          "aralik": 12,
+          "uyari": 2,
+          "hedef": "hepsi",
+          "darbeler": [
+            {
+              "an": 0.0,
+              "hasar": 0.35
+            },
+            {
+              "an": 0.5,
+              "hasar": 0.35
+            },
+            {
+              "an": 1.0,
+              "hasar": 0.35
+            },
+            {
+              "an": 1.5,
+              "hasar": 0.35
+            },
+            {
+              "an": 2.0,
+              "hasar": 0.35
+            },
+            {
+              "an": 2.5,
+              "hasar": 0.35
+            }
+          ],
+          "sure": 3,
+          "etki": {
+            "tur": "zehir",
+            "oran": 0.01,
+            "sure": 5
+          }
+        }
+      }
+    ],
+    [
+      {
+        "ad": "korAkrep",
+        "gorsel": "4_gunes/1_kor_akrep",
+        "can": 1,
+        "ozel": {
+          "ad": "gunes",
+          "tur": "saldiri",
+          "aralik": 11,
+          "uyari": 2,
+          "hedef": "gemi",
+          "darbeler": [
+            {
+              "an": 0,
+              "hasar": 1.7
+            }
+          ],
+          "ucus": 0.6,
+          "etki": {
+            "tur": "yanma",
+            "oran": 0.01,
+            "sure": 5
+          }
+        }
+      },
+      {
+        "ad": "korTasiyici",
+        "gorsel": "4_gunes/2_kor_tasiyici",
+        "can": 1,
+        "ozel": {
+          "ad": "lavYagmuru",
+          "tur": "saldiri",
+          "aralik": 12,
+          "uyari": 2,
+          "hedef": "hepsi",
+          "darbeler": [
+            {
+              "an": 0,
+              "hasar": 0.9
+            },
+            {
+              "an": 0.45,
+              "hasar": 0.9
+            },
+            {
+              "an": 0.9,
+              "hasar": 0.9
+            }
+          ],
+          "ucus": 0.5
+        }
+      },
+      {
+        "ad": "alevTitani",
+        "gorsel": "4_gunes/3_alev_titani",
+        "can": 0.5,
+        "ozel": {
+          "ad": "buyukPatlama",
+          "tur": "saldiri",
+          "aralik": 20,
+          "uyari": 2,
+          "hedef": "hepsi",
+          "darbeler": [
+            {
+              "an": 0,
+              "hasar": 3
+            }
+          ]
+        },
+        "ikinci": {
+          "ad": "alevNefesi",
+          "tur": "saldiri",
+          "aralik": 3,
+          "uyari": 0,
+          "hedef": "gemi",
+          "darbeler": [
+            {
+              "an": 0.0,
+              "hasar": 0.2
+            },
+            {
+              "an": 0.5,
+              "hasar": 0.2
+            },
+            {
+              "an": 1.0,
+              "hasar": 0.2
+            },
+            {
+              "an": 1.5,
+              "hasar": 0.2
+            },
+            {
+              "an": 2.0,
+              "hasar": 0.2
+            },
+            {
+              "an": 2.5,
+              "hasar": 0.2
+            }
+          ],
+          "sure": 3
+        }
+      }
+    ],
+    [
+      {
+        "ad": "binGoz",
+        "gorsel": "5_bosluk/1_bin_goz",
+        "can": 1,
+        "ozel": {
+          "ad": "lazer",
+          "tur": "saldiri",
+          "aralik": 13,
+          "uyari": 2,
+          "hedef": "gemi",
+          "darbeler": [
+            {
+              "an": 0.25,
+              "hasar": 0.5
+            },
+            {
+              "an": 0.75,
+              "hasar": 0.5
+            },
+            {
+              "an": 1.25,
+              "hasar": 0.5
+            },
+            {
+              "an": 1.75,
+              "hasar": 0.5
+            },
+            {
+              "an": 2.25,
+              "hasar": 0.5
+            },
+            {
+              "an": 2.75,
+              "hasar": 0.5
+            }
+          ],
+          "sure": 3
+        }
+      },
+      {
+        "ad": "golgeYargic",
+        "gorsel": "5_bosluk/2_golge_yargic",
+        "can": 1,
+        "ozel": {
+          "ad": "tirpan",
+          "tur": "saldiri",
+          "aralik": 10,
+          "uyari": 2,
+          "hedef": "gemi",
+          "darbeler": [
+            {
+              "an": 0.15,
+              "hasar": 2
+            }
+          ],
+          "azCan": {
+            "esik": 0.3,
+            "kat": 1.5
+          }
+        }
+      },
+      {
+        "ad": "boslukEfendisi",
+        "gorsel": "5_bosluk/3_bosluk_efendisi",
+        "can": 0.75,
+        "ozel": {
+          "ad": "zirh",
+          "tur": "zirh",
+          "azaltma": 0.25,
+          "bar": 2
+        },
+        "ikinci": {
+          "ad": "karaDelik",
+          "tur": "saldiri",
+          "aralik": 11,
+          "uyari": 2,
+          "hedef": "hepsi",
+          "darbeler": [
+            {
+              "an": 0.1,
+              "hasar": 3
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

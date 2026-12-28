@@ -31,7 +31,7 @@ Oyuncunun gemisi ekranın altındaki şeritte kendi kendine savaşır. Oyuncu sa
 
 - 5 sektör × 3 zorluk × 10 bölüm = **150 bölüm**.
 - Gösterim: `sektör-zorluk-bölüm`, örneğin `1-3-10`.
-- **Her bölümün son dalgası bosstur:** normal bölümde **mini boss**, 5. bölümde **orta boss**, 10. bölümde **ana boss**. Bu, 3 zorlukta da aynıdır. (28.12.2026'da değişti)
+- **Her bölümün son dalgası bosstur:** normal bölümde **mini boss**, 5. bölümde **orta boss**, 10. bölümde **o zorluğun kendi bossu** (Bölüm 4). (28.12.2026'da değişti)
 - Orta ve ana bossun geldiği dalgada boss odası açılır.
 - 3. zorluk bitmeden sonraki sektör açılmaz.
 - Bölümler **6-10 dalgadır**, bölüm ilerledikçe dalga sayısı artar. (28.12.2026'da değişti)
@@ -71,7 +71,7 @@ DENEME, 6-10 dalgaya göre güncellendi:
 - Normal bölüm 45-110 sn, orta bosslu bölüm 70-130 sn, ana bosslu bölüm 90-170 sn (dalgalar dahil).
 
 ### Düşman tipleri
-Her sektörde aynı 4 görev vardır.
+Her sektörde aynı 8 görev vardır. Sayılar DENEME, `src/veri/dusmanlar.json` içindedir.
 
 | Tip | Can | Saldırı | Hız | Davranış |
 |---|---|---|---|---|
@@ -79,38 +79,82 @@ Her sektörde aynı 4 görev vardır.
 | Hızlı | 0,8 | 0,8 | 1,6 | Çok ateş eder |
 | Ağır | 2,0 | 1,3 | 0,6 | Yavaş, zırhlı |
 | Elit | 1,6 | 1,0 | 0,9 | Yanındakilere +%20 hasar veya iyileştirme verir |
-| Mini boss | 5 | 1,4 | 0,8 | Her normal bölümün sonunda gelir, mekaniği yok. Elit görselinin büyüğü. |
-| Orta boss | 15 | 2,0 | 0,8 | 1 mekanik, 2. zorluktan sonra 2 mekanik |
-| Ana boss | 25 | 2,5 | 0,8 | Aşağıdaki mekanikler |
+| Kamikaze | 0,4 | 2,5 | 1,8 | Gemiye uçar, çarpınca bir kez patlar. Yolda vurulursa hasar vermez, EMP durdurur. |
+| Nişancı | 0,7 | 2,2 | 0,35 | En arkada durur. Ateşten 1 sn önce ince kırmızı nişan çizgisi çıkar. |
+| Kalkancı | 1,8 | 0,5 | 0,7 | En önde durur, canının %60'ı kadar kalkanı vardır. Kalkan kırılana kadar arkasındakilere giden mermileri karşılar. Alan hasarı ve Plazma Mızrağı kalkanı deler. |
+| Yuva | 2,5 | 0,4 | 0,5 | 6 sn'de bir sürü çıkarır, toplam en fazla 3. Çıkanlar altın, tecrübe ve sandık ilerlemesi vermez. |
+| Mini boss | 5 | 1,4 | 0,8 | Normal bölümlerin sonunda gelir, mekaniği yok. Elit görselinin büyüğü. |
+| Orta boss | 10 | 1,7 | 0,8 | 5. bölümün sonunda gelir. Öfke, 2. zorluktan sonra ayrıca Hurda Zırhı. Ağır görselinin büyüğü. |
+| Boss | 15 / 15 / 25 | 2,0 / 2,0 / 2,5 | 0,8 | 10. bölümün sonunda gelir, zorluğa göre (Bölüm 4). |
 
 Kovan sektöründe nadir çıkan **Dikenli Av** (`dusmanlar/ozel/dikenli_av.png`) bol materyal bırakır, az saldırır.
 
+**Yeni düşmanların dalgalara girişi:**
+- Bir dalgada en fazla 2 kamikaze, 1 nişancı, 1 kalkancı, 1 yuva.
+- 1. zorlukta sırayla tanıtılır: kamikaze 3., nişancı 5., kalkancı 6., yuva 8. bölümden başlar. 2. ve 3. zorlukta hepsi karışıktır.
+- Düşman sayısı değişmez, yeniler eskilerin yerine geçer (`savas.json`: `dalgalar` eski, `yeniDalgalar` oynanan).
+- Dalganın toplam gücü eskisiyle aynı tutulur: yeni dizilişin toplam canı ve saldırısı eski dizilişinkine bölünür, dalgadaki herkes bu oranda güçlenir ya da zayıflar. Hesapta kalkan cana, çıkacak sürüler (ortalama 1,5) yuvaya, kamikazenin tek vuruşu uçuş süresine yayılarak sayılır.
+- Kamikaze çarpıp patlasa da ödülünü verir, kazanç dalganın nasıl bittiğine bağlı olmasın.
+- Oyuncunun gemisi önce gelen kamikazeye ateş eder.
+
+Mini boss ve orta bossun mekanikleri: **Öfke** (can %50 altında %30 hızlı ateş), **Hurda Zırhı** (12 sn'de bir 3 sn, %50 az hasar).
+
 ## 4. Sektörler
 
-| No | Sektör | Etkisi | Orta boss | Ana boss | Ana boss mekaniği |
+| No | Sektör | Etkisi | 1. zorluk bossu | 2. zorluk bossu | 3. zorluk bossu |
 |---|---|---|---|---|---|
-| 1 | Hurda Kuşağı | Yok | Demirdiş | Kara Amiral | 15 sn'de bir 2 drone çağırır |
-| 2 | Buz Halkası | Vuruşlar saldırı hızını %5 düşürür, en fazla 5 kez birikir | Kırağı Muhafızı | Kristal Dev | Buz zırhı hasarı %60 azaltır, 10 kritik vuruş kırar, 12 sn sonra yenilenir |
-| 3 | Kovan Bulutsusu | Zehir: 5 sn boyunca saniyede canın %0,5'i | Dikenli Avcı | Kovan Ana | Yaşayan her yavru için saniyede %0,4 iyileşir |
-| 4 | Güneş Ocağı | Yanma: savaş uzadıkça artan hasar | Kor Taşıyıcı | Alev Titanı | 20 sn'de bir büyük patlama, 2 sn önceden belli olur |
-| 5 | Boşluk Kapısı | Kalkan ve iyileştirme %30 zayıflar | Gölge Yargıç | Boşluk Efendisi | 3 aşama: %100-66 drone, %66-33 zırh, %33-0 büyük patlama |
+| 1 | Hurda Kuşağı | Yok | Hurda Yiyen | Demirdiş | Kara Amiral |
+| 2 | Buz Halkası | Vuruşlar saldırı hızını %5 düşürür, en fazla 5 kez birikir | Buz Yılanı | Kırağı Muhafızı | Kristal Dev |
+| 3 | Kovan Bulutsusu | Zehir: 5 sn boyunca saniyede canın %0,5'i | Zehir Solucanı | Dikenli Avcı | Kovan Ana |
+| 4 | Güneş Ocağı | Yanma: savaş uzadıkça artan hasar | Kor Akrep | Kor Taşıyıcı | Alev Titanı |
+| 5 | Boşluk Kapısı | Kalkan ve iyileştirme %30 zayıflar | Bin Göz | Gölge Yargıç | Boşluk Efendisi |
 
-Uygulama kararları (9. adım, DENEME):
 - Buz yavaşlatması son vuruştan 4 sn sonra geçer. Zehir ve yanma yalnızca ana gemiyi etkiler, savunma ve kalkan karşılamaz. Yanma saniyede canın (dakika × %0,2)'sidir.
-- Orta bosslar (1. mekanik / 2. zorluktan sonra eklenen): Kırağı Muhafızı Hurda Zırhı / Öfke, Dikenli Avcı Öfke / drone, Kor Taşıyıcı büyük patlama / Öfke, Gölge Yargıç Hurda Zırhı / büyük patlama.
-- Büyük patlama bütün gemilere vurur (bossun saldırısının 3 katı). Kovan Ana 15 sn'de bir 2 yavru çağırır. Boşluk Efendisi zırh aşamasında sürekli %50 az hasar alır, son aşamada 8 sn'de bir patlatır.
-- Zırhlı ve iyileşen bossların canı çarpanla azaltılır (`sektorler.json` içindeki `can`), yoksa oyuncu günlerce takılıyor.
-- Dikenli Av, 3. sektörde her dalgada %3 şansla ilk düşmanın yerine gelir.
-- Denge, 8. adımda kart ve üretimle birlikte yeniden ayarlandı. Simülasyondaki oyuncu set toplamaz ve Yeniden İşle yapmaz, bunları yapan oyuncu daha hızlı ilerler.
+- Dikenli Av, 3. sektörde her dalgada %3 şansla ilk küçük düşmanın yerine gelir.
+- Mini ve orta bosslar bossların adını kullanmaz: Devriye Lideri, Buz Devriyesi, Zehirli Medüz, Güneş Rahibi, Boşluk Gözcüsü / Hurda, Buz, Kovan, Güneş ve Boşluk Kaptanı.
+- Eski `miniboss.png` ve `boss.png` artık boss olarak kullanılmaz.
 
-**Demirdiş mekanikleri:** Öfke (can %50 altında %30 hızlı ateş), 2. zorluktan sonra ayrıca Hurda Zırhı (12 sn'de bir 3 sn, %50 az hasar).
+### Bosslar
+Her zorluğun 10. bölümünde kendi bossu çıkar, toplam 15 boss. Görseller `gorseller/bosslar/<sektör>/<zorluk>_ad.png`, sayılar `src/veri/bosslar.json` (DENEME).
+
+- **Boyut:** şeridin alt çubuk üstünde kalan savaş alanının 1. zorlukta %86'sı, 2.'de %91'i, 3.'de %97'si. Sağda durur, hafifçe süzülür. Alt çubuk hesaba katılmazsa bossun ayakları çubuğun altında kalır.
+- **Giriş:** 1,5 sn "UYARI" yazısı çıkar, boss sağdan ağır ağır girer, adı görünür. Girişte (2,5 sn) kimse hasar almaz.
+- Zırhlı ve iyileşen bossların canı `can` çarpanıyla azaltılır, yoksa oyuncu günlerce takılıyor.
+
+**3 katlı can barı**
+- Toplam can 3 eşit bara bölünür. Üstte ortada sektörün boss çerçevesi, altında boss adı, sağında ×3 / ×2 / ×1.
+- Renkler: ×3 mor, ×2 turuncu, ×1 kırmızı. Boşalan yerde sıradaki barın koyu hâli görünür, ×1'de siyah.
+- Hasar alınca giden kısım kısa süre açık renk kalıp erir.
+- Bar bitince beyaz parlama, sarsıntı, sayı büyüyüp küçülür, boss 1 sn hasar almaz. Fazla hasar sonraki bara geçmez.
+- İyileşme kırılmış barı geri getirmez.
+- Can barı bossun üstüne binmez, yer darsa bar kısalır.
+
+**Saldırılar.** Boss ×3'te normal saldırır, ×2'de özel saldırısı açılır, ×1'de öfkelenir: %20 hızlı saldırır, hafif kırmızı parlar. 3. zorluk bosslarının ×1'de ikinci özelliği de açılır. Büyük saldırılar 2 sn önceden belli olur. EMP, sayaçlarını da durdurur.
+
+| Boss | ×2 özel saldırı | ×1 ikinci özellik |
+|---|---|---|
+| Hurda Yiyen | 12 sn'de bir gemiyi çekip ısırır (2,2 kat) | |
+| Demirdiş | 10 sn'de bir iki testeresini sırayla fırlatır (1,2 + 1,2) | |
+| Kara Amiral | 15 sn'de bir 2 sürü çağırır, sahnede en fazla 4 | 10 sn'de bir yaylım ateşi (6 × 0,6) |
+| Buz Yılanı | 12 sn'de bir buz nefesi (4 × 0,4), saldırı hızı 4 sn %15 düşer | |
+| Kırağı Muhafızı | 12 sn'de bir 4 sn kalkan, hasarı %50 azalır | |
+| Kristal Dev | Buz zırhı hasarı %60 azaltır, 10 kritik kırar, 12 sn sonra yenilenir | 10 sn'de bir yumruk (2,4 kat) |
+| Zehir Solucanı | 10 sn'de bir asit (1,2 kat), 5 sn saniyede canın %1'i zehir | |
+| Dikenli Avcı | 10 sn'de bir 2 pençe, ikincisi 2 kat (0,9 + 1,8) | |
+| Kovan Ana | 15 sn'de bir 2 yavru, yaşayan her yavru için saniyede %0,4 iyileşir | 12 sn'de bir 3 sn zehir bulutu, herkese |
+| Kor Akrep | 11 sn'de bir kuyruğundaki güneş (1,7 kat), 5 sn yanma | |
+| Kor Taşıyıcı | 12 sn'de bir lav yağmuru, 3 darbe, herkese (0,9'ar) | |
+| Alev Titanı | 20 sn'de bir büyük patlama, herkese (3 kat) | Sürekli alev nefesi (0,5 sn'de bir 0,2) |
+| Bin Göz | 13 sn'de bir lazer bakışı, 3 sn (6 × 0,5) | |
+| Gölge Yargıç | 10 sn'de bir tırpan (2 kat), gemi canı %30 altındaysa 1,5 kat vurur | |
+| Boşluk Efendisi | Zırhı güçlenir, hasarı %25 azalır (yalnız ×2'de) | Zırh kalkar, 11 sn'de bir kara delikle çekip patlatır, herkese (3 kat) |
 
 ## 5. Sınıflar (KURAL)
 
 - Temel oyunda **Avcı, Muhafız, Bombacı**. DLC'de **Keskin, Hayalet, Fırtına, Taşıyıcı**.
 - Kod 7 sınıfa göre yazılır, üçü de oynanabilir (28.12.2026). Yeni sınıf eklemek veri ve görsel eklemekten ibaret olmalı.
 - Her sınıfın seviyesi, yetenek ağacı ve kuşandığı ekipman ayrıdır. Çanta, altın, materyal ve hayat ağacı ortaktır.
-- Muhafız ve Bombacı'nın seçimi şimdilik **kapalıdır** (28.12.2026), kodu ve verisi hazırdır. `siniflar.json` içindeki `acik` ile açılır. Kapalı sınıfta kalmış kayıt Avcı ile sürer, o sınıfın ilerlemesi saklanır.
+- Avcı, Muhafız ve Bombacı seçilebilir (28.12.2026). `siniflar.json` içindeki `acik` bir sınıfı kapatabilir: kapalı sınıfta kalmış kayıt Avcı ile sürer, o sınıfın ilerlemesi saklanır.
 - En yüksek seviye **99**. Her seviye 1 yetenek puanı ve 1 Yaşam Özü verir.
 
 | Sınıf | Saldırı | Can | Savunma | Hız | Kritik | Not |
@@ -141,11 +185,13 @@ Uygulama kararları (11. adım, DENEME):
 - Yetenek düzeni değişince eski kayıttaki puanlar ücretsiz geri verilir (kayıt sürümü 9).
 
 ### Ekran
-Görünüş `referans/yetenek_ekrani.png`, parçalar `gorseller/yetenek_ekrani/`, ikonlar `gorseller/yetenek_ikonlari/`.
+Görünüş `referans/yetenek_ekrani.png`, parçalar `gorseller/yetenek_ekrani_mavi/`, ikonlar `gorseller/yetenek_ikonlari/`.
 - Zemin `pencere.png`. Bütün konumlar `parcalar.json` içindeki `yerlesim`den okunur, 1536×1024'e göredir ve pencereyle orantılı ölçeklenir. Hepsi tek ekrana sığar. Pencere çok küçülürse yalnızca soldaki liste kayar.
 - Soldan sağa: seviye plakaları, Saldırı, Savunma, Uzmanlık, Aktif Skiller, bilgi paneli.
 - Çizim sırası: bağlantı çizgisi, ikon, çerçeve, seviye yazısı. İkon çerçevenin penceresini doldurur ve onun şekline göre kırpılır.
-- Çerçeve: Saldırı kırmızı, Savunma yeşil, Uzmanlık mavi, aktifler pirinç, seçili `cerceve_secili`, 99. seviye `cerceve_final`. Kilitli olan gri ikon ve kilitli çerçeve, açık ama puansız olan soluk renkli.
+- **Renk (28.12.2026):** Ekran oyunun mavi temasındadır. Bütün çerçeveler ve bağlantılar mavi, yalnızca seçili çerçeve, rozet ve Yuva düğmesi altındır. Mavi parçaları `arac/maviTema.py` özgün parçalardan üretir.
+- 99. seviye skiller ötekilerle aynı boydadır: ustalar pasif, nihai aktif boyunda.
+- Kilitli olan gri ikon ve kilitli çerçeve, açık ama puansız olan soluk renkli.
 - Tıklayınca sağda adı, büyük görseli, seviyesi, şimdiki ve sonraki değeri görünür. Aktifte Kuşan / Yuva 1 / Yuva 2 ve Geliştir, pasifte yalnızca Geliştir vardır. Çift tıklama 1 puan verir. Geliştir'e basılı tutunca art arda verir.
 - Kuşanılan skillin üstünde `rozet.png` ve yuva numarası durur. Bütün yazılar kodla yazılır.
 
@@ -254,6 +300,7 @@ Uygulama kararları (DENEME):
 ### Skill efektleri
 Örnek `referans/skill_onizleme.gif`. Eşleşmeler `src/veri/skillEfektleri.json`, yeni görseller `gorseller/skill_efektleri/`.
 - Efektler gemilerin üstünde, barların ve panelin altında çizilir, şeridin dışına taşan kısım kırpılır. Hasarı oyun mantığı verir.
+- Gemiyi etkileyen güçlendirmeler görsel değil, geminin kenarını saran ince renkli çizgidir (Bölüm 15).
 - Aynı anda en fazla 12 efekt olur. Ayarlardaki **Efektleri azalt** bunu 5'e indirir ve efektleri soldurur, **Ekran sarsıntısı** kapatılabilir. Sarsıntı yalnızca gemileri ve efektleri oynatır.
 - Kara Delik: 1-3. kareler açılış, 4-6 dönüş, 7 kapanış, 8 parlama. Normal düşmanlar merkeze çekilir, ölenler küçülerek içine girer. Boss çekilmez, yalnızca titrer. Boss örtülmesin diye delik onun önünde açılır.
 - Admin panelindeki **Skill dene** düğmeleri 27 skilli kuşanmadan bir kez oynatır.
@@ -619,6 +666,7 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - Şerit ve ana pencere Ayarlar'dan ayrı ayrı %80, %100, %125, %150 yapılır. Ekrana sığmayan küçülür.
 - Destek gemilerinin üstünde 42×7 küçük bir bar vardır. Bütün desteklerde aynı renktir: açık mavi çerçeve, yeşil dolgu.
 - Bozucu yaşadıkça düşmanlara büyüyen mor dalgalar yollar. Güçlendirici'nin gücü sürerken ana geminin kenarını ince altın bir çizgi sarar.
+- **Güçlendirme çizgisi** (28.12.2026): Gemiyi etkileyen bütün güçlendirme skilleri (Seri Atış, Kaçış, Aşırı Yük, kalkanlar, şifalar, Kışkırtma, Ayna Zırh, Duman) yalnızca geminin kenarını saran ince renkli bir çizgiyle görünür. Arkada parlama, halka ya da kopya olmaz. Aynı anda birkaçı sürerse çizgiler yan yana durur. Renkler `skillEfektleri.json` içindedir.
 - Hiçbir gemi alt çubuğun ya da boss barının altında kalmaz.
 - Motor alevi, namlu parlaması, geri tepme, beyaz yanıp sönme ve hasar sayıları kodla yapılır.
 

@@ -3,7 +3,7 @@ import { sayiYaz } from '../../dil';
 import type { Komut, KomutSonucu } from '../../mantik/komut';
 import {
   agac, aktifDegerleri, aktifTanimi, artirmaEngeli, bosPuan, DAL_ADLARI, enYuksekPuan, harcananPuan, kilitNedeni, pasifTuru, sifirlamaBedeli,
-  yetenekYeri, YETENEK_YUVASI, type Aktif, type Pasif, type Yetenek, type YetenekDali,
+  yetenekYeri, YETENEK_YUVASI, type Aktif, type Pasif, type Yetenek,
 } from '../../mantik/yetenek';
 import type { PencereDurumu } from '../../pencere/kanallar';
 import parcalar from '../../../gorseller/yetenek_ekrani/parcalar.json';
@@ -31,12 +31,11 @@ export const yeniYetenekArayuzu = (): YetenekArayuzu => ({ secili: null, sifirla
 
 // Bütün ölçüler 1536×1024'lük pencere.png pikselidir, CSS hepsini birlikte küçültür.
 const Y = parcalar.yerlesim;
-type Cerceve = 'kirmizi' | 'yesil' | 'mavi' | 'pirinc' | 'kilitli' | 'secili' | 'final' | 'final_kilitli';
-const DAL: Record<YetenekDali, { cerceve: Cerceve; renk: string }> = {
-  saldiri: { cerceve: 'kirmizi', renk: '#e2504a' },
-  savunma: { cerceve: 'yesil', renk: '#4fc34a' },
-  uzmanlik: { cerceve: 'mavi', renk: '#4a97e8' },
-};
+type Cerceve = 'mavi' | 'pirinc' | 'kilitli' | 'secili';
+/** Altın kalanlar: seçim, yuva rozeti ve Kuşan düğmesi. Ötekiler oyunun mavi temasındadır (`arac/maviTema.py`). */
+const ALTIN = ['cerceve_secili', 'rozet', 'dugme_pirinc'];
+const BAG_RENGI = '#38b6ff';
+const KAYMA = Y.pasif.kayma[1]!;
 const CIFT_TIK = 350;
 /** Kaydırmalı listenin üst kenarı ve boyu. */
 const LISTE = { ust: 178, boy: 764 };
@@ -48,7 +47,7 @@ const yer = (x: number, y: number, en: number, boy: number) => `left:${x}px;top:
 /** Ortası verilen kutu. */
 const ortali = ([x, y, en, boy]: readonly number[]) => yer(x! - en! / 2, y! - boy! / 2, en!, boy!);
 const yazi = (sinif: string, [x, y]: readonly number[], ...ic: Cocuk[]) => el('div', { className: `yy ${sinif}`, stil: `left:${x}px;top:${y}px` }, ...ic);
-const zemin = (ad: string) => `background-image:url("${gorselAdresi(`yetenek_ekrani/${ad}.png`)}")`;
+const zemin = (ad: string) => `background-image:url("${gorselAdresi(`yetenek_ekrani${ALTIN.includes(ad) ? '' : '_mavi'}/${ad}.png`)}")`;
 
 export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: YetenekArayuzu): HTMLElement {
   const { sinif, seviye, yetenek: y } = d;
@@ -75,8 +74,7 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
   const dugum = (id: Yetenek, x: number, sy: number, genislik: number, acikCerceve: Cerceve, enCokKat: number) => {
     const { tur } = yetenekYeri(agaci, id)!;
     const kilitli = kilitNedeni(agaci, y, id, seviye) !== null;
-    const buyuk = acikCerceve === 'final';
-    const ad: Cerceve = kilitli ? (buyuk ? 'final_kilitli' : 'kilitli') : secili === id && !buyuk ? 'secili' : acikCerceve;
+    const ad: Cerceve = kilitli ? 'kilitli' : secili === id ? 'secili' : acikCerceve;
     const { boyut, pencere } = parcalar[`cerceve_${ad}`] as { boyut: [number, number]; pencere: [number, number, number, number] };
     const oran = (genislik * Math.min(kat, enCokKat)) / boyut[0];
     const [px, py, pen, pboy] = pencere.map((n) => n * oran) as [number, number, number, number];
@@ -102,23 +100,21 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
     const { pasif, usta } = agaci.dallar[ad];
     const sutun = Y.pasif.sutun_x[ad];
     const noktalar: { id: Yetenek; x: number; y: number }[] = [
-      ...pasif.map((id, i) => ({ id: id as Yetenek, x: sutun + Y.pasif.kayma[i]!, y: Y.satir_y[i]! + Y.pasif.y_ek })),
-      { id: usta, x: sutun, y: Y.usta.y },
+      ...[...pasif, usta].map((id, i) => ({ id: id as Yetenek, x: sutun + (i % 2 ? KAYMA : -KAYMA), y: Y.satir_y[i]! + Y.pasif.y_ek })),
     ];
     noktalar.slice(1).forEach((n, i) => {
       const o = noktalar[i]!;
-      const orta = satirY(i === noktalar.length - 2 ? n.y - 54 : (o.y + n.y) / 2 + 5);
+      const orta = satirY((o.y + n.y) / 2 + 5);
       const yol = `M${o.x} ${satirY(o.y)}V${orta}H${n.x}V${satirY(n.y)}`;
       const acik = puan(n.id) > 0;
-      cizgiler.push(`<path d="${yol}" stroke="#08090c" stroke-width="7"/><path d="${yol}" stroke="${acik ? DAL[ad].renk : '#4a4e57'}" stroke-width="${acik ? 3.5 : 2.5}"/>`);
+      cizgiler.push(`<path d="${yol}" stroke="#08090c" stroke-width="7"/><path d="${yol}" stroke="${acik ? BAG_RENGI : '#2a4668'}" stroke-width="${acik ? 3.5 : 2.5}"/>`);
     });
-    return noktalar.map(({ id, x, y: sy }) => id === usta
-      ? dugum(id, x, sy, Y.usta.genislik, 'final', 1.2) : dugum(id, x, sy, Y.pasif.genislik, DAL[ad].cerceve, DAR_BUYUTME));
+    return noktalar.map(({ id, x, y: sy }) => dugum(id, x, sy, Y.pasif.genislik, 'mavi', DAR_BUYUTME));
   });
   const aktifler = [
     ...agaci.aktif.flatMap((cift, i) => cift.map((id, k) =>
       dugum(id, Y.aktif.x[k]!, Y.satir_y[Y.seviyeler.indexOf(Y.aktif.satir[i]!)]! + Y.aktif.y_ek, Y.aktif.genislik, 'pirinc', 1.08))),
-    dugum(agaci.nihai, Y.nihai.x, Y.nihai.y, Y.nihai.genislik, 'final', 1.2),
+    dugum(agaci.nihai, Y.nihai.x, Y.satir_y.at(-1)! + Y.aktif.y_ek, Y.aktif.genislik, 'pirinc', 1.08),
   ];
   const plakalar = Y.seviyeler.map((sv, i) => {
     const ad = [...veri.acilis.aktif, veri.acilis.nihai].includes(sv) ? 'plaka_pirinc' : 'plaka_celik';

@@ -2,8 +2,8 @@ import { sayiYaz, type Anahtar } from '../../dil';
 import { BOLUM_SAYISI, bolumBul, bolumGecildi, bolumYazisi, gecilenSayisi, SEKTOR_BOLUMU, ZORLUK_BOLUMU } from '../../mantik/bolum';
 import { yagmaOrani } from '../../mantik/destek';
 import { bolumKazanci } from '../../mantik/ekonomi';
-import type { DusmanTipi } from '../../mantik/formuller';
-import { bolumDalgalari } from '../../mantik/savas';
+import { bossKunyesi } from '../../mantik/bossSavasi';
+import { bolumDalgalari } from '../../mantik/dalga';
 import dusmanVerisi from '../../veri/dusmanlar.json';
 import sektorler from '../../veri/sektorler.json';
 import galaksiler from '../../veri/galaksiler.json';
@@ -96,7 +96,7 @@ function galaksiEkrani({ d, t, ciz }: PanelOrtak, a: HaritaArayuzu): HTMLElement
   const h = harita[secili - 1]!;
   const panel = el('aside', { className: `hpanel kutu${acik(secili) ? '' : ' kilitli'}` },
     el('h2', {}, t(`sektor.${h.ad}` as Anahtar)),
-    el('div', { className: 'boss' }, resim(`${h.dusmanKlasoru}/boss.png`)),
+    el('div', { className: 'boss' }, resim(`bosslar/${bossKunyesi({ sektor: secili, zorluk: ZORLUK }).gorsel}.png`)),
     ...Object.keys(sektorler[secili - 1]!.etki).map((e) => el('p', { className: 'etki' }, resim(`durum/${e === 'zayiflama' ? 'kirik_kalkan' : e}.png`), t(`etki.${e}` as Anahtar))),
     el('div', {}, el('p', {}, t('harita.anaBoss')), el('b', {}, t(`dusman.${h.boss}` as Anahtar))),
     el('div', { className: 'ilerleme' }, el('div', {}, el('i', { stil: `width:${(gecilen(secili) / SEKTOR_BOLUMU) * 100}%` })), `${gecilen(secili)} / ${SEKTOR_BOLUMU}`),
@@ -167,8 +167,8 @@ function sektorEkrani({ d, t, dil, gonder, ciz }: PanelOrtak, a: HaritaArayuzu):
   });
 
   const dalgalar = bolumDalgalari(secili);
-  // Mini boss, elitin büyüğüdür: aynı resim iki kez gösterilmez.
-  const dusmanlar = new Set((dalgalar.flat() as DusmanTipi[]).map((tip) => dusmanVerisi.tipler[tip].gorsel));
+  // Mini boss elitin, orta boss ağırın büyüğüdür: aynı resim iki kez gösterilmez.
+  const dusmanlar = new Set(dalgalar.flat().map((tip) => (tip === 'boss' ? `bosslar/${bossKunyesi(bolumBul(secili)).gorsel}` : `${h.dusmanKlasoru}/${dusmanVerisi.tipler[tip].gorsel}`)));
   const kazanc = bolumKazanci(secili, dalgalar, d.reset.sayi, d.hayatBonusu, yagmaOrani(d.destekler, d.destekSeviye, d.hayatBonusu));
   const cevher = Object.keys(kazanc.materyal).find((m) => m.startsWith('cevher')) as 'cevher1';
   const goz = (gorsel: string, metin: string, baslik: string) =>
@@ -176,7 +176,7 @@ function sektorEkrani({ d, t, dil, gonder, ciz }: PanelOrtak, a: HaritaArayuzu):
   const ortalama = (x: number) => (x >= 10 ? sayiYaz(x, dil) : x.toLocaleString(dil, { maximumFractionDigits: 1 }));
   const alt = el('div', { className: 'halt kutu' },
     el('div', {}, el('h3', {}, t('harita.dusmanlar')), el('div', { className: 'dizi' }, ...[...dusmanlar].map((gorsel) =>
-      el('div', { className: 'goz dusman kutu' }, resim(`${h.dusmanKlasoru}/${gorsel}.png`))))),
+      el('div', { className: 'goz dusman kutu' }, resim(`${gorsel}.png`))))),
     el('div', {}, el('h3', {}, t('harita.oduller')), el('div', { className: 'dizi' },
       goz('materyal/altin.png', ortalama(kazanc.altin), t('materyal.altin')),
       goz('materyal/disli.png', ortalama(kazanc.materyal.disli ?? 0), t('materyal.disli')),

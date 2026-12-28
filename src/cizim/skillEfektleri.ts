@@ -25,13 +25,14 @@ export interface SkillEfekti {
   vurus?: Tek;
   basla?: Tek & { yer: 'dusmanlar' | 'gemi'; buyu?: boolean };
   namlu?: Tek;
-  kritik?: Tek;
+  /** Gemiyi etkileyen güçlendirmelerin hepsi: süresince geminin kenarını saran çizginin rengi. */
+  cizgi?: string;
   gemide?: Duran;
   alanda?: Duran;
   dusmanda?: Duran;
   sarsinti?: { guc: number; sure: number };
   /** Kodla çizilenler. */
-  ozel?: 'lazer' | 'kacis' | 'kopya' | 'karaDelik' | 'kiskirtma' | 'yansima' | 'isiDalgasi';
+  ozel?: 'lazer' | 'kacis' | 'kopya' | 'karaDelik' | 'yansima' | 'isiDalgasi';
   resim?: EfektResmi;
 }
 export const skillEfekti = (id: Aktif) => veri.skiller[id] as SkillEfekti;
@@ -59,8 +60,8 @@ export class EfektResimleri {
   /** Skillerin görselleri ilk kullanımda gecikmesin. */
   hazirla(idler: readonly Aktif[]): void {
     for (const id of idler) {
-      const { resim, mermi, vurus, basla, namlu, kritik, gemide, alanda, dusmanda } = skillEfekti(id);
-      for (const ad of [resim, ...[mermi, vurus, basla, namlu, kritik, gemide, alanda, dusmanda].map((x) => x?.resim)]) if (ad) this.al(ad);
+      const { resim, mermi, vurus, basla, namlu, gemide, alanda, dusmanda } = skillEfekti(id);
+      for (const ad of [resim, ...[mermi, vurus, basla, namlu, gemide, alanda, dusmanda].map((x) => x?.resim)]) if (ad) this.al(ad);
     }
   }
 }

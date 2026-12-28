@@ -148,7 +148,7 @@ describe('Muhafız', () => {
 describe('sınıf değiştirme', () => {
   const kapat = (kapali: boolean) => { siniflar.muhafiz.acik = siniflar.bombaci.acik = !kapali; };
   beforeEach(() => kapat(false));
-  afterAll(() => kapat(true));
+  afterAll(() => kapat(false));
   it('kapalı sınıf seçilemez, onunla kalmış kayıt Avcı ile sürer', () => {
     const o = oyunKur({ n: 20, enYuksek: 20 });
     o.sinifSec('muhafiz');

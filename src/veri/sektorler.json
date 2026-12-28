@@ -17,15 +17,8 @@
       "can": 1,
       "mekanikler": []
     },
-    "boss": {
-      "ad": "karaAmiral",
-      "can": 1,
-      "mekanikler": [
-        "droneCagir"
-      ]
-    },
     "ortaboss": {
-      "ad": "demirdis",
+      "ad": "hurdaKaptani",
       "can": 1,
       "mekanikler": [
         "ofke",
@@ -33,8 +26,7 @@
       ]
     },
     "mermi": "dusman",
-    "etki": {},
-    "barRengi": "kirmizi"
+    "etki": {}
   },
   {
     "no": 2,
@@ -63,21 +55,13 @@
       "mekanikler": []
     },
     "ortaboss": {
-      "ad": "kiragiMuhafizi",
+      "ad": "buzKaptani",
       "can": 1,
       "mekanikler": [
-        "hurdaZirhi",
-        "ofke"
+        "ofke",
+        "hurdaZirhi"
       ]
-    },
-    "boss": {
-      "ad": "kristalDev",
-      "can": 0.35,
-      "mekanikler": [
-        "buzZirhi"
-      ]
-    },
-    "barRengi": "mavi"
+    }
   },
   {
     "no": 3,
@@ -105,21 +89,13 @@
       "mekanikler": []
     },
     "ortaboss": {
-      "ad": "dikenliAvci",
-      "can": 0.9,
+      "ad": "kovanKaptani",
+      "can": 0.8,
       "mekanikler": [
         "ofke",
-        "droneCagir"
+        "hurdaZirhi"
       ]
-    },
-    "boss": {
-      "ad": "kovanAna",
-      "can": 0.6,
-      "mekanikler": [
-        "yavruCagir"
-      ]
-    },
-    "barRengi": "zehir"
+    }
   },
   {
     "no": 4,
@@ -146,21 +122,13 @@
       "mekanikler": []
     },
     "ortaboss": {
-      "ad": "korTasiyici",
-      "can": 0.7,
+      "ad": "gunesKaptani",
+      "can": 0.8,
       "mekanikler": [
-        "buyukPatlama",
-        "ofke"
+        "ofke",
+        "hurdaZirhi"
       ]
-    },
-    "boss": {
-      "ad": "alevTitani",
-      "can": 0.6,
-      "mekanikler": [
-        "buyukPatlama"
-      ]
-    },
-    "barRengi": "turuncu"
+    }
   },
   {
     "no": 5,
@@ -187,20 +155,12 @@
       "mekanikler": []
     },
     "ortaboss": {
-      "ad": "golgeYargic",
-      "can": 0.6,
+      "ad": "boslukKaptani",
+      "can": 0.8,
       "mekanikler": [
-        "hurdaZirhi",
-        "buyukPatlama"
+        "ofke",
+        "hurdaZirhi"
       ]
-    },
-    "boss": {
-      "ad": "boslukEfendisi",
-      "can": 0.5,
-      "mekanikler": [
-        "ucAsama"
-      ]
-    },
-    "barRengi": "mor"
+    }
   }
 ]

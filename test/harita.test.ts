@@ -1,3 +1,4 @@
+import { bossKunyesi } from '../src/mantik/bossSavasi';
 import { describe, expect, it } from 'vitest';
 import tr from '../src/dil/tr.json';
 import { bolumGecildi, gecilenSayisi } from '../src/mantik/bolum';
@@ -45,7 +46,7 @@ describe('harita', () => {
   it('harita verisi sektörlerle uyuşur, adlar dil dosyasındadır', () => {
     expect(harita).toHaveLength(5);
     for (const h of harita) for (const ad of [`sektor.${h.ad}`, `dusman.${h.boss}`]) expect(tr).toHaveProperty([ad]);
-    sektorler.forEach((s, i) => expect([s.boss.ad, s.harita, s.dusmanKlasoru]).toEqual([harita[i]!.boss, harita[i]!.harita, harita[i]!.dusmanKlasoru]));
+    sektorler.forEach((s, i) => expect([bossKunyesi({ sektor: i + 1, zorluk: 3 }).ad, s.harita, s.dusmanKlasoru]).toEqual([harita[i]!.boss, harita[i]!.harita, harita[i]!.dusmanKlasoru]));
   });
 });
 

@@ -5,6 +5,7 @@ import { BOLUM_SAYISI, bolumBul, yenilgiBolumu } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
 import { yeniAdmin, type AdminDurumu } from './admin';
 import { Depo, type Sonuc } from './depo';
+import type { BossGoruntusu } from './bossSavasi';
 import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
 import { ekipmanEtkisi, genelBonus, setBonuslari } from './ekipman';
 import { esyaBonuslari, type Kusanilan, type SandikTuru } from './esya';
@@ -38,9 +39,11 @@ export interface Goruntu {
   can: number;
   enCokCan: number;
   kalkan: number;
-  dusmanlar: Pick<Dusman, 'sersem' | 'yanik' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'>[];
+  dusmanlar: Pick<Dusman, 'sersem' | 'yanik' | 'kalkan' | 'enCokKalkan' | 'ucus' | 'nisan' | 'atisaKalan' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'>[];
   mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol' | 'yetenek'>[];
   bossDurumlari: BossDurumu[];
+  /** 3 barlı boss sahnede değilse null. */
+  boss: BossGoruntusu | null;
   oyuncuDurumlari: OyuncuDurumu[];
   yetenekler: YetenekGoruntusu[];
   etkinSkiller: Aktif[];
@@ -298,7 +301,7 @@ export class Oyun {
     const savastan = savas.ilerle(dt);
     const olaylar: OyunOlayi[] = [...depodan, ...savastan];
     for (const olay of savastan) {
-      if (olay.tur !== 'olum' || !olay.tip) continue;
+      if (olay.tur !== 'olum' || !olay.tip || olay.odulsuz) continue;
       const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, durum.reset, this.hayat, savas.yagma);
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
       if (olay.tip === 'ortaboss' || olay.tip === 'boss') {
@@ -328,9 +331,10 @@ export class Oyun {
       can: s.can,
       enCokCan: s.oyuncu.can,
       kalkan: s.kalkan,
-      dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, yanik: { ...yanik } })),
+      dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, kalkan, enCokKalkan, ucus, nisan, atisaKalan }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, ucus, nisan, atisaKalan, yanik: { ...yanik } })),
       mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek }) => ({ id, kaynak, hedef, yol, yetenek })),
       bossDurumlari: s.bossDurumlari,
+      boss: s.bossGoruntusu,
       oyuncuDurumlari: s.oyuncuDurumlari,
       yetenekler: s.yetenekGoruntusu, etkinSkiller: s.etkinSkiller,
       sinif: durum.sinif,

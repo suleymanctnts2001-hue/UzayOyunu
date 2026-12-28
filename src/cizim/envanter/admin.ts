@@ -1,6 +1,9 @@
-import { ADMIN_HIZLARI, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
+import { ADMIN_HIZLARI, YENI_DUSMANLAR, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
 import { BOLUM_SAYISI, bolumBul, bolumYazisi } from '../../mantik/bolum';
 import { SETLER } from '../../mantik/esya';
+import { bossKunyesi } from '../../mantik/bossSavasi';
+import harita from '../../veri/harita.json';
+import type { Anahtar } from '../../dil';
 import { SINIFLAR } from '../../mantik/kayit';
 import { agac, agacAktifleri } from '../../mantik/yetenek';
 import { yetenekIkonu } from '../yetenekYazisi';
@@ -25,11 +28,27 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
         b.classList.toggle('bosslu', bolumBul(n).tur !== 'normal');
         return b;
       })));
+  const resimli = (ad: string, gorsel: string, islem: AdminIslemi) => {
+    const b = dugme('', islem);
+    b.title = ad;
+    b.append(resim(gorsel), el('small', {}, ad));
+    return b;
+  };
+  const sektorSatirlari = (sinif: string, dugmeler: (sektor: number) => HTMLElement[]) => harita.map((h, i) =>
+    el('div', { className: `askiller ${sinif}` }, el('span', {}, t(`sektor.${h.ad}` as Anahtar)), ...dugmeler(i + 1)));
+  const bosslar = sektorSatirlari('abosslar', (sektor) => [1, 2, 3].map((zorluk) => {
+    const { ad, gorsel } = bossKunyesi({ sektor, zorluk });
+    return resimli(`${t(`dusman.${ad}` as Anahtar)} (${sektor}-${zorluk}-10)`, `bosslar/${gorsel}.png`, { is: 'boss', sektor, sira: zorluk });
+  }));
+  const dusmanlar = sektorSatirlari('adusmanlar', (sektor) => YENI_DUSMANLAR.map((tip, sira) =>
+    resimli(t(`dusman.${tip}`), `${harita[sektor - 1]!.dusmanKlasoru}/${tip}.png`, { is: 'dusman', sektor, sira })));
   return el('section', { className: 'adminKutu kutu' }, el('div', { className: 'admin' },
     el('p', { className: 'auyari' }, t('admin.uyari'), admin.kullanildi && el('b', {}, ` ${t('admin.kayitDurdu')}`)),
     el('div', { className: 'aikili' },
       grup(t('admin.savas'), ...(['dalgayiGec', 'bossaGit', 'bolumuGec', 'beklemeSifirla', 'turuBitir'] as const).map((is) => dugme(t(`admin.${is}`), { is }))),
       grup(t('admin.hiz'), ...ADMIN_HIZLARI.map((kat) => dugme(`${kat}×`, { is: 'hiz', kat }, admin.hiz === kat)))),
+    el('div', { className: 'agrup' }, el('h3', {}, t('admin.bosslar')), el('p', { className: 'anot' }, t('admin.bossAciklama'), ' ', dugme(t('admin.barKir'), { is: 'barKir' })), ...bosslar),
+    el('div', { className: 'agrup' }, el('h3', {}, t('admin.dusmanlar')), ...dusmanlar),
     el('div', { className: 'agrup' }, el('h3', {}, t('admin.skill')), el('p', { className: 'anot' }, t('admin.skillAciklama')),
       ...SINIFLAR.map((s) => el('div', { className: 'askiller' }, el('span', {}, t(`sinif.${s}`)), ...agacAktifleri(agac(s)).map((id) => {
         const b = dugme('', { is: 'skill', id });

@@ -26,7 +26,11 @@ function olaySesi(olay: OyunOlayi, sinif: Sinif): Efekt | null {
     case 'atis': return olay.kaynak > OYUNCU ? 'dusmanAtisi' : olay.kaynak === OYUNCU ? (sinifAtisi[sinif] ?? 'plazma') : null;
     case 'vurus': return olay.yanma ? null : olay.kritik ? 'kritik' : 'vurus';
     case 'olum': return olay.hedef === OYUNCU ? 'buyukPatlama' : olay.tip && dusmanVerisi.tipler[olay.tip].boss ? 'bossOlumu' : 'kucukPatlama';
-    case 'patlama': return 'buyukPatlama';
+    case 'barKirildi':
+    case 'carpma': return 'buyukPatlama';
+    case 'bossAtisi': return 'dusmanAtisi';
+    case 'bossDarbesi': return olay.yer === null || olay.ad === 'isirik' || olay.ad === 'yumruk' || olay.ad === 'tirpan' ? 'buyukPatlama' : null;
+    case 'kalkanVurusu': return olay.kirildi ? 'kalkan' : 'vurus';
     case 'setPatlamasi': return 'kucukPatlama';
     case 'yetenek': return yetenekSesi[olay.id] ?? 'yetenek';
     case 'dayanma': return 'kalkan';

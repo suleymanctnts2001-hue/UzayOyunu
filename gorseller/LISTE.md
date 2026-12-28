@@ -37,50 +37,95 @@ Klasöre göre dosyalar ve boyutları (piksel).
 - `yavaslama.png` 128×128
 - `zehir.png` 128×128
 
+## bosslar/1_hurda
+- `1_hurda_yiyen.png` 753×341
+- `2_demirdis.png` 745×336
+- `3_kara_amiral.png` 788×444
+
+## bosslar/2_buz
+- `1_buz_yilani.png` 754×321
+- `2_kiragi_muhafizi.png` 795×419
+- `3_kristal_dev.png` 789×455
+
+## bosslar/3_kovan
+- `1_zehir_solucani.png` 774×330
+- `2_dikenli_avci.png` 793×430
+- `3_kovan_ana.png` 793×462
+
+## bosslar/4_gunes
+- `1_kor_akrep.png` 721×378
+- `2_kor_tasiyici.png` 782×398
+- `3_alev_titani.png` 806×459
+
+## bosslar/5_bosluk
+- `1_bin_goz.png` 745×358
+- `2_golge_yargic.png` 789×391
+- `3_bosluk_efendisi.png` 787×525
+
 ## dusmanlar/1_hurda
 
 - `agir.png` 420×204
-- `boss.png` 580×285
+- `boss.png` 580×285 (kullanılmıyor, yerine `bosslar/`)
 - `elit.png` 460×241
 - `hizli.png` 360×187
-- `miniboss.png` 480×239
+- `miniboss.png` 480×239 (kullanılmıyor, yerine `bosslar/`)
 - `suru.png` 260×193
+- `kamikaze.png` 367×172
+- `nisanci.png` 430×147
+- `kalkanci.png` 362×225
+- `yuva.png` 453×218
 
 ## dusmanlar/2_buz
 
 - `agir.png` 440×238
-- `boss.png` 590×309
+- `boss.png` 590×309 (kullanılmıyor, yerine `bosslar/`)
 - `elit.png` 440×234
 - `hizli.png` 360×186
-- `miniboss.png` 440×331
+- `miniboss.png` 440×331 (kullanılmıyor, yerine `bosslar/`)
 - `suru.png` 200×168
+- `kamikaze.png` 354×205
+- `nisanci.png` 477×157
+- `kalkanci.png` 376×247
+- `yuva.png` 466×229
 
 ## dusmanlar/3_kovan
 
 - `agir.png` 440×230
-- `boss.png` 590×358
+- `boss.png` 590×358 (kullanılmıyor, yerine `bosslar/`)
 - `elit.png` 440×358
 - `hizli.png` 360×219
-- `miniboss.png` 440×275
+- `miniboss.png` 440×275 (kullanılmıyor, yerine `bosslar/`)
 - `suru.png` 200×119
+- `kamikaze.png` 294×216
+- `nisanci.png` 543×190
+- `kalkanci.png` 368×267
+- `yuva.png` 428×303
 
 ## dusmanlar/4_gunes
 
 - `agir.png` 440×198
-- `boss.png` 590×360
+- `boss.png` 590×360 (kullanılmıyor, yerine `bosslar/`)
 - `elit.png` 440×346
 - `hizli.png` 360×194
-- `miniboss.png` 440×248
+- `miniboss.png` 440×248 (kullanılmıyor, yerine `bosslar/`)
 - `suru.png` 200×149
+- `kamikaze.png` 285×192
+- `nisanci.png` 516×177
+- `kalkanci.png` 352×280
+- `yuva.png` 489×262
 
 ## dusmanlar/5_bosluk
 
 - `agir.png` 440×230
-- `boss.png` 590×394
+- `boss.png` 590×394 (kullanılmıyor, yerine `bosslar/`)
 - `elit.png` 440×351
 - `hizli.png` 360×222
-- `miniboss.png` 440×318
+- `miniboss.png` 440×318 (kullanılmıyor, yerine `bosslar/`)
 - `suru.png` 200×145
+- `kamikaze.png` 253×210
+- `nisanci.png` 590×189
+- `kalkanci.png` 346×294
+- `yuva.png` 520×271
 
 ## dusmanlar/ozel
 
@@ -389,6 +434,16 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 - `plaka_celik.png` 196×141
 - `plaka_pirinc.png` 201×142
 - `rozet.png` 207×211
+
+## yetenek_ekrani_mavi
+- `cerceve_kilitli.png` 268×265
+- `cerceve_mavi.png` 257×237
+- `cerceve_pirinc.png` 259×237
+- `dugme_celik.png` 331×127
+- `dugme_yesil.png` 323×127
+- `pencere.png` 1536×1024
+- `plaka_celik.png` 196×141
+- `plaka_pirinc.png` 201×142
 
 ## yetenek_ikonlari/pasif
 

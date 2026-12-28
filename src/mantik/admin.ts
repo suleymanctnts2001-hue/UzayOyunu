@@ -4,7 +4,8 @@
  */
 import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
-import { BOLUM_SAYISI, bolumBul } from './bolum';
+import { BOLUM_SAYISI, bolumBul, SEKTOR_BOLUMU, ZORLUK_BOLUMU } from './bolum';
+import type { DusmanTipi } from './formuller';
 import { materyalEkle, seviyeEsigi, type Materyal } from './ekonomi';
 import { esyaYap, sec, SETLER, YUVALAR, type SandikTuru, type SetAdi } from './esya';
 import { DUGUMLER } from './hayat';
@@ -15,13 +16,17 @@ import yetenekVerisi from '../veri/yetenekler.json';
 export const ADMIN_ACIK: boolean = true;
 export const ADMIN_HIZLARI = [1, 2, 5, 10] as const;
 
+export const YENI_DUSMANLAR = ['kamikaze', 'nisanci', 'kalkanci', 'yuva'] as const satisfies DusmanTipi[];
+const sektorVar = (no: number) => Number.isInteger(no) && no >= 1 && no <= BOLUM_SAYISI / SEKTOR_BOLUMU;
+
 export type AdminIslemi =
   | { is: 'bolum'; n: number }
-  | { is: 'bolumuGec' | 'dalgayiGec' | 'bossaGit' | 'altin' | 'oz' | 'agacDoldur' | 'agacBosalt' | 'materyal' | 'sandik' | 'esya' | 'dokuzlu' | 'beklemeSifirla' | 'turuBitir' }
+  | { is: 'bolumuGec' | 'dalgayiGec' | 'bossaGit' | 'altin' | 'oz' | 'agacDoldur' | 'agacBosalt' | 'materyal' | 'sandik' | 'esya' | 'dokuzlu' | 'beklemeSifirla' | 'turuBitir' | 'barKir' }
   | { is: 'seviye'; seviye: number }
   | { is: 'hiz'; kat: number }
   | { is: 'set'; set: SetAdi }
   | { is: 'skill'; id: Aktif }
+  | { is: 'boss' | 'dusman'; sektor: number; sira: number }
   | { is: 'olumsuz'; acik: boolean };
 
 export interface AdminDurumu {
@@ -109,6 +114,19 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
     case 'skill':
       if (!Object.hasOwn(yetenekVerisi.aktifler, k.id)) return false;
       savas.adminSkill(k.id);
+      break;
+    case 'boss': // `sira`: zorluk
+      if (!sektorVar(k.sektor) || ![1, 2, 3].includes(k.sira)) return false;
+      oyun.bolumeGit((k.sektor - 1) * SEKTOR_BOLUMU + k.sira * ZORLUK_BOLUMU - 1);
+      oyun.savas.adminDalga(oyun.savas.dalgaSayisi - 1);
+      break;
+    case 'dusman': // `sira`: YENI_DUSMANLAR içindeki yeri
+      if (!sektorVar(k.sektor) || !YENI_DUSMANLAR[k.sira]) return false;
+      if (bolumBul(durum.n).sektor !== k.sektor || savas.sonuc !== 'suruyor') oyun.bolumeGit((k.sektor - 1) * SEKTOR_BOLUMU);
+      oyun.savas.adminDusman(YENI_DUSMANLAR[k.sira]!);
+      break;
+    case 'barKir':
+      savas.adminBarKir();
       break;
     case 'hiz':
       if (!(ADMIN_HIZLARI as readonly number[]).includes(k.kat)) return false;

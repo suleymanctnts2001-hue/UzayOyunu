@@ -4,7 +4,7 @@ import { yagmaOrani } from './destek';
 import { genelBonus } from './ekipman';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
-import { bolumDalgalari } from './savas';
+import { bolumDalgalari } from './dalga';
 
 export interface KapaliKazanc extends Kazanc {
   /** Kazanç sayılan süre, saniye. */
