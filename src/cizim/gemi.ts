@@ -1,5 +1,5 @@
 import { alevBoyu, salinim } from '../mantik/hareket';
-import { gorselYukle, tuvalAc } from './gorseller';
+import { boyutlandir, gorselYukle, siluet, tuvalAc } from './gorseller';
 
 export interface GemiVerisi {
   gorselYan: string;
@@ -38,6 +38,12 @@ function alevResmi(renk: string, boy: number, kalinlik: number): HTMLCanvasEleme
 }
 
 export class Gemi {
+  /** Vurulunca 1 olur ve söner. */
+  parlama = 0;
+  /** Ateş edince 1 olur ve söner. */
+  tepme = 0;
+  private readonly beyaz: HTMLCanvasElement;
+
   private constructor(
     private readonly resim: HTMLCanvasElement,
     private readonly alev: HTMLCanvasElement,
@@ -45,23 +51,34 @@ export class Gemi {
     private readonly yer: GemiYeri,
     private readonly olcek: number,
     private readonly faz: number,
-  ) {}
+  ) {
+    this.beyaz = siluet(resim, '#ffffff');
+  }
 
   static async yukle(veri: GemiVerisi, yer: GemiYeri, olcek: number, faz: number): Promise<Gemi> {
-    const kaynak = await gorselYukle(veri.gorselYan);
     const genislik = yer.genislik * olcek;
-    const [resim, c] = tuvalAc(genislik, (genislik * kaynak.height) / kaynak.width);
-    c.drawImage(kaynak, 0, 0, resim.width, resim.height);
+    const resim = boyutlandir(await gorselYukle(veri.gorselYan), genislik);
     const kalinlik = (veri.motorlar[0]?.kalinlik ?? 0) * resim.height;
     return new Gemi(resim, alevResmi(veri.alevRengi, genislik * 0.27, kalinlik), veri.motorlar, yer, olcek, faz);
   }
 
+  /** Geminin o andaki merkezi, tuval pikseli olarak. */
+  merkez(saniye: number): { x: number; y: number } {
+    const { yer, olcek } = this;
+    return { x: yer.x * olcek, y: yer.y * olcek + salinim(saniye, yer.salinim * olcek, yer.periyot, this.faz) };
+  }
+
+  /** Merminin çıktığı burun noktası. */
+  burun(saniye: number): { x: number; y: number } {
+    const { x, y } = this.merkez(saniye);
+    return { x: x + this.resim.width * 0.48, y: y + this.resim.height * 0.06 };
+  }
+
   ciz(c: CanvasRenderingContext2D, saniye: number): void {
-    const { resim, alev, yer, olcek } = this;
-    const sol = Math.round(yer.x * olcek - resim.width / 2);
-    const ust = Math.round(
-      yer.y * olcek - resim.height / 2 + salinim(saniye, yer.salinim * olcek, yer.periyot, this.faz),
-    );
+    const { resim, alev, olcek } = this;
+    const m = this.merkez(saniye);
+    const sol = Math.round(m.x - resim.width / 2 - this.tepme * 4 * olcek);
+    const ust = Math.round(m.y - resim.height / 2);
     c.globalCompositeOperation = 'lighter';
     this.motorlar.forEach((motor, i) => {
       const boy = alev.width * alevBoyu(saniye, this.faz + i * 1.7);
@@ -69,5 +86,10 @@ export class Gemi {
     });
     c.globalCompositeOperation = 'source-over';
     c.drawImage(resim, sol, ust);
+    if (this.parlama > 0) {
+      c.globalAlpha = this.parlama * 0.8;
+      c.drawImage(this.beyaz, sol, ust);
+      c.globalAlpha = 1;
+    }
   }
 }

@@ -1,9 +1,12 @@
 import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, Tray } from 'electron';
 import { cevirici, dilSec } from '../dil';
+import { bolumYazisi } from '../mantik/bolum';
 import { kistir, varsayilanKonum, yapistir, type Nokta } from '../mantik/konum';
+import { Oyun } from '../mantik/oyun';
+import { rastgeleKur } from '../mantik/rastgele';
 import ayar from '../veri/serit.json';
-import { KANAL } from './kanallar';
+import { KANAL, type Kare } from './kanallar';
 import { konumOku, konumYaz } from './konumKaydi';
 
 const boyut = { width: ayar.genislik, height: ayar.yukseklik };
@@ -12,7 +15,9 @@ let pencere: BrowserWindow | null = null;
 let tepsi: Tray | null = null; // Referans tutulmazsa simge bir süre sonra kaybolur.
 
 function baslat(): void {
-  const t = cevirici(dilSec(app.getLocale()));
+  const dil = dilSec(app.getLocale());
+  const t = cevirici(dil);
+  const oyun = new Oyun(rastgeleKur(Date.now()));
   const kayitDosyasi = join(app.getPath('userData'), 'serit-konumu.json');
 
   const varsayilan = () => varsayilanKonum(screen.getPrimaryDisplay().workArea, boyut, ayar.kenarBoslugu);
@@ -55,6 +60,9 @@ function baslat(): void {
     konumYaz(kayitDosyasi, konum);
   };
 
+  // GEÇİCİ: harita ekranı gelene kadar bossları denemek için (bölüm numaraları sıfırdan başlar).
+  const denemeBolumleri = [0, 9, 10, 19, 20, 29];
+
   const menu = () =>
     Menu.buildFromTemplate([
       p.isVisible()
@@ -66,6 +74,10 @@ function baslat(): void {
           tasiVeKaydet(varsayilan());
           p.showInactive();
         },
+      },
+      {
+        label: t('tepsi.bolumeGit'),
+        submenu: denemeBolumleri.map((n) => ({ label: bolumYazisi(n), click: () => oyun.bolumeGit(n) })),
       },
       { type: 'separator' },
       { label: t('tepsi.cikis'), click: () => app.quit() },
@@ -111,10 +123,26 @@ function baslat(): void {
   screen.on('display-metrics-changed', ekranaSigdir);
   screen.on('display-removed', ekranaSigdir);
 
+  // Oyun burada yürür, pencere yalnızca çizer: şerit gizliyken de savaş sürer.
+  const tik = ayar.tikSuresi / 1000;
+  let son = performance.now();
+  let birikmis = 0;
+  setInterval(() => {
+    const simdi = performance.now();
+    // Bilgisayar uykudan dönünce aradaki süre hızlıca oynatılmaz.
+    birikmis = Math.min(birikmis + (simdi - son) / 1000, 1);
+    son = simdi;
+    const olaylar: Kare['olaylar'] = [];
+    for (; birikmis >= tik; birikmis -= tik) olaylar.push(...oyun.ilerle(tik));
+    if (!p.isDestroyed() && p.isVisible()) {
+      p.webContents.send(KANAL.kare, { goruntu: oyun.goruntu(), olaylar } satisfies Kare);
+    }
+  }, ayar.tikSuresi);
+
   p.once('ready-to-show', () => p.showInactive());
   const gelistirmeAdresi = process.env['ELECTRON_RENDERER_URL'];
-  if (!app.isPackaged && gelistirmeAdresi) void p.loadURL(gelistirmeAdresi);
-  else void p.loadFile(join(import.meta.dirname, '../renderer/index.html'));
+  if (!app.isPackaged && gelistirmeAdresi) void p.loadURL(`${gelistirmeAdresi}?dil=${dil}`);
+  else void p.loadFile(join(import.meta.dirname, '../renderer/index.html'), { query: { dil } });
 }
 
 if (app.requestSingleInstanceLock()) {

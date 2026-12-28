@@ -3,5 +3,11 @@
   "tepsi.goster": "Göster",
   "tepsi.gizle": "Gizle",
   "tepsi.yeriSifirla": "Görev çubuğunun üstüne geri al",
-  "tepsi.cikis": "Çıkış"
+  "tepsi.cikis": "Çıkış",
+  "dusman.demirdis": "Demirdiş",
+  "dusman.karaAmiral": "Kara Amiral",
+  "serit.yenildi": "Gemi geri çekiliyor",
+  "serit.kazandi": "Bölüm geçildi",
+  "serit.kacindi": "Kaçındı",
+  "tepsi.bolumeGit": "Bölüme git (deneme)"
 }

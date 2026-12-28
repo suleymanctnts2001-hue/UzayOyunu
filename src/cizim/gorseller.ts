@@ -1,12 +1,15 @@
-const adresler = import.meta.glob<string>(['../../gorseller/gemiler/*.png', '../../gorseller/haritalar/*.png'], {
-  query: '?url',
-  import: 'default',
-  eager: true,
-});
+const adresler = import.meta.glob<string>(
+  [
+    '../../gorseller/{gemiler,haritalar,efektler,durum}/*.png',
+    '../../gorseller/efektler/mermi/*.png',
+    '../../gorseller/dusmanlar/*/*.png',
+  ],
+  { query: '?url', import: 'default', eager: true },
+);
 
 /** `yol`, `gorseller/` klasörüne göredir, örneğin `gemiler/avci_yan.png`. */
 export async function gorselYukle(yol: string): Promise<HTMLImageElement> {
-  const adres = Object.entries(adresler).find(([anahtar]) => anahtar.endsWith(`gorseller/${yol}`))?.[1];
+  const adres = adresler[`../../gorseller/${yol}`];
   if (!adres) throw new Error(`Görsel bulunamadı: ${yol}`);
   const resim = new Image();
   resim.src = adres;
@@ -16,9 +19,40 @@ export async function gorselYukle(yol: string): Promise<HTMLImageElement> {
 
 export function tuvalAc(genislik: number, yukseklik: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const tuval = document.createElement('canvas');
-  tuval.width = Math.round(genislik);
-  tuval.height = Math.round(yukseklik);
+  tuval.width = Math.max(1, Math.round(genislik));
+  tuval.height = Math.max(1, Math.round(yukseklik));
   const c = tuval.getContext('2d')!;
   c.imageSmoothingQuality = 'high';
   return [tuval, c];
+}
+
+/** Görseli çizileceği boyuta bir kez küçültür. `ters` ise sola çevirir. */
+export function boyutlandir(kaynak: HTMLImageElement, genislik: number, ters = false): HTMLCanvasElement {
+  const [tuval, c] = tuvalAc(genislik, (genislik * kaynak.height) / kaynak.width);
+  if (ters) {
+    c.translate(tuval.width, 0);
+    c.scale(-1, 1);
+  }
+  c.drawImage(kaynak, 0, 0, tuval.width, tuval.height);
+  return tuval;
+}
+
+/** Resmin yalnızca şeklini tek renge boyar. */
+export function siluet(resim: HTMLCanvasElement, renk: string): HTMLCanvasElement {
+  const [tuval, c] = tuvalAc(resim.width, resim.height);
+  c.drawImage(resim, 0, 0);
+  c.globalCompositeOperation = 'source-in';
+  c.fillStyle = renk;
+  c.fillRect(0, 0, tuval.width, tuval.height);
+  return tuval;
+}
+
+/** Koyu düşmanların uzayda seçilmesi için çevresine ince açık çizgi ekler. */
+export function disCizgi(resim: HTMLCanvasElement, kalinlik: number, renk: string): HTMLCanvasElement {
+  const k = Math.max(1, Math.round(kalinlik));
+  const [tuval, c] = tuvalAc(resim.width + 2 * k, resim.height + 2 * k);
+  const golge = siluet(resim, renk);
+  for (const [x, y] of [[0, k], [2 * k, k], [k, 0], [k, 2 * k]] as const) c.drawImage(golge, x, y);
+  c.drawImage(resim, k, k);
+  return tuval;
 }

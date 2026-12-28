@@ -7,10 +7,51 @@
   "kenarBoslugu": 8,
   "kesikKose": 12,
   "yerlesim": {
-    "oyuncu": { "x": 176, "y": 80, "genislik": 124, "salinim": 2.5, "periyot": 4.2 },
+    "oyuncu": {
+      "x": 176,
+      "y": 80,
+      "genislik": 124,
+      "salinim": 2.5,
+      "periyot": 4.2
+    },
     "destekler": [
-      { "x": 66, "y": 45, "genislik": 74, "salinim": 3, "periyot": 3.4 },
-      { "x": 66, "y": 115, "genislik": 74, "salinim": 3, "periyot": 3.9 }
+      {
+        "x": 66,
+        "y": 45,
+        "genislik": 74,
+        "salinim": 3,
+        "periyot": 3.4
+      },
+      {
+        "x": 66,
+        "y": 115,
+        "genislik": 74,
+        "salinim": 3,
+        "periyot": 3.9
+      }
+    ],
+    "yuvalar": [
+      {
+        "x": 430,
+        "y": 58
+      },
+      {
+        "x": 450,
+        "y": 118
+      },
+      {
+        "x": 580,
+        "y": 52
+      },
+      {
+        "x": 600,
+        "y": 116
+      },
+      {
+        "x": 580,
+        "y": 88
+      }
     ]
-  }
+  },
+  "tikSuresi": 50
 }

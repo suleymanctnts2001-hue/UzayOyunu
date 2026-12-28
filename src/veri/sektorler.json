@@ -2,6 +2,11 @@
   {
     "no": 1,
     "harita": "haritalar/1_hurda.png",
-    "bant": { "ust": 150, "alt": 630 }
+    "bant": { "ust": 150, "alt": 630 },
+    "bossHaritasi": "haritalar/1_hurda_boss.png",
+    "bossBandi": { "ust": 100, "alt": 580 },
+    "dusmanKlasoru": "dusmanlar/1_hurda",
+    "miniboss": { "ad": "demirdis", "mekanikler": ["ofke", "hurdaZirhi"] },
+    "boss": { "ad": "karaAmiral", "mekanikler": ["droneCagir"] }
   }
 ]

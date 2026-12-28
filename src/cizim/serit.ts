@@ -1,3 +1,4 @@
+import { cevirici, dilSec } from '../dil';
 import type { SeritKoprusu } from '../pencere/kanallar';
 import destekler from '../veri/destekler.json';
 import sektorler from '../veri/sektorler.json';
@@ -5,7 +6,8 @@ import ayar from '../veri/serit.json';
 import siniflar from '../veri/siniflar.json';
 import { Gemi } from './gemi';
 import { gorselYukle } from './gorseller';
-import { Harita } from './harita';
+import { kayanHarita, sabitHarita } from './harita';
+import { SavasCizimi } from './savasCizimi';
 import { surukleyiciKur } from './surukleme';
 
 declare global {
@@ -27,16 +29,20 @@ function cerceveYolu(w: number, h: number, kose: number, ic: number): Path2D {
   return yol;
 }
 
+const t = cevirici(dilSec(new URLSearchParams(location.search).get('dil') ?? 'en'));
+
 async function sahneKur(olcek: number) {
   const sektor = sektorler[0]!;
   const { oyuncu, destekler: yerler } = ayar.yerlesim;
-  const [harita, ...gemiler] = await Promise.all([
-    gorselYukle(sektor.harita).then((r) => new Harita(r, sektor.bant, ayar.yukseklik * olcek)),
+  const boy = ayar.yukseklik * olcek;
+  const [harita, bossHaritasi, sifaci, tank, avci] = await Promise.all([
+    gorselYukle(sektor.harita).then((r) => kayanHarita(r, sektor.bant, boy, ayar.haritaHizi * olcek)),
+    gorselYukle(sektor.bossHaritasi).then((r) => sabitHarita(r, sektor.bossBandi, boy)),
     Gemi.yukle(destekler.sifaci, yerler[0]!, olcek, 0),
     Gemi.yukle(destekler.tank, yerler[1]!, olcek, 2.4),
     Gemi.yukle(siniflar.avci, oyuncu, olcek, 4.1),
   ]);
-  return { harita, gemiler };
+  return { harita, bossHaritasi, destekler: [sifaci, tank], savas: await SavasCizimi.yukle(avci, olcek, t) };
 }
 
 async function basla(): Promise<void> {
@@ -64,15 +70,20 @@ async function basla(): Promise<void> {
   };
   window.addEventListener('resize', () => void boyutla());
   await boyutla();
+  window.serit.kareGelince((kare) => sahne?.savas.al(kare, performance.now() / 1000));
 
+  let onceki = performance.now() / 1000;
   const ciz = () => {
     if (document.hidden || !sahne) return;
     const saniye = performance.now() / 1000;
+    const dt = Math.min(saniye - onceki, 0.1);
+    onceki = saniye;
     c.clearRect(0, 0, tuval.width, tuval.height);
     c.save();
     c.clip(dis);
-    sahne.harita.ciz(c, saniye, ayar.haritaHizi * olcek);
-    for (const gemi of sahne.gemiler) gemi.ciz(c, saniye);
+    (sahne.savas.bossOdasi ? sahne.bossHaritasi : sahne.harita).ciz(c, saniye);
+    for (const gemi of sahne.destekler) gemi.ciz(c, saniye);
+    sahne.savas.ciz(c, saniye, dt);
     c.restore();
     c.lineWidth = 5 * olcek;
     c.strokeStyle = '#2aa8ff30';

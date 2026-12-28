@@ -3,5 +3,11 @@
   "tepsi.goster": "Show",
   "tepsi.gizle": "Hide",
   "tepsi.yeriSifirla": "Move back above the taskbar",
-  "tepsi.cikis": "Quit"
+  "tepsi.cikis": "Quit",
+  "dusman.demirdis": "Irontooth",
+  "dusman.karaAmiral": "Black Admiral",
+  "serit.yenildi": "Ship retreating",
+  "serit.kazandi": "Stage cleared",
+  "serit.kacindi": "Dodged",
+  "tepsi.bolumeGit": "Go to stage (test)"
 }
