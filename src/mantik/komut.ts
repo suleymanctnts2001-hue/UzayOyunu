@@ -7,6 +7,7 @@ import type { HayatBonusu } from './hayat';
 import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
 import type { OyunDurumu } from './kayit';
+import { TARIFLER, type Tarif } from './uretim';
 import type { Oyun } from './oyun';
 
 /** Envanter penceresinin oyundan isteyebileceği her şey. */
@@ -16,6 +17,10 @@ export type Komut =
   | { tur: 'cikar'; yuva: Yuva; goz?: number }
   | { tur: 'tasi'; id: string; goz: number }
   | { tur: 'parcala'; id: string }
+  | { tur: 'kartBas'; id: string; onay: boolean }
+  | { tur: 'yenidenIsle'; id: string; yuva: number }
+  | { tur: 'islemeSec'; id: string; yeni: boolean }
+  | { tur: 'uret'; tarif: Tarif; yuva: Yuva; sektor: number }
   | { tur: 'otomatikAcma'; acik: boolean }
   | { tur: 'yetenekArtir'; id: Yetenek }
   | { tur: 'yetenekGeriAl'; id?: Yetenek }
@@ -102,6 +107,16 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       return depo.tasi(String(k.id), k.goz);
     case 'parcala':
       return depo.parcala(String(k.id));
+    case 'uret':
+      return TARIFLER.includes(k.tarif) && YUVALAR.includes(k.yuva) ? depo.uret(k.tarif, k.yuva, k.sektor) : gecersiz;
+    case 'yenidenIsle':
+      return depo.yenidenIsle(String(k.id), k.yuva);
+    case 'kartBas':
+    case 'islemeSec': {
+      const sonuc = k.tur === 'kartBas' ? await depo.kartBas(String(k.id), k.onay === true) : depo.islemeSec(String(k.id), k.yeni === true);
+      if (sonuc.tamam) oyun.gucuYenile(); // Eşya kuşanılmış olabilir
+      return sonuc;
+    }
     case 'kusan':
     case 'cikar': {
       if (k.tur === 'cikar' && !YUVALAR.includes(k.yuva)) return gecersiz;

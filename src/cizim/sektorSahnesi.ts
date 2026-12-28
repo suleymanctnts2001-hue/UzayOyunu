@@ -10,7 +10,7 @@ const TIPLER = Object.keys(dusmanVerisi.tipler) as DusmanTipi[];
 /** Geniş kanatlı bosslar can barına ve şeridin kenarına taşmasın. */
 const EN_COK_BOY = 116;
 
-export const BOSS_BARI = 250;
+export const BOSS_BARI = 170;
 
 export interface DusmanResmi {
   resim: HTMLCanvasElement;

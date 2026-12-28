@@ -4,7 +4,8 @@ import {
   DESTEK_EN_YUKSEK, DESTEKLER, destekSecimiCoz, ilkDestekSeviyeleri, type DestekSecimi, type DestekSeviyeleri,
 } from './destek';
 import { seviyeBul, type Materyaller } from './ekonomi';
-import { SETLER, YUVALAR, type Esya, type Kusanilan, type SandikTuru } from './esya';
+import esyaVerisi from '../veri/esyalar.json';
+import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type SandikTuru } from './esya';
 import { hayatCoz, type HayatDurumu } from './hayat';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
@@ -105,6 +106,25 @@ export function surumeTasi(ham: Ham, gocler: Gocler, hedef: number): Ham {
   return kayit;
 }
 
+const ekCoz = (ek: unknown): EkOzellik | null => {
+  const { ad, deger } = (ek ?? {}) as EkOzellik;
+  if (typeof ad !== 'string' || !Object.hasOwn(esyaVerisi.ekOzellikler, ad) || !Number.isFinite(deger) || deger <= 0) return null;
+  return { ad, deger: Math.min(deger, esyaVerisi.ekOzellikler[ad][1]!) };
+};
+/** Ek özellikler: tanınmayan atılır, yuva sayısını aşan kesilir. */
+function ekleriCoz(e: Esya): Partial<Esya> {
+  const ekler = (Array.isArray(e.ekler) ? e.ekler : []).map(ekCoz).filter((x) => x !== null)
+    .slice(0, esyaVerisi.nadirlikler[e.nadirlik]!.ekYuva);
+  if (ekler.length === 0) return {};
+  const gecerli = (y: unknown): y is number => Number.isInteger(y) && (y as number) >= 0 && (y as number) < ekler.length;
+  const sabit = (Array.isArray(e.islemeYuvalari) ? e.islemeYuvalari : []).filter(gecerli).slice(0, esyaVerisi.isleme.yuva[e.nadirlik]);
+  const bekleyen = e.bekleyenEk && gecerli(e.bekleyenEk.yuva) ? ekCoz(e.bekleyenEk.ek) : null;
+  return {
+    ekler, satilabilir: false,
+    ...(sabit.length && { islemeYuvalari: sabit }), ...(bekleyen && { bekleyenEk: { yuva: e.bekleyenEk!.yuva, ek: bekleyen } }),
+  };
+}
+
 /** Diskten gelen metni oyuna hazırlar. Anlaşılmıyorsa hata fırlatır, o zaman yedeğe bakılır. */
 export function kayitCoz(metin: string): OyunDurumu {
   const ham: unknown = JSON.parse(metin);
@@ -139,6 +159,7 @@ export function kayitCoz(metin: string): OyunDurumu {
       set: e.set !== null && SETLER.includes(e.set) ? e.set : null,
       satilabilir: e.satilabilir === true,
       ...(Number.isInteger(e.goz) && { goz: e.goz! }),
+      ...ekleriCoz(e),
     };
   };
   const { canta, kusanilan, sandiklar, sayac } = k as unknown as OyunDurumu;

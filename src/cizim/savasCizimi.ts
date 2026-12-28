@@ -218,6 +218,9 @@ export class SavasCizimi {
           this.efektEkle(this.r.sifaIsigi, yer, 0.4);
           this.yaziEkle(`+${Math.max(1, Math.round(olay.miktar))}`, '#7dffa8', 13, { x: yer.x, y: yer.y - 18 * this.olcek });
           break;
+        case 'setPatlamasi':
+          this.efektler.push({ resim: this.r.patlama, kare: 8, boy: 90 * this.olcek, ...yer, gecen: 0, sure: 0.4 });
+          break;
         case 'yetenek':
           this.efektEkle(olay.id === 'kacis' ? this.r.kalkan : this.r.isilti, yer, 0.6);
           this.yaziEkle(this.t(`yetenek.${olay.id}`), YETENEK_RENGI, 14, { x: yer.x, y: yer.y - 14 * this.olcek }, 1.2);
@@ -375,13 +378,13 @@ export class SavasCizimi {
       const { can, hayalet } = this.izler.get(boss.id)!;
       const x = en / 2 - bar.en / 2;
       bar.ciz(c, x, 2 * o, [{ oran: can, iz: hayalet, renk: ana ? this.sektor!.bossRengi : 'turuncu' }]);
-      this.yaz(c, this.t(`dusman.${kunye.ad}` as Anahtar), en / 2, 45 * o, 11, '#ffd9d2');
+      this.yaz(c, this.t(`dusman.${kunye.ad}` as Anahtar), en / 2, bar.boy + 11 * o, 11, '#ffd9d2');
       if (g.bossDurumlari.includes('patlama')) {
         c.globalAlpha = 0.65 + 0.35 * Math.sin(saniye * 14);
-        this.yaz(c, this.t('serit.patlamaGeliyor'), en / 2, 60 * o, 13, '#ff7a4d');
+        this.yaz(c, this.t('serit.patlamaGeliyor'), en / 2, bar.boy + 26 * o, 13, '#ff7a4d');
         c.globalAlpha = 1;
       }
-      g.bossDurumlari.forEach((durum, i) => c.drawImage(this.r.durum[durum], x + bar.en - (40 + i * 18) * o, 38 * o));
+      g.bossDurumlari.forEach((durum, i) => c.drawImage(this.r.durum[durum], x + bar.en + (4 + i * 18) * o, 8 * o));
     }
     if (g.sonuc !== 'suruyor') {
       const kazandi = g.sonuc === 'kazandi';

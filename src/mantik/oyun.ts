@@ -6,10 +6,11 @@ import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from '
 import { yeniAdmin, type AdminDurumu } from './admin';
 import { Depo, type Sonuc } from './depo';
 import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
-import { esyaBonuslari, type SandikTuru } from './esya';
+import { ekipmanEtkisi, genelBonus, setBonuslari } from './ekipman';
+import { esyaBonuslari, type Kusanilan, type SandikTuru } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type Ozellikler } from './formuller';
-import { dugumBedeli, hayatBonusu, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
+import { dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
@@ -56,7 +57,7 @@ export class Oyun {
   savas!: Savas;
   readonly depo: Depo;
   readonly admin: AdminDurumu = yeniAdmin();
-  /** `durum.hayat`ın toplam etkisi, `gucuYenile` tazeler. */
+  /** Hayat ağacının ve ekipmanın genel etkisi, `gucuYenile` tazeler. */
   hayat!: HayatBonusu;
   private depoOlaylari: OyunOlayi[] = [];
   private savasNo = 0;
@@ -74,7 +75,11 @@ export class Oyun {
   }
 
   private hayatiHesapla(): void {
-    this.hayat = this.depo.hayat = hayatBonusu(this.durum.hayat);
+    this.hayat = this.depo.hayat = genelBonus(this.durum.hayat, this.takili);
+  }
+
+  private get takili(): Kusanilan {
+    return this.durum.kusanilan[this.durum.sinif] ?? {};
   }
 
   get seviye(): number {
@@ -85,7 +90,7 @@ export class Oyun {
     const { durum, hayat } = this;
     const o = bonuslariUygula(
       seviyeOzellikleri(siniflar[durum.sinif].temel, this.seviye),
-      bonuslariTopla(esyaBonuslari(durum.kusanilan[durum.sinif] ?? {}), pasifBonuslari(this.yetenek), hayatOzellikleri(hayat)),
+      bonuslariTopla(esyaBonuslari(this.takili), setBonuslari(this.takili), pasifBonuslari(this.yetenek), hayatOzellikleri(hayat)),
     );
     return hepsiniArtir(o, hayat.tumOzellikler, hayat.guc);
   }
@@ -319,5 +324,6 @@ export class Oyun {
     this.savas.olumsuz = this.admin.olumsuz;
     this.savas.destekSeviyeleri = this.durum.destekSeviye;
     this.savas.hayat = this.hayat;
+    this.savas.ekipman = ekipmanEtkisi(this.takili);
   }
 }

@@ -15,6 +15,12 @@ export type SetAdi = (typeof SETLER)[number];
 export const YUVALAR = Object.keys(veri.parcalar) as Yuva[];
 export const SETLER = ['nova', 'titan', 'kuantum', 'korsan'] as const;
 
+export type EkAdi = keyof typeof veri.ekOzellikler;
+export interface EkOzellik {
+  ad: EkAdi;
+  deger: number;
+}
+
 export interface Esya {
   id: string;
   yuva: Yuva;
@@ -27,6 +33,12 @@ export interface Esya {
   set: SetAdi | null;
   /** Sandıktan çıkan Nadir ve üstü Steam'de satılabilir. */
   satilabilir: boolean;
+  /** Veri Kartı ile basılan ek özellikler, yuva sırasıyla. */
+  ekler?: EkOzellik[];
+  /** Yeniden İşle için seçilip sabitlenmiş yuvalar. */
+  islemeYuvalari?: number[];
+  /** Yeniden İşle sonucu, oyuncu eskisiyle arasında seçim yapana kadar bekler. */
+  bekleyenEk?: { yuva: number; ek: EkOzellik };
   /** Çantadaki gözü, 0'dan başlar. Kuşanılan eşyada yoktur. */
   goz?: number;
 }
@@ -69,7 +81,23 @@ export function esyaOzellikleri(e: Pick<Esya, 'yuva' | 'sektor' | 'nadirlik'>): 
   };
 }
 
-export const esyaBonuslari = (takili: Kusanilan): Bonus => bonuslariTopla(...Object.values(takili).map(esyaOzellikleri));
+export const esyaBonuslari = (takili: Kusanilan): Bonus => bonuslariTopla(
+  ...Object.values(takili).flatMap((e) => [
+    esyaOzellikleri(e),
+    // Altın ve tecrübe gemi özelliği değildir, onları `genelBonus` toplar.
+    ...(e.ekler ?? []).filter(({ ad }) => ad !== 'altin' && ad !== 'tecrube').map(({ ad, deger }) => ({ [ad]: deger })),
+  ]),
+);
+
+/** Havuzdan, eşyanın öteki yuvalarında bulunmayan bir ek özellik. Üst sektörün eşyasında değer daha yüksektir. */
+export function ekUret(e: Esya, yuva: number, rastgele: Rastgele): EkOzellik {
+  const olan = new Set((e.ekler ?? []).filter((_, i) => i !== yuva).map((x) => x.ad));
+  const havuz = (Object.keys(veri.ekOzellikler) as EkAdi[]).filter((ad) => !olan.has(ad));
+  const ad = sec(havuz, rastgele);
+  const [az, cok] = veri.ekOzellikler[ad] as [number, number];
+  const oran = (e.sektor - 1) / 8 + rastgele() / 2;
+  return { ad, deger: Math.round((az + (cok - az) * oran) * 1000) / 1000 };
+}
 
 /** Silahlar yalnızca kendi sınıfına takılır, diğer parçalar ortaktır. */
 export function takilabilir(e: Esya, silahlar: SinifSilahi): boolean {
@@ -95,15 +123,20 @@ const sec = <T>(liste: readonly T[], rastgele: Rastgele): T => liste[Math.floor(
 export function esyaUret(id: string, tur: SandikTuru, sektor: number, rastgele: Rastgele): Esya {
   const yuva = sec(YUVALAR, rastgele);
   const nadirlik = agirlikliSec(veri.sandiklar[tur].oranlar, rastgele);
+  return { ...esyaYap(id, yuva, sektor, nadirlik, sec(Object.values(siniflar), rastgele), rastgele), satilabilir: nadirlik >= 2 };
+}
+
+/** Parçası ve nadirliği belli eşya. Seti rastgeledir, satılamaz. */
+export function esyaYap(id: string, yuva: Yuva, sektor: number, nadirlik: number, silahlar: SinifSilahi, rastgele: Rastgele): Esya {
   const silahMi = yuva === 'anaSilah' || yuva === 'yanSilah';
   return {
     id,
     yuva,
-    model: silahMi ? sec(Object.values(siniflar), rastgele)[yuva] : parca(yuva).model!,
+    model: silahMi ? silahlar[yuva] : parca(yuva).model!,
     sektor,
     nadirlik,
     set: !silahMi && nadirlik >= veri.setEnAzNadirlik ? sec(SETLER, rastgele) : null,
-    satilabilir: nadirlik >= 2,
+    satilabilir: false,
   };
 }
 

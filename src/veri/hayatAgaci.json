@@ -12,7 +12,7 @@
   "ustalik": 0.1,
   "zayifEsigi": 0.25,
   "bossBaslangicSuresi": 10,
-  "bekleyen": ["uretimSansi", "uretimMaliyeti", "islemeMaliyeti", "destekBaslangic", "baslangicSeviyesi"],
+  "bekleyen": ["destekBaslangic", "baslangicSeviyesi"],
   "dallar": [
     {
       "ad": "zenginlik", "renk": "#ffc23d",

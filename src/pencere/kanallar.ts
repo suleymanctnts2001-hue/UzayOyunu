@@ -18,7 +18,7 @@ export const KANAL = {
 } as const;
 
 /** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
-export const SEKMELER = ['envanter', 'yetenek', 'hayat', 'duzen', 'harita', 'ayarlar', 'admin'] as const;
+export const SEKMELER = ['envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'ayarlar', 'admin'] as const;
 export type Sekme = (typeof SEKMELER)[number];
 
 export type PencereDurumu = EnvanterGoruntusu & { ayarlar: Ayarlar };

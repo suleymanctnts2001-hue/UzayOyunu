@@ -5,7 +5,8 @@
  */
 import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU } from '../src/mantik/bolum';
 import { destekBedeli, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
-import { esyaOzellikleri, YUVALAR } from '../src/mantik/esya';
+import { ekipmanEtkisi, type EkipmanEtkisi } from '../src/mantik/ekipman';
+import { esyaOzellikleri, YUVALAR, type Esya } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { DAL_DUGUMLERI, DALLAR, seviyesi, type HayatBonusu } from '../src/mantik/hayat';
 import { beklenenSeviye } from '../src/mantik/gelisimProfili';
@@ -21,6 +22,8 @@ import sektorler from '../src/veri/sektorler.json';
 const DENEME = Number(process.argv[2] ?? 200);
 const destekler = (process.argv[3]?.split(',') ?? VARSAYILAN_DESTEKLER) as unknown as DestekSecimi;
 const ADIM = 0.05;
+/** URETIM=0 üretimi ve kartları kapatır, etkileri karşılaştırılabilir. */
+const URETIM = process.env.URETIM !== '0';
 const EN_COK_SAAT = Number(process.env.SAAT ?? 480);
 const tohumlar = process.argv[4] ? [Number(process.argv[4])] : [1, 2, 3];
 /** Günde 8 saat açık, kalanında en çok 8 saat %50 kazanç. */
@@ -58,6 +61,25 @@ function agaciGelistir(oyun: Oyun): void {
   while (ALIM_SIRASI.some((d) => oyun.dugumAl(d.id).tamam));
 }
 
+/** Takılı eşyanın boş yuvalarına kart basar, eldekinden iyisi beklenen parçaları üretir. */
+async function uretVeBas(oyun: Oyun): Promise<void> {
+  const { depo, durum } = oyun;
+  const { sektor } = bolumBul(durum.enYuksek);
+  const takili = () => durum.kusanilan.avci ?? {};
+  for (let i = 0; i < 5; i++) {
+    const zayif = [...YUVALAR].sort((a, b) => puan(takili()[a]) - puan(takili()[b]))[0]!;
+    if (!depo.uret('gelismis', zayif, sektor).tamam && !depo.uret('temel', zayif, sektor).tamam) break;
+    const yeni = durum.canta.find((e) => e.id.startsWith('u'));
+    const eski = takili()[zayif];
+    if (yeni && (!eski || deger(yeni) > deger(eski))) depo.kusan(yeni.id);
+  }
+  // Kartlar önce uzun süre kalacak Epik ve Efsanevi parçalara
+  for (const e of Object.values(takili()).sort((a, b) => b.nadirlik - a.nadirlik)) {
+    while (e.sektor === sektor && e.nadirlik >= 2 && (await depo.kartBas(e.id, true)).tamam);
+  }
+}
+const puan = (e?: Esya) => (e ? e.sektor * 10 + e.nadirlik : 0);
+
 async function sandiklariAc(oyun: Oyun): Promise<void> {
   const { depo, durum } = oyun;
   for (const tur of ['boss', 'normal'] as const) while (durum.sandiklar[tur].length > 0) await depo.sandikAc(tur);
@@ -66,6 +88,7 @@ async function sandiklariAc(oyun: Oyun): Promise<void> {
     const [iyi] = durum.canta.filter((e) => e.yuva === yuva).sort((a, b) => deger(b) - deger(a));
     if (iyi && (!takili || deger(iyi) > deger(takili))) depo.kusan(iyi.id);
   }
+  if (URETIM) await uretVeBas(oyun);
   for (const e of [...durum.canta]) await depo.parcala(e.id);
   oyun.gucuYenile();
 }
@@ -74,7 +97,7 @@ async function oyna(tohum: number) {
   let no = 0;
   const kaynak = new YerelKaynak(rastgeleKur(tohum + 99), () => String(no++));
   const oyun = new Oyun({ ...yeniDurum(0), destekler, otomatikAcma: false }, rastgeleKur(tohum), kaynak);
-  const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler; yetenek: SavasYetenekleri; destekSeviye: DestekSeviyeleri; hayat: HayatBonusu }>();
+  const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler; yetenek: SavasYetenekleri; destekSeviye: DestekSeviyeleri; hayat: HayatBonusu; ekipman: EkipmanEtkisi }>();
   let sure = 0;
   let yenilgi = 0;
   while (!gecis.has(BOLUM_SAYISI - 1) && sure < EN_COK_SAAT * 3600) {
@@ -95,7 +118,7 @@ async function oyna(tohum: number) {
     if (oyun.savas.bitti('yenildi')) yenilgi++;
     const { n } = oyun.durum;
     if (oyun.savas.bitti('kazandi') && !gecis.has(n)) {
-      gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac('avci'), oyun.yetenek), destekSeviye: { ...oyun.durum.destekSeviye }, hayat: oyun.hayat });
+      gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac('avci'), oyun.yetenek), destekSeviye: { ...oyun.durum.destekSeviye }, hayat: oyun.hayat, ekipman: ekipmanEtkisi(oyun.durum.kusanilan.avci ?? {}) });
     }
   }
   return { oyun, gecis, sure, yenilgi };
@@ -109,12 +132,13 @@ const { gecis } = oyunlar[0]!;
 
 let hedefDisi = 0;
 const satirlar = [];
-for (const [n, { saat, seviye, guc, yetenek, destekSeviye, hayat }] of gecis) {
+for (const [n, { saat, seviye, guc, yetenek, destekSeviye, hayat, ekipman }] of gecis) {
   let sure = 0, kalan = 0, kazanan = 0;
   for (let i = 0; i < DENEME; i++) {
     const s = new Savas(n, guc, rastgeleKur(n * 100_003 + i), destekler, yetenek);
     s.destekSeviyeleri = destekSeviye;
     s.hayat = hayat;
+    s.ekipman = ekipman;
     while (s.sonuc === 'suruyor' && s.sure < 600) s.ilerle(ADIM);
     if (s.sonuc !== 'kazandi') continue;
     kazanan++;

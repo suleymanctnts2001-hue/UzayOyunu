@@ -8,6 +8,10 @@ import { hayatAlinabilir, hayatPaneli, type HayatArayuzu } from './hayat';
 import { haritaPaneli, yeniHaritaArayuzu } from './harita';
 import { yetenekPaneli, type YetenekArayuzu } from './yetenekler';
 import { basiliTut, el, materyalGorseli, resim } from './el';
+import { ekYaz, islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
+import { ekipmanRozetleri, setListesi } from './setler';
+import { uretilebilenler, uretimPaneli, type UretimArayuzu } from './uretim';
+import { ekYuvaSayisi } from '../../mantik/uretim';
 import { surukleKur } from './surukle';
 import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
@@ -46,6 +50,8 @@ let duzenSecimi: Destek[] | null = null; // null: kayıtlı seçim gösteriliyor
 let haritaArayuzu = yeniHaritaArayuzu();
 const hayatArayuzu: HayatArayuzu = { secili: 'kok', harita: null };
 const yetenekArayuzu: YetenekArayuzu = { secili: null, sifirlaOnayi: false };
+const uretimArayuzu: UretimArayuzu = { yuva: 'anaSilah', sektor: null };
+const islemeArayuzu: IslemeArayuzu = { id: null, onay: false };
 let parcalaOnayi: string | null = null;
 let bildirim: { metin: string; kotu: boolean } | null = null;
 let bildirimSayaci = 0;
@@ -66,6 +72,10 @@ const esyaAdi = (e: Esya) => t('esya.ad', {
 const yuzde = (x: number) => (dil === 'tr' ? '%' : '') + (x * 100).toLocaleString(dil, { maximumFractionDigits: 1 }) + (dil === 'tr' ? '' : '%');
 const ozellikYaz = (ad: EsyaOzelligi, x: number) =>
   ORAN_MI.has(ad) ? yuzde(x) : x.toLocaleString(dil, { maximumFractionDigits: 1 });
+
+/** Ana özellikler tek satırda, üretim ekranındaki örnekler için. */
+const ozellikYazisi = (e: Esya) => (Object.entries(esyaOzellikleri(e)) as [EsyaOzelligi, number][])
+  .map(([ad, x]) => `${t(`ozellik.${ad}`)} +${ozellikYaz(ad, x)}`).join(' · ');
 
 function bildir(metin: string, kotu = false): void {
   bildirim = { metin, kotu };
@@ -89,10 +99,13 @@ async function gonder(komut: Komut) {
   }
 }
 
-const seciliEsya = () => {
-  if (!d || !secili) return null;
-  const takili = Object.values(d.kusanilan).find((e) => e.id === secili);
-  const esya = takili ?? d.canta.find((e) => e.id === secili);
+/** Her panele verilen durum ve yardımcılar. */
+const ortakKur = (): EsyaOrtak => ({ d: d!, t, dil, gonder, ciz, yuzde, renk, esyaResmi, esyaAdi });
+
+const esyaBul = (id: string | null) => {
+  if (!d || !id) return null;
+  const takili = Object.values(d.kusanilan).find((e) => e.id === id);
+  const esya = takili ?? d.canta.find((e) => e.id === id);
   return esya ? { esya, takili: !!takili } : null;
 };
 const sec = (id: string) => {
@@ -127,7 +140,8 @@ function gemiPaneli(): HTMLElement {
     el('div', { className: 'orta' },
       el('div', { className: 'platform' }),
       resim(siniflar[d!.sinif].gorselUst, 'ust'),
-      el('div', { className: 'seviye' }, `${t(`sinif.${d!.sinif}`)} · ${t('serit.seviye', { seviye: d!.seviye })}`)),
+      el('div', { className: 'seviye' }, `${t(`sinif.${d!.sinif}`)} · ${t('serit.seviye', { seviye: d!.seviye })}`),
+      ekipmanRozetleri(ortakKur())),
     el('div', { className: 'sutun' }, ...YUVALAR.slice(5).map(yuvaKutusu)),
     el('div', { className: 'ozellikler kutu' },
       sayi('ozellik.saldiri', sayiYaz(o.saldiri, dil)), sayi('ozellik.can', sayiYaz(o.can, dil)),
@@ -170,7 +184,7 @@ function izgara(): HTMLElement {
 }
 
 function kart(): HTMLElement {
-  const s = seciliEsya();
+  const s = esyaBul(secili);
   if (!s) return el('div', { className: 'kart kutu' }, el('div', { className: 'bosyazi' }, t(d!.canta.length ? 'kart.sec' : 'kart.bos')));
   const { esya: e, takili } = s;
   const yeni = esyaOzellikleri(e);
@@ -181,7 +195,13 @@ function kart(): HTMLElement {
     return el('div', { className: 'deger' }, `${t(`ozellik.${ad}`)} +${ozellikYaz(ad, x)} `,
       Math.abs(fark) > 1e-9 && el('span', { className: fark > 0 ? 'arti' : 'eksi' }, `(${isaret}${ozellikYaz(ad, Math.abs(fark))})`));
   });
-  const { ad: nadirlik, ekYuva } = veri.nadirlikler[e.nadirlik]!;
+  const { ad: nadirlik } = veri.nadirlikler[e.nadirlik]!;
+  const ekYuva = ekYuvaSayisi(e);
+  const isle = () => {
+    islemeArayuzu.id = e.id;
+    islemeArayuzu.onay = false;
+    ciz();
+  };
   const parcala = async () => {
     if (e.nadirlik >= 3 && parcalaOnayi !== e.id) {
       parcalaOnayi = e.id;
@@ -196,14 +216,18 @@ function kart(): HTMLElement {
     el('div', { className: 'resim kutu', stil: `--c:${renk(e)}` }, esyaResmi(e)),
     el('div', {}, el('h3', {}, esyaAdi(e)),
       el('span', { className: 'etiket', stil: `color:${renk(e)}` }, t(`nadirlik.${nadirlik}` as Anahtar)),
-      e.set && el('span', { className: 'etiket', stil: 'color:#8fd8ff' }, t('kart.set', { set: t(`set.${e.set}`) })),
+      e.set && el('span', { className: 'etiket setli', stil: 'color:#8fd8ff' }, t('kart.set', { set: t(`set.${e.set}`) }), setListesi(ortakKur(), e.set)),
       ...degerler),
-    el('div', {}, el('div', { className: 'ek' }, ...Array.from({ length: ekYuva }, () => el('i', {}, '+'))),
-      ekYuva > 0 && el('div', { className: 'ek' }, el('em', {}, t('kart.ekOzellik')))),
+    el('div', { className: 'ekler' }, ...Array.from({ length: ekYuva }, (_, i) => {
+      const ek = e.ekler?.[i];
+      return ek ? el('span', {}, ekYaz({ t, yuzde }, ek)) : el('span', { className: 'bos' }, t('isleme.bosYuva'));
+    })),
     el('div', { className: 'dugmeler' },
       takili
         ? el('button', { className: 'dugme kutu', onclick: () => void gonder({ tur: 'cikar', yuva: e.yuva }) }, t('dugme.cikar'))
         : el('button', { className: 'dugme ana kutu', disabled: !takilabilir(e, siniflar[d!.sinif]), onclick: () => kusan(e.id) }, t('dugme.kusan')),
+      ekYuva > 0 && el('button', { className: 'dugme kutu isle', onclick: isle },
+        resim('materyal/veri_karti.png'), t(e.bekleyenEk ? 'isleme.secimBekliyor' : 'dugme.isle')),
       !takili && el('button', { className: `dugme kutu${parcalaOnayi === e.id ? ' uyari' : ''}`, onclick: () => void parcala() },
         t(parcalaOnayi === e.id ? 'dugme.parcalaOnay' : 'dugme.parcala'))));
 }
@@ -257,13 +281,17 @@ const materyalListesi = (m: Materyaller) => (Object.entries(m) as [Materyal, num
 async function sandikAc(tur: SandikTuru): Promise<void> {
   const sonuc = await gonder({ tur: 'sandikAc', sandik: tur });
   if (!sonuc?.esya) return;
-  const { esya: e, materyal = {} } = sonuc;
+  esyaGoster(sonuc.esya, sonuc.materyal, tur);
+}
+
+/** Yeni eşyayı ortada gösterir. `tur` verilirse önce o sandığın açılışı oynar. */
+function esyaGoster(e: Esya, materyal: Materyaller = {}, tur?: SandikTuru): void {
   secili = e.id;
   suzgec = 'tumu';
   sayfayaGit(e);
   const ac = Date.now();
-  const perde = el('div', { className: 'acilis' },
-    el('div', { className: 'kareler', stil: `background-image:url("${gorselAdresi(SANDIK[tur].acilis)}")` }),
+  const perde = el('div', { className: `acilis${tur ? '' : ' uretilen'}` },
+    !!tur && el('div', { className: 'kareler', stil: `background-image:url("${gorselAdresi(SANDIK[tur].acilis)}")` }),
     el('div', { className: 'cikan' },
       e.nadirlik >= 2 && el('div', { className: 'isilti', stil: `background-image:url("${gorselAdresi('efektler/yildiz_isilti_8kare.png')}")` }),
       el('div', { className: 'resim kutu', stil: `--c:${renk(e)}` }, esyaResmi(e)),
@@ -293,11 +321,12 @@ function altBar(): HTMLElement {
 
 function ciz(): void {
   if (!d) return;
-  const kaydirma = document.querySelector('.izgara, .agac')?.scrollTop ?? 0;
-  const ortak = { d, t, dil, gonder, ciz, yuzde };
+  const kaydirma = document.querySelector('.izgara, .agac, .admin')?.scrollTop ?? 0;
+  const ortak = ortakKur();
   const icerik = sekme === 'duzen' ? [duzenPaneli()]
     : sekme === 'yetenek' ? [yetenekPaneli(ortak, yetenekArayuzu)]
     : sekme === 'hayat' ? [hayatPaneli(ortak, hayatArayuzu)]
+    : sekme === 'uretim' ? [uretimPaneli({ ...ortak, ozellikYazisi, goster: esyaGoster }, uretimArayuzu)]
     : sekme === 'harita' ? [haritaPaneli(ortak, haritaArayuzu)]
     : sekme === 'ayarlar' ? [ayarPaneli(ortak, d.ayarlar)]
     : sekme === 'admin' && d.admin ? [adminPaneli(ortak, d.admin)] : [
@@ -314,8 +343,10 @@ function ciz(): void {
     el('header', {}, resim(SEKME_IKONU[sekme]), el('h1', {}, t(`sekme.${sekme}`)),
       el('button', { className: 'kapat kutu', title: t('dugme.kapat'), ariaLabel: t('dugme.kapat'), onclick: () => window.envanter.kapat() }, '✕')),
     ...icerik, altBar());
+  const islenen = esyaBul(islemeArayuzu.id);
+  if (islenen) kok.append(islemePenceresi(ortak, islenen.esya, islemeArayuzu));
   if (perde) kok.append(perde);
-  const yeni = document.querySelector('.izgara, .agac');
+  const yeni = document.querySelector('.izgara, .agac, .admin');
   if (yeni) yeni.scrollTop = kaydirma;
 }
 
@@ -323,7 +354,10 @@ window.addEventListener('keydown', (olay) => {
   if (olay.key !== 'Escape') return;
   const perde = document.querySelector('.acilis');
   if (perde) perde.remove();
-  else window.envanter.kapat();
+  else if (islemeArayuzu.id) {
+    islemeArayuzu.id = null;
+    ciz();
+  } else window.envanter.kapat();
 });
 function sayfaBeklemesiniBitir(): void {
   clearTimeout(beklenenSayfa?.sayac);
@@ -383,6 +417,7 @@ window.envanter.sekmeGelince((yeni) => {
   duzenSecimi = null;
   haritaArayuzu = yeniHaritaArayuzu();
   yetenekArayuzu.sifirlaOnayi = false;
+  islemeArayuzu.id = null;
   document.querySelector('.acilis')?.remove();
   ciz();
 });
@@ -394,7 +429,7 @@ window.envanter.durumGelince((yeni) => {
   const metin = JSON.stringify(sekme === 'hayat'
     // Ağaçta materyal ve çanta görünmez, onlar değişince ekran yenilenmez.
     ? [yeni.hayat, yeni.yasamOzu, hayatAlinabilir(yeni, hayatArayuzu.secili), yeni.sandiklar, yeni.otomatikAcma, yeni.ayarlar]
-    : { ...yeni, altin: 0, yeterler });
+    : { ...yeni, altin: 0, yeterler, uretim: uretilebilenler(yeni, uretimArayuzu) });
   if (metin === onceki) {
     const kese = document.querySelector('.kese');
     if (kese?.lastChild) kese.lastChild.textContent = Math.floor(yeni.altin).toLocaleString(dil);

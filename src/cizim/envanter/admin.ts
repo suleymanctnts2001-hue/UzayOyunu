@@ -1,5 +1,6 @@
 import { ADMIN_HIZLARI, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
 import { BOLUM_SAYISI, bolumBul, bolumYazisi } from '../../mantik/bolum';
+import { SETLER } from '../../mantik/esya';
 import { el } from './el';
 import type { PanelOrtak } from './yetenekler';
 
@@ -21,7 +22,7 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
         b.classList.toggle('bosslu', bolumBul(n).tur !== 'normal');
         return b;
       })));
-  return el('section', { className: 'admin kutu' },
+  return el('section', { className: 'adminKutu kutu' }, el('div', { className: 'admin' },
     el('p', { className: 'auyari' }, t('admin.uyari'), admin.kullanildi && el('b', {}, ` ${t('admin.kayitDurdu')}`)),
     el('div', { className: 'aikili' },
       grup(t('admin.savas'), ...(['dalgayiGec', 'bossaGit', 'bolumuGec', 'beklemeSifirla'] as const).map((is) => dugme(t(`admin.${is}`), { is }))),
@@ -32,5 +33,5 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
       grup(t('admin.secenek'),
         dugme(t('admin.olumsuz'), { is: 'olumsuz', acik: !admin.olumsuz }, admin.olumsuz),
         ...(['agacDoldur', 'agacBosalt'] as const).map((is) => dugme(t(`admin.${is}`), { is })))),
-    grup(t('admin.ver'), ...(['altin', 'oz', 'materyal', 'sandik', 'esya'] as const).map((is) => dugme(t(`admin.${is}`), { is }))));
+    grup(t('admin.ver'), ...SETLER.map((set) => dugme(t('admin.set', { set: t(`set.${set}`) }), { is: 'set', set })), ...(['altin', 'oz', 'materyal', 'sandik', 'esya'] as const).map((is) => dugme(t(`admin.${is}`), { is })))));
 }

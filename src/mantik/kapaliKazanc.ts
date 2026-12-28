@@ -1,6 +1,6 @@
 import veri from '../veri/ekonomi.json';
 import { bolumKazanci, sansliYuvarla, type Kazanc, type Materyal } from './ekonomi';
-import { hayatBonusu } from './hayat';
+import { genelBonus } from './ekipman';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
 import { bolumDalgalari } from './savas';
@@ -18,7 +18,7 @@ export interface KapaliKazanc extends Kazanc {
 export function kapaliKazancHesapla(durum: OyunDurumu, simdi: number, rastgele: Rastgele): KapaliKazanc | null {
   const gecen = (simdi - durum.sonZaman) / 1000;
   if (!durum.kararli || !(gecen >= veri.kapali.enAzSaniye)) return null;
-  const hayat = hayatBonusu(durum.hayat);
+  const hayat = genelBonus(durum.hayat, durum.kusanilan[durum.sinif] ?? {});
   const sure = Math.min(gecen, (veri.kapali.enCokSaat + hayat.kapaliSaat) * 3600);
   const { n, sure: bolumSuresi } = durum.kararli;
   const kat = (sure / bolumSuresi) * veri.kapali.oran;

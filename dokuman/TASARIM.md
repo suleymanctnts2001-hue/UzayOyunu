@@ -57,7 +57,7 @@ Saldırı, Can, Savunma, Saldırı Hızı, Kritik Şansı, Kritik Hasarı, Can Y
 ```
 dusmanCan(n)     = 52  * 1.030^n * (1 + 0.05*r) * tip.can
 dusmanSaldiri(n) = 3.0 * artis(n) * (1 + 0.05*r) * tip.saldiri
-artis(n)         = her sektörün 30 bölümü kendi oranıyla: 1.097 / 1.022 / 1.019 / 1.017 / 1.000
+artis(n)         = her sektörün 30 bölümü kendi oranıyla: 1.112 / 1.030 / 1.022 / 1.013 / 1.004
 K(n)             = 10  * 1.022^n
 alinanHasar      = saldiri * K / (K + savunma)
 kritik           = hasar * kritikHasari
@@ -101,7 +101,7 @@ Uygulama kararları (9. adım, DENEME):
 - Büyük patlama bütün gemilere vurur (bossun saldırısının 3 katı). Kovan Ana 15 sn'de bir 2 yavru çağırır. Boşluk Efendisi zırh aşamasında sürekli %50 az hasar alır, son aşamada 8 sn'de bir patlatır.
 - Zırhlı ve iyileşen bossların canı çarpanla azaltılır (`sektorler.json` içindeki `can`), yoksa oyuncu günlerce takılıyor.
 - Dikenli Av, 3. sektörde her dalgada %3 şansla ilk düşmanın yerine gelir.
-- Denge, 8. adımın kart, üretim ve setleri olmadan ayarlandı. Onlar gelince 2-5. sektörler yeniden ayarlanır.
+- Denge, 8. adımda kart ve üretimle birlikte yeniden ayarlandı. Simülasyondaki oyuncu set toplamaz ve Yeniden İşle yapmaz, bunları yapan oyuncu daha hızlı ilerler.
 
 **Demirdiş mekanikleri:** Öfke (can %50 altında %30 hızlı ateş), 2. zorluktan sonra ayrıca Hurda Zırhı (12 sn'de bir 3 sn, %50 az hasar).
 
@@ -280,8 +280,13 @@ Hesap: `t = ((sektör-1) + (çarpan-1)/2) / 5`, değer = en düşük + (en yüks
 - **Yeniden İşle:** yalnızca Epik (1 yuva) ve Efsanevi (2 yuva). Değişecek yuva ilk seferde seçilir ve sabitlenir. Ücreti 1 Veri Kartı ve altın. Yeni sonuç beğenilmezse eskisi kalır, ücret iade edilmez.
 - Havuz: Saldırı, Can, Savunma, Kritik Şansı, Kritik Hasarı, Saldırı Hızı, Boss Hasarı, Yetenek Hasarı, Altın, Tecrübe.
 
+Uygulama kararları (8. adım, DENEME):
+- Değer aralıkları `esyalar.json` içindeki `ekOzellikler`'dedir: Saldırı %1-4, Can ve Savunma %1-5, Kritik Şansı %0,5-2, Kritik ve Yetenek Hasarı %2-8, Saldırı Hızı %1-3, Boss Hasarı %2-6, Altın %2-6, Tecrübe %1-4. Üst sektörün eşyasında aralığın üst kısmı gelir.
+- Bir eşyada aynı ek özellik iki kez çıkmaz.
+- Yeniden İşle altını 1. sektörde 2.000, her sektörde 2,4 katı. Seçim yapılmadan oyun kapanırsa iki sonuç da saklanır.
+
 ### Setler
-Yalnızca 8 ortak parçada, Nadir ve üstünde. Set, eşya çıkarken rastgele belirlenir. 6+2 veya 4+4 karıştırılabilir.
+Yalnızca 8 ortak parçada, Nadir ve üstünde. Set, eşya çıkarken rastgele belirlenir. 6+2 veya 4+4 karıştırılabilir. Kuantum 6, süreli yeteneklerde süreyi 2 katına çıkarır.
 
 | Set | 2 parça | 4 parça | 6 parça |
 |---|---|---|---|
@@ -300,6 +305,8 @@ Oyuncu parçayı ve sektörü seçer. Nadirlik ve set rastgele gelir. Üretilen 
 |---|---|---|---|---|---|---|
 | Temel | 20 sektör cevheri, 10 Dişli, altın | %50 | %30 | %15 | %4,5 | %0,5 |
 | Gelişmiş | 60 sektör cevheri, 10 Mavi Kristal, 3 Mor Kristal, altın | - | - | %75 | %22 | %3 |
+
+Uygulama kararları (8. adım, DENEME): altın Temel 500, Gelişmiş 3.000, her sektörde 2,4 katı. Yalnızca ulaşılmış sektörün eşyası üretilir. Silahlar oynanan sınıfın silahıdır.
 
 ## 9. Sandıklar (KURAL)
 
@@ -402,7 +409,7 @@ Uygulama kararları (7. adım, DENEME):
 - Boss bonusları mini boss dahil bütün bosslarda geçerlidir. "Ölümcül vuruşta dayanma" bölümde bir kez çalışır.
 - Taç bütün özellikleri 1,10 ile çarpar. Sonsuz Dal'ın "güç"ü saldırı, can ve savunmadır.
 - Tacın altın bedeli yoktur, yalnızca öz ister.
-- Üretim, Yeniden İşle ve reset bonusları alınabilir ama o özellikler gelince işler, kartta yazar. Listesi `hayatAgaci.json` içindeki `bekleyen`.
+- Reset bonusları alınabilir ama reset gelince işler, kartta yazar. Listesi `hayatAgaci.json` içindeki `bekleyen`.
 
 Örnek resimdeki dal adları (Saldırı, Savunma, Yaşam, Enerji, Yetenek, Kritik) ve "Sıfırla" düğmesi **yanlıştır**, yalnızca görünüşü örnek al.
 
@@ -499,4 +506,5 @@ Sesler varsayılan olarak **kısık** gelir, oyun arka planda çalışır. Kulla
 - Seri dirençlerinin son hâli
 - Özel Depo'dan 1 yuvanın herkese ücretsiz verilmesi (öneri)
 - Fiyat ve DLC paketleri
+- Tanksız düzen (Güçlendirici + Şifacı) set ve Yeniden İşle kullanmayan simülasyon oyuncusunda 5-3-8'de takılıyor. Tanklı düzen turu 18-19 günde bitiriyor (hedef 30). 10. adımda reset ile birlikte ayarlanacak.
 - Admin paneli geçicidir. Steam sürümünden önce `src/mantik/admin.ts` içindeki `ADMIN_ACIK` kapatılır.

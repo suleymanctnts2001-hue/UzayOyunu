@@ -3,9 +3,10 @@
  * Kullanılınca gerçek kayda dokunulmaz: oyun yeniden açılınca ilerleme eski hâline döner.
  */
 import veri from '../veri/esyalar.json';
+import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI, bolumBul } from './bolum';
 import { materyalEkle, seviyeEsigi, type Materyal } from './ekonomi';
-import { esyaUret, type SandikTuru } from './esya';
+import { esyaUret, esyaYap, SETLER, YUVALAR, type SandikTuru, type SetAdi } from './esya';
 import { DUGUMLER } from './hayat';
 import type { Oyun } from './oyun';
 import { bosYetenek } from './yetenek';
@@ -18,6 +19,7 @@ export type AdminIslemi =
   | { is: 'bolumuGec' | 'dalgayiGec' | 'bossaGit' | 'altin' | 'oz' | 'agacDoldur' | 'agacBosalt' | 'materyal' | 'sandik' | 'esya' | 'beklemeSifirla' }
   | { is: 'seviye'; seviye: number }
   | { is: 'hiz'; kat: number }
+  | { is: 'set'; set: SetAdi }
   | { is: 'olumsuz'; acik: boolean };
 
 export interface AdminDurumu {
@@ -75,6 +77,16 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
           esya = esyaUret(esya.id, i % 2 ? 'boss' : 'normal', bolumBul(durum.n).sektor, Math.random);
         }
         durum.canta.unshift(esya);
+      }
+      oyun.depo.duzelt();
+      break;
+    case 'set':
+      // Setin 8 ortak parçası, epik
+      if (!SETLER.includes(k.set)) return false;
+      for (const yuva of YUVALAR.filter((y) => !y.endsWith('Silah'))) {
+        if (durum.canta.length >= oyun.depo.cantaYeri) break;
+        const esya = esyaYap(`admin-${Date.now()}-${sayac++}`, yuva, bolumBul(durum.n).sektor, 3, siniflar[durum.sinif], Math.random);
+        durum.canta.unshift({ ...esya, set: k.set });
       }
       oyun.depo.duzelt();
       break;

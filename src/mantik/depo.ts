@@ -2,8 +2,9 @@ import type { Anahtar } from '../dil';
 import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
 import { bolumBul } from './bolum';
-import { materyalEkle, type Materyaller } from './ekonomi';
-import { gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, takilabilir, type Esya, type SandikTuru, type Yuva } from './esya';
+import { materyalEkle, type Materyal, type Materyaller } from './ekonomi';
+import { bedelEngeli, ekYuvaSayisi, islemeBedeli, islemeEngeli, sektorUretilir, uretimBedeli, uretimOranlari, type Bedel, type Tarif } from './uretim';
+import { agirlikliSec, ekUret, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, takilabilir, type Esya, type SandikTuru, type Yuva } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bosHayatBonusu, type HayatBonusu } from './hayat';
 import type { OyunDurumu } from './kayit';
@@ -146,6 +147,80 @@ export class Depo {
       materyalEkle(durum.materyal, kazanc.materyal);
       return { tamam: true, ...kazanc };
     });
+  }
+
+  /** Çantadaki ya da kuşanılmış eşya. */
+  private bul(id: string): Esya | undefined {
+    const { durum } = this;
+    return [...durum.canta, ...Object.values(durum.kusanilan).flatMap((k) => Object.values(k))].find((e) => e.id === id);
+  }
+  private ode({ altin, materyal }: Bedel): void {
+    const { durum } = this;
+    durum.altin -= altin;
+    for (const [ad, n] of Object.entries(materyal) as [Materyal, number][]) durum.materyal[ad] = (durum.materyal[ad] ?? 0) - n;
+  }
+
+  /**
+   * Boş yuvaya 1 Veri Kartı ile rastgele ek özellik basar. Eşya artık satılamaz.
+   * `onay`, satılabilir eşyada oyuncunun uyarıyı gördüğünü belirtir.
+   */
+  async kartBas(id: string, onay: boolean): Promise<Sonuc<{ esya: Esya }>> {
+    const { durum } = this;
+    return this.sirayla(async () => {
+      const esya = this.bul(id);
+      if (!esya) return hata('hata.esyaYok');
+      if ((esya.ekler?.length ?? 0) >= ekYuvaSayisi(esya)) return hata('hata.ekYuvaYok');
+      if ((durum.materyal.veriKarti ?? 0) < 1) return hata('hata.kartYok');
+      if (esya.satilabilir) {
+        if (!onay) return hata('hata.onayGerek');
+        if (!(await this.kaynak.tuket(esya))) return hata('hata.islemOlmadi'); // Steam eşyası oyun içi eşyaya dönüşür
+        esya.satilabilir = false;
+      }
+      this.ode({ altin: 0, materyal: { veriKarti: 1 } });
+      esya.ekler = [...(esya.ekler ?? []), ekUret(esya, esya.ekler?.length ?? 0, this.rastgele)];
+      return { tamam: true, esya };
+    });
+  }
+
+  /** Dolu yuva için yeni sonuç çeker. Oyuncu `islemeSec` ile eskisini ya da yenisini seçer. */
+  yenidenIsle(id: string, yuva: number): Sonuc<{ esya: Esya }> {
+    const { durum } = this;
+    if (this.islem) return hata('hata.bekle');
+    const esya = this.bul(id);
+    if (!esya) return hata('hata.esyaYok');
+    if (esya.bekleyenEk) return hata('hata.onceSec');
+    const bedel = islemeBedeli(esya, this.hayat);
+    const engel = islemeEngeli(esya, yuva) ?? ((durum.materyal.veriKarti ?? 0) < 1 ? 'hata.kartYok' : bedelEngeli(bedel, durum));
+    if (engel) return hata(engel);
+    this.ode(bedel);
+    esya.islemeYuvalari = [...new Set([...(esya.islemeYuvalari ?? []), yuva])];
+    esya.bekleyenEk = { yuva, ek: ekUret(esya, yuva, this.rastgele) };
+    return { tamam: true, esya };
+  }
+
+  islemeSec(id: string, yeni: boolean): Sonuc<{ esya: Esya }> {
+    const esya = this.bul(id);
+    if (!esya?.bekleyenEk) return hata('hata.islemOlmadi');
+    const { yuva, ek } = esya.bekleyenEk;
+    if (yeni) esya.ekler = esya.ekler!.map((e, i) => (i === yuva ? ek : e));
+    delete esya.bekleyenEk;
+    return { tamam: true, esya };
+  }
+
+  uret(tarif: Tarif, yuva: Yuva, sektor: number): Sonuc<{ esya: Esya }> {
+    const { durum, rastgele } = this;
+    if (this.islem) return hata('hata.bekle');
+    if (!sektorUretilir(sektor, durum.enYuksek)) return hata('hata.sektorKilitli');
+    if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
+    const bedel = uretimBedeli(tarif, sektor, this.hayat);
+    const engel = bedelEngeli(bedel, durum);
+    if (engel) return hata(engel);
+    this.ode(bedel);
+    const id = `u${Math.floor(durum.sayac.oynanan)}-${Math.floor(rastgele() * 2 ** 40).toString(36)}`;
+    const esya = esyaYap(id, yuva, sektor, agirlikliSec(uretimOranlari(tarif, this.hayat), rastgele), siniflar[durum.sinif], rastgele);
+    durum.canta.unshift(esya);
+    this.duzelt();
+    return { tamam: true, esya };
   }
 
   private async sirayla<T>(is: () => Promise<Sonuc<T>>): Promise<Sonuc<T>> {

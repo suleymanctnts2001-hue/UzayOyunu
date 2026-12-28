@@ -5,6 +5,7 @@ export const SEKME_IKONU: Record<Sekme, string> = {
   yetenek: 'menu/yetenek.png',
   hayat: 'menu/hayat_agaci.png',
   duzen: 'menu/destek.png',
+  uretim: 'menu/uretim.png',
   harita: 'menu/harita.png',
   ayarlar: 'menu/ayarlar.png',
   admin: 'menu/reset.png',
