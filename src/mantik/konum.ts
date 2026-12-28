@@ -41,3 +41,18 @@ export function konumCoz(ham: unknown): Nokta | null {
   const { x, y } = ham as Record<string, unknown>;
   return Number.isFinite(x) && Number.isFinite(y) ? { x: x as number, y: y as number } : null;
 }
+
+/**
+ * Ana pencerenin yeri: şeride bitişik ve ortalı. Yer varsa üstünde, şerit ekranın tepesindeyse altında.
+ * Sığmıyorsa aynı oranda küçülür.
+ */
+export function bitisikYer(serit: Dikdortgen, alan: Dikdortgen, boyut: Boyut): Dikdortgen {
+  const ustte = serit.y - alan.y;
+  const altta = alan.y + alan.height - serit.y - serit.height;
+  const yukari = ustte >= boyut.height || ustte >= altta;
+  const oran = Math.max(EN_KUCUK_ORAN, Math.min(1, (yukari ? ustte : altta) / boyut.height, alan.width / boyut.width));
+  const b = { width: Math.floor(boyut.width * oran), height: Math.floor(boyut.height * oran) };
+  const x = serit.x + (serit.width - b.width) / 2;
+  return { ...kistir({ x, y: yukari ? serit.y - b.height : serit.y + serit.height }, alan, b), ...b };
+}
+const EN_KUCUK_ORAN = 0.5; // Daha küçüğünde yazılar okunmaz

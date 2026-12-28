@@ -1,16 +1,23 @@
 import destekVerisi from '../veri/destekler.json';
 import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/savas.json';
+import yetenekVerisi from '../veri/yetenekler.json';
 import sektorler from '../veri/sektorler.json';
 import { bolumBul, type Bolum } from './bolum';
 import { alinanHasar, dusmanCan, dusmanSaldiri, type DusmanTipi, type Ozellikler } from './formuller';
 import type { Destek } from './destek';
+import {
+  aktifDegerleri, aktifTanimi, type Aktif, type SavasYetenekleri,
+} from './yetenek';
 import type { Rastgele } from './rastgele';
 
 // Mermilerde ve olaylarda bizim gemilerin kimlikleri. Düşmanlarınki 1'den başlar.
 export const OYUNCU = 0;
 export const TANK = -1;
 export const SIFACI = -2;
+export const GUCLENDIRICI = -3;
+/** Destek gemilerinin savaştaki kimliği. */
+export const DESTEK_KIMLIGI: Record<Destek, number> = { tank: TANK, sifaci: SIFACI, guclendirici: GUCLENDIRICI };
 const BOSS_YUVASI = 4;
 
 export type BossDurumu = 'ofke' | 'hurdaZirhi';
@@ -35,13 +42,31 @@ export interface Mermi {
   yol: number;
   hasar: number;
   kritik: boolean;
+  /** Yetenekle atıldıysa hangisi, çizim buna bakar. */
+  yetenek?: Aktif;
+}
+export interface YetenekGoruntusu {
+  id: Aktif;
+  /** Hazır olmasına kalan oran, 0 hazır. */
+  kalan: number;
+  /** Süreli etkisi şu an sürüyor. */
+  etkin: boolean;
+}
+interface AktifDurumu {
+  id: Aktif;
+  seviye: number;
+  kalan: number;
+  toplam: number;
+  /** Süreli etkinin kalan saniyesi. */
+  etki: number;
 }
 export type SavasOlayi =
   | { tur: 'atis'; kaynak: number }
   | { tur: 'vurus'; hedef: number; hasar: number; kritik: boolean }
   | { tur: 'kacinma' }
-  | { tur: 'emme' }
-  | { tur: 'sifa'; miktar: number }
+  | { tur: 'yetenek'; id: Aktif }
+  | { tur: 'dogus' }
+  | { tur: 'sifa'; hedef: number; miktar: number }
   | { tur: 'olum'; hedef: number; tip?: DusmanTipi }
   | { tur: 'cagirma' };
 
@@ -65,6 +90,8 @@ export class Savas {
   sonuc: SavasSonucu = 'suruyor';
   dalga = 0;
   sure = 0;
+  /** Admin panelinden açılır. */
+  olumsuz = false;
   can: number;
   dusmanlar: Dusman[] = [];
   mermiler: Mermi[] = [];
@@ -72,9 +99,15 @@ export class Savas {
 
   private readonly dalgalar: DusmanTipi[][];
   private olaylar: SavasOlayi[] = [];
+  private aktifler: AktifDurumu[] = [];
+  private usta: SavasYetenekleri['usta'] = null;
+  private atisSayisi = 0;
+  private dogusKullanildi = false;
   private oyuncuAtisi = 0;
   private araSayaci = 0;
   private sonKimlik = OYUNCU;
+  /** Desteklerin kalan can oranı (0-1). 0 olan bölüm sonuna kadar savaş dışıdır. */
+  private destekCani: Partial<Record<Destek, number>> = {};
   private sifaSayaci = 0;
   private bossSayaci = 0; // Bossun savaşa girdiğinden beri geçen süre
 
@@ -83,6 +116,7 @@ export class Savas {
     public oyuncu: Ozellikler,
     private readonly rastgele: Rastgele,
     readonly destekler: readonly Destek[] = [],
+    yetenekler: SavasYetenekleri = { aktifler: [], usta: null },
     private readonly reset = 0,
   ) {
     this.bolum = bolumBul(n);
@@ -94,6 +128,8 @@ export class Savas {
     this.bossMekanikleri = tur === 'ortaboss' ? hepsi.slice(0, zorluk) : hepsi;
     this.dalgaSayisi = this.dalgalar.length;
     this.can = oyuncu.can;
+    for (const d of destekler) this.destekCani[d] = 1;
+    this.yetenekleriKur(yetenekler);
     this.dalgaGetir();
   }
 
@@ -101,6 +137,21 @@ export class Savas {
   ozellikGuncelle(yeni: Ozellikler): void {
     this.can = (this.can / this.oyuncu.can) * yeni.can;
     this.oyuncu = yeni;
+  }
+
+  /** Savaş sırasında değişebilir. Kalan yeteneğin beklemesi korunur, yenisi baştan bekler. */
+  yetenekleriKur({ aktifler, usta }: SavasYetenekleri): void {
+    const basta = this.sure === 0;
+    this.aktifler = aktifler.map(({ id, seviye }) => {
+      const toplam = aktifDegerleri(id, seviye).bekleme * (1 - this.oyuncu.beklemeAzaltma);
+      const eski = this.aktifler.find((a) => a.id === id);
+      return { id, seviye, toplam, kalan: eski ? Math.min(eski.kalan, toplam) : basta ? 0 : toplam, etki: eski?.etki ?? 0 };
+    });
+    this.usta = usta;
+  }
+
+  get yetenekGoruntusu(): YetenekGoruntusu[] {
+    return this.aktifler.map((a) => ({ id: a.id, kalan: a.kalan / a.toplam, etkin: a.etki > 0 }));
   }
 
   bitti(sonuc: SavasSonucu): boolean {
@@ -127,9 +178,16 @@ export class Savas {
     for (const d of this.dusmanlar) d.giris = Math.min(1, d.giris + dt / veri.girisSuresi);
     this.bossIlerle(dt);
     this.sifaIlerle(dt);
+    this.yetenekIlerle(dt);
     this.atislar(dt);
     this.mermileriIlerlet(dt);
 
+    if (this.olumsuz) this.can = Math.max(1, this.can);
+    if (this.can <= 0 && this.usta === 'kulden_dogus' && !this.dogusKullanildi) {
+      this.dogusKullanildi = true;
+      this.can = this.oyuncu.can * yetenekVerisi.ustalar.kulden_dogus.can;
+      this.olaylar.push({ tur: 'dogus' });
+    }
     if (this.can <= 0) {
       this.can = 0;
       this.sonuc = 'yenildi';
@@ -195,14 +253,126 @@ export class Savas {
     if (bos.length > 0) this.olaylar.push({ tur: 'cagirma' });
   }
 
+  destekOrani(d: Destek): number {
+    return this.destekCani[d] ?? 0;
+  }
+  private yasiyor(d: Destek): boolean {
+    return this.destekOrani(d) > 0;
+  }
+
+  /** Atış, yaşayan desteklere paylarına göre gider, kalanı ana gemiyedir. */
+  private atisHedefi(): number {
+    let zar = this.rastgele();
+    for (const d of this.destekler) {
+      if (!this.yasiyor(d)) continue;
+      zar -= destekVerisi[d].hedefPayi;
+      if (zar < 0) return DESTEK_KIMLIGI[d];
+    }
+    return OYUNCU;
+  }
+
+  private destegiVur(d: Destek, m: Mermi): void {
+    if (!this.yasiyor(d)) return;
+    const { can, savunma } = destekVerisi[d];
+    const hedef = DESTEK_KIMLIGI[d];
+    const hasar = alinanHasar(m.hasar, this.oyuncu.savunma * savunma, this.bolum.n);
+    const kalan = this.destekOrani(d) - hasar / (this.oyuncu.can * can);
+    this.destekCani[d] = Math.max(this.olumsuz ? 0.01 : 0, kalan);
+    this.olaylar.push({ tur: 'vurus', hedef, hasar, kritik: false });
+    if (!this.yasiyor(d)) this.olaylar.push({ tur: 'olum', hedef });
+  }
+
+  /** Şifa ana gemiye ve yaşayan bütün desteklere ulaşır. */
+  private sifaVer(miktar: number): void {
+    this.can = Math.min(this.oyuncu.can, this.can + miktar);
+    this.olaylar.push({ tur: 'sifa', hedef: OYUNCU, miktar });
+    for (const d of this.destekler) {
+      const oran = this.destekOrani(d);
+      if (oran <= 0 || oran >= 1) continue;
+      this.destekCani[d] = Math.min(1, oran + miktar / this.oyuncu.can);
+      this.olaylar.push({ tur: 'sifa', hedef: DESTEK_KIMLIGI[d], miktar: miktar * destekVerisi[d].can });
+    }
+  }
+
   private sifaIlerle(dt: number): void {
-    if (!this.destekler.includes('sifaci')) return;
+    if (!this.yasiyor('sifaci')) return;
     const { sifaOrani, aralik } = destekVerisi.sifaci.etki;
     this.sifaSayaci += dt;
     // Can doluyken şifa boşa gitmez, hazır bekler.
-    if (this.sifaSayaci < aralik || this.can >= this.oyuncu.can) return;
+    if (this.sifaSayaci < aralik) return;
+    const yarali = this.can < this.oyuncu.can || this.destekler.some((d) => this.yasiyor(d) && this.destekOrani(d) < 1);
+    if (!yarali) return;
     this.sifaSayaci = 0;
     this.atesEt(SIFACI, OYUNCU, this.oyuncu.can * sifaOrani, false);
+  }
+
+  /** Süreli bir etkinin değeri, etkin değilse `yoksa`. */
+  private etki(id: Aktif, ad: string, yoksa: number): number {
+    const a = this.aktifler.find((x) => x.id === id);
+    return a && a.etki > 0 ? aktifDegerleri(id, a.seviye).etki[ad]! : yoksa;
+  }
+
+  private yetenekIlerle(dt: number): void {
+    for (const a of this.aktifler) {
+      a.kalan = Math.max(0, a.kalan - dt);
+      a.etki = Math.max(0, a.etki - dt);
+    }
+    const hedefVar = this.hedefBul() !== undefined;
+    const canAz = this.can < this.oyuncu.can * yetenekVerisi.savunmaCanEsigi;
+    // Saldırı yeteneği hazır olunca, savunma yeteneği can azalınca. İkisi de hazırsa önce 1. yuva.
+    const a = this.aktifler.find((x) => x.kalan === 0 && hedefVar && (!aktifTanimi(x.id).savunma || canAz));
+    if (!a) return;
+    a.kalan = a.toplam;
+    this.olaylar.push({ tur: 'yetenek', id: a.id });
+    const { etki } = aktifDegerleri(a.id, a.seviye);
+    if (aktifTanimi(a.id).sureli) a.etki = etki['sure']!;
+    else this.yetenekAtesi(a.id, etki);
+  }
+
+  /** Hasar yetenekleri. Birden çok mermi canlı düşmanlara sırayla dağılır. */
+  private yetenekAtesi(id: Aktif, etki: Record<string, number>): void {
+    const hedefler = this.dusmanlar.filter((d) => d.giris >= 1);
+    const hasar = etki['hasar']! * (1 + this.oyuncu.yetenekHasari);
+    for (let i = 0; i < (etki['adet'] ?? 1); i++) {
+      const k = this.kritikMi();
+      this.atesEt(OYUNCU, hedefler[i % hedefler.length]!.id, this.vurusGucu(k) * hasar, k);
+      Object.assign(this.mermiler.at(-1)!, { yetenek: id, yol: -0.25 * i }); // Füzeler peş peşe çıkar
+    }
+  }
+
+  /** Admin paneli: bölümü hemen kazandırır. */
+  adminBitir(): void {
+    if (this.sonuc !== 'suruyor') return;
+    this.dusmanlar = [];
+    this.mermiler = [];
+    this.dalga = this.dalgaSayisi - 1;
+    this.sonuc = 'kazandi';
+  }
+  /** Admin paneli: istenen dalgayı getirir, son dalgadan sonrası bölümü bitirir. */
+  adminDalga(dalga: number): void {
+    if (this.sonuc !== 'suruyor') return;
+    if (dalga >= this.dalgaSayisi) return this.adminBitir();
+    this.dusmanlar = [];
+    this.mermiler = [];
+    this.bossSayaci = 0;
+    this.dalga = dalga;
+    this.dalgaGetir();
+  }
+  adminBeklemeSifirla(): void {
+    for (const a of this.aktifler) a.kalan = 0;
+  }
+
+  private kritikMi(): boolean {
+    const kritik = this.rastgele() < this.oyuncu.kritikSansi + this.etki('asiri_yuk', 'kritik', 0);
+    if (kritik && this.usta === 'zaman_kirici') {
+      for (const a of this.aktifler) a.kalan = Math.max(0, a.kalan - yetenekVerisi.ustalar.zaman_kirici.sure);
+    }
+    return kritik;
+  }
+
+  private vurusGucu(kritik: boolean): number {
+    const guc = this.yasiyor('guclendirici') ? 1 + destekVerisi.guclendirici.etki.saldiri : 1;
+    return this.oyuncu.saldiri * guc * (kritik ? this.oyuncu.kritikHasari : 1);
   }
 
   private hedefBul(): Dusman | undefined {
@@ -211,12 +381,13 @@ export class Savas {
 
   private atislar(dt: number): void {
     const o = this.oyuncu;
-    this.oyuncuAtisi -= dt;
+    this.oyuncuAtisi -= dt * this.etki('seri_atis', 'hizCarpani', 1);
     const hedef = this.hedefBul();
     if (this.oyuncuAtisi <= 0 && hedef) {
-      const kritik = this.rastgele() < o.kritikSansi;
-      const guc = this.destekler.includes('guclendirici') ? 1 + destekVerisi.guclendirici.etki.saldiri : 1;
-      this.atesEt(OYUNCU, hedef.id, o.saldiri * guc * (kritik ? o.kritikHasari : 1), kritik);
+      const kritik = this.kritikMi();
+      const { aralik, kat } = yetenekVerisi.ustalar.cift_atis;
+      const cift = this.usta === 'cift_atis' && ++this.atisSayisi % aralik === 0;
+      this.atesEt(OYUNCU, hedef.id, this.vurusGucu(kritik) * (cift ? kat : 1), kritik);
       this.oyuncuAtisi += 1 / o.saldiriHizi;
     }
     this.oyuncuAtisi = Math.max(this.oyuncuAtisi, 0); // Hedefsiz beklerken atış birikmez
@@ -229,9 +400,7 @@ export class Savas {
       if (d.atisaKalan > 0) continue;
       d.atisaKalan += 1 / tipler[d.tip].hiz;
       const destek = this.dusmanlar.reduce((t, e) => (e === d ? t : Math.max(t, tipler[e.tip].hasarDestegi)), 0);
-      // Tank öne geçer ve atışların bir kısmını kendine çeker. Tank ölmez.
-      const tanka = this.destekler.includes('tank') && this.rastgele() < destekVerisi.tank.etki.emme;
-      this.atesEt(d.id, tanka ? TANK : OYUNCU, d.saldiri * (1 + destek), false);
+      this.atesEt(d.id, this.atisHedefi(), d.saldiri * (1 + destek), false);
     }
   }
 
@@ -245,17 +414,17 @@ export class Savas {
     const varanlar = this.mermiler.filter((m) => m.yol >= 1);
     this.mermiler = this.mermiler.filter((m) => m.yol < 1);
     for (const m of varanlar) {
-      if (m.hedef === TANK) this.olaylar.push({ tur: 'emme' });
-      else if (m.kaynak === SIFACI) {
-        this.can = Math.min(this.oyuncu.can, this.can + m.hasar);
-        this.olaylar.push({ tur: 'sifa', miktar: m.hasar });
-      } else if (m.hedef === OYUNCU) this.oyuncuyuVur(m);
+      const destek = this.destekler.find((d) => DESTEK_KIMLIGI[d] === m.hedef);
+      if (destek) this.destegiVur(destek, m);
+      else if (m.kaynak === SIFACI) this.sifaVer(m.hasar);
+      else if (m.hedef === OYUNCU) this.oyuncuyuVur(m);
       else this.dusmaniVur(m);
     }
   }
 
   private oyuncuyuVur(m: Mermi): void {
-    if (this.rastgele() < this.oyuncu.kacinma) {
+    const kacar = this.etki('kacis', 'sure', 0) > 0; // Kaçış Manevrası süresince hiç hasar alınmaz
+    if (kacar || this.rastgele() < this.oyuncu.kacinma) {
       this.olaylar.push({ tur: 'kacinma' });
       return;
     }

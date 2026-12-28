@@ -1,8 +1,10 @@
 import type { Anahtar } from '../dil';
+import { ADMIN_ACIK, adminUygula, type AdminDurumu, type AdminIslemi } from './admin';
 import { destekSecimiCoz, type DestekSecimi } from './destek';
 import type { Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
 import type { Ozellikler } from './formuller';
+import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
 import type { OyunDurumu } from './kayit';
 import type { Oyun } from './oyun';
 
@@ -11,8 +13,13 @@ export type Komut =
   | { tur: 'sandikAc'; sandik: SandikTuru }
   | { tur: 'kusan'; id: string }
   | { tur: 'cikar'; yuva: Yuva }
+  | { tur: 'tasi'; id: string; sira: number }
   | { tur: 'parcala'; id: string }
   | { tur: 'otomatikAcma'; acik: boolean }
+  | { tur: 'yetenekArtir'; id: Yetenek }
+  | { tur: 'yetenekGeriAl'; id?: Yetenek }
+  | { tur: 'yetenekKusan'; yuva: number; id: Aktif | null }
+  | { tur: 'admin'; islem: AdminIslemi }
   | { tur: 'duzenKaydet'; destekler: DestekSecimi };
 
 export type KomutSonucu =
@@ -31,6 +38,11 @@ export interface EnvanterGoruntusu {
   sandiklar: Record<SandikTuru, number>;
   otomatikAcma: boolean;
   destekler: DestekSecimi;
+  yetenek: YetenekDurumu;
+  acikYuva: number;
+  n: number;
+  /** Admin paneli kapalıysa null. */
+  admin: AdminDurumu | null;
 }
 
 export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
@@ -46,6 +58,10 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     sandiklar: { normal: durum.sandiklar.normal.length, boss: durum.sandiklar.boss.length },
     otomatikAcma: durum.otomatikAcma,
     destekler: durum.destekler,
+    yetenek: oyun.yetenek,
+    acikYuva: oyun.acikYuva,
+    n: durum.n,
+    admin: ADMIN_ACIK ? oyun.admin : null,
   };
 }
 
@@ -56,6 +72,8 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
   switch (k?.tur) {
     case 'sandikAc':
       return k.sandik === 'normal' || k.sandik === 'boss' ? depo.sandikAc(k.sandik) : gecersiz;
+    case 'tasi':
+      return depo.tasi(String(k.id), k.sira);
     case 'parcala':
       return depo.parcala(String(k.id));
     case 'kusan':
@@ -65,6 +83,14 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       if (sonuc.tamam) oyun.gucuYenile();
       return sonuc;
     }
+    case 'admin':
+      return adminUygula(oyun, k.islem) ? { tamam: true } : gecersiz;
+    case 'yetenekArtir':
+      return oyun.yetenekArtir(k.id);
+    case 'yetenekGeriAl':
+      return oyun.yetenekGeriAl(k.id);
+    case 'yetenekKusan':
+      return oyun.yetenekKusan(k.yuva, k.id);
     case 'otomatikAcma':
       durum.otomatikAcma = k.acik === true;
       return { tamam: true };

@@ -1,5 +1,8 @@
 import { cevirici, dilSec } from '../dil';
-import type { SeritKoprusu } from '../pencere/kanallar';
+import { ADMIN_ACIK } from '../mantik/admin';
+import { SEKMELER, type SeritKoprusu } from '../pencere/kanallar';
+import { el, resim } from './envanter/el';
+import { SEKME_IKONU } from './sekmeler';
 import sektorler from '../veri/sektorler.json';
 import ayar from '../veri/serit.json';
 import { Filo } from './filo';
@@ -30,6 +33,16 @@ function cerceveYolu(w: number, h: number, kose: number, ic: number): Path2D {
 const dil = dilSec(new URLSearchParams(location.search).get('dil') ?? 'en');
 const t = cevirici(dil);
 
+/** Savaş alanının altındaki çubuk, ana pencerenin bölümlerini açar. */
+function menuKur(): void {
+  const dugmeler = SEKMELER.filter((s) => s !== 'admin' || ADMIN_ACIK).map((s) => {
+    const dugme = el('button', { onclick: () => window.serit.tikla(s) }, resim(SEKME_IKONU[s]), t(`sekme.${s}`));
+    return [s, dugme] as const;
+  });
+  document.querySelector('#menu')!.append(...dugmeler.map(([, d]) => d));
+  window.serit.acikSekmeGelince((acik) => dugmeler.forEach(([s, d]) => d.classList.toggle('acik', s === acik)));
+}
+
 async function sahneKur(olcek: number) {
   const sektor = sektorler[0]!;
   const boy = ayar.yukseklik * olcek;
@@ -44,6 +57,7 @@ async function sahneKur(olcek: number) {
 async function basla(): Promise<void> {
   const tuval = document.querySelector<HTMLCanvasElement>('#tuval')!;
   const c = tuval.getContext('2d')!;
+  menuKur();
   surukleyiciKur(tuval, window.serit);
 
   let olcek = 0;

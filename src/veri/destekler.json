@@ -12,7 +12,10 @@
     "etki": {
       "sifaOrani": 0.03,
       "aralik": 4
-    }
+    },
+    "can": 0.5,
+    "savunma": 1,
+    "hedefPayi": 0.06
   },
   "tank": {
     "gorselYan": "gemiler/destek_tank.png",
@@ -24,9 +27,9 @@
       }
     ],
     "alevRengi": "#38b6ff",
-    "etki": {
-      "emme": 0.35
-    }
+    "can": 1.1,
+    "savunma": 1.5,
+    "hedefPayi": 0.35
   },
   "guclendirici": {
     "gorselYan": "gemiler/destek_guclendirici.png",
@@ -40,6 +43,9 @@
     "alevRengi": "#ffa62e",
     "etki": {
       "saldiri": 0.2
-    }
+    },
+    "can": 0.5,
+    "savunma": 1,
+    "hedefPayi": 0.06
   }
 }

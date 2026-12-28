@@ -1,7 +1,7 @@
 import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
 import { materyalEkle, type Materyal, type Materyaller } from './ekonomi';
-import type { Ozellikler } from './formuller';
+import { bonuslariTopla, type Bonus } from './formuller';
 import type { Rastgele } from './rastgele';
 
 export type Yuva = keyof typeof veri.parcalar;
@@ -51,24 +51,7 @@ export function esyaOzellikleri(e: Pick<Esya, 'yuva' | 'sektor' | 'nadirlik'>): 
   };
 }
 
-export function esyalariEkle(temel: Ozellikler, takili: Kusanilan): Ozellikler {
-  const t: Partial<Record<EsyaOzelligi, number>> = {};
-  for (const e of Object.values(takili)) {
-    for (const [ad, d] of Object.entries(esyaOzellikleri(e)) as [EsyaOzelligi, number][]) t[ad] = (t[ad] ?? 0) + d;
-  }
-  return {
-    ...temel,
-    saldiri: (temel.saldiri + (t.saldiri ?? 0)) * (1 + (t.saldiriOrani ?? 0)),
-    can: temel.can + (t.can ?? 0),
-    savunma: temel.savunma + (t.savunma ?? 0),
-    canYenileme: temel.canYenileme + (t.canYenileme ?? 0),
-    saldiriHizi: temel.saldiriHizi * (1 + (t.hizOrani ?? 0)),
-    kritikSansi: temel.kritikSansi + (t.kritikSansi ?? 0),
-    kritikHasari: temel.kritikHasari + (t.kritikHasari ?? 0),
-    yetenekHasari: temel.yetenekHasari + (t.yetenekHasari ?? 0),
-    beklemeAzaltma: temel.beklemeAzaltma + (t.beklemeAzaltma ?? 0),
-  };
-}
+export const esyaBonuslari = (takili: Kusanilan): Bonus => bonuslariTopla(...Object.values(takili).map(esyaOzellikleri));
 
 /** Silahlar yalnızca kendi sınıfına takılır, diğer parçalar ortaktır. */
 export function takilabilir(e: Esya, silahlar: SinifSilahi): boolean {

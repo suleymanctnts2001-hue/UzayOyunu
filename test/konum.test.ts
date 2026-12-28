@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kistir, konumCoz, varsayilanKonum, yapistir } from '../src/mantik/konum';
+import { bitisikYer, kistir, konumCoz, varsayilanKonum, yapistir } from '../src/mantik/konum';
 
 const alan = { x: 0, y: 0, width: 1920, height: 1040 }; // 1080p, altta 40 px görev çubuğu
 const boyut = { width: 720, height: 160 };
@@ -27,5 +27,23 @@ describe('şerit konumu', () => {
   it('bozuk kaydı reddeder', () => {
     for (const ham of [null, 3, {}, { x: '1', y: 2 }, { x: 1, y: null }]) expect(konumCoz(ham)).toBeNull();
     expect(konumCoz({ x: -5, y: 7 })).toEqual({ x: -5, y: 7 });
+  });
+});
+
+describe('ana pencerenin yeri', () => {
+  const ekran = { x: 0, y: 0, width: 1920, height: 1040 };
+  const boyut = { width: 1180, height: 664 };
+  it('şeridin üstüne boşluksuz oturur ve ekrandan taşmaz', () => {
+    const y = bitisikYer({ x: 1192, y: 846, width: 720, height: 194 }, ekran, boyut);
+    expect(y).toEqual({ x: 740, y: 182, ...boyut });
+    expect(y.y + y.height).toBe(846);
+  });
+  it('şerit tepedeyse altına açılır', () => {
+    expect(bitisikYer({ x: 100, y: 0, width: 720, height: 194 }, ekran, boyut)).toMatchObject({ x: 0, y: 194 });
+  });
+  it('küçük ekranda oranını koruyarak küçülür', () => {
+    const y = bitisikYer({ x: 600, y: 526, width: 720, height: 194 }, { ...ekran, width: 1366, height: 720 }, boyut);
+    expect(y.y + y.height).toBe(526);
+    expect(y.width / y.height).toBeCloseTo(1180 / 664, 1);
   });
 });

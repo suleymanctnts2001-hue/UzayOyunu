@@ -1,10 +1,11 @@
 import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI } from './bolum';
 import { destekSecimiCoz, type DestekSecimi } from './destek';
-import type { Materyaller } from './ekonomi';
+import { seviyeBul, type Materyaller } from './ekonomi';
 import { SETLER, YUVALAR, type Esya, type Kusanilan, type SandikTuru } from './esya';
+import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 2;
+export const KAYIT_SURUMU = 3;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 
@@ -30,6 +31,9 @@ export interface OyunDurumu {
   /** Açılmamış sandıklar, her biri düştüğü sektörle. */
   sandiklar: Record<SandikTuru, number[]>;
   otomatikAcma: boolean;
+  yetenek: Partial<Record<Sinif, YetenekDurumu>>;
+  /** Hayat ağacının kökü alındı mı? 2. yetenek yuvasını açar. */
+  kokAcik: boolean;
   /** Oyun açıkken geçen saniyeler. Bilgisayar saatine bağlı değildir. */
   sayac: { oynanan: number; sonOtomatik: number; sonSandik: Record<SandikTuru, number> };
 }
@@ -57,6 +61,8 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   kararli: null,
   destekler: destekSecimiCoz(null),
   ...bosDepo(),
+  yetenek: {},
+  kokAcik: false,
 });
 
 type Ham = Record<string, unknown>;
@@ -65,6 +71,8 @@ export type Gocler = Record<number, (eski: Ham) => Ham>;
 const GOCLER: Gocler = {
   // 2. sürüm: eşyalar ve sandıklar
   1: (eski) => ({ ...eski, ...bosDepo() }),
+  // 3. sürüm: yetenek ağacı
+  2: (eski) => ({ ...eski, yetenek: {}, kokAcik: false }),
 };
 
 export class YeniSurumHatasi extends Error {}
@@ -128,11 +136,15 @@ export function kayitCoz(metin: string): OyunDurumu {
   const sayacSayisi = (deger: unknown) => (Number.isFinite(deger) ? (deger as number) : 0);
   const bolum = (deger: unknown, ad: string) => Math.min(Math.floor(sayi(deger, ad)), BOLUM_SAYISI - 1);
   const kararli = k['kararli'] as OyunDurumu['kararli'];
+  const tecrube = sayilar<OyunDurumu['tecrube']>(k['tecrube'], 'tecrube');
+  const yetenekler = Object.entries((k['yetenek'] ?? {}) as object)
+    .filter(([s]) => s in siniflar)
+    .map(([s, y]) => [s, yetenekCoz(y, s as Sinif, seviyeBul(tecrube[s as Sinif] ?? 0))]);
   return {
     surum: KAYIT_SURUMU,
     sonZaman: sayi(k['sonZaman'], 'sonZaman'),
     sinif: typeof k['sinif'] === 'string' && k['sinif'] in siniflar ? (k['sinif'] as Sinif) : 'avci',
-    tecrube: sayilar(k['tecrube'], 'tecrube'),
+    tecrube,
     altin: sayi(k['altin'], 'altin'),
     yasamOzu: sayi(k['yasamOzu'], 'yasamOzu'),
     materyal: sayilar(k['materyal'], 'materyal'),
@@ -144,6 +156,8 @@ export function kayitCoz(metin: string): OyunDurumu {
     canta: canta.map(esya),
     kusanilan: Object.fromEntries(takili),
     sandiklar: { normal: sandik(sandiklar.normal), boss: sandik(sandiklar.boss) },
+    yetenek: Object.fromEntries(yetenekler),
+    kokAcik: k['kokAcik'] === true,
     otomatikAcma: k['otomatikAcma'] !== false,
     sayac: {
       oynanan: sayacSayisi(sayac?.oynanan),

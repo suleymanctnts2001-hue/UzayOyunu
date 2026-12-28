@@ -8,12 +8,20 @@
     />
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; user-select: none; }
-      canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+      body { display: flex; flex-direction: column; }
+      canvas { display: block; width: 100%; flex: 1; min-height: 0; cursor: grab; touch-action: none; }
       canvas.suruklenen { cursor: grabbing; }
+      #menu { height: 34px; padding: 3px 12px 0; display: flex; gap: 6px; font: 600 13px 'Segoe UI', system-ui, sans-serif; }
+      #menu button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; font: inherit; color: #b9cde6; cursor: pointer;
+        background: linear-gradient(#0f2148, #070f22); border: 1px solid #2a6ea8; border-radius: 3px; }
+      #menu img { width: 21px; height: 21px; }
+      #menu button:hover { color: #fff; border-color: #4cc3ff; }
+      #menu button.acik { color: #ffe6b0; border-color: #ffb638; background: linear-gradient(#4a3108, #1f1303); }
     </style>
   </head>
   <body>
     <canvas id="tuval"></canvas>
+    <nav id="menu"></nav>
     <script type="module" src="./serit.ts"></script>
   </body>
 </html>

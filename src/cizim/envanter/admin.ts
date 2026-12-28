@@ -1,0 +1,36 @@
+import { ADMIN_HIZLARI, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
+import { BOLUM_SAYISI, bolumBul, bolumYazisi } from '../../mantik/bolum';
+import { el } from './el';
+import type { PanelOrtak } from './yetenekler';
+
+const SEVIYELER = [1, 10, 15, 30, 50, 75, 99];
+const BOLUM_ADEDI = 10; // Bir zorluktaki bölüm sayısı
+
+/** GEÇİCİ: deneme kolaylığı. Mantığı `src/mantik/admin.ts` içindedir. */
+export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): HTMLElement {
+  const yap = (islem: AdminIslemi) => void gonder({ tur: 'admin', islem });
+  const dugme = (metin: string, islem: AdminIslemi, secili = false) =>
+    el('button', { className: `adugme kutu${secili ? ' secili' : ''}`, onclick: () => yap(islem) }, metin);
+  const grup = (baslik: string, ...dugmeler: HTMLElement[]) =>
+    el('div', { className: 'agrup' }, el('h3', {}, baslik), el('div', { className: 'adizi' }, ...dugmeler));
+  const zorluklar = Array.from({ length: BOLUM_SAYISI / BOLUM_ADEDI }, (_, z) =>
+    el('div', { className: 'abolumler' }, el('span', {}, t('admin.zorluk', { no: z + 1 })),
+      ...Array.from({ length: BOLUM_ADEDI }, (_, i) => {
+        const n = z * BOLUM_ADEDI + i;
+        const b = dugme(bolumYazisi(n), { is: 'bolum', n }, d.n === n);
+        b.classList.toggle('bosslu', bolumBul(n).tur !== 'normal');
+        return b;
+      })));
+  return el('section', { className: 'admin kutu' },
+    el('p', { className: 'auyari' }, t('admin.uyari'), admin.kullanildi && el('b', {}, ` ${t('admin.kayitDurdu')}`)),
+    el('div', { className: 'aikili' },
+      grup(t('admin.savas'), ...(['dalgayiGec', 'bossaGit', 'bolumuGec', 'beklemeSifirla'] as const).map((is) => dugme(t(`admin.${is}`), { is }))),
+      grup(t('admin.hiz'), ...ADMIN_HIZLARI.map((kat) => dugme(`${kat}×`, { is: 'hiz', kat }, admin.hiz === kat)))),
+    el('div', { className: 'agrup' }, el('h3', {}, t('admin.bolum')), ...zorluklar),
+    el('div', { className: 'aikili' },
+      grup(t('admin.seviye'), ...SEVIYELER.map((s) => dugme(String(s), { is: 'seviye', seviye: s }, d.seviye === s))),
+      grup(t('admin.secenek'),
+        dugme(t('admin.olumsuz'), { is: 'olumsuz', acik: !admin.olumsuz }, admin.olumsuz),
+        dugme(t('admin.kok'), { is: 'kok', acik: d.acikYuva < 2 }, d.acikYuva === 2))),
+    grup(t('admin.ver'), ...(['altin', 'materyal', 'sandik', 'esya'] as const).map((is) => dugme(t(`admin.${is}`), { is }))));
+}

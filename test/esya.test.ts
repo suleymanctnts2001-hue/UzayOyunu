@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { agirlikliSec, esyalariEkle, esyaOzellikleri, esyaUret, parcalamaKazanci, YUVALAR, type Esya } from '../src/mantik/esya';
+import { agirlikliSec, esyaBonuslari, esyaOzellikleri, esyaUret, parcalamaKazanci, YUVALAR, type Esya } from '../src/mantik/esya';
 import { YerelKaynak, type EsyaKaynagi } from '../src/mantik/esyaKaynagi';
+import { bonuslariUygula } from '../src/mantik/formuller';
 import { kayitCoz, yeniDurum } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
@@ -28,7 +29,7 @@ describe('eşya özellikleri', () => {
     expect(lazer.kritikHasari).toBeCloseTo(0.3);
   });
   it('kuşanınca özelliklere eklenir', () => {
-    const o = esyalariEkle(siniflar.avci.temel, { anaSilah: esya(), gucCekirdegi: esya({ yuva: 'gucCekirdegi' }), zirh: esya({ yuva: 'zirh' }) });
+    const o = bonuslariUygula(siniflar.avci.temel, esyaBonuslari({ anaSilah: esya(), gucCekirdegi: esya({ yuva: 'gucCekirdegi' }), zirh: esya({ yuva: 'zirh' }) }));
     expect(o.saldiri).toBeCloseTo(15 * 1.02);
     expect(o.can).toBe(150);
   });
@@ -127,5 +128,18 @@ describe('depo', () => {
     const d = { ...yeniDurum(5), canta: [esya({ set: 'nova', nadirlik: 3 })], kusanilan: { avci: { zirh: esya({ yuva: 'zirh' }) } } };
     expect(kayitCoz(JSON.stringify(d))).toEqual(d);
     expect(() => kayitCoz(JSON.stringify({ ...d, canta: [esya({ nadirlik: 9 })] }))).toThrow();
+  });
+});
+
+describe('çantada yer değiştirme', () => {
+  it('iki eşya yer değiştirir, boş göze bırakılan sona gider', () => {
+    const o = new Oyun({ ...yeniDurum(0), canta: ['a', 'b', 'c'].map((id) => esya({ id })) }, rastgeleKur(1), new YerelKaynak(rastgeleKur(2), () => 'x'));
+    const sira = () => o.durum.canta.map((e) => e.id).join('');
+    o.depo.tasi('a', 2);
+    expect(sira()).toBe('cba');
+    o.depo.tasi('c', 40);
+    expect(sira()).toBe('bac');
+    expect([o.depo.tasi('yok', 0).tamam, o.depo.tasi('a', -1).tamam]).toEqual([false, false]);
+    expect(sira()).toBe('bac');
   });
 });

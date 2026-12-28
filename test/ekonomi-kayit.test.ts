@@ -57,7 +57,7 @@ describe('kazanç', () => {
   it('savaşarak altın, tecrübe ve kararlı bölüm kazanılır', () => {
     const o = oyunKur(yeniDurum(0), rastgeleKur(1));
     while (o.durum.n === 0) o.ilerle(0.05);
-    expect(o.durum.altin).toBeCloseTo(15 * 5 + 5 * 5);
+    expect(o.durum.altin).toBeCloseTo(18 * 5 + 5 * 5);
     expect(o.durum.kararli).toMatchObject({ n: 0 });
     expect(o.seviye).toBeGreaterThan(1);
   });
@@ -137,9 +137,9 @@ describe('kayıt', () => {
       expect(() => kayitCoz(JSON.stringify({ ...oynanmis(), ...ek }))).toThrow();
     }
   });
-  it('1. sürüm kaydı eşyasız olarak 2. sürüme taşınır', () => {
-    const { canta, kusanilan, sandiklar, sayac, otomatikAcma, ...eski } = oynanmis();
-    expect(kayitCoz(JSON.stringify({ ...eski, surum: 1 }))).toEqual({ ...oynanmis(), canta, kusanilan, sandiklar, sayac, otomatikAcma });
+  it('1. sürüm kaydı eşyasız ve yeteneksiz olarak yeni sürüme taşınır', () => {
+    const { canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, kokAcik, ...eski } = oynanmis();
+    expect(kayitCoz(JSON.stringify({ ...eski, surum: 1 }))).toEqual({ ...oynanmis(), canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, kokAcik });
   });
   it('eski sürüm adım adım taşınır, yeni sürüm reddedilir ama saklanır', () => {
     const gocler = { 1: (e: object) => ({ ...e, a: 1 }), 2: (e: object) => ({ ...e, b: 2 }) };

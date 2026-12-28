@@ -81,6 +81,18 @@ export class Depo {
     return { tamam: true };
   }
 
+  /** Çantada yer değiştirme. Boş göze bırakılan eşya sona gider. */
+  tasi(id: string, sira: number): Sonuc {
+    const { canta } = this.durum;
+    if (this.islem) return hata('hata.bekle');
+    const i = canta.findIndex((e) => e.id === id);
+    if (i < 0) return hata('hata.esyaYok');
+    if (!Number.isInteger(sira) || sira < 0) return hata('hata.islemOlmadi');
+    if (sira >= canta.length) canta.push(...canta.splice(i, 1));
+    else [canta[i], canta[sira]] = [canta[sira]!, canta[i]!];
+    return { tamam: true };
+  }
+
   cikar(yuva: Yuva): Sonuc {
     const { durum } = this;
     if (this.islem) return hata('hata.bekle');

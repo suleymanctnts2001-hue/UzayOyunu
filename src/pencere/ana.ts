@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, Tray } from 'electron';
 import { cevirici, dilSec } from '../dil';
-import { bolumYazisi } from '../mantik/bolum';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
 import { kistir, varsayilanKonum, yapistir, type Nokta } from '../mantik/konum';
 import { yeniDurum } from '../mantik/kayit';
@@ -10,11 +9,11 @@ import { Oyun } from '../mantik/oyun';
 import { rastgeleKur } from '../mantik/rastgele';
 import ayar from '../veri/serit.json';
 import { EnvanterPenceresi } from './envanterPenceresi';
-import { KANAL, type Kare } from './kanallar';
+import { KANAL, type Kare, type Sekme } from './kanallar';
 import { KayitDosyasi } from './kayitDosyasi';
 import { konumOku, konumYaz } from './konumKaydi';
 
-const boyut = { width: ayar.genislik, height: ayar.yukseklik };
+const boyut = { width: ayar.genislik, height: ayar.yukseklik + ayar.menuBoyu };
 
 let pencere: BrowserWindow | null = null;
 let tepsi: Tray | null = null; // Referans tutulmazsa simge bir süre sonra kaybolur.
@@ -24,9 +23,8 @@ function baslat(): void {
   const t = cevirici(dil);
   const kayit = new KayitDosyasi(join(app.getPath('userData'), 'kayit.json'));
   const oyun = new Oyun(kayit.oku() ?? yeniDurum(Date.now()), rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
-  let denemeModu = false; // Deneme menüsü kullanılınca gerçek kayda dokunulmaz
   const kaydet = () => {
-    if (!denemeModu) kayit.yaz(oyun.durum);
+    if (!oyun.admin.kullanildi) kayit.yaz(oyun.durum); // Admin paneli gerçek kaydı bozmasın
   };
   const kayitDosyasi = join(app.getPath('userData'), 'serit-konumu.json');
 
@@ -65,21 +63,25 @@ function baslat(): void {
 
   // Boyut her seferinde birlikte verilir: Windows'ta %125 gibi ölçeklerde yalnızca konum
   // değiştirmek pencereyi her adımda biraz büyütür.
-  const tasi = (konum: Nokta) => p.setBounds({ ...konum, ...boyut });
+  const tasi = (konum: Nokta) => {
+    p.setBounds({ ...konum, ...boyut });
+    envanter.yerles();
+  };
   const tasiVeKaydet = (konum: Nokta) => {
     tasi(konum);
     konumYaz(kayitDosyasi, konum);
   };
 
-  // GEÇİCİ: harita ekranı gelene kadar bossları denemek için (bölüm numaraları sıfırdan başlar).
-  const denemeBolumleri = [0, 4, 9, 14, 19, 24, 29];
-
-  const envanter = new EnvanterPenceresi(oyun, dil, t('oyun.ad'), kaydet);
-  ipcMain.on(KANAL.tikla, () => envanter.acKapat());
+  const envanter = new EnvanterPenceresi(p, oyun, dil, t('oyun.ad'), kaydet);
+  ipcMain.on(KANAL.tikla, (_olay, sekme?: Sekme) => envanter.sec(sekme));
+  p.on('hide', () => envanter.kapat());
 
   const menu = () =>
     Menu.buildFromTemplate([
-      { label: t('tepsi.envanter'), click: () => envanter.acKapat() },
+      { label: t('tepsi.envanter'), click: () => {
+        p.showInactive();
+        envanter.sec('envanter');
+      } },
       p.isVisible()
         ? { label: t('tepsi.gizle'), click: () => p.hide() }
         : { label: t('tepsi.goster'), click: () => p.showInactive() },
@@ -89,14 +91,6 @@ function baslat(): void {
           tasiVeKaydet(varsayilan());
           p.showInactive();
         },
-      },
-      {
-        label: t('tepsi.bolumeGit'),
-        submenu: denemeBolumleri.map((n) => ({ label: bolumYazisi(n), click: () => {
-          kaydet();
-          denemeModu = true;
-          oyun.denemeBolumu(n);
-        } })),
       },
       { type: 'separator' },
       { label: t('tepsi.cikis'), click: () => app.quit() },
@@ -160,7 +154,9 @@ function baslat(): void {
     // Uzun boşluk uyku demektir, süre kapalıyken kazanç gibi işlenir.
     bekleyen.push(...oyun.zamaniIsle(Date.now()));
     const olaylar: Kare['olaylar'] = [];
-    for (; birikmis >= tik; birikmis -= tik) olaylar.push(...oyun.ilerle(tik));
+    for (; birikmis >= tik; birikmis -= tik) {
+      for (let i = 0; i < oyun.admin.hiz; i++) olaylar.push(...oyun.ilerle(tik));
+    }
     if (!p.isDestroyed() && p.isVisible()) {
       if (hazir) {
         olaylar.push(...bekleyen);

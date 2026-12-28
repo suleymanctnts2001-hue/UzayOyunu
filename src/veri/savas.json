@@ -1,9 +1,9 @@
 {
   "formul": {
     "canTaban": 40,
-    "canArtis": 1.03,
+    "canArtis": 1.04,
     "saldiriTaban": 3.0,
-    "saldiriArtis": 1.056,
+    "saldiriArtis": 1.066,
     "kTaban": 10,
     "kArtis": 1.022,
     "resetArtisi": 0.05
@@ -15,8 +15,8 @@
   "bolumArasi": 2.8,
   "yenilgideGeri": 2,
   "dalgalar": [
-    ["SSS", "SSS", "SSH", "SSS", "SHH"],
-    ["SSS", "SSH", "SSS", "SHH", "SSH"],
+    ["SSS", "SSS", "SSH", "SSS", "SSS", "SHH"],
+    ["SSS", "SSH", "SSS", "SHH", "SSS", "SSH"],
     ["SSH", "SSS", "SHH", "SSA", "SSH", "SHH"],
     ["SSS", "SHH", "SSA", "SSH", "HHH", "SSA"],
     ["SSH", "SSS", "SHH", "SSA", "SSS", "SHA", "SHH"],

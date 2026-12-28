@@ -1,0 +1,98 @@
+/**
+ * GEÇİCİ deneme aracı. Steam sürümünden önce `ADMIN_ACIK` kapatılır (13. adım).
+ * Kullanılınca gerçek kayda dokunulmaz: oyun yeniden açılınca ilerleme eski hâline döner.
+ */
+import veri from '../veri/esyalar.json';
+import { BOLUM_SAYISI, bolumBul } from './bolum';
+import { materyalEkle, seviyeEsigi, type Materyal } from './ekonomi';
+import { esyaUret, type SandikTuru } from './esya';
+import type { Oyun } from './oyun';
+import { bosYetenek } from './yetenek';
+
+export const ADMIN_ACIK: boolean = true;
+export const ADMIN_HIZLARI = [1, 2, 5, 10] as const;
+
+export type AdminIslemi =
+  | { is: 'bolum'; n: number }
+  | { is: 'bolumuGec' | 'dalgayiGec' | 'bossaGit' | 'altin' | 'materyal' | 'sandik' | 'esya' | 'beklemeSifirla' }
+  | { is: 'seviye'; seviye: number }
+  | { is: 'hiz'; kat: number }
+  | { is: 'olumsuz' | 'kok'; acik: boolean };
+
+export interface AdminDurumu {
+  /** Bir kez kullanıldıysa oyun kapanana kadar kayıt durur. */
+  kullanildi: boolean;
+  hiz: number;
+  olumsuz: boolean;
+}
+export const yeniAdmin = (): AdminDurumu => ({ kullanildi: false, hiz: 1, olumsuz: false });
+
+let sayac = 0;
+
+export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
+  if (!ADMIN_ACIK) return false;
+  const { durum, savas, admin } = oyun;
+  switch (k?.is) {
+    case 'bolum':
+      if (!Number.isInteger(k.n) || k.n < 0 || k.n >= BOLUM_SAYISI) return false;
+      oyun.bolumeGit(k.n);
+      break;
+    case 'bolumuGec':
+      savas.adminBitir();
+      break;
+    case 'dalgayiGec':
+      savas.adminDalga(savas.dalga + 1);
+      break;
+    case 'bossaGit':
+      savas.adminDalga(savas.dalgaSayisi - 1);
+      break;
+    case 'seviye': {
+      if (!Number.isInteger(k.seviye) || k.seviye < 1 || k.seviye > 99) return false;
+      durum.tecrube[durum.sinif] = seviyeEsigi(k.seviye);
+      // Seviye düşünce harcanmış puan fazla kalmasın.
+      if (oyun.yetenekFazla) Object.assign(oyun.yetenek, bosYetenek());
+      break;
+    }
+    case 'altin':
+      durum.altin += 100_000;
+      break;
+    case 'materyal':
+      for (const ad of ['disli', 'cevher1', 'cevher2', 'cevher3', 'cevher4', 'cevher5', 'kristalMavi', 'kristalMor', 'veriKarti'] satisfies Materyal[]) {
+        materyalEkle(durum.materyal, { [ad]: 100 });
+      }
+      break;
+    case 'sandik':
+      for (const tur of ['normal', 'boss'] satisfies SandikTuru[]) {
+        while (durum.sandiklar[tur].length < veri.sandiklar[tur].sinir) durum.sandiklar[tur].push(bolumBul(durum.n).sektor);
+      }
+      break;
+    case 'esya':
+      // Her nadirlikten bir eşya, çantada yer kaldığı kadar
+      for (let nadirlik = 0; nadirlik < veri.nadirlikler.length && durum.canta.length < veri.cantaYeri; nadirlik++) {
+        let esya = esyaUret(`admin-${Date.now()}-${sayac++}`, 'boss', bolumBul(durum.n).sektor, Math.random);
+        for (let i = 0; i < 5000 && esya.nadirlik !== nadirlik; i++) {
+          esya = esyaUret(esya.id, i % 2 ? 'boss' : 'normal', bolumBul(durum.n).sektor, Math.random);
+        }
+        durum.canta.unshift(esya);
+      }
+      break;
+    case 'beklemeSifirla':
+      savas.adminBeklemeSifirla();
+      break;
+    case 'hiz':
+      if (!(ADMIN_HIZLARI as readonly number[]).includes(k.kat)) return false;
+      admin.hiz = k.kat;
+      break;
+    case 'olumsuz':
+      admin.olumsuz = k.acik === true;
+      break;
+    case 'kok':
+      durum.kokAcik = k.acik === true;
+      break;
+    default:
+      return false;
+  }
+  admin.kullanildi = true;
+  oyun.gucuYenile();
+  return true;
+}

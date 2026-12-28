@@ -37,3 +37,34 @@ export function seviyeOzellikleri(temel: Ozellikler, seviye: number): Ozellikler
   const carpan = veri.seviyeArtisi ** (seviye - 1);
   return { ...temel, saldiri: temel.saldiri * carpan, can: temel.can * carpan, savunma: temel.savunma * carpan };
 }
+
+/** Eşya ve yeteneklerden gelen toplam ekler. `...Orani` olanlar yüzdedir. */
+export type Bonus = Partial<
+  Record<
+    | 'saldiri' | 'can' | 'savunma' | 'canYenileme' | 'kritikHasari' | 'yetenekHasari' | 'saldiriOrani' | 'beklemeAzaltma'
+    | 'kritikSansi' | 'hizOrani' | 'canOrani' | 'savunmaOrani' | 'canYenilemeOrani' | 'bossHasari' | 'kacinma',
+    number
+  >
+>;
+
+export function bonuslariTopla(...liste: Bonus[]): Bonus {
+  const t: Bonus = {};
+  for (const b of liste) for (const [ad, d] of Object.entries(b) as [keyof Bonus, number][]) t[ad] = (t[ad] ?? 0) + d;
+  return t;
+}
+
+export function bonuslariUygula(temel: Ozellikler, b: Bonus): Ozellikler {
+  return {
+    saldiri: (temel.saldiri + (b.saldiri ?? 0)) * (1 + (b.saldiriOrani ?? 0)),
+    can: (temel.can + (b.can ?? 0)) * (1 + (b.canOrani ?? 0)),
+    savunma: (temel.savunma + (b.savunma ?? 0)) * (1 + (b.savunmaOrani ?? 0)),
+    canYenileme: (temel.canYenileme + (b.canYenileme ?? 0)) * (1 + (b.canYenilemeOrani ?? 0)),
+    saldiriHizi: temel.saldiriHizi * (1 + (b.hizOrani ?? 0)),
+    kritikSansi: temel.kritikSansi + (b.kritikSansi ?? 0),
+    kritikHasari: temel.kritikHasari + (b.kritikHasari ?? 0),
+    yetenekHasari: temel.yetenekHasari + (b.yetenekHasari ?? 0),
+    beklemeAzaltma: temel.beklemeAzaltma + (b.beklemeAzaltma ?? 0),
+    bossHasari: temel.bossHasari + (b.bossHasari ?? 0),
+    kacinma: temel.kacinma + (b.kacinma ?? 0),
+  };
+}

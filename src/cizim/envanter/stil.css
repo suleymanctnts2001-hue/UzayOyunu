@@ -20,11 +20,8 @@ img { display: block; -webkit-user-drag: none; }
 #kok { width: 1180px; height: 664px; padding: 14px; display: grid; grid-template: 44px 1fr 56px / 512px 1fr; gap: 10px; }
 #kok.kutu { --k: 22px; --c: var(--neon); --z: linear-gradient(160deg, #0a1734, #040916 60%); }
 
-header { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; -webkit-app-region: drag; padding-left: 14px; }
-header button { -webkit-app-region: no-drag; }
-.sekme { height: 38px; padding: 0 18px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; color: var(--soluk); }
-.sekme img { width: 24px; height: 24px; }
-.sekme.secili { --c: var(--neon); --z: #123a66; color: #fff; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding-left: 14px; }
+header img { width: 30px; } header h1 { margin: 0; font-size: 19px; }
 .kapat { margin-left: auto; width: 38px; height: 38px; font-size: 18px; }
 .kapat:hover { --c: #ff7468; }
 
@@ -114,3 +111,39 @@ footer input { accent-color: var(--neon); width: 16px; height: 16px; }
 .acilis .ipucu { position: absolute; bottom: 46px; color: var(--soluk); }
 .acilis .odul { display: flex; gap: 12px; } .acilis .odul span { display: flex; align-items: center; gap: 4px; font-weight: 700; } .acilis .odul img { width: 26px; }
 @keyframes belir { from { opacity: 0; scale: .5; } to { opacity: 1; scale: 1; } }
+
+.yetenekler { grid-column: 1 / -1; display: grid; grid-template-columns: 200px 1fr 290px; gap: 10px; min-height: 0; }
+.yetenekler h3 { margin: 0; font-size: 16px; } .yetenekler h4 { margin: 0; font-size: 13px; color: var(--soluk); } .yetenekler p { margin: 0; line-height: 1.45; }
+.ygemi { padding: 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.ygemi img { width: 165px; filter: drop-shadow(0 0 16px #2c9dff88); } .ygemi .dugme { margin-top: auto; width: 100%; }
+.ygemi .puan b { display: block; font-size: 38px; line-height: 1; color: var(--altin); } .ygemi p, .ygemi .puan span { color: var(--soluk); }
+.yetenekler .dugme { flex: none; } .yetenekler .dugme.kucuk { height: 36px; font-size: 13px; }
+.yorta { display: grid; grid-template-rows: 1fr 74px; gap: 10px; min-height: 0; }
+.agacKutusu { padding: 8px 5px 8px 8px; min-height: 0; }
+.agac { height: 100%; overflow-y: auto; padding: 4px 10px; } .agac::-webkit-scrollbar { width: 8px; } .agac::-webkit-scrollbar-thumb { background: #2a6ea8; border-radius: 4px; }
+.kademe { padding: 6px 0 20px; position: relative; } .kademe h3 { font-size: 13px; color: var(--soluk); text-align: center; margin-bottom: 10px; }
+.kademe:not(:last-child)::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 2px; height: 14px; background: #2a6ea8; }
+.sira { display: flex; justify-content: space-evenly; position: relative; } .sira.dal { margin-top: 24px; }
+.sira.dal::before { content: ''; position: absolute; top: -12px; left: 16.6%; right: 16.6%; height: 9px; border: 2px solid #2a6ea8; border-bottom: 0; }
+.sira.dal::after { content: ''; position: absolute; top: -22px; left: 50%; width: 2px; height: 20px; background: #2a6ea8; }
+.dugum { width: 150px; display: grid; justify-items: center; gap: 3px; } .dugum .ad { font-size: 13px; } .dugum b { font-size: 12.5px; color: var(--soluk); }
+.dugum .simge { --k: 9px; width: 60px; height: 60px; display: grid; place-items: center; } .dugum.aktif .simge, .dugum.usta .simge { width: 76px; height: 76px; }
+.dugum .simge img { width: 80%; } .dugum:not(.alinmis) .simge { --c: #2b476e; } .dugum:not(.alinmis) .simge > img:first-child { opacity: .6; }
+.dugum.alinmis b { color: #8ff0b5; } .dugum.secili .simge { --c: #fff; } .dugum:hover .simge { filter: brightness(1.25); }
+.dugum.kilitli .simge > img:first-child { filter: grayscale(1) brightness(.5); } .dugum .simge .kilit { position: absolute; width: 26px; }
+.yyuvalar { display: grid; grid-template-columns: auto 1fr 1fr; gap: 12px; align-items: center; padding-left: 8px; } .yyuvalar h4 { width: 74px; }
+.yyuva { height: 70px; padding: 0 14px; display: flex; align-items: center; gap: 12px; font-weight: 600; text-align: left; } .yyuva img { width: 50px; }
+.yyuva.bos { color: var(--soluk); font-weight: 400; font-size: 12.5px; } .yyuva.bos img { width: 28px; }
+.ykart { padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0; } .ykart .ust { display: flex; gap: 12px; align-items: center; } .ykart .ust img { width: 76px; }
+.ykart .ust b { display: block; margin-top: 5px; } .ykart h3 { font-size: 18px; margin-bottom: 3px; } .ykart .tur { font-size: 12px; font-weight: 700; color: #ff9d8f; } .ykart .tur.pasif { color: #b9a8ff; } .ykart .tur.usta { color: var(--altin); }
+.ykart .bekleme, .ykart .not { color: var(--soluk); font-size: 13px; } .ykart .sonraki { border-top: 1px solid #24476e; padding-top: 10px; color: #8ff0b5; }
+.ykart .alt { margin-top: auto; display: grid; gap: 9px; } .ykart .takma { display: flex; gap: 8px; } .ykart .takma .dugme { flex: 1; font-size: 13.5px; } .ykart .bosyazi { margin: auto; color: var(--soluk); text-align: center; }
+
+.admin { grid-column: 1 / -1; padding: 16px 22px; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; } .admin h3 { margin: 0 0 8px; font-size: 14px; color: var(--soluk); }
+.auyari { margin: 0; color: #ffd98a; } .auyari b { color: #ff8a7a; } .aikili { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .adizi { display: flex; gap: 8px; flex-wrap: wrap; }
+.adugme { --k: 7px; height: 36px; padding: 0 13px; font-weight: 600; } .adugme:hover { filter: brightness(1.35); } .adugme.secili { --c: var(--altin); --z: #3b2806; }
+.abolumler { display: grid; grid-template-columns: 74px repeat(10, 1fr); gap: 7px; align-items: center; margin-bottom: 7px; } .abolumler span { color: var(--soluk); font-size: 13px; } .abolumler .adugme { padding: 0; } .abolumler .bosslu { color: #ff9d8f; }
+
+[data-esya] { touch-action: none; }
+.golge { position: fixed; left: -30px; top: -30px; z-index: 9; width: 60px; height: 60px; pointer-events: none; filter: drop-shadow(0 4px 10px #000); }
+.yuva.hedef { --c: var(--altin); --z: #3b2806; }

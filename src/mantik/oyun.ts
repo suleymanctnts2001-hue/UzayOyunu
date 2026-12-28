@@ -3,16 +3,20 @@ import veri from '../veri/savas.json';
 import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI, bolumBul, yenilgiBolumu } from './bolum';
 import type { DestekSecimi } from './destek';
-import { Depo } from './depo';
+import { yeniAdmin, type AdminDurumu } from './admin';
+import { Depo, type Sonuc } from './depo';
 import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
-import { esyalariEkle, type SandikTuru } from './esya';
+import { esyaBonuslari, type SandikTuru } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
-import { seviyeOzellikleri, type Ozellikler } from './formuller';
-import { beklenenSeviye } from './gelisimProfili';
+import { bonuslariTopla, bonuslariUygula, seviyeOzellikleri, type Ozellikler } from './formuller';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
-import { Savas, type BossDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
+import {
+  agac, artirmaEngeli, bosYetenek, geriAlmaBedeli, harcananPuan, pasifBonuslari, savasYetenekleri, YETENEK_YUVASI,
+  type Aktif, type Yetenek, type YetenekDurumu,
+} from './yetenek';
+import { Savas, type YetenekGoruntusu, type BossDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
 
 /** Çizim tarafına giden anlık görüntü. Düz veridir, süreçler arasında kopyalanabilir. */
 export interface Goruntu {
@@ -23,11 +27,14 @@ export interface Goruntu {
   dalgaSayisi: number;
   sonuc: SavasSonucu;
   destekler: DestekSecimi;
+  /** `destekler` sırasıyla kalan can oranı, 0 ise savaş dışı. */
+  destekCanlari: number[];
   can: number;
   enCokCan: number;
   dusmanlar: Pick<Dusman, 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'>[];
-  mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol'>[];
+  mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol' | 'yetenek'>[];
   bossDurumlari: BossDurumu[];
+  yetenekler: YetenekGoruntusu[];
   seviye: number;
   seviyeYolu: number;
   altin: number;
@@ -45,6 +52,7 @@ export type OyunOlayi =
 export class Oyun {
   savas!: Savas;
   readonly depo: Depo;
+  readonly admin: AdminDurumu = yeniAdmin();
   private depoOlaylari: OyunOlayi[] = [];
   private savasNo = 0;
   private ara = 0;
@@ -64,26 +72,84 @@ export class Oyun {
 
   get ozellikler(): Ozellikler {
     const { durum } = this;
-    return esyalariEkle(
+    return bonuslariUygula(
       seviyeOzellikleri(siniflar[durum.sinif].temel, this.seviye),
-      durum.kusanilan[durum.sinif] ?? {},
+      bonuslariTopla(esyaBonuslari(durum.kusanilan[durum.sinif] ?? {}), pasifBonuslari(this.yetenek)),
     );
   }
 
-  /** Eşya değişince süren savaşa hemen yansır. */
+  get yetenek(): YetenekDurumu {
+    return (this.durum.yetenek[this.durum.sinif] ??= bosYetenek());
+  }
+
+  get yetenekFazla(): boolean {
+    return harcananPuan(this.yetenek) > this.seviye;
+  }
+
+  /** 2. yuvayı hayat ağacının kökü açar (7. adım). */
+  get acikYuva(): number {
+    return this.durum.kokAcik ? YETENEK_YUVASI : 1;
+  }
+
+  /** Eşya ya da yetenek değişince süren savaşa hemen yansır. */
   gucuYenile(): void {
     this.savas.ozellikGuncelle(this.ozellikler);
+    this.savas.yetenekleriKur(this.savasYetenekleri());
+    this.savas.olumsuz = this.admin.olumsuz;
+  }
+
+  private savasYetenekleri() {
+    const { puan, yuvalar } = this.yetenek;
+    return savasYetenekleri(agac(this.durum.sinif), { puan, yuvalar: yuvalar.slice(0, this.acikYuva) });
+  }
+
+  yetenekArtir(id: Yetenek): Sonuc {
+    const y = this.yetenek;
+    const engel = artirmaEngeli(agac(this.durum.sinif), y, id, this.seviye);
+    if (engel) return { tamam: false, hata: engel };
+    y.puan[id] = (y.puan[id] ?? 0) + 1;
+    // İlk açılan aktif boş yuvaya kendiliğinden girer, yeni oyuncu yeteneksiz kalmaz.
+    if (agac(this.durum.sinif).kademeler.some((k) => k.aktif.includes(id as Aktif)) && !y.yuvalar.includes(id as Aktif)) {
+      const bos = y.yuvalar.findIndex((a, i) => a === null && i < this.acikYuva);
+      if (bos >= 0) y.yuvalar[bos] = id as Aktif;
+    }
+    this.gucuYenile();
+    return { tamam: true };
+  }
+
+  /** `id` verilirse o yetenekten 1 puan, verilmezse bütün puanlar altınla geri alınır. */
+  yetenekGeriAl(id?: Yetenek): Sonuc {
+    const { durum } = this;
+    const y = this.yetenek;
+    const adet = id ? Math.min(1, y.puan[id] ?? 0) : harcananPuan(y);
+    if (adet === 0) return { tamam: false, hata: 'hata.puanYok' };
+    const bedel = adet * geriAlmaBedeli(this.seviye);
+    if (durum.altin < bedel) return { tamam: false, hata: 'hata.altinYetmez' };
+    durum.altin -= bedel;
+    if (id && y.puan[id]! > 1) y.puan[id]!--;
+    else if (id) delete y.puan[id];
+    else y.puan = {};
+    y.yuvalar = y.yuvalar.map((a) => (a && y.puan[a] ? a : null));
+    this.gucuYenile();
+    return { tamam: true };
+  }
+
+  /** `id` null ise yuva boşalır. Başka yuvadaki yetenek seçilirse yer değiştirirler. */
+  yetenekKusan(yuva: number, id: Aktif | null): Sonuc {
+    const y = this.yetenek;
+    if (!Number.isInteger(yuva) || yuva < 0 || yuva >= this.acikYuva) return { tamam: false, hata: 'hata.yuvaKilitli' };
+    if (id !== null && !(agac(this.durum.sinif).kademeler.some((k) => k.aktif.includes(id)) && y.puan[id])) {
+      return { tamam: false, hata: 'hata.yetenekAcilmadi' };
+    }
+    const eski = id === null ? -1 : y.yuvalar.indexOf(id);
+    if (eski >= 0) y.yuvalar[eski] = y.yuvalar[yuva]!;
+    y.yuvalar[yuva] = id;
+    this.gucuYenile();
+    return { tamam: true };
   }
 
   bolumeGit(n: number): void {
     this.savasBaslat(Math.max(0, Math.min(n, BOLUM_SAYISI - 1)));
-  }
-
-  /** GEÇİCİ deneme aracı: bölüme, orada beklenen seviyeyle gider. */
-  denemeBolumu(n: number): void {
-    const { tecrube, sinif } = this.durum;
-    tecrube[sinif] = Math.max(tecrube[sinif] ?? 0, seviyeEsigi(beklenenSeviye(n)));
-    this.bolumeGit(n);
   }
 
   /** Yeni seçim, bölümün baştan başlamasıyla geçerli olur. */
@@ -137,11 +203,13 @@ export class Oyun {
       dalgaSayisi: s.dalgaSayisi,
       sonuc: s.sonuc,
       destekler: durum.destekler,
+      destekCanlari: durum.destekler.map((d) => s.destekOrani(d)),
       can: s.can,
       enCokCan: s.oyuncu.can,
       dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris }) => ({ id, tip, yuva, can, enCokCan, giris })),
-      mermiler: s.mermiler.map(({ id, kaynak, hedef, yol }) => ({ id, kaynak, hedef, yol })),
+      mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek }) => ({ id, kaynak, hedef, yol, yetenek })),
       bossDurumlari: s.bossDurumlari,
+      yetenekler: s.yetenekGoruntusu,
       seviye: this.seviye,
       seviyeYolu: seviyeYolu(durum.tecrube[durum.sinif] ?? 0),
       altin: durum.altin,
@@ -184,6 +252,7 @@ export class Oyun {
     durum.enYuksek = Math.max(durum.enYuksek, n);
     this.ara = 0;
     this.savasNo++;
-    this.savas = new Savas(n, this.ozellikler, this.rastgele, durum.destekler);
+    this.savas = new Savas(n, this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri());
+    this.savas.olumsuz = this.admin.olumsuz;
   }
 }

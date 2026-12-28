@@ -55,7 +55,7 @@ describe('bölümler', () => {
 describe('formüller', () => {
   it('can ve savunma', () => {
     expect(dusmanCan(0, 'suru')).toBe(20);
-    expect(dusmanCan(10, 'agir')).toBeCloseTo(80 * 1.03 ** 10);
+    expect(dusmanCan(10, 'agir')).toBeCloseTo(80 * 1.04 ** 10);
     expect(dusmanCan(0, 'suru', 2)).toBeCloseTo(22);
     expect(alinanHasar(30, 10, 0)).toBe(15);
   });
@@ -76,7 +76,7 @@ describe('savaş', () => {
   });
   it('bütün dalgalar ölünce kazanılır', () => {
     const s = new Savas(0, olumsuz, rastgeleKur(1));
-    expect(yurut(s, 300).filter((o) => o.tur === 'olum')).toHaveLength(16);
+    expect(yurut(s, 300).filter((o) => o.tur === 'olum')).toHaveLength(19);
     expect(s.sonuc).toBe('kazandi');
   });
   it('can bitince yenilir ve can eksiye düşmez', () => {
@@ -149,10 +149,30 @@ describe('boss mekanikleri', () => {
 });
 
 describe('destek gemileri', () => {
+  it('her destek ölebilir, etkisi durur, savaş sürer, sonraki bölümde döner', () => {
+    const s = new Savas(0, { ...temel, can: 100, saldiri: 1e-9, kacinma: 1 }, rastgeleKur(1), ['sifaci', 'tank']);
+    s['destekCani'] = { sifaci: 0.01, tank: 0.01 };
+    s['sifaSayaci'] = -1e9;
+    const olumler = yurut(s, 120).filter((e) => e.tur === 'olum').map((e) => 'hedef' in e && e.hedef);
+    expect(olumler.sort()).toEqual([-1, -2]);
+    expect([s.sonuc, s.destekOrani('tank'), s.destekOrani('sifaci')]).toEqual(['suruyor', 0, 0]);
+    s['sifaSayaci'] = 100;
+    expect(yurut(s, 10).some((e) => e.tur === 'sifa' || (e.tur === 'vurus' && e.hedef < 0))).toBe(false);
+    expect(new Savas(1, temel, rastgeleKur(1), ['sifaci', 'tank']).destekOrani('tank')).toBe(1);
+  });
+  it('ölen güçlendirici saldırıyı artırmaz, şifa desteklere de ulaşır', () => {
+    const s = new Savas(0, { ...olumsuz, canYenileme: 0 }, rastgeleKur(1), ['guclendirici', 'sifaci']);
+    expect(s['vurusGucu'](false)).toBeCloseTo(12 * 1.2);
+    s['destekCani'].guclendirici = 0.5;
+    s['sifaVer'](s.oyuncu.can * 0.03);
+    expect(s.destekOrani('guclendirici')).toBeCloseTo(0.53);
+    s['destekCani'].guclendirici = 0;
+    expect(s['vurusGucu'](false)).toBeCloseTo(12);
+  });
   it('tank atışların yaklaşık %35ini üstüne çeker', () => {
     const s = new Savas(0, { ...olumsuz, saldiri: 1e-9 }, rastgeleKur(1), ['tank']);
     const o = yurut(s, 600);
-    const emilen = o.filter((e) => e.tur === 'emme').length;
+    const emilen = o.filter((e) => e.tur === 'vurus' && e.hedef === -1).length;
     const vurus = o.filter((e) => e.tur === 'vurus' && e.hedef === 0).length;
     expect(emilen / (emilen + vurus)).toBeCloseTo(0.35, 1);
   });
@@ -160,7 +180,7 @@ describe('destek gemileri', () => {
     const s = new Savas(0, { ...temel, can: 1000, saldiri: 1e-9, kacinma: 1 }, rastgeleKur(1), ['sifaci']);
     expect(yurut(s, 10).some((e) => e.tur === 'sifa')).toBe(false);
     s.can = 500;
-    const sifalar = yurut(s, 13).filter((e) => e.tur === 'sifa');
+    const sifalar = yurut(s, 13).filter((e) => e.tur === 'sifa' && e.hedef === 0);
     expect(sifalar).toHaveLength(4); // Biri hazır bekliyordu
     expect(s.can).toBeCloseTo(620);
   });

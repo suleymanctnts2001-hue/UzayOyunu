@@ -56,7 +56,7 @@ Saldırı, Can, Savunma, Saldırı Hızı, Kritik Şansı, Kritik Hasarı, Can Y
 
 ```
 dusmanCan(n)     = 40  * 1.030^n * (1 + 0.05*r) * tip.can
-dusmanSaldiri(n) = 3.0 * 1.056^n * (1 + 0.05*r) * tip.saldiri
+dusmanSaldiri(n) = 3.0 * 1.066^n * (1 + 0.05*r) * tip.saldiri
 K(n)             = 10  * 1.022^n
 alinanHasar      = saldiri * K / (K + savunma)
 kritik           = hasar * kritikHasari
@@ -176,13 +176,21 @@ DLC sınıflarının ağaçları daha sonra yazılacak.
 
 3 gemiden **2 farklı** gemi seçilir, üçü de seçilebilir. Seçim savaş şeridinde değil, envanterdeki **Düzen** bölümünde yapılır ve **Kaydet** ile uygulanır.
 
-Savaş başlayınca **Tank ana geminin önüne geçer**, Şifacı ve Güçlendirici arkada kalır. Eşya takılmaz, ölmezler, yalnızca seviye alırlar. Seviye resette sıfırlanır.
+Savaş başlayınca **Tank ana geminin önüne geçer**, Şifacı ve Güçlendirici arkada kalır. Eşya takılmaz, yalnızca seviye alırlar. Seviye resette sıfırlanır.
 
 | Gemi | Etki (seviye 1, DENEME) | Seviye başına |
 |---|---|---|
-| Şifacı | 4 sn'de bir canın %3'ü | +%2 etki |
-| Tank | Gelen atışların %35'ini üstüne çeker | +%1 etki |
+| Şifacı | 4 sn'de bir bütün filonun canının %3'ü | +%2 etki |
+| Tank | Gelen atışların %35'i ona gelir | +%1 etki |
 | Güçlendirici | Saldırı +%20 | +%2 etki |
+
+**Desteklerin canı vardır ve ölebilirler.** Canı biten destek patlar, etkisi durur ve sonraki bölümde dolu canla döner. Savaşı yalnızca ana geminin ölümü kaybettirir. Değerler ana geminin o anki özelliklerine göredir (DENEME):
+
+| Gemi | Can | Savunma | Atışlardan payı |
+|---|---|---|---|
+| Şifacı | ×0,5 | ×1 | %6 |
+| Tank | ×1,1 | ×1,5 | %35 |
+| Güçlendirici | ×0,5 | ×1 | %6 |
 
 En yüksek seviye 99. Seviye maliyeti altın ve Dişli, seviye başına ×1,09.
 
@@ -407,7 +415,7 @@ baglantilar: onceki buyuk -> 2 yakin kucuk -> 2 uzak kucuk -> buyuk
 
 ## 14. Ekranlar
 
-1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Tıklayınca ana pencere açılır.
+1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Şeridin altında **menü çubuğu** vardır (Envanter, Yetenekler, Düzen...). Düğmeye basınca ana pencere **savaş alanının hemen üstüne bitişik** ve şeritle aynı katmanda açılır, aynı düğmeye yeniden basınca kapanır.
 2. **Envanter:** Ortada geminin üstten görünümü, solda 5 ve sağda 5 yuva, eşya ızgarası, eşya kartı, sandıklar. Kartta kuşanılan eşyayla karşılaştırma.
 3. **Yetenekler:** Aşağı kayan ağaç.
 4. **Hayat Ağacı:** Gezilen harita.
@@ -472,3 +480,4 @@ Sesler varsayılan olarak **kısık** gelir, oyun arka planda çalışır. Kulla
 - Seri dirençlerinin son hâli
 - Özel Depo'dan 1 yuvanın herkese ücretsiz verilmesi (öneri)
 - Fiyat ve DLC paketleri
+- Admin paneli geçicidir. Steam sürümünden önce `src/mantik/admin.ts` içindeki `ADMIN_ACIK` kapatılır.

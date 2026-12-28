@@ -39,7 +39,7 @@ export class Filo {
     this.cikis = { an: saniye, sonuc };
   }
 
-  ciz(c: CanvasRenderingContext2D, saniye: number, secim: DestekSecimi, anaGemi: boolean): void {
+  ciz(c: CanvasRenderingContext2D, saniye: number, secim: DestekSecimi, canlar: readonly number[], anaGemi: boolean): void {
     const gecen = saniye - this.girisAni;
     let kayma = -300 * (1 - yumusak(sinirla(gecen / GIRIS)));
     let one = yumusak(sinirla((gecen - GIRIS * 0.7) / 0.7)); // Tankın öne geçişi
@@ -61,8 +61,9 @@ export class Filo {
       };
     });
     this.gemiler.avci.kayma = { x: kayma, y: 0 };
-    for (const d of secim) if (d !== 'tank') this.gemiler[d].ciz(c, saniye);
+    const yasiyor = (d: Destek) => (canlar[secim.indexOf(d)] ?? 0) > 0; // Ölen destek sonraki bölümde döner
+    for (const d of secim) if (d !== 'tank' && yasiyor(d)) this.gemiler[d].ciz(c, saniye);
     if (anaGemi) this.gemiler.avci.ciz(c, saniye);
-    if (secim.includes('tank')) this.gemiler.tank.ciz(c, saniye);
+    if (yasiyor('tank')) this.gemiler.tank.ciz(c, saniye);
   }
 }

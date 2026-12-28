@@ -8,10 +8,16 @@ export const KANAL = {
   menu: 'serit:menu',
   tikla: 'serit:tikla',
   kare: 'serit:kare',
+  acikSekme: 'serit:acik-sekme',
   envanter: 'envanter:durum',
+  sekme: 'envanter:sekme',
   komut: 'envanter:komut',
   kapat: 'envanter:kapat',
 } as const;
+
+/** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
+export const SEKMELER = ['envanter', 'yetenek', 'duzen', 'admin'] as const;
+export type Sekme = (typeof SEKMELER)[number];
 
 /** Oyunun çizime her adımda gönderdiği paket. */
 export interface Kare {
@@ -24,12 +30,16 @@ export interface SeritKoprusu {
   surukle(): void;
   surukleBitir(): void;
   menuAc(): void;
-  tikla(): void;
+  /** Menü çubuğundan bölüm, savaş alanından boş gelir (son açık bölüm). */
+  tikla(sekme?: Sekme): void;
+  /** Açık bölüm değişince, pencere kapanınca null. */
+  acikSekmeGelince(dinleyici: (sekme: Sekme | null) => void): void;
   kareGelince(dinleyici: (kare: Kare) => void): void;
 }
 
 export interface EnvanterKoprusu {
   durumGelince(dinleyici: (durum: EnvanterGoruntusu) => void): void;
+  sekmeGelince(dinleyici: (sekme: Sekme) => void): void;
   komut(komut: Komut): Promise<KomutSonucu>;
   kapat(): void;
 }

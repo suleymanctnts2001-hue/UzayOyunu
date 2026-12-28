@@ -12,6 +12,7 @@ import { yeniDurum } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
+import { agac, bosPuan, savasYetenekleri, type SavasYetenekleri, type Yetenek } from '../src/mantik/yetenek';
 import veri from '../src/veri/savas.json';
 
 const DENEME = Number(process.argv[2] ?? 200);
@@ -22,6 +23,18 @@ const yuzde = (x: number) => `%${(x * 100).toFixed(0)}`;
 
 /** Aynı yuvada iki eşyadan iyisi: tek ana özelliği büyük olan. */
 const deger = (e: Parameters<typeof esyaOzellikleri>[0]) => Object.values(esyaOzellikleri(e))[0]!;
+
+/** Sıradan bir oyuncu gibi puan dağıtır: önce açık aktif, sonra pasifler sırayla. */
+function puanDagit(oyun: Oyun): void {
+  const { kademeler, usta } = agac('avci');
+  const y = oyun.yetenek;
+  while (bosPuan(y, oyun.seviye) > 0) {
+    const adaylar: Yetenek[] = [usta[0]!, ...kademeler.flatMap((k) => k.pasif), 'seri_atis', 'plazma_mizragi'];
+    adaylar.sort((a, b) => (y.puan[a] ?? 0) - (y.puan[b] ?? 0));
+    if (!adaylar.some((id) => oyun.yetenekArtir(id).tamam)) return;
+  }
+  if (y.puan.plazma_mizragi && y.yuvalar[0] !== 'plazma_mizragi') oyun.yetenekKusan(0, 'plazma_mizragi');
+}
 
 async function sandiklariAc(oyun: Oyun): Promise<void> {
   const { depo, durum } = oyun;
@@ -39,7 +52,7 @@ async function oyna(tohum: number) {
   let no = 0;
   const kaynak = new YerelKaynak(rastgeleKur(tohum + 99), () => String(no++));
   const oyun = new Oyun({ ...yeniDurum(0), destekler, otomatikAcma: false }, rastgeleKur(tohum), kaynak);
-  const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler }>();
+  const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler; yetenek: SavasYetenekleri }>();
   let sure = 0;
   let yenilgi = 0;
   while (!gecis.has(BOLUM_SAYISI - 1) && sure < EN_COK_SAAT * 3600) {
@@ -50,11 +63,12 @@ async function oyna(tohum: number) {
       await oyun.depo.islem;
       await sandiklariAc(oyun);
     }
+    if (bosPuan(oyun.yetenek, oyun.seviye) > 0) puanDagit(oyun);
     if (!suruyordu) continue;
     if (oyun.savas.bitti('yenildi')) yenilgi++;
     const { n } = oyun.durum;
     if (oyun.savas.bitti('kazandi') && !gecis.has(n)) {
-      gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu });
+      gecis.set(n, { saat: sure / 3600, seviye: oyun.seviye, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac('avci'), oyun.yetenek) });
     }
   }
   return { oyun, gecis, sure, yenilgi };
@@ -66,10 +80,10 @@ const { gecis } = oyunlar[0]!;
 
 let hedefDisi = 0;
 const satirlar = [];
-for (const [n, { saat, seviye, guc }] of gecis) {
+for (const [n, { saat, seviye, guc, yetenek }] of gecis) {
   let sure = 0, kalan = 0, kazanan = 0;
   for (let i = 0; i < DENEME; i++) {
-    const s = new Savas(n, guc, rastgeleKur(n * 100_003 + i), destekler);
+    const s = new Savas(n, guc, rastgeleKur(n * 100_003 + i), destekler, yetenek);
     while (s.sonuc === 'suruyor' && s.sure < 600) s.ilerle(ADIM);
     if (s.sonuc !== 'kazandi') continue;
     kazanan++;
