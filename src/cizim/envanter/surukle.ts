@@ -2,6 +2,8 @@ const ESIK = 5; // Bundan az oynayan basış tıklama sayılır
 
 export interface SurukleAyari {
   basla(id: string): void;
+  /** Sürüklerken imlecin altındaki öğe. */
+  uzerinde(hedef: Element | null): void;
   /** `hedef` imlecin altındaki öğedir. Sürükleme iptal olursa null. */
   birak(id: string, hedef: Element | null): void;
 }
@@ -10,7 +12,7 @@ export interface SurukleAyari {
  * `data-esya` taşıyan öğeleri sürüklenebilir yapar. Dinleyiciler belgededir: pencere sürükleme
  * sırasında yeniden çizilse de sürükleme kopmaz.
  */
-export function surukleKur({ basla, birak }: SurukleAyari): void {
+export function surukleKur({ basla, uzerinde, birak }: SurukleAyari): void {
   let tutulan: { id: string; x: number; y: number; kaynak: HTMLElement } | null = null;
   let golge: HTMLElement | null = null;
 
@@ -36,6 +38,7 @@ export function surukleKur({ basla, birak }: SurukleAyari): void {
       basla(tutulan.id);
     }
     golge.style.translate = `${olay.clientX}px ${olay.clientY}px`;
+    uzerinde(document.elementFromPoint(olay.clientX, olay.clientY));
   });
   document.addEventListener('pointerup', (olay) => bitir(document.elementFromPoint(olay.clientX, olay.clientY)));
   document.addEventListener('pointercancel', () => bitir(null));

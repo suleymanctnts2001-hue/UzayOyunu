@@ -423,5 +423,7 @@
   "admin.oz": "+500 öz, +50M altın",
   "admin.agacDoldur": "Hayat ağacını doldur",
   "admin.agacBosalt": "Hayat ağacını boşalt",
-  "serit.dayanma": "Son Nefes!"
+  "serit.dayanma": "Son Nefes!",
+  "canta.sayfa": "Sayfa {no}",
+  "hata.sayfaDolu": "Bu sayfa dolu"
 }

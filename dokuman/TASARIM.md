@@ -309,7 +309,7 @@ Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
 - Eşyanın sektörü, sandığın düştüğü sektördür.
 - **Elle açma** her an yapılabilir. **Otomatik açma** açılıp kapatılır, 15 dakikada 1 sandık açar, boss sandığına öncelik verir.
 - Stok doluyken yeni sandık düşmez.
-- Çanta 60 yer, hayat ağacıyla 140.
+- Çanta 60 yer, hayat ağacıyla 140. Sayfa başına 24 göz vardır (60 yer 3 sayfa). Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer.
 - Sandık ve anahtar **gerçek parayla satılmaz**.
 - Örnek envanter ekranında sayaçlar ters: normal sandık /10, boss sandığı /5 olmalı.
 

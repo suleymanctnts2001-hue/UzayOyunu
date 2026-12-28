@@ -51,6 +51,12 @@ let bildirim: { metin: string; kotu: boolean } | null = null;
 let bildirimSayaci = 0;
 let mesgul = false;
 let suruklenen: Esya | null = null;
+/** Bir sayfadaki göz sayısı: 3 sıra, 8 sütun. */
+const SAYFA = 24;
+let sayfa = 0;
+const sayfayaGit = (e: Esya) => (sayfa = Math.floor((e.goz ?? 0) / SAYFA));
+/** Sürüklerken üstünde beklenen sayfa düğmesi. */
+let beklenenSayfa: { no: number; sayac: number } | null = null;
 
 const renk = (e: Esya) => veri.nadirlikler[e.nadirlik]!.renk;
 const esyaResmi = (e: Esya) => resim(`esyalar/${ESYA_KLASORU[e.sektor - 1]}/${e.model}.png`);
@@ -134,7 +140,8 @@ function izgara(): HTMLElement {
   const materyaller = (Object.entries(d!.materyal) as [Materyal, number][]).filter(([, n]) => n > 0);
   const silahMi = (e: Esya) => e.yuva.endsWith('Silah');
   const esyalar = d!.canta.filter((e) => suzgec === 'tumu' || (suzgec === 'silah' ? silahMi(e) : suzgec === 'modul' && !silahMi(e)));
-  const hucreler: HTMLElement[] = suzgec === 'materyal'
+  const bosHucre = () => el('div', { className: 'hucre kutu bos' });
+  const hepsi: HTMLElement[] = suzgec === 'materyal'
     ? materyaller.map(([ad, n]) => el('div', { className: 'hucre kutu', title: t(`materyal.${ad}`) },
         resim(materyalGorseli(ad)), el('span', { className: 'adet' }, sayiYaz(n, dil))))
     : esyalar.map((e) => el('button', {
@@ -143,12 +150,23 @@ function izgara(): HTMLElement {
         // İlk tıklama ızgarayı yeniden çizdiği için dblclick olayı gelmez, tıklama sayısına bakılır.
         onclick: (olay: MouseEvent) => (olay.detail === 2 ? kusan(e.id) : sec(e.id)),
       }, esyaResmi(e), e.satilabilir && resim('sembol/steam_damga.png', 'damga'), dahaIyi(e) && el('span', { className: 'ok' }, '▲')));
-  // Süzgeç açıkken görünen sıra çantadaki sıra değildir, yer değiştirme yalnızca "Tümü"nde olur.
-  const siraYaz = suzgec === 'tumu';
-  const enAz = suzgec === 'tumu' ? d!.cantaYeri : 32;
-  while (hucreler.length < enAz) hucreler.push(el('div', { className: 'hucre kutu bos' }));
-  if (siraYaz) hucreler.forEach((h, i) => (h.dataset['sira'] = String(i)));
-  return el('div', { className: 'izgaraKutusu kutu' }, el('div', { className: 'izgara' }, ...hucreler));
+  // Süzgeç açıkken eşyalar baştan dizilir, gerçek gözler yalnızca "Tümü"nde görünür ve değiştirilir.
+  const gozler = suzgec === 'tumu' ? Array.from({ length: d!.cantaYeri }, bosHucre) : hepsi;
+  if (suzgec === 'tumu') {
+    esyalar.forEach((e, i) => (gozler[e.goz!] = hepsi[i]!));
+    gozler.forEach((h, i) => (h.dataset['goz'] = String(i)));
+  }
+  const sayfaSayisi = Math.max(1, Math.ceil(gozler.length / SAYFA));
+  sayfa = Math.min(sayfa, sayfaSayisi - 1);
+  const hucreler = gozler.slice(sayfa * SAYFA, (sayfa + 1) * SAYFA);
+  if (suzgec !== 'tumu') while (hucreler.length < SAYFA) hucreler.push(bosHucre());
+  const sayfalar = Array.from({ length: sayfaSayisi }, (_, i) => {
+    const dugme = el('button', { className: `kutu${i === sayfa ? ' secili' : ''}`, title: t('canta.sayfa', { no: i + 1 }), onclick: () => { sayfa = i; ciz(); } }, String(i + 1));
+    dugme.dataset['sayfa'] = String(i);
+    return dugme;
+  });
+  return el('div', { className: `izgaraKutusu kutu${suruklenen ? ' surukleniyor' : ''}` },
+    el('div', { className: 'izgara' }, ...hucreler), el('nav', { className: 'sayfalar' }, ...sayfalar));
 }
 
 function kart(): HTMLElement {
@@ -242,6 +260,7 @@ async function sandikAc(tur: SandikTuru): Promise<void> {
   const { esya: e, materyal = {} } = sonuc;
   secili = e.id;
   suzgec = 'tumu';
+  sayfayaGit(e);
   const ac = Date.now();
   const perde = el('div', { className: 'acilis' },
     el('div', { className: 'kareler', stil: `background-image:url("${gorselAdresi(SANDIK[tur].acilis)}")` }),
@@ -285,7 +304,7 @@ function ciz(): void {
     gemiPaneli(),
     el('section', { className: 'sag' },
       el('div', { className: 'suzgec' }, ...SUZGECLER.map((s) => el('button', {
-        className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; ciz(); },
+        className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; sayfa = 0; ciz(); },
       }, t(`suzgec.${s}`))), el('span', { className: 'yer' }, t('canta.yer', { dolu: d.canta.length, yer: d.cantaYeri }))),
       izgara(), kart()),
   ];
@@ -306,6 +325,24 @@ window.addEventListener('keydown', (olay) => {
   if (perde) perde.remove();
   else window.envanter.kapat();
 });
+function sayfaBeklemesiniBitir(): void {
+  clearTimeout(beklenenSayfa?.sayac);
+  beklenenSayfa = null;
+}
+const sayfaNo = (hedef: Element | null) => {
+  const no = hedef?.closest<HTMLElement>('[data-sayfa]')?.dataset['sayfa'];
+  return no === undefined ? null : Number(no);
+};
+/** Bir göze bırakıldıysa o göz, sayfa düğmesine bırakıldıysa o sayfanın ilk boş gözü. */
+function birakilanGoz(hedef: Element | null): number | 'dolu' | null {
+  const goz = hedef?.closest<HTMLElement>('[data-goz]')?.dataset['goz'];
+  if (goz !== undefined) return Number(goz);
+  const no = sayfaNo(hedef);
+  if (no === null || suzgec !== 'tumu') return null;
+  const dolu = new Set(d!.canta.map((e) => e.goz));
+  for (let i = no * SAYFA; i < Math.min((no + 1) * SAYFA, d!.cantaYeri); i++) if (!dolu.has(i)) return i;
+  return 'dolu';
+}
 surukleKur({
   basla: (id) => {
     if (!d) return;
@@ -314,14 +351,24 @@ surukleKur({
     parcalaOnayi = null;
     ciz();
   },
+  // Sayfa düğmesinin üstünde biraz bekleyince o sayfa açılır.
+  uzerinde: (hedef) => {
+    const no = sayfaNo(hedef);
+    if (no === (beklenenSayfa?.no ?? null)) return;
+    sayfaBeklemesiniBitir();
+    if (no === null || no === sayfa) return;
+    beklenenSayfa = { no, sayac: window.setTimeout(() => { sayfa = no; ciz(); }, 350) };
+  },
   birak: (id, hedef) => {
     const e = suruklenen;
     suruklenen = null;
     const takili = !!e && d?.kusanilan[e.yuva]?.id === id;
-    const sira = hedef?.closest<HTMLElement>('[data-sira]')?.dataset['sira'];
+    sayfaBeklemesiniBitir();
+    const goz = birakilanGoz(hedef);
+    if (goz === 'dolu') bildir(t('hata.sayfaDolu'), true);
     if (e && !takili && hedef?.closest('.gemi')) kusan(id);
-    else if (e && takili && hedef?.closest('.izgaraKutusu')) void gonder({ tur: 'cikar', yuva: e.yuva });
-    else if (e && !takili && sira !== undefined) void gonder({ tur: 'tasi', id, sira: Number(sira) });
+    else if (e && takili && hedef?.closest('.izgaraKutusu')) void gonder({ tur: 'cikar', yuva: e.yuva, ...(typeof goz === 'number' && { goz }) });
+    else if (e && !takili && typeof goz === 'number') void gonder({ tur: 'tasi', id, goz });
     else ciz();
   },
 });

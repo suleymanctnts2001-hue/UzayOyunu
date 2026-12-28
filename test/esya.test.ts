@@ -3,6 +3,7 @@ import { agirlikliSec, esyaBonuslari, esyaOzellikleri, esyaUret, parcalamaKazanc
 import { YerelKaynak, type EsyaKaynagi } from '../src/mantik/esyaKaynagi';
 import { bonuslariUygula } from '../src/mantik/formuller';
 import { kayitCoz, yeniDurum } from '../src/mantik/kayit';
+import { komutUygula } from '../src/mantik/komut';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import veri from '../src/veri/esyalar.json';
@@ -132,14 +133,27 @@ describe('depo', () => {
 });
 
 describe('çantada yer değiştirme', () => {
-  it('iki eşya yer değiştirir, boş göze bırakılan sona gider', () => {
+  it('eşya bırakıldığı gözde kalır, dolu gözle yer değiştirir', async () => {
     const o = new Oyun({ ...yeniDurum(0), canta: ['a', 'b', 'c'].map((id) => esya({ id })) }, rastgeleKur(1), new YerelKaynak(rastgeleKur(2), () => 'x'));
-    const sira = () => o.durum.canta.map((e) => e.id).join('');
-    o.depo.tasi('a', 2);
-    expect(sira()).toBe('cba');
-    o.depo.tasi('c', 40);
-    expect(sira()).toBe('bac');
-    expect([o.depo.tasi('yok', 0).tamam, o.depo.tasi('a', -1).tamam]).toEqual([false, false]);
-    expect(sira()).toBe('bac');
+    const yer = () => Object.fromEntries(o.durum.canta.map((e) => [e.id, e.goz]));
+    expect(yer()).toEqual({ a: 0, b: 1, c: 2 });
+    expect(await komutUygula(o, { tur: 'tasi', id: 'a', goz: 37 })).toEqual({ tamam: true });
+    expect(yer()).toEqual({ a: 37, b: 1, c: 2 }); // Boş göz: bırakılan yerde kalır
+    await komutUygula(o, { tur: 'tasi', id: 'b', goz: 37 });
+    expect(yer()).toEqual({ a: 1, b: 37, c: 2 }); // Dolu göz: yer değiştirirler
+    for (const goz of [-1, 60, 1.5, NaN]) expect((await komutUygula(o, { tur: 'tasi', id: 'a', goz })).tamam).toBe(false);
+    expect(kayitCoz(JSON.stringify(o.durum)).canta).toEqual(o.durum.canta);
+    // Kuşanınca gözü boşalır, çıkarınca istenen göze, orası doluysa ilk boş göze döner
+    await komutUygula(o, { tur: 'kusan', id: 'b' });
+    expect(yer()).toEqual({ a: 1, c: 2 });
+    const [takili] = Object.values(o.durum.kusanilan.avci!);
+    expect(takili).not.toHaveProperty('goz');
+    await komutUygula(o, { tur: 'kusan', id: 'c' });
+    expect(yer()).toEqual({ a: 1, b: 2 }); // Çıkan eşya takılanın gözüne girer
+    await komutUygula(o, { tur: 'cikar', yuva: takili!.yuva, goz: 50 });
+    expect(yer()).toEqual({ a: 1, b: 2, c: 50 });
+    await komutUygula(o, { tur: 'kusan', id: 'c' });
+    await komutUygula(o, { tur: 'cikar', yuva: takili!.yuva, goz: 1 });
+    expect(yer()).toEqual({ a: 1, b: 2, c: 0 });
   });
 });

@@ -206,3 +206,8 @@ footer { grid-row: 3; }
 .hkart .yer { font-size: 12.5px; color: var(--dal); } .hkart .ust b { display: block; margin-top: 4px; }
 .hkart .bekleyen { font-size: 12.5px; color: #ffd98a; } .hkart .alt { margin-top: auto; display: grid; gap: 10px; } .hkart .not { font-size: 12.5px; color: var(--soluk); } .hkart .alt > .not:last-child { text-align: center; }
 .hkart .bedel { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 16px; } .hkart .bedel h4 { margin: 0 auto 0 0; } .hkart .bedel span { display: flex; align-items: center; gap: 5px; } .hkart .bedel img { width: 26px; } .hkart .dugme { height: 46px; flex: none; }
+
+/* Çanta sayfaları */
+.izgaraKutusu { display: grid; grid-template-rows: 1fr 32px; gap: 8px; padding: 9px; } .izgara { overflow: hidden; padding: 0; grid-auto-rows: 72px; } .hucre { height: 100%; } .hucre img { width: 58px; height: 58px; }
+.sayfalar { display: flex; justify-content: center; gap: 8px; } .sayfalar button { --k: 7px; min-width: 52px; font-weight: 700; color: var(--soluk); } .sayfalar .secili { --c: var(--neon); --z: #123a66; color: #fff; }
+.surukleniyor .hucre[data-goz]:hover, .surukleniyor .sayfalar button:hover { --c: var(--altin) !important; --z: #3b2806; filter: none; }

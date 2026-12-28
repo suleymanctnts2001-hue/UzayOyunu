@@ -27,7 +27,24 @@ export interface Esya {
   set: SetAdi | null;
   /** Sandıktan çıkan Nadir ve üstü Steam'de satılabilir. */
   satilabilir: boolean;
+  /** Çantadaki gözü, 0'dan başlar. Kuşanılan eşyada yoktur. */
+  goz?: number;
 }
+/** Gözü olmayan, dışarıda kalan ya da başkasıyla çakışan eşyayı ilk boş göze koyar. */
+export function gozleriDuzelt(canta: Esya[], yer: number): void {
+  const dolu = new Set<number>();
+  const yersiz = canta.filter((e) => {
+    if (e.goz === undefined || !Number.isInteger(e.goz) || e.goz < 0 || e.goz >= yer || dolu.has(e.goz)) return true;
+    dolu.add(e.goz);
+    return false;
+  });
+  let bos = 0;
+  for (const e of yersiz) {
+    while (dolu.has(bos)) bos++;
+    dolu.add((e.goz = bos));
+  }
+}
+
 export type Kusanilan = Partial<Record<Yuva, Esya>>;
 
 interface Parca {

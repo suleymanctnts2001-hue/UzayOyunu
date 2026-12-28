@@ -3,7 +3,7 @@ import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
 import { bolumBul } from './bolum';
 import { materyalEkle, type Materyaller } from './ekonomi';
-import { parcalamaKazanci, rastgeleMateryal, takilabilir, type Esya, type SandikTuru, type Yuva } from './esya';
+import { gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, takilabilir, type Esya, type SandikTuru, type Yuva } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bosHayatBonusu, type HayatBonusu } from './hayat';
 import type { OyunDurumu } from './kayit';
@@ -26,6 +26,11 @@ export class Depo {
     private readonly rastgele: Rastgele,
     private readonly olay: (o: { tur: 'sandik'; sandik: SandikTuru }) => void,
   ) {}
+
+  /** Çantaya dışarıdan eşya konunca çağrılır. */
+  duzelt(): void {
+    gozleriDuzelt(this.durum.canta, this.cantaYeri);
+  }
 
   get cantaYeri(): number {
     return veri.cantaYeri + this.hayat.cantaYeri;
@@ -76,6 +81,7 @@ export class Depo {
       if (!esya) return hata('hata.islemOlmadi');
       durum.sandiklar[tur].shift();
       durum.canta.unshift(esya);
+      this.duzelt();
       const materyal = rastgeleMateryal(veri.sandiklar[tur].materyal, sektor, 0.2, this.rastgele);
       materyalEkle(durum.materyal, materyal);
       return { tamam: true, esya, materyal };
@@ -91,25 +97,30 @@ export class Depo {
     if (!takilabilir(esya, siniflar[durum.sinif])) return hata('hata.baskaSinif');
     const takili = (durum.kusanilan[durum.sinif] ??= {});
     const eski = takili[esya.yuva];
-    if (eski) durum.canta[i] = eski;
+    // Çıkan eşya, takılanın boşalttığı göze girer.
+    if (eski) durum.canta[i] = { ...eski, goz: esya.goz! };
     else durum.canta.splice(i, 1);
-    takili[esya.yuva] = esya;
+    const { goz: _, ...gozsuz } = esya;
+    takili[esya.yuva] = gozsuz;
+    this.duzelt();
     return { tamam: true };
   }
 
-  /** Çantada yer değiştirme. Boş göze bırakılan eşya sona gider. */
-  tasi(id: string, sira: number): Sonuc {
+  /** Eşyayı çantada `goz`e koyar. Göz doluysa ikisi yer değiştirir. */
+  tasi(id: string, goz: number): Sonuc {
     const { canta } = this.durum;
     if (this.islem) return hata('hata.bekle');
-    const i = canta.findIndex((e) => e.id === id);
-    if (i < 0) return hata('hata.esyaYok');
-    if (!Number.isInteger(sira) || sira < 0) return hata('hata.islemOlmadi');
-    if (sira >= canta.length) canta.push(...canta.splice(i, 1));
-    else [canta[i], canta[sira]] = [canta[sira]!, canta[i]!];
+    const esya = canta.find((e) => e.id === id);
+    if (!esya) return hata('hata.esyaYok');
+    if (!Number.isInteger(goz) || goz < 0 || goz >= this.cantaYeri) return hata('hata.islemOlmadi');
+    const oradaki = canta.find((e) => e.goz === goz);
+    if (oradaki) oradaki.goz = esya.goz!;
+    esya.goz = goz;
     return { tamam: true };
   }
 
-  cikar(yuva: Yuva): Sonuc {
+  /** `goz` boşsa eşya oraya, doluysa ya da verilmediyse ilk boş göze gider. */
+  cikar(yuva: Yuva, goz?: number): Sonuc {
     const { durum } = this;
     if (this.islem) return hata('hata.bekle');
     const takili = durum.kusanilan[durum.sinif] ?? {};
@@ -117,7 +128,9 @@ export class Depo {
     if (!esya) return hata('hata.esyaYok');
     if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
     delete takili[yuva];
-    durum.canta.unshift(esya);
+    // Yeni gelen sona eklenir ki göz doluysa yerinden olan o olsun.
+    durum.canta.push(goz === undefined ? esya : { ...esya, goz });
+    this.duzelt();
     return { tamam: true };
   }
 

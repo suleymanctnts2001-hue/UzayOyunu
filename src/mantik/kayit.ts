@@ -138,6 +138,7 @@ export function kayitCoz(metin: string): OyunDurumu {
       nadirlik: tamSayi(e.nadirlik, 0, 4, 'esya'),
       set: e.set !== null && SETLER.includes(e.set) ? e.set : null,
       satilabilir: e.satilabilir === true,
+      ...(Number.isInteger(e.goz) && { goz: e.goz! }),
     };
   };
   const { canta, kusanilan, sandiklar, sayac } = k as unknown as OyunDurumu;

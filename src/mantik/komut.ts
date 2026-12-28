@@ -13,8 +13,8 @@ import type { Oyun } from './oyun';
 export type Komut =
   | { tur: 'sandikAc'; sandik: SandikTuru }
   | { tur: 'kusan'; id: string }
-  | { tur: 'cikar'; yuva: Yuva }
-  | { tur: 'tasi'; id: string; sira: number }
+  | { tur: 'cikar'; yuva: Yuva; goz?: number }
+  | { tur: 'tasi'; id: string; goz: number }
   | { tur: 'parcala'; id: string }
   | { tur: 'otomatikAcma'; acik: boolean }
   | { tur: 'yetenekArtir'; id: Yetenek }
@@ -99,13 +99,13 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
     case 'sandikAc':
       return k.sandik === 'normal' || k.sandik === 'boss' ? depo.sandikAc(k.sandik) : gecersiz;
     case 'tasi':
-      return depo.tasi(String(k.id), k.sira);
+      return depo.tasi(String(k.id), k.goz);
     case 'parcala':
       return depo.parcala(String(k.id));
     case 'kusan':
     case 'cikar': {
       if (k.tur === 'cikar' && !YUVALAR.includes(k.yuva)) return gecersiz;
-      const sonuc = k.tur === 'kusan' ? depo.kusan(String(k.id)) : depo.cikar(k.yuva);
+      const sonuc = k.tur === 'kusan' ? depo.kusan(String(k.id)) : depo.cikar(k.yuva, k.goz);
       if (sonuc.tamam) oyun.gucuYenile();
       return sonuc;
     }

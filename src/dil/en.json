@@ -423,5 +423,7 @@
   "admin.oz": "+500 essence, +50M gold",
   "admin.agacDoldur": "Fill the life tree",
   "admin.agacBosalt": "Clear the life tree",
-  "serit.dayanma": "Last Breath!"
+  "serit.dayanma": "Last Breath!",
+  "canta.sayfa": "Page {no}",
+  "hata.sayfaDolu": "This page is full"
 }

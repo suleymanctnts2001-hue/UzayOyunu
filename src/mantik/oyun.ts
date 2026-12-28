@@ -68,6 +68,7 @@ export class Oyun {
   ) {
     this.depo = new Depo(durum, kaynak, rastgele, (o) => this.depoOlaylari.push(o));
     this.hayatiHesapla();
+    this.depo.duzelt();
     this.savasBaslat(durum.n);
   }
 

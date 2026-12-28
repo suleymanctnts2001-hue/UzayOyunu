@@ -76,6 +76,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
         }
         durum.canta.unshift(esya);
       }
+      oyun.depo.duzelt();
       break;
     case 'beklemeSifirla':
       savas.adminBeklemeSifirla();
@@ -96,6 +97,8 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       break;
     case 'agacBosalt':
       durum.hayat = {};
+      oyun.gucuYenile();
+      oyun.depo.duzelt();
       break;
     default:
       return false;
