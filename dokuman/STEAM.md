@@ -14,4 +14,4 @@
 - Eşyalar Steam envanterinden gelince DLC silahları sandık tarifine ancak DLC sahibi için konmalı.
 
 ## Skor sınırları
-Ayarlar `src/veri/siralama.json` içindedir. `hasarSiniri`, tek vuruşun gemi gücünün en çok kaç katı olabileceğidir. Skill ya da eşya güçlenirse `npx tsx arac/hasarOlc.ts` ile yeniden ölç (28.12.2026'da üç ücretsiz sınıfta en çok 0,74, Keskin'de 1,68 çıktı, sınır 5).
+Ayarlar `src/veri/siralama.json` içindedir. `hasarSiniri`, tek vuruşun gemi gücünün en çok kaç katı olabileceğidir. Skill ya da eşya güçlenirse `npx tsx arac/hasarOlc.ts` ile yeniden ölç (28.12.2026'da üç ücretsiz sınıfta en çok 0,74, DLC sınıflarında 1,68 çıktı, sınır 5).

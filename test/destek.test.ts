@@ -10,7 +10,7 @@ import { Savas, YAGMACI, type SavasOlayi } from '../src/mantik/savas';
 
 const temel: Ozellikler = {
   saldiri: 12, can: 1e6, savunma: 5, saldiriHizi: 1, kritikSansi: 0, kritikHasari: 1.5, canYenileme: 0, bossHasari: 0, kacinma: 0,
-  yetenekHasari: 0, beklemeAzaltma: 0, cevreHasari: 0, alanHasari: 0, patlamaGenisligi: 0, yanmaHasari: 0, yansitma: 0, kalkanGucu: 0, yavaslatma: 0,
+  yetenekHasari: 0, beklemeAzaltma: 0, cevreHasari: 0, alanHasari: 0, patlamaGenisligi: 0, yanmaHasari: 0, yansitma: 0, kalkanGucu: 0, yavaslatma: 0, zehirHasari: 0, sicramaHasari: 0, dronHasari: 0,
 };
 const yurut = (s: Savas, sure: number) => {
   const o: SavasOlayi[] = [];

@@ -19,9 +19,10 @@ describe('efekt verisi', () => {
     for (const { yol } of Object.values(veri.resimler)) expect(existsSync(`gorseller/${yol}`), yol).toBe(true);
     for (const id of HEPSI) {
       const { ozel: _, sarsinti: __, karart: ___, resim, cizgi, ...parcalar } = skillEfekti(id);
-      for (const ad of [resim, ...Object.values(parcalar).map((p) => p.resim)]) if (ad) expect(veri.resimler).toHaveProperty(ad);
-      // Güçlendirmeler yalnızca çizgidir, tek görsel onarım dronudur.
-      if (cizgi) expect([cizgi, parcalar.gemide?.resim ?? 'onarim_dronu']).toEqual([expect.stringMatching(/^#[0-9a-f]{6}$/), 'onarim_dronu']);
+      for (const ad of [resim, ...Object.values(parcalar).flat().map((p) => p.resim)]) if (ad) expect(veri.resimler).toHaveProperty(ad);
+      // Süren güçlendirme yalnızca çizgidir, gemide duran tek görsel dronlardır.
+      if (cizgi) expect(cizgi).toMatch(/^#[0-9a-f]{6}$/);
+      for (const g of [parcalar.gemide ?? []].flat()) expect(g.resim).toMatch(/dron/);
     }
   });
 });

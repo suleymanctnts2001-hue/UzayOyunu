@@ -161,7 +161,7 @@ Her zorluğun 10. bölümünde kendi bossu çıkar, toplam 15 boss. Görseller `
 ## 5. Sınıflar (KURAL)
 
 - Temel oyunda **Avcı, Muhafız, Bombacı**. DLC'de **Keskin, Hayalet, Fırtına, Taşıyıcı**.
-- Kod 7 sınıfa göre yazılır, üç ücretsiz sınıf ve Keskin oynanabilir (28.12.2026). Yeni sınıf eklemek veri ve görsel eklemekten ibaret olmalı.
+- Kod 7 sınıfa göre yazılır, yedisi de oynanabilir (28.12.2026). Yeni sınıf eklemek veri ve görsel eklemekten ibaret olmalı.
 - Her sınıfın seviyesi, yetenek ağacı ve kuşandığı ekipman ayrıdır. Çanta, altın, materyal ve hayat ağacı ortaktır.
 - Avcı, Muhafız ve Bombacı seçilebilir (28.12.2026). `siniflar.json` içindeki `acik` bir sınıfı kapatabilir: kapalı sınıfta kalmış kayıt Avcı ile sürer, o sınıfın ilerlemesi saklanır.
 - En yüksek seviye **99**. Her seviye 1 yetenek puanı ve 1 Yaşam Özü verir.
@@ -176,7 +176,7 @@ Her zorluğun 10. bölümünde kendi bossu çıkar, toplam 15 boss. Görseller `
 | Fırtına (DLC) | 9 | 110 | 4 | 0,95 | %5 | Vuruşu yakındaki 2 düşmana %40 hasarla sıçrar |
 | Taşıyıcı (DLC) | 10 | 130 | 6 | 0,8 | %4 | Gemi vuruşu %40 hasar verir. 3 dronun her biri saniyede 1 kez %25 vurur. Dronların canı yoktur, hedef alınmazlar |
 
-Seviye başına Saldırı, Can ve Savunma ×1,025; Muhafız saldırısı ×1,04, Bombacı saldırısı ×1,0345, canı ve savunması ×1,0325; Keskin saldırısı ×1,027, canı ve savunması ×1,028 (DENEME, `siniflar.json`). Kritik hasarı başlangıçta %150, Keskin'de %180.
+Seviye başına Saldırı, Can ve Savunma ×1,025; Muhafız saldırısı ×1,04, Bombacı saldırısı ×1,0345, canı ve savunması ×1,0325; Keskin saldırısı ×1,027, canı ve savunması ×1,028; Hayalet ve Taşıyıcı ×1,027, Fırtına saldırısı ×1,031, canı ve savunması ×1,027 (DENEME, `siniflar.json`). Kritik hasarı başlangıçta %150, Keskin'de %180.
 
 Uygulama kararları (11. adım, DENEME):
 - Sınıf, Düzen bölümünde seçilir. Her sınıf kaldığı bölümden devam eder, ilk kez oynanan sınıf seviyesine uygun bölümden başlar.
@@ -190,6 +190,11 @@ Uygulama kararları (11. adım, DENEME):
   | Muhafız | 294 | %13 yavaş | Şok Dalgası + Ayna Zırh |
   | Bombacı | 250 | %4 hızlı | Ağır Bomba + Zırh Kıran |
   | Keskin | 267 | %3 yavaş | Keskin Atış + Delici Mermi |
+  | Hayalet | 263 (2 oyuncu) | aynı | Gölge Vuruşu + Zehirli Torpido |
+  | Taşıyıcı | 264 (2 oyuncu) | aynı | Drone Salvosu + Nabız Dalgası |
+  | Fırtına | yaklaşık 290 (kaba ölçüm) | | Zincir Şimşek + Şimşek Mızrağı |
+
+  Yeni bölüm sırası gelince yedi sınıf birlikte yeniden ölçülecek.
 
 ### DLC sınıfları (KURAL, 28.12.2026)
 - Sahip olunmayan sınıf Düzen'de **kilitli** ve **"DLC" etiketiyle** görünür. Gemisi, skilleri ve kısa tanıtımı **İncele** ile bakılabilir, oynanamaz.
@@ -198,7 +203,6 @@ Uygulama kararları (11. adım, DENEME):
 - Sahiplik tek yerden sorulur: `src/pencere/dlc.ts`. Steam bağlanana kadar geliştirme sürümünde Ayarlar'daki anahtarla açılır, sonra Steam DLC denetimi aynı yere bağlanır.
 - Sahipliği biten sınıfta kalmış oyuncu Avcı'yla, onun bölümünden sürer. Sınıfın ilerlemesi saklanır.
 - Yeni sınıf veri eklemekle gelir: `siniflar.json` (özellikler, `kurallar`, görseller), `yetenekler.json` (skiller, ağaç), `skillEfektleri.json`, dil dosyaları.
-- Sıra: önce Keskin, onaydan sonra Hayalet, Fırtına ve Taşıyıcı.
 
 Uygulama kararları (Keskin, DENEME):
 - "En çok canı olan", en yüksek can sınırı olan demektir: boss, sonra elit, sonra küçükler. Eşitlikte öndeki seçilir. Kalan cana bakılsaydı atışlar düşmanlara bölünürdü.
@@ -360,7 +364,7 @@ Uygulama kararları (Keskin):
 - "Hat" bütün savaş alanıdır: delici atışlar sahnedeki herkese, önden arkaya sırayla değer ve kalkancının kalkanını deler.
 - Çoklu Nişan ayrı hedefler seçer, tek düşman varsa bir kez vurur.
 
-#### Hayalet, Fırtına, Taşıyıcı (Keskin onaylanınca yapılacak)
+#### Hayalet, Fırtına, Taşıyıcı
 | Sınıf | Sv 10 | Sv 30 | Sv 50 | Sv 70 | Sv 99 |
 |---|---|---|---|---|---|
 | Hayalet | Gölge Vuruşu: %460, 10 sn · Zehirli Torpido: %250 ve 5 kat zehir, 12 sn | Görünmezlik (S, sav): 3 sn hedef alınmaz, sonraki vuruş %200, 20 sn · İyon Kesiği: öndeki 3 düşmana %220, 12 sn | Can Emici (sav): %300, hasarın %30'u kadar can (en çok canın %20'si), 18 sn · Karanlık Perde (S, sav): 4 sn düşman isabeti -%50, 20 sn | Işınlanma Saldırısı: arkaya geçip %550, 15 sn · Zehir Patlaması: zehirli herkese kat başına %90, 16 sn | Hayalet Gemi: dev gemi ekranı geçer, herkese %480, 32 sn |
@@ -372,8 +376,54 @@ Ustalar:
 - Fırtına: Sonsuz Zincir (sıçrama +2), Yüklü Gövde (hasar alınca %20 şansla şimşek), Fırtına Gözü (3+ düşman varken hasar +%15).
 - Taşıyıcı: Kalabalık Filo (kalıcı +1 dron), Drone Komutanı (dron hasarı +%25), Geri Dönüşüm (öldürmede %1 can).
 
+Pasif ağaçları:
+
+| Hayalet | Saldırı | Savunma | Uzmanlık |
+|---|---|---|---|
+| 1 | Saldırı I | Can I | Kritik Şansı I |
+| 10 | Zehir Gücü I | Kaçınma I | Kritik Hasarı I |
+| 20 | Saldırı Hızı I | Savunma I | Bekleme Süresi I |
+| 30 | Boss Hasarı I | Can Yenileme | Yavaşlatma I |
+| 40 | Alan Hasarı | Kalkan Gücü | Kritik Şansı II |
+| 50 | Saldırı II | Can II | Kritik Hasarı II |
+| 60 | Zehir Gücü II | Kaçınma II | Patlama Genişliği |
+| 70 | Saldırı Hızı II | Savunma II | Bekleme Süresi II |
+| 80 | Boss Hasarı II | Yansıtma | Yavaşlatma II |
+
+| Fırtına | Saldırı | Savunma | Uzmanlık |
+|---|---|---|---|
+| 1 | Saldırı I | Can I | Kritik Şansı I |
+| 10 | Sıçrama Hasarı I | Savunma I | Kritik Hasarı I |
+| 20 | Alan Hasarı I | Can Yenileme I | Bekleme Süresi I |
+| 30 | Saldırı Hızı I | Kaçınma | Yavaşlatma I |
+| 40 | Boss Hasarı | Kalkan Gücü | Kritik Şansı II |
+| 50 | Saldırı II | Can II | Kritik Hasarı II |
+| 60 | Sıçrama Hasarı II | Savunma II | Yanma |
+| 70 | Alan Hasarı II | Yansıtma | Bekleme Süresi II |
+| 80 | Saldırı Hızı II | Can Yenileme II | Yavaşlatma II |
+
+| Taşıyıcı | Saldırı | Savunma | Uzmanlık |
+|---|---|---|---|
+| 1 | Saldırı I | Can I | Kritik Şansı I |
+| 10 | Dron Hasarı I | Can Yenileme I | Kritik Hasarı I |
+| 20 | Boss Hasarı I | Savunma I | Bekleme Süresi I |
+| 30 | Yanma | Kalkan Gücü | Yavaşlatma I |
+| 40 | Alan Hasarı I | Kaçınma | Kritik Şansı II |
+| 50 | Saldırı II | Can II | Kritik Hasarı II |
+| 60 | Dron Hasarı II | Can Yenileme II | Patlama Genişliği |
+| 70 | Boss Hasarı II | Savunma II | Bekleme Süresi II |
+| 80 | Alan Hasarı II | Yansıtma | Yavaşlatma II |
+
+Uygulama kararları (Hayalet, Fırtına, Taşıyıcı):
+- Zehri yalnızca geminin normal atışı ve Zehirli Torpido bırakır, saniyede bir işler. Zehir Patlaması zehri tüketmez, zehirli düşman yokken kullanılmaz.
+- Görünmezlikte düşmanlar destek gemilerine ateş eder, yoldaki mermiler de gemiye işlemez.
+- Şimşek her düşmana bir kez sıçrar. Sıçrayacak başka düşman yoksa aynı hedefe geri döner, yoksa Fırtına tek başına gelen bosslarda takılıyordu.
+- Top Yıldırım öndeki 3 düşmana vurur. Yüklü Gövde'nin şimşeği %150'dir. Manyetik Çekim bossu çekmez ve sersemletmez.
+- Dron atış hızı saldırı hızından etkilenmez, dronlar kritik vurabilir. Dron skilleri dron hasarı artışlarını alır.
+- Nabız Dalgası %40 yavaşlatır (boss %20). Tam Filo'nun toplam hasarı sahnedeki düşmanlara bölünür.
+
 ### Pasif değerleri, seviye başına (DENEME)
-Saldırı %1,5 · Saldırı Hızı %1 · Boss Hasarı %2 · Can %2 · Savunma %1,5 · Can Yenileme %3 · Kritik Şansı 0,5 puan · Kritik Hasarı 2 puan · Bekleme Süresi -%1 · Yansıtma 2 puan · Kalkan Gücü %3 · Yavaşlatma 1 puan · Alan Hasarı %2 · Patlama Genişliği 2 puan · Kaçınma 0,5 puan · Yanma %2
+Saldırı %1,5 · Saldırı Hızı %1 · Boss Hasarı %2 · Can %2 · Savunma %1,5 · Can Yenileme %3 · Kritik Şansı 0,5 puan · Kritik Hasarı 2 puan · Bekleme Süresi -%1 · Yansıtma 2 puan · Kalkan Gücü %3 · Yavaşlatma 1 puan · Alan Hasarı %2 · Patlama Genişliği 2 puan · Kaçınma 0,5 puan · Yanma %2 · Zehir Gücü %4 (Hayalet) · Sıçrama Hasarı %3 (Fırtına) · Dron Hasarı %2 (Taşıyıcı)
 
 Uygulama kararları (DENEME):
 - **Yanma:** normal atış hedefi yakar, hasarın bu kadarı 3 saniyede ek olarak verilir. Napalm'ın hasarını da artırır.

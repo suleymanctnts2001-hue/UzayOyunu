@@ -30,13 +30,19 @@ const dal = (o: Oyun, ad: YetenekDali, kac = 9) => {
 };
 
 describe('ağaç', () => {
-  it('her sınıfta 27 pasif, 9 aktif, 3 usta var, 16 pasif türünün hepsi kullanılır', () => {
+  it('her sınıfta 27 pasif, 9 aktif, 3 usta var, ortak pasif türlerinin hepsi ya da yerine sınıfınki kullanılır', () => {
     for (const s of Object.keys(veri.agaclar) as AgacSinifi[]) {
       const a = agac(s);
       const pasif = agacPasifleri(a);
       expect(DAL_ADLARI.map((d) => a.dallar[d].pasif.length)).toEqual([9, 9, 9]);
       expect([new Set(pasif).size, a.aktif.map((x) => x.length), new Set(agacAktifleri(a)).size, new Set(agacUstalari(a)).size]).toEqual([27, [2, 2, 2, 2], 9, 3]);
-      expect([...new Set(pasif.map((p) => pasifTuru(p).tur))].sort()).toEqual(Object.keys(veri.pasifler).sort());
+      // Sınıfa özgü pasif ortak bir ikonla gelir. İkonunu aldığı pasifin yerini tutar.
+      const turler = new Set(pasif.map((p) => pasifTuru(p).tur));
+      const ozel = Object.entries(veri.pasifler).flatMap(([ad, p]) => ('ikon' in p ? [[ad, p.ikon] as const] : []));
+      for (const ad of Object.keys(veri.pasifler)) {
+        if (ozel.some(([o]) => o === ad)) continue;
+        expect(turler.has(ad as never) || ozel.some(([o, ikon]) => ikon === ad && turler.has(o as never)), `${s} ${ad}`).toBe(true);
+      }
       // Her "II"nin aynı dalda, daha yukarıda bir "I"i vardır.
       for (const d of DAL_ADLARI) a.dallar[d].pasif.forEach((p, i, hepsi) => {
         if (p.endsWith('_2')) expect(hepsi.slice(0, i)).toContain(p.replace('_2', '_1'));

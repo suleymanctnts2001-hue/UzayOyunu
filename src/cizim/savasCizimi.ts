@@ -21,7 +21,8 @@ import { OyuncuPaneli, type PanelParcasi, type Yaz } from './oyuncuPaneli';
 import { BossCizimi } from './bossCizimi';
 import { KAPI_X } from './bossSkilleri';
 import { BOSS_BARI, sektorSahnesiYukle, type DusmanResmi, type SahneTipi, type SektorSahnesi } from './sektorSahnesi';
-import { efektSiniri, EfektResimleri, karaDelikKaresi, kavisliYol, sarsintiKaymasi, simsek, skillEfekti, isinHali, type EfektResmi, type Nokta, type SkillEfekti } from './skillEfektleri';
+import { efektSiniri, EfektResimleri, karaDelikKaresi, kavisliYol, sarsintiKaymasi, simsek, skillEfekti, isinHali, isinlanmaHali, GECIS_SURESI, type EfektResmi, type Katman, type Nokta, type SkillEfekti } from './skillEfektleri';
+import { Dronlar, EN_COK_DRON } from './dronlar';
 import { yetenekIkonu } from './yetenekYazisi';
 
 interface Efekt {
@@ -32,6 +33,9 @@ interface Efekt {
   buyu?: boolean;
   /** Saniyedeki kayması. */
   hiz?: Nokta;
+  kat?: Katman;
+  /** Belirip durur, sonra söner. */
+  tut?: boolean;
   x: number;
   y: number;
   gecen: number;
@@ -80,6 +84,12 @@ const LAZER_RENGI = '#7dff5a';
 const GUC_RENGI = '#ffc64a';
 const BOZMA_SURESI = 2.6; // Mor dalganın yolu, saniye
 const YANMA_RENGI = '#ff9a3d';
+const ZEHIR_RENGI = '#8dff5e';
+/** Taret Kur'un taretinin yeri, şerit birimi. */
+const TARET_YERI = { x: 420, y: 138 };
+/** Nihai skillin adı en çok bu kadar görünür. */
+const AD_SURESI = 1.9;
+const SIMSEK_SURESI = 0.24;
 
 async function resimleriYukle(olcek: number) {
   const kucuk = async (yol: string, boy: number, ters = false) => boyutlandir(await gorselYukle(yol), boy * olcek, ters);
@@ -138,6 +148,16 @@ export class SavasCizimi {
   private karartma: { id: Aktif; bas: number; guc: number; sure: number } | null = null;
   /** Geri Çekiliş'in 0-1 yumuşak hâli. */
   private geri = 0;
+  /** Çakan şimşekler: iki nokta arasında gerilip hızla söner. */
+  private simsekler: { bas: Nokta; son: Nokta; boy: number; gecen: number; ters: boolean }[] = [];
+  private sonYildirim = 0;
+  private isinlanma: { an: number; hedef: number } | null = null;
+  private gecis: { id: Aktif; an: number } | null = null;
+  private miknatis: { id: Aktif; an: number } | null = null;
+  /** Hedeften gemiye akan can. */
+  private akislar: { hedef: number; an: number }[] = [];
+  /** Süren skillerin başladığı an. */
+  private readonly baslama = new Map<Aktif, number>();
   private azalt = false;
   private sarsintiAcik = true;
   private readonly skill: EfektResimleri;
@@ -154,6 +174,7 @@ export class SavasCizimi {
   private constructor(
     private readonly r: Awaited<ReturnType<typeof resimleriYukle>>,
     private readonly filo: Filo,
+    private readonly dronlar: Dronlar,
     private readonly panel: OyuncuPaneli,
     private readonly bolum: BolumGostergesi,
     private readonly olcek: number,
@@ -170,8 +191,8 @@ export class SavasCizimi {
   }
 
   static async yukle(filo: Filo, olcek: number, t: Cevir, dil: Dil): Promise<SavasCizimi> {
-    const [r, panel, bolum] = await Promise.all([resimleriYukle(olcek), OyuncuPaneli.yukle(olcek, YETENEK_IKONLARI, t('serit.lvl')), BolumGostergesi.yukle(olcek, t)]);
-    return new SavasCizimi(r, filo, panel, bolum, olcek, t, dil);
+    const [r, dronlar, panel, bolum] = await Promise.all([resimleriYukle(olcek), Dronlar.yukle(olcek), OyuncuPaneli.yukle(olcek, YETENEK_IKONLARI, t('serit.lvl')), BolumGostergesi.yukle(olcek, t)]);
+    return new SavasCizimi(r, filo, dronlar, panel, bolum, olcek, t, dil);
   }
 
   /** Yeni sektörün görselleri gelene kadar eskisi çizilir. */
@@ -202,8 +223,10 @@ export class SavasCizimi {
   al({ goruntu, olaylar }: Kare, saniye: number): void {
     if (this.g?.savasNo !== goruntu.savasNo) {
       this.izler.clear();
-      this.delik = this.isin = this.karartma = null;
+      this.delik = this.isin = this.karartma = this.isinlanma = this.gecis = this.miknatis = null;
       this.hatlar = [];
+      this.simsekler = [];
+      this.akislar = [];
       this.cekim = 0;
       this.filo.sinif = goruntu.sinif;
       this.panel.yeniSavas();
@@ -263,6 +286,7 @@ export class SavasCizimi {
       const iz = this.izler.get(kimlik);
       switch (olay.tur) {
         case 'atis': {
+          if (olay.dron !== undefined) break;
           if (kimlik === OYUNCU) {
             this.filo.ana.tepme = 1;
             const namlu = goruntu.etkinSkiller.includes('seri_atis') && skillEfekti('seri_atis').namlu;
@@ -270,6 +294,12 @@ export class SavasCizimi {
             else this.efektEkle(this.r.namlu, this.filo.ana.burun(saniye), 0.1);
           } else if (kimlik === YAGMACI) this.filo.gemiler.yagmaci.tepme = 1;
           else if (iz) iz.tepme = 1;
+          break;
+        }
+        case 'simsek': {
+          const bas = olay.kaynak === undefined ? { x: yer.x + this.sapma(90), y: 26 * this.olcek }
+            : olay.kaynak === OYUNCU ? this.filo.ana.burun(saniye) : this.izler.get(olay.kaynak)?.yer;
+          if (bas) this.simsekCak(bas, yer, olay.yetenek ? 58 : 34);
           break;
         }
         case 'vurus': {
@@ -289,7 +319,7 @@ export class SavasCizimi {
             break;
           }
           if (olay.yanma) {
-            this.yaziEkle(String(Math.max(1, Math.round(olay.hasar))), YANMA_RENGI, 12, { x: yer.x + this.sapma(40), y: yer.y - 14 * this.olcek });
+            this.yaziEkle(String(Math.max(1, Math.round(olay.hasar))), olay.zehir ? ZEHIR_RENGI : YANMA_RENGI, 12, { x: yer.x + this.sapma(40), y: yer.y - 14 * this.olcek });
             break;
           }
           // Sık vuran yeteneklerin sayısı küçük yazılır, ekranı doldurmasın.
@@ -299,6 +329,7 @@ export class SavasCizimi {
           const efekt = olay.yetenek && !bizden ? skillEfekti(olay.yetenek) : undefined;
           if (efekt?.vurus) this.skillEfektiEkle(efekt.vurus, olay.yetenek === 'hali_bombardimani' ? { x: yer.x + this.sapma(70), y: yer.y + this.sapma(50) } : sac);
           else if (!olay.yetenek || olay.yetenek === 'hayalet_kopya') this.efektEkle(bizden ? this.r.vurusTuruncu : olay.kritik ? this.r.kritik : this.r.vurusMavi, sac, 0.18);
+          if (efekt?.ozel === 'akis') this.akislar.push({ hedef: kimlik, an: saniye });
           if (efekt?.sarsinti) this.sarsinti = { bas: saniye, ...efekt.sarsinti };
           if (kimlik === OYUNCU && goruntu.etkinSkiller.some((id) => skillEfekti(id).ozel === 'yansima') && this.sektor) {
             // Ayna Zırh: gelen mermi geri döner.
@@ -346,8 +377,17 @@ export class SavasCizimi {
           this.skill.hazirla([olay.id]);
           if (ozel === 'isin' && olay.kime !== undefined) this.isin = { id: olay.id, bas: saniye, hedef: olay.kime };
           if (ozel === 'hat') this.hatlar.push({ id: olay.id, bas: saniye });
+          if (ozel === 'isinlan' && olay.kime !== undefined) {
+            this.isinlanma = { an: saniye, hedef: olay.kime };
+            this.skillEfektiEkle({ resim: 'isinlanma', sure: 0.35 }, yer);
+          }
+          if (ozel === 'gecis') this.gecis = { id: olay.id, an: saniye };
+          if (ozel === 'cekim') this.miknatis = { id: olay.id, an: saniye };
           if (karart) this.karartma = { id: olay.id, bas: saniye, ...karart };
-          if (basla) this.efektler.push({ resim: basla.resim, kare: 1, boy: 0, ...(basla.yer === 'gemi' ? yer : ((basla.yer === 'hedef' && this.izler.get(olay.kime ?? -1)?.yer) || this.dusmanOrtasi(goruntu))), gecen: 0, sure: basla.sure, buyu: basla.buyu });
+          if (basla) {
+            const orta = basla.yer === 'gemi' ? yer : (basla.yer === 'hedef' && this.izler.get(olay.kime ?? -1)?.yer) || this.dusmanOrtasi(goruntu);
+            this.efektler.push({ resim: basla.resim, kare: 1, boy: 0, x: orta.x, y: orta.y + (basla.dy ?? 0) * this.olcek, gecen: 0, sure: basla.sure, buyu: basla.buyu, kat: basla.kat, tut: basla.tut });
+          }
           if (!karart) this.yaziEkle(this.t(`yetenek.${olay.id}`), YETENEK_RENGI, 14, { x: Math.max(yer.x, 80 * this.olcek), y: yer.y - (this.g.yetenekler[1]?.id === olay.id ? 30 : 14) * this.olcek }, 1.2);
           break;
         }
@@ -392,6 +432,11 @@ export class SavasCizimi {
     this.kacisiYurut(ozel('kacis') !== undefined, saniye, dt);
     this.geri += ((ozel('geri') ? 1 : 0) - this.geri) * Math.min(1, dt * 9);
     this.filo.geri = this.geri * 26;
+    for (const id of this.baslama.keys()) if (!etkinler.includes(id)) this.baslama.delete(id);
+    for (const id of etkinler) if (!this.baslama.has(id)) this.baslama.set(id, saniye);
+    this.isinlan(saniye, ozel('gorunmez') !== undefined, dt);
+    this.dronlar.yurut(g.dronSayisi === 0 || g.sonuc === 'yenildi' ? 0 : ozel('tamFilo') ? EN_COK_DRON : g.dronSayisi, dt);
+    if (this.miknatis && saniye - this.miknatis.an > 1.3) this.miknatis = null;
     this.karart(c, saniye);
 
     // Sarsıntı gemileri ve efektleri oynatır. Zemin, barlar ve panel yerinde kalır.
@@ -400,20 +445,37 @@ export class SavasCizimi {
       const { x, y } = sarsintiKaymasi(saniye - this.sarsinti.bas, this.sarsinti);
       c.translate(x * olcek, y * olcek);
     }
+    // Arka katman: gemilerin ve düşmanların gerisinde kalanlar.
+    for (const id of etkinler) this.duranEfektler(c, g, id, saniye, 'arka');
+    this.miknatisCiz(c, saniye);
+    if (ozel('firtina')) this.bulutlar(c, saniye, 'arka');
+    for (const e of this.efektler) this.efektCiz(c, e, 'arka');
     for (const d of [...g.dusmanlar].sort((a, b) => Number(b.tip === 'boss') - Number(a.tip === 'boss'))) this.dusmanCiz(c, d, saniye, dt, gecen);
     this.filo.cekilme = this.boss.cekim * 95;
     this.filo.ana.cizgiler = this.guclendirmeCizgileri(g, etkinler);
+    const dronCiz = (sira: 0 | 1 | 2) => this.dronlar.ciz(c, sira, saniye, this.filo.ana.merkez(saniye), this.filo.kayma, ozel('emir') !== undefined);
+    dronCiz(0);
     this.filo.ciz(c, saniye, g.destekler, g.destekCanlari, g.sonuc !== 'yenildi');
+    dronCiz(1);
+    dronCiz(2);
     if (ozel('kopya')) this.filo.ana.kopyaCiz(c, saniye, KOPYA_YERI);
 
     this.karaDelik(c, saniye);
     this.yutulanlar(c, dt); // Deliğin üstünde çizilir, yoksa girişleri görünmez
-    for (const id of etkinler) this.duranEfektler(c, g, id, saniye);
+    for (const id of etkinler) this.duranEfektler(c, g, id, saniye, 'on');
     if (ozel('lazer')) this.lazerler(c, g, saniye);
     if (ozel('isiDalgasi')) this.isiDalgasi(c, g, saniye);
     this.isaret(c, g, saniye);
     this.hatMermileri(c, g, saniye);
     this.devIsin(c, saniye);
+    this.gecenGemi(c, saniye);
+    if (ozel('firtina')) this.buyukFirtina(c, g, saniye);
+    if (ozel('top')) this.topYildirim(c, g, ozel('top')!, saniye);
+    if (ozel('avcilar')) this.avcilar(c, g, ozel('avcilar')!, saniye);
+    if (ozel('taret')) this.taret(c, g, ozel('taret')!, saniye);
+    if (ozel('tamFilo')) this.filoAtesi(c, g, saniye);
+    this.akislariCiz(c, saniye);
+    this.simsekleriCiz(c, dt);
     this.bozmaDalgasi(c, g, saniye);
     for (const m of g.mermiler) this.mermiCiz(c, g, m, saniye, gecen);
     const sinir = efektSiniri(this.azalt) - etkinler.length;
@@ -423,7 +485,7 @@ export class SavasCizimi {
     if (bossIzi) {
       this.boss.skilleriCiz(c, bossIzi.yer, g, (kimlik) => this.gemiYeri(kimlik ?? OYUNCU, saniye)!, saniye, dt, this.azalt);
     } else this.boss.cekim = 0;
-    for (const e of this.efektler) this.efektCiz(c, e);
+    for (const e of this.efektler) this.efektCiz(c, e, 'on');
     c.restore();
 
     for (const d of g.dusmanlar) this.dusmanBariCiz(c, d, dt);
@@ -498,6 +560,11 @@ export class SavasCizimi {
       c.globalAlpha = iz.parlama * 0.8;
       c.drawImage(beyaz, sol, ust);
       c.globalAlpha = 1;
+    }
+    if (d.zehir.kat > 0 && d.giris >= 1) {
+      const [zx, zy] = [iz.yer.x + resim.width * 0.36, iz.yer.y + resim.height * 0.3];
+      c.drawImage(this.r.durum.zehir, zx - 8 * olcek, zy - 8 * olcek);
+      if (d.zehir.kat > 1) this.yaz(c, String(d.zehir.kat), zx + 9 * olcek, zy + 5 * olcek, 10, ZEHIR_RENGI);
     }
     if (d.enCokKalkan > 0) this.kalkanYayi(c, d, iz.yer, resim, dt);
     if (d.yanik.kalan > 0 && d.giris >= 1) this.alev(c, iz.yer, resim.height, saniye, d.id);
@@ -606,7 +673,7 @@ export class SavasCizimi {
   private mermiCiz(c: CanvasRenderingContext2D, g: Goruntu, m: Goruntu['mermiler'][number], saniye: number, gecen: number): void {
     if (m.yol < 0) return; // Sırası gelmemiş füze
     const oyuncudan = m.kaynak === OYUNCU;
-    const bas = oyuncudan ? this.filo.ana.burun(saniye) : (this.gemiYeri(m.kaynak, saniye) ?? this.izler.get(m.kaynak)?.yer);
+    const bas = m.dron !== undefined ? this.dronYeri(m.dron, saniye) : oyuncudan ? this.filo.ana.burun(saniye) : (this.gemiYeri(m.kaynak, saniye) ?? this.izler.get(m.kaynak)?.yer);
     const son = this.gemiYeri(m.hedef, saniye) ?? this.izler.get(m.hedef)?.yer;
     if (!bas || !son) return;
     const yol = Math.min(1, m.yol + gecen * mermiHizi(m));
@@ -629,12 +696,14 @@ export class SavasCizimi {
       bas.x += KOPYA_YERI.x * this.olcek;
       bas.y += KOPYA_YERI.y * this.olcek;
     }
+    if (m.dron !== undefined) return this.atisCiz(c, 'dron_mermi', bas, son, yol);
     const resim = oyuncudan ? this.r.mermi[g.sinif] : m.kaynak === SIFACI ? this.r.sifaMermisi : m.kaynak === GUCLENDIRICI ? this.r.gucMermisi : m.kaynak === YAGMACI ? this.r.yagmaMermisi : this.sektor!.mermi;
     c.drawImage(resim, bas.x + (son.x - bas.x) * yol - resim.width / 2, bas.y + (son.y - bas.y) * yol - resim.height / 2);
   }
 
-  private efektCiz(c: CanvasRenderingContext2D, e: Efekt): void {
+  private efektCiz(c: CanvasRenderingContext2D, e: Efekt, kat: 'arka' | 'on'): void {
     if (e.gecen < 0) return; // Sırası gelmedi
+    if ((e.kat ?? 'on') !== kat && e.kat !== 'sarar') return;
     const kaynak = typeof e.resim === 'string' ? this.skill.al(e.resim) : { resim: e.resim, kare: e.kare };
     if (!kaynak) return;
     const { resim, kare: kareSayisi } = kaynak;
@@ -643,9 +712,14 @@ export class SavasCizimi {
     const kare = Math.min(kareSayisi - 1, Math.floor(p * kareSayisi));
     const boy = (e.boy || kareEni) * (e.buyu ? 0.25 + p : 1);
     const yukseklik = (boy * resim.height) / kareEni;
-    c.globalAlpha = (kareSayisi === 1 ? Math.max(0, 1 - p) : 1) * (this.azalt ? 0.6 : 1);
-    c.drawImage(resim, kare * kareEni, 0, kareEni, resim.height, e.x - boy / 2 + (e.hiz?.x ?? 0) * e.gecen, e.y - yukseklik / 2 + (e.hiz?.y ?? 0) * e.gecen, boy, yukseklik);
+    const [ust, boyu] = this.yarim(e.kat, kat);
+    c.globalAlpha = (e.tut ? Math.min(1, p * 8, (1 - p) * 4) : kareSayisi === 1 ? Math.max(0, 1 - p) : 1) * (this.azalt ? 0.6 : 1);
+    c.drawImage(resim, kare * kareEni, ust * resim.height, kareEni, boyu * resim.height, e.x - boy / 2 + (e.hiz?.x ?? 0) * e.gecen, e.y - yukseklik / 2 + ust * yukseklik + (e.hiz?.y ?? 0) * e.gecen, boy, yukseklik * boyu);
     c.globalAlpha = 1;
+  }
+  /** Saran görselin üst yarısı arkada, alt yarısı önde çizilir: ortasındakiler içinde durur. */
+  private yarim(katman: Katman | undefined, kat: 'arka' | 'on'): [ust: number, boy: number] {
+    return katman !== 'sarar' ? [0, 1] : kat === 'arka' ? [0, 0.5] : [0.5, 0.5];
   }
   private skillEfektiEkle({ resim, sure }: { resim: EfektResmi; sure: number }, yer: Nokta): void {
     this.efektler.push({ resim, kare: 1, boy: 0, ...yer, gecen: 0, sure });
@@ -673,16 +747,20 @@ export class SavasCizimi {
   }
 
   /** Skill sürdükçe geminin, düşmanların ortasının ya da her düşmanın üstünde duran görsel. */
-  private duranEfektler(c: CanvasRenderingContext2D, g: Goruntu, id: Aktif, saniye: number): void {
+  private duranEfektler(c: CanvasRenderingContext2D, g: Goruntu, id: Aktif, saniye: number, kat: 'arka' | 'on'): void {
     const { gemide, alanda, dusmanda } = skillEfekti(id);
-    if (dusmanda?.resim === 'ates') for (const d of g.dusmanlar) if (d.giris >= 1) this.alev(c, this.izler.get(d.id)!.yer, this.resmi(d).height, saniye, d.id);
-    const duran = gemide ?? alanda;
-    const kaynak = duran && this.skill.al(duran.resim);
-    if (!kaynak) return;
-    const { x, y } = gemide ? this.filo.ana.merkez(saniye) : this.dusmanOrtasi(g);
-    const suzul = (duran.suzul ?? 0) * Math.sin(saniye * 3);
-    c.globalAlpha = duran.alfa * (0.88 + 0.12 * Math.sin(saniye * 6)) * (this.azalt ? 0.6 : 1);
-    c.drawImage(kaynak.resim, x + (duran.dx ?? 0) * this.olcek - kaynak.resim.width / 2, y + ((duran.dy ?? 0) + suzul) * this.olcek - kaynak.resim.height / 2);
+    if (dusmanda?.resim === 'ates' && kat === 'on') for (const d of g.dusmanlar) if (d.giris >= 1) this.alev(c, this.izler.get(d.id)!.yer, this.resmi(d).height, saniye, d.id);
+    const yas = saniye - (this.baslama.get(id) ?? saniye);
+    for (const duran of [gemide ?? alanda ?? []].flat()) {
+      if ((duran.kat ?? 'on') !== kat && duran.kat !== 'sarar') continue;
+      const resim = this.skill.al(duran.resim)?.resim;
+      if (!resim) continue;
+      const { x, y } = gemide ? this.filo.ana.merkez(saniye) : this.dusmanOrtasi(g);
+      const suzul = (duran.suzul ?? 0) * Math.sin(saniye * 3);
+      const [ust, boyu] = this.yarim(duran.kat, kat);
+      c.globalAlpha = duran.alfa * Math.min(1, yas * 5) * (0.88 + 0.12 * Math.sin(saniye * 6)) * (this.azalt ? 0.6 : 1);
+      c.drawImage(resim, 0, ust * resim.height, resim.width, boyu * resim.height, x + (duran.dx ?? 0) * this.olcek - resim.width / 2, y + ((duran.dy ?? 0) + suzul) * this.olcek - resim.height / 2 + ust * resim.height, resim.width, boyu * resim.height);
+    }
     c.globalAlpha = 1;
   }
 
@@ -724,7 +802,7 @@ export class SavasCizimi {
   private nihaiAdi(c: CanvasRenderingContext2D, saniye: number): void {
     const k = this.karartma;
     if (!k) return;
-    const p = (saniye - k.bas) / k.sure;
+    const p = (saniye - k.bas) / Math.min(AD_SURESI, k.sure);
     const o = this.olcek;
     c.globalAlpha = Math.max(0, Math.min(1, p * 10, (1 - p) * 5));
     this.yaz(c, this.t(`yetenek.${k.id}`).toLocaleUpperCase(this.dil), (150 - 14 * Math.max(0, 1 - p * 9)) * o, 156 * o, 22, '#ffffff', 'left', 5);
@@ -817,6 +895,233 @@ export class SavasCizimi {
     c.restore();
   }
 
+  private simsekCak(bas: Nokta, son: Nokta, boy: number): void {
+    if (this.simsekler.length < (this.azalt ? 4 : 14)) this.simsekler.push({ bas: { ...bas }, son: { ...son }, boy: boy * this.olcek, gecen: 0, ters: Math.random() < 0.5 });
+  }
+  private simsekleriCiz(c: CanvasRenderingContext2D, dt: number): void {
+    const resim = this.skill.al('simsek')?.resim;
+    this.simsekler = this.simsekler.filter((s) => (s.gecen += dt) < SIMSEK_SURESI);
+    if (!resim) return;
+    for (const { bas, son, boy, gecen, ters } of this.simsekler) {
+      const p = gecen / SIMSEK_SURESI;
+      const uzunluk = Math.hypot(son.x - bas.x, son.y - bas.y);
+      c.save();
+      c.translate(bas.x, bas.y);
+      c.rotate(Math.atan2(son.y - bas.y, son.x - bas.x));
+      if (ters) c.scale(1, -1);
+      c.globalAlpha = Math.min(1, (1 - p) * 1.6) * (this.azalt ? 0.7 : 1);
+      const kalin = boy * (1 - 0.45 * p);
+      c.drawImage(resim, 0, -kalin / 2, uzunluk, kalin);
+      c.restore();
+    }
+  }
+
+  /** Işınlanma Saldırısı: gemi kaybolur, hedefin arkasında belirip vurur, yerine döner. Görünmezlikte saydamlaşır. */
+  private isinlan(saniye: number, gorunmez: boolean, dt: number): void {
+    const { ana } = this.filo;
+    const hal = this.isinlanma && isinlanmaHali(saniye - this.isinlanma.an);
+    if (this.isinlanma && !hal) this.isinlanma = null;
+    const hedef = this.isinlanma && this.izler.get(this.isinlanma.hedef)?.yer;
+    const orada = !!hal?.orada && !!hedef;
+    ana.ters = orada;
+    const ev = ayar.yerlesim.oyuncu;
+    this.filo.isin = orada ? { x: Math.min(824, hedef.x / this.olcek + 88) - ev.x - this.filo.kayma, y: Math.max(34, Math.min(146, hedef.y / this.olcek)) - ev.y } : { x: 0, y: 0 };
+    ana.alfa = hal ? Math.max(0, hal.alfa) : ana.alfa + ((gorunmez ? 0.7 : 1) - ana.alfa) * Math.min(1, dt * 6);
+  }
+
+  /** Hayalet Gemi: dev korsan gemisi soldan sağa geçer, ardında soluk izleri kalır. */
+  private gecenGemi(c: CanvasRenderingContext2D, saniye: number): void {
+    if (!this.gecis) return;
+    const p = (saniye - this.gecis.an) / GECIS_SURESI;
+    if (p >= 1) {
+      this.gecis = null;
+      return;
+    }
+    const resim = this.skill.al(skillEfekti(this.gecis.id).resim!)?.resim;
+    if (!resim) return;
+    const o = this.olcek;
+    for (const [iz, alfa] of this.azalt ? ([[0, 0.75]] as const) : ([[0.09, 0.14], [0.045, 0.28], [0, 0.95]] as const)) {
+      const x = (-150 + 1190 * (p - iz)) * o;
+      c.globalAlpha = alfa;
+      c.save();
+      c.translate(x, (92 + Math.sin(saniye * 3.2) * 5) * o);
+      c.rotate(Math.sin(saniye * 3.2 + 1) * 0.035);
+      c.drawImage(resim, -resim.width / 2, -resim.height / 2);
+      c.restore();
+    }
+    c.globalAlpha = 1;
+  }
+
+  /** Manyetik Çekim: dönen girdap düşmanların arkasında açılır, ışıkları içine çekilir. */
+  private miknatisCiz(c: CanvasRenderingContext2D, saniye: number): void {
+    if (!this.miknatis) return;
+    const p = (saniye - this.miknatis.an) / 1.3;
+    const resim = this.skill.al(skillEfekti(this.miknatis.id).resim!)?.resim;
+    if (!resim || p >= 1) return;
+    const { x, y } = this.delikYeri;
+    c.save();
+    c.translate(x, y);
+    c.scale(1, 0.72); // Yatık durur, derinlik verir
+    c.rotate(-saniye * 5);
+    c.globalAlpha = Math.min(1, p * 7, (1 - p) * 4) * (this.azalt ? 0.6 : 0.95);
+    const kat = 0.5 + 0.5 * Math.min(1, p * 5);
+    c.drawImage(resim, (-resim.width / 2) * kat, (-resim.height / 2) * kat, resim.width * kat, resim.height * kat);
+    c.restore();
+  }
+
+  /** Büyük Fırtına'nın bulutları: gerideki soluk ve küçük, öndeki parlak ve büyük. */
+  private bulutlar(c: CanvasRenderingContext2D, saniye: number, kat: 'arka' | 'on'): void {
+    const resim = this.skill.al('firtina_bulutu')?.resim;
+    if (!resim) return;
+    const o = this.olcek;
+    const an = Math.min(1, (saniye - (this.baslama.get('buyuk_firtina') ?? saniye)) * 3);
+    const bulutlar = kat === 'arka' ? [[470, 12, 0.85, 0.6], [640, 8, 0.95, 0.7], [810, 14, 0.85, 0.6]] : [[555, -14, 1.05, 1], [735, -18, 1.15, 1]];
+    bulutlar.forEach(([x, y, boy, alfa], i) => {
+      c.globalAlpha = alfa! * an * (this.azalt ? 0.6 : 1);
+      const [en, yuk] = [resim.width * boy!, resim.height * boy!];
+      c.drawImage(resim, (x! + Math.sin(saniye * 0.9 + i * 2) * 10) * o - en / 2, (y! - 60 * (1 - an)) * o - yuk / 2, en, yuk);
+    });
+    c.globalAlpha = 1;
+  }
+  private buyukFirtina(c: CanvasRenderingContext2D, g: Goruntu, saniye: number): void {
+    const hedefler = g.dusmanlar.filter((d) => d.giris >= 1);
+    const an = Math.floor(saniye * (this.azalt ? 4 : 9));
+    if (an !== this.sonYildirim && hedefler.length > 0) {
+      this.sonYildirim = an;
+      const { x, y } = this.izler.get(hedefler[an % hedefler.length]!.id)!.yer;
+      const son = { x: x + this.sapma(g.boss ? 120 : 24), y: y + this.sapma(20) };
+      this.simsekCak({ x: son.x + this.sapma(130), y: 18 * this.olcek }, son, 62);
+      this.skillEfektiEkle({ resim: 'firtina_vurus_kucuk', sure: 0.25 }, son);
+    }
+    this.bulutlar(c, saniye, 'on');
+  }
+
+  /** Top Yıldırım: yavaşça ilerleyen küre çevresindekilere şimşek atar. */
+  private topYildirim(c: CanvasRenderingContext2D, g: Goruntu, id: Aktif, saniye: number): void {
+    const resim = this.skill.al('top_yildirim')?.resim;
+    if (!resim) return;
+    const o = this.olcek;
+    const { gecikme = 0, etki } = aktifTanimi(id);
+    const yas = saniye - (this.baslama.get(id) ?? saniye);
+    const p = Math.min(1, yas / (gecikme + etki['sure']!));
+    const [bas, orta] = [this.filo.ana.burun(saniye), this.dusmanOrtasi(g)];
+    const yol = 1 - (1 - Math.min(1, p * 1.25)) ** 2;
+    const x = bas.x + 30 * o + (orta.x - bas.x - 30 * o) * yol;
+    const y = bas.y + (orta.y - bas.y) * yol + Math.sin(saniye * 2.6) * 5 * o;
+    c.lineWidth = 2 * o;
+    c.strokeStyle = '#ffd86b';
+    c.globalAlpha = 0.9;
+    if (yas > gecikme) for (const d of g.dusmanlar.filter((e) => e.giris >= 1).slice(0, etki['hedefSayisi'])) {
+      const { yer } = this.izler.get(d.id)!;
+      if (Math.floor(saniye * 12 + d.id) % 3 > 0) this.kivrim(c, { x, y }, yer, Math.floor(saniye * 16) + d.id * 13);
+    }
+    const boy = Math.min(1, yas * 3) * (1 + 0.06 * Math.sin(saniye * 17));
+    c.save();
+    c.translate(x, y);
+    c.rotate(saniye * 2.2);
+    c.globalAlpha = Math.min(1, (1 - p) * 8) * (this.azalt ? 0.6 : 1);
+    c.drawImage(resim, (-resim.width / 2) * boy, (-resim.height / 2) * boy, resim.width * boy, resim.height * boy);
+    c.restore();
+  }
+  /** İki nokta arasında kırık elektrik çizgisi. */
+  private kivrim(c: CanvasRenderingContext2D, bas: Nokta, son: Nokta, tohum: number): void {
+    const [dx, dy] = [son.x - bas.x, son.y - bas.y];
+    c.beginPath();
+    c.moveTo(bas.x, bas.y);
+    for (let i = 1; i < 6; i++) {
+      const s = Math.sin(tohum * 12.9 + i * 78.2) * 43758.5;
+      const sap = (s - Math.floor(s) - 0.5) * 22 * this.olcek;
+      c.lineTo(bas.x + (dx * i) / 6, bas.y + (dy * i) / 6 + sap);
+    }
+    c.lineTo(son.x, son.y);
+    c.stroke();
+  }
+
+  private dronYeri(i: number, saniye: number): Nokta {
+    const p = this.dronlar.yer(i, saniye, this.filo.ana.merkez(saniye), this.filo.kayma);
+    return { x: p.x + 15 * this.olcek, y: p.y };
+  }
+  /** Yolun `yol` kadarında, gittiği yöne bakan mermi. */
+  private atisCiz(c: CanvasRenderingContext2D, ad: EfektResmi, bas: Nokta, son: Nokta, yol: number): void {
+    const resim = this.skill.al(ad)?.resim;
+    if (!resim) return;
+    c.save();
+    c.translate(bas.x + (son.x - bas.x) * yol, bas.y + (son.y - bas.y) * yol);
+    c.rotate(Math.atan2(son.y - bas.y, son.x - bas.x));
+    c.drawImage(resim, -resim.width * 0.7, -resim.height / 2);
+    c.restore();
+  }
+  private ilkHedef(g: Goruntu, i = 0): Nokta | undefined {
+    const sahne = g.dusmanlar.filter((d) => d.giris >= 1);
+    return sahne.length ? this.izler.get(sahne[i % sahne.length]!.id)?.yer : undefined;
+  }
+  /** Sürekli hasarın görüntüsü: atıcı aralıklarla mermi yollar. */
+  private surenAtis(c: CanvasRenderingContext2D, ad: EfektResmi, bas: Nokta, son: Nokta, saniye: number, faz: number, hiz = 2.4): void {
+    const yol = ((saniye * hiz + faz) % 1) * 1.25;
+    if (yol <= 1) this.atisCiz(c, ad, bas, son, yol);
+  }
+
+  /** Avcı Dronlar: ikisi hedefin üst ve alt çaprazında dolanır. */
+  private avcilar(c: CanvasRenderingContext2D, g: Goruntu, id: Aktif, saniye: number): void {
+    const resim = this.skill.al('avci_dron')?.resim;
+    const hedef = this.ilkHedef(g) ?? this.dusmanOrtasi(g);
+    if (!resim) return;
+    const o = this.olcek;
+    const gemi = this.filo.ana.burun(saniye);
+    const p = Math.min(1, (saniye - (this.baslama.get(id) ?? saniye)) * 1.6);
+    for (const yan of [-1, 1]) {
+      const son = { x: hedef.x - (104 + 12 * Math.sin(saniye * 1.7 + yan)) * o, y: Math.max(30 * o, Math.min(158 * o, hedef.y + yan * (36 + 8 * Math.sin(saniye * 2.3 + yan * 2)) * o)) };
+      const yer = { x: gemi.x + (son.x - gemi.x) * p, y: gemi.y + (son.y - gemi.y) * p };
+      if (p === 1 && this.ilkHedef(g)) this.surenAtis(c, 'dron_mermi', { x: yer.x + 18 * o, y: yer.y }, hedef, saniye, yan * 0.25);
+      c.save();
+      c.translate(yer.x, yer.y);
+      c.rotate(Math.atan2(hedef.y - yer.y, hedef.x - yer.x) * 0.7);
+      c.drawImage(resim, -resim.width / 2, -resim.height / 2);
+      c.restore();
+    }
+  }
+  private taret(c: CanvasRenderingContext2D, g: Goruntu, id: Aktif, saniye: number): void {
+    const resim = this.skill.al('taret')?.resim;
+    if (!resim) return;
+    const o = this.olcek;
+    const p = Math.min(1, (saniye - (this.baslama.get(id) ?? saniye)) * 3);
+    const [x, y] = [TARET_YERI.x * o, (TARET_YERI.y - 40 * (1 - p) ** 2) * o];
+    const hedef = this.ilkHedef(g);
+    if (hedef && p === 1) this.surenAtis(c, 'taret_mermisi', { x: x + 20 * o, y: y - 4 * o }, hedef, saniye, 0, 2);
+    c.globalAlpha = p;
+    c.drawImage(resim, x - resim.width / 2, y - resim.height / 2);
+    c.globalAlpha = 1;
+  }
+  /** Tam Filo: bütün dronlar düşmanlara dağılarak ateş eder. */
+  private filoAtesi(c: CanvasRenderingContext2D, g: Goruntu, saniye: number): void {
+    for (let i = 0; i < EN_COK_DRON; i += this.azalt ? 3 : 1) {
+      const hedef = this.ilkHedef(g, i);
+      if (hedef) this.surenAtis(c, 'dron_mermi', this.dronYeri(i, saniye), hedef, saniye, (i * 0.37) % 1, 1.5);
+    }
+  }
+
+  /** Can Emici: hedeften gemiye dalgalanarak akan yeşil can. */
+  private akislariCiz(c: CanvasRenderingContext2D, saniye: number): void {
+    const resim = this.skill.al('can_akisi')?.resim;
+    this.akislar = this.akislar.filter((a) => saniye - a.an < 0.7);
+    if (!resim) return;
+    const son = this.filo.ana.merkez(saniye);
+    for (const { hedef, an } of this.akislar) {
+      const bas = this.izler.get(hedef)?.yer;
+      if (!bas) continue;
+      const p = (saniye - an) / 0.7;
+      const uzak = Math.hypot(son.x - bas.x, son.y - bas.y);
+      const [sol, sag] = [uzak * Math.max(0, p * 1.7 - 0.7), uzak * Math.min(1, p * 1.7)];
+      c.save();
+      c.translate(bas.x, bas.y);
+      c.rotate(Math.atan2(son.y - bas.y, son.x - bas.x));
+      c.globalAlpha = Math.min(1, (1 - p) * 4) * (this.azalt ? 0.6 : 0.95);
+      const boy = resim.height * 0.6 * (1 + 0.1 * Math.sin(saniye * 20));
+      c.drawImage(resim, sol, -boy / 2, Math.max(1, sag - sol), boy);
+      c.restore();
+    }
+  }
+
   /** Isı Dalgası: gemiden düşmanlara art arda giden yaylar. */
   private isiDalgasi(c: CanvasRenderingContext2D, g: Goruntu, saniye: number): void {
     const kaynak = this.skill.al('isi_dalgasi');
@@ -842,7 +1147,8 @@ export class SavasCizimi {
   private deligiYurut(acik: boolean, saniye: number, dt: number): void {
     if (acik && this.delik?.bitis !== null) this.delik = { bas: saniye, bitis: null };
     else if (!acik && this.delik?.bitis === null) this.delik.bitis = saniye;
-    this.cekim += ((acik ? 1 : 0) - this.cekim) * Math.min(1, dt * (acik ? 3 : 7));
+    const cekiliyor = acik || this.miknatis !== null;
+    this.cekim += ((cekiliyor ? 1 : 0) - this.cekim) * Math.min(1, dt * (this.miknatis ? 6 : acik ? 3 : 7));
   }
   private karaDelik(c: CanvasRenderingContext2D, saniye: number): void {
     if (!this.delik) return;

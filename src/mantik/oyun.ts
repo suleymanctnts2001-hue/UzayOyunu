@@ -42,8 +42,8 @@ export interface Goruntu {
   can: number;
   enCokCan: number;
   kalkan: number;
-  dusmanlar: Pick<Dusman, 'sersem' | 'yanik' | 'kalkan' | 'enCokKalkan' | 'ucus' | 'nisan' | 'atisaKalan' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'>[];
-  mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol' | 'yetenek'>[];
+  dusmanlar: Pick<Dusman, 'sersem' | 'yanik' | 'zehir' | 'kalkan' | 'enCokKalkan' | 'ucus' | 'nisan' | 'atisaKalan' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'>[];
+  mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol' | 'yetenek' | 'dron'>[];
   bossDurumlari: BossDurumu[];
   /** 3 barlı boss sahnede değilse null. */
   boss: BossGoruntusu | null;
@@ -52,6 +52,8 @@ export interface Goruntu {
   etkinSkiller: Aktif[];
   /** Hedef İşaretle'nin hedefi. */
   isaretli: number | null;
+  /** Gemiyle gezen dronlar. */
+  dronSayisi: number;
   sinif: OyunDurumu['sinif'];
   guclu: boolean;
   /** 2 yetenek yuvası, boş olan null. */
@@ -353,12 +355,12 @@ export class Oyun {
       can: s.can,
       enCokCan: s.oyuncu.can,
       kalkan: s.kalkan,
-      dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, kalkan, enCokKalkan, ucus, nisan, atisaKalan }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, ucus, nisan, atisaKalan, yanik: { ...yanik } })),
-      mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek }) => ({ id, kaynak, hedef, yol, yetenek })),
+      dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, zehir, kalkan, enCokKalkan, ucus, nisan, atisaKalan }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, ucus, nisan, atisaKalan, yanik: { ...yanik }, zehir: { ...zehir } })),
+      mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek, dron }) => ({ id, kaynak, hedef, yol, yetenek, dron })),
       bossDurumlari: s.bossDurumlari,
       boss: s.bossGoruntusu,
       oyuncuDurumlari: s.oyuncuDurumlari,
-      yetenekler: s.yetenekGoruntusu, etkinSkiller: s.etkinSkiller, isaretli: s.isaretli,
+      yetenekler: s.yetenekGoruntusu, etkinSkiller: s.etkinSkiller, isaretli: s.isaretli, dronSayisi: s.dronSayisi,
       sinif: durum.sinif,
       guclu: s.guclu,
       yuvalar: Array.from({ length: YETENEK_YUVASI }, (_, i) => {

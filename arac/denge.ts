@@ -38,6 +38,9 @@ const PLAN: Record<Sinif, { aktif: Aktif[]; usta: Usta }> = {
   muhafiz: { aktif: ['sok_dalgasi', 'ayna_zirh'], usta: 'savas_zirhi' },
   bombaci: { aktif: ['agir_bomba', 'zirh_kiran'], usta: 'yanan_hedef' },
   keskin: { aktif: ['keskin_atis', 'delici_mermi'], usta: 'olumcul_sabir' },
+  hayalet: { aktif: ['golge_vurusu', 'zehirli_torpido'], usta: 'arkadan_vurus' },
+  firtina: { aktif: ['zincir_simsek', 'simsek_mizragi'], usta: 'firtina_gozu' },
+  tasiyici: { aktif: ['drone_salvosu', 'kamikaze_dronlar'], usta: 'drone_komutani' },
 };
 const plan = { ...PLAN[SINIF], ...(JSON.parse(process.env.PLAN ?? '{}') as object) };
 /** URETIM=0 üretimi ve kartları kapatır, etkileri karşılaştırılabilir. */

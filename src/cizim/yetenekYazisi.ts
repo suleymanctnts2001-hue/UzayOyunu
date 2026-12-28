@@ -6,7 +6,7 @@ import {
 import veri from '../veri/yetenekler.json';
 
 /** Yüzde olarak değil, düz sayı olarak yazılan değerler. */
-const DUZ_SAYI = new Set(['sure', 'bossSure', 'sersem', 'adet', 'hizCarpani', 'savunmaCarpani', 'aralik', 'kat', 'kesinKritik', 'hedefSayisi']);
+const DUZ_SAYI = new Set(['sure', 'bossSure', 'sersem', 'adet', 'hizCarpani', 'savunmaCarpani', 'aralik', 'kat', 'kesinKritik', 'hedefSayisi', 'zehirKat', 'enAz']);
 const SANIYE = new Set(['sure', 'bossSure', 'sersem', 'bekleme']);
 const KAT = new Set(['hizCarpani', 'savunmaCarpani']);
 const sayi = (x: number, dil: Dil) => x.toLocaleString(dil, { maximumFractionDigits: 1 });
@@ -18,9 +18,14 @@ export function yetenekAdi(t: Cevir, sinif: Sinif, id: Yetenek): string {
   return t(`yetenek.${tur}`) + ['', ' I', ' II'][sira];
 }
 
+/** Sınıfa özgü pasifler ortak ikonlardan birini kullanır. */
+function pasifIkonu(id: Pasif): string {
+  const { tur } = pasifTuru(id);
+  return (veri.pasifler[tur] as { ikon?: string }).ikon ?? tur;
+}
 export function yetenekIkonu(sinif: Sinif, id: Yetenek): string {
   const { tur } = yetenekYeri(agac(sinif), id)!;
-  return `yetenek_ikonlari/${tur === 'aktif' ? `${sinif}/${id}` : tur === 'usta' ? `usta/${id}` : `pasif/${pasifTuru(id as Pasif).tur}`}.png`;
+  return `yetenek_ikonlari/${tur === 'aktif' ? `${sinif}/${id}` : tur === 'usta' ? `usta/${id}` : `pasif/${pasifIkonu(id as Pasif)}`}.png`;
 }
 
 /** Yeteneğin o seviyedeki değerleriyle açıklaması. */

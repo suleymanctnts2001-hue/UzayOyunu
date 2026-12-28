@@ -28,11 +28,16 @@ export interface Ozellikler {
   /** Gelen hasarın vurana dönen payı. */
   yansitma: number;
   kalkanGucu: number;
+  /** Vuruşların bıraktığı zehrin artışı. */
+  zehirHasari: number;
+  /** Atıştan sıçrayan şimşeğin artışı. */
+  sicramaHasari: number;
+  dronHasari: number;
   /** Şok Dalgası'nın yavaşlatmasına eklenir. */
   yavaslatma: number;
 }
 /** Üstüne yalnızca eklenen, eşyada bulunmayan özellikler. */
-const EKLENENLER = ['alanHasari', 'patlamaGenisligi', 'yanmaHasari', 'yansitma', 'kalkanGucu', 'yavaslatma'] as const;
+const EKLENENLER = ['alanHasari', 'patlamaGenisligi', 'yanmaHasari', 'yansitma', 'kalkanGucu', 'yavaslatma', 'zehirHasari', 'sicramaHasari', 'dronHasari'] as const;
 export type DusmanTipi = keyof typeof dusmanVerisi.tipler;
 
 /** Bossun çarpanları zorluğa göre değişir, ötekiler sabittir. */

@@ -10,6 +10,8 @@ export interface GemiVerisi {
   olcu?: number;
   /** Namlunun merkeze uzaklığı, genişliğe ve yüksekliğe oranlı. */
   burun?: { x: number; y: number };
+  /** Koyu gemiyi haritadan ayıran, hep duran ince ışık çizgisi. */
+  kenar?: string;
 }
 export interface GemiYeri {
   x: number;
@@ -51,6 +53,10 @@ export class Gemi {
   /** Geminin kenarını saran ince çizgilerin renkleri, içten dışa. */
   cizgiler: readonly string[] = [];
   private readonly cizgiResimleri = new Map<string, HTMLCanvasElement>();
+  /** Görünürlük, görünmezlikte ve ışınlanırken düşer. */
+  alfa = 1;
+  /** Işınlanıp hedefin arkasına geçince sola bakar. */
+  ters = false;
   /** Kaçış Manevrası'nda gemi yukarı aşağı süzülür, şerit birimiyle. */
   suzulme = 0;
   private readonly beyaz: HTMLCanvasElement;
@@ -64,6 +70,7 @@ export class Gemi {
     private readonly olcek: number,
     private readonly faz: number,
     private readonly namlu = { x: 0.48, y: 0.06 },
+    private readonly kenar?: string,
   ) {
     this.beyaz = siluet(resim, '#ffffff');
   }
@@ -72,7 +79,7 @@ export class Gemi {
     const genislik = yer.genislik * olcek * (veri.olcu ?? 1);
     const resim = boyutlandir(await gorselYukle(veri.gorselYan), genislik);
     const kalinlik = (veri.motorlar[0]?.kalinlik ?? 0) * resim.height;
-    return new Gemi(resim, alevResmi(veri.alevRengi, genislik * 0.27, kalinlik), veri.motorlar, yer, olcek, faz, veri.burun);
+    return new Gemi(resim, alevResmi(veri.alevRengi, genislik * 0.27, kalinlik), veri.motorlar, yer, olcek, faz, veri.burun, veri.kenar);
   }
 
   /** Geminin o andaki merkezi, tuval pikseli olarak. */
@@ -84,7 +91,7 @@ export class Gemi {
   /** Merminin çıktığı burun noktası. */
   burun(saniye: number): { x: number; y: number } {
     const { x, y } = this.merkez(saniye);
-    return { x: x + this.resim.width * this.namlu.x, y: y + this.resim.height * this.namlu.y };
+    return { x: x + this.resim.width * this.namlu.x * (this.ters ? -1 : 1), y: y + this.resim.height * this.namlu.y };
   }
 
   /** Geminin saydam mavi ikizi. */
@@ -107,10 +114,17 @@ export class Gemi {
   }
 
   ciz(c: CanvasRenderingContext2D, saniye: number): void {
-    const { resim, alev, olcek } = this;
+    if (this.alfa <= 0.01) return;
+    const { resim, alev, olcek, alfa } = this;
     const m = this.merkez(saniye);
     const sol = Math.round(m.x - resim.width / 2 - this.tepme * 4 * olcek);
     const ust = Math.round(m.y - resim.height / 2);
+    c.save();
+    if (this.ters) {
+      c.translate(2 * m.x, 0);
+      c.scale(-1, 1);
+    }
+    c.globalAlpha = alfa;
     c.globalCompositeOperation = 'lighter';
     this.motorlar.forEach((motor, i) => {
       const boy = alev.width * alevBoyu(saniye, this.faz + i * 1.7);
@@ -118,6 +132,11 @@ export class Gemi {
     });
     c.globalCompositeOperation = 'source-over';
     c.drawImage(resim, sol, ust);
+    if (this.kenar) {
+      c.globalAlpha = alfa * (0.6 + 0.15 * Math.sin(saniye * 2.4));
+      c.drawImage(this.cizgiResmi(this.kenar, olcek), sol - olcek, ust - olcek);
+      c.globalAlpha = alfa;
+    }
     if (this.cizgiler.length > 0) {
       c.globalAlpha = 0.85 + 0.15 * Math.sin(saniye * 4);
       // Dıştaki önce çizilir, içteki onun üstünü kapatır: yan yana ince hatlar kalır.
@@ -128,9 +147,9 @@ export class Gemi {
       c.globalAlpha = 1;
     }
     if (this.parlama > 0) {
-      c.globalAlpha = this.parlama * 0.8;
+      c.globalAlpha = this.parlama * 0.8 * alfa;
       c.drawImage(this.beyaz, sol, ust);
-      c.globalAlpha = 1;
     }
+    c.restore();
   }
 }

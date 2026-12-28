@@ -23,7 +23,7 @@ const sinifAtisi = veri.sinifAtisi as Partial<Record<Sinif, Efekt>>;
 
 function olaySesi(olay: OyunOlayi, sinif: Sinif): Efekt | null {
   switch (olay.tur) {
-    case 'atis': return olay.kaynak > OYUNCU ? 'dusmanAtisi' : olay.kaynak === OYUNCU ? (sinifAtisi[sinif] ?? 'plazma') : null;
+    case 'atis': return olay.dron !== undefined ? null : olay.kaynak > OYUNCU ? 'dusmanAtisi' : olay.kaynak === OYUNCU ? (sinifAtisi[sinif] ?? 'plazma') : null;
     case 'vurus': return olay.yanma ? null : olay.kritik ? 'kritik' : 'vurus';
     case 'olum': return olay.hedef === OYUNCU ? 'buyukPatlama' : olay.tip && dusmanVerisi.tipler[olay.tip].boss ? 'bossOlumu' : 'kucukPatlama';
     case 'barKirildi':

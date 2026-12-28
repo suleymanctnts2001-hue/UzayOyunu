@@ -33,7 +33,7 @@
     "dugum": { "ses": 0.5, "aralik": 0.05 },
     "reset": { "ses": 0.8, "aralik": 1 }
   },
-  "sinifAtisi": { "avci": "plazma", "muhafiz": "agirTop", "bombaci": "bomba" },
+  "sinifAtisi": { "avci": "plazma", "muhafiz": "agirTop", "bombaci": "bomba", "keskin": "lazer", "firtina": "lazer" },
   "yetenekSesi": {
     "plazma_mizragi": "lazer",
     "fuze_salvosu": "fuze",
@@ -44,6 +44,9 @@
     "ayna_zirh": "kalkan",
     "cift_lazer": "lazer",
     "emp_darbesi": "guc",
-    "kara_delik": "bomba"
+    "kara_delik": "bomba",
+    "zehirli_torpido": "fuze", "gorunmezlik": "kalkan", "zehir_patlamasi": "bomba", "hayalet_gemi": "bomba", "iyon_kesigi": "lazer",
+    "simsek_mizragi": "lazer", "elektrik_kalkani": "kalkan", "manyetik_cekim": "guc", "asiri_gerilim": "guc", "buyuk_firtina": "bomba",
+    "drone_salvosu": "fuze", "kamikaze_dronlar": "fuze", "kalkan_dronu": "kalkan", "filo_emri": "guc", "nabiz_dalgasi": "guc", "yildiz_delen": "lazer"
   }
 }

@@ -22,7 +22,10 @@
       "yanmaHasari": 0,
       "yansitma": 0,
       "kalkanGucu": 0,
-      "yavaslatma": 0
+      "yavaslatma": 0,
+      "zehirHasari": 0,
+      "sicramaHasari": 0,
+      "dronHasari": 0
     },
     "gorselYan": "gemiler/avci_yan.png",
     "motorlar": [
@@ -74,7 +77,10 @@
       "yanmaHasari": 0,
       "yansitma": 0,
       "kalkanGucu": 0,
-      "yavaslatma": 0
+      "yavaslatma": 0,
+      "zehirHasari": 0,
+      "sicramaHasari": 0,
+      "dronHasari": 0
     },
     "gorselYan": "gemiler/muhafiz_yan.png",
     "motorlar": [
@@ -131,7 +137,10 @@
       "yanmaHasari": 0,
       "yansitma": 0,
       "kalkanGucu": 0,
-      "yavaslatma": 0
+      "yavaslatma": 0,
+      "zehirHasari": 0,
+      "sicramaHasari": 0,
+      "dronHasari": 0
     },
     "gorselYan": "gemiler/bombaci_yan.png",
     "motorlar": [
@@ -183,7 +192,10 @@
       "yanmaHasari": 0,
       "yansitma": 0,
       "kalkanGucu": 0,
-      "yavaslatma": 0
+      "yavaslatma": 0,
+      "zehirHasari": 0,
+      "sicramaHasari": 0,
+      "dronHasari": 0
     },
     "gorselYan": "gemiler/keskin_yan.png",
     "motorlar": [
@@ -218,6 +230,212 @@
     "burun": {
       "x": 0.49,
       "y": -0.08
+    }
+  },
+  "hayalet": {
+    "acik": true,
+    "anaSilah": "iyon_kilici",
+    "yanSilah": "golge_torpido",
+    "gorselUst": "gemiler/hayalet_ust.png",
+    "temel": {
+      "saldiri": 10,
+      "can": 100,
+      "savunma": 4,
+      "saldiriHizi": 1.15,
+      "kritikSansi": 0.08,
+      "kritikHasari": 1.5,
+      "canYenileme": 0,
+      "bossHasari": 0,
+      "kacinma": 0.1,
+      "yetenekHasari": 0,
+      "beklemeAzaltma": 0,
+      "cevreHasari": 0,
+      "alanHasari": 0,
+      "patlamaGenisligi": 0,
+      "yanmaHasari": 0,
+      "yansitma": 0,
+      "kalkanGucu": 0,
+      "yavaslatma": 0,
+      "zehirHasari": 0,
+      "sicramaHasari": 0,
+      "dronHasari": 0
+    },
+    "gorselYan": "gemiler/hayalet_yan.png",
+    "motorlar": [
+      {
+        "x": 0.03,
+        "y": 0.5,
+        "kalinlik": 0.2
+      }
+    ],
+    "alevRengi": "#4dff6a",
+    "mermi": {
+      "gorsel": "dlc_efektleri/hayalet/vurus.png",
+      "genislik": 38
+    },
+    "sembol": "sembol/sinif_hayalet.png",
+    "seviyeArtisi": {
+      "saldiri": 1.027,
+      "can": 1.027,
+      "savunma": 1.027
+    },
+    "dlc": true,
+    "kurallar": {
+      "zehir": {
+        "oran": 0.08,
+        "sure": 4,
+        "enCok": 5
+      }
+    },
+    "silahKlasoru": "dlc_silahlari",
+    "kenar": "#4dff6a",
+    "burun": {
+      "x": 0.48,
+      "y": 0
+    }
+  },
+  "firtina": {
+    "acik": true,
+    "anaSilah": "tesla_top",
+    "yanSilah": "ark_yayici",
+    "gorselUst": "gemiler/firtina_ust.png",
+    "temel": {
+      "saldiri": 9,
+      "can": 110,
+      "savunma": 4,
+      "saldiriHizi": 0.95,
+      "kritikSansi": 0.05,
+      "kritikHasari": 1.5,
+      "canYenileme": 0,
+      "bossHasari": 0,
+      "kacinma": 0,
+      "yetenekHasari": 0,
+      "beklemeAzaltma": 0,
+      "cevreHasari": 0,
+      "alanHasari": 0,
+      "patlamaGenisligi": 0,
+      "yanmaHasari": 0,
+      "yansitma": 0,
+      "kalkanGucu": 0,
+      "yavaslatma": 0,
+      "zehirHasari": 0,
+      "sicramaHasari": 0,
+      "dronHasari": 0
+    },
+    "gorselYan": "gemiler/firtina_yan.png",
+    "motorlar": [
+      {
+        "x": 0.03,
+        "y": 0.2,
+        "kalinlik": 0.17
+      },
+      {
+        "x": 0.012,
+        "y": 0.5,
+        "kalinlik": 0.17
+      },
+      {
+        "x": 0.03,
+        "y": 0.8,
+        "kalinlik": 0.17
+      }
+    ],
+    "alevRengi": "#ffc53d",
+    "mermi": {
+      "gorsel": "dlc_efektleri/firtina/simsek.png",
+      "genislik": 70
+    },
+    "sembol": "sembol/sinif_firtina.png",
+    "seviyeArtisi": {
+      "saldiri": 1.031,
+      "can": 1.027,
+      "savunma": 1.027
+    },
+    "dlc": true,
+    "kurallar": {
+      "atis": "simsek",
+      "sicrama": {
+        "adet": 2,
+        "hasar": 0.4
+      }
+    },
+    "silahKlasoru": "dlc_silahlari",
+    "burun": {
+      "x": 0.48,
+      "y": 0
+    }
+  },
+  "tasiyici": {
+    "acik": true,
+    "anaSilah": "drone_yuvasi",
+    "yanSilah": "nabiz_yayici",
+    "gorselUst": "gemiler/tasiyici_ust.png",
+    "temel": {
+      "saldiri": 10,
+      "can": 130,
+      "savunma": 6,
+      "saldiriHizi": 0.8,
+      "kritikSansi": 0.04,
+      "kritikHasari": 1.5,
+      "canYenileme": 0,
+      "bossHasari": 0,
+      "kacinma": 0,
+      "yetenekHasari": 0,
+      "beklemeAzaltma": 0,
+      "cevreHasari": 0,
+      "alanHasari": 0,
+      "patlamaGenisligi": 0,
+      "yanmaHasari": 0,
+      "yansitma": 0,
+      "kalkanGucu": 0,
+      "yavaslatma": 0,
+      "zehirHasari": 0,
+      "sicramaHasari": 0,
+      "dronHasari": 0
+    },
+    "gorselYan": "gemiler/tasiyici_yan.png",
+    "motorlar": [
+      {
+        "x": 0.012,
+        "y": 0.3,
+        "kalinlik": 0.15
+      },
+      {
+        "x": 0.012,
+        "y": 0.52,
+        "kalinlik": 0.15
+      },
+      {
+        "x": 0.012,
+        "y": 0.76,
+        "kalinlik": 0.15
+      }
+    ],
+    "alevRengi": "#3fd0ff",
+    "mermi": {
+      "gorsel": "dlc_efektleri/tasiyici/mermi.png",
+      "genislik": 44
+    },
+    "sembol": "sembol/sinif_tasiyici.png",
+    "seviyeArtisi": {
+      "saldiri": 1.027,
+      "can": 1.027,
+      "savunma": 1.027
+    },
+    "dlc": true,
+    "kurallar": {
+      "gemiVurusu": 0.4,
+      "dron": {
+        "adet": 3,
+        "hasar": 0.25,
+        "aralik": 1
+      }
+    },
+    "silahKlasoru": "dlc_silahlari",
+    "olcu": 1.1,
+    "burun": {
+      "x": 0.48,
+      "y": 0.02
     }
   }
 }

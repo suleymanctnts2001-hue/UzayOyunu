@@ -11,7 +11,7 @@ const ADLAR = [
 ];
 const ADET = 240;
 const ARKADAS_ARALIGI = 17;
-const SINIFLAR = ['avci', 'muhafiz', 'bombaci', 'keskin'] as const;
+const SINIFLAR = ['avci', 'muhafiz', 'bombaci', 'keskin', 'hayalet', 'firtina', 'tasiyici'] as const;
 export const ORNEK_BEN = 'ben';
 const BEKLEME = 250;
 

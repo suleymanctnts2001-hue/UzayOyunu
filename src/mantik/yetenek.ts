@@ -28,8 +28,25 @@ export interface AktifTanimi {
   saniyelik?: boolean;
   /** Seviyeyle güçlenen değerler. */
   ana?: string | string[];
-  /** `hat`: önden arkaya herkese değer. `isin`: gecikmeden sonra hedefe `hasar`, ötekilere `hat`. */
-  isle?: 'hat' | 'isin';
+  /**
+   * Nasıl işlediği, yoksa hedefe mermi gider.
+   * `hat`: önden arkaya herkese değer. `isin`: gecikmeden sonra hedefe `hasar`, ötekilere `hat`.
+   * `surekli`: süresince aralıklarla vurur. `herkese`: herkese ayrı mermi. `patlama`: gecikmeden sonra doğrudan vurur.
+   * `zincir`: düşmandan düşmana sıçrar. `yildirim`: rastgele düşmanlara düşer. `zehirPatlat`: zehrin katı kadar vurur.
+   */
+  isle?: 'hat' | 'isin' | 'surekli' | 'herkese' | 'patlama' | 'zincir' | 'yildirim' | 'zehirPatlat';
+  /** Art arda vuruşların arası, saniye. */
+  adim?: number;
+  kritiksiz?: boolean;
+  /** Sürekli hasarı düşmanlara paylaştırır. */
+  dagit?: boolean;
+  /** Dron skilli: dron hasarı artışlarından yararlanır. */
+  dron?: boolean;
+  /** Düşmanlar ana gemiyi hedef almaz. */
+  gorunmez?: boolean;
+  bossSersemlemez?: boolean;
+  /** `zehir`: zehirli düşman olmadan kullanılmaz. */
+  kosul?: 'zehir';
   /** Süresince gemi hasar almaz. */
   dokunulmaz?: boolean;
   etki: Record<string, number>;
@@ -130,6 +147,16 @@ export function pasifBonuslari(y: YetenekDurumu): Bonus {
 export interface SinifKurallari {
   /** `guclu`: can sınırı en yüksek düşman. Yoksa öndeki. */
   hedef?: 'guclu';
+  /** `simsek`: atış anında ulaşır, iki nokta arasında gerilen şimşek olarak çizilir. */
+  atis?: 'simsek';
+  /** Atış yakındaki `adet` düşmana daha, hasarın bu payıyla sıçrar. */
+  sicrama?: { adet: number; hasar: number };
+  /** Atış `sure` saniyelik zehir bırakır: kat başına saniyede saldırının `oran` kadarı. */
+  zehir?: { oran: number; sure: number; enCok: number };
+  /** Geminin kendi atışının çarpanı. */
+  gemiVurusu?: number;
+  /** Gemiyle gezen dronlar, her biri `aralik` saniyede bir vurur. Canları yoktur. */
+  dron?: { adet: number; hasar: number; aralik: number };
 }
 export interface SavasYetenekleri {
   kurallar?: SinifKurallari;

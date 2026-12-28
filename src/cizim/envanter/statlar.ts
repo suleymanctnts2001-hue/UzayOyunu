@@ -53,6 +53,7 @@ export function statEkrani(o: PanelOrtak, yeni: boolean, kapat: () => void): HTM
         satir('stat.alanHasari', `+${yuzde(s.alanHasari)}`),
         satir('stat.patlamaGenisligi', `+${yuzde(s.patlamaGenisligi)}`),
         satir('stat.yanmaHasari', `+${yuzde(s.yanmaHasari)}`),
+        ...(['zehirHasari', 'sicramaHasari', 'dronHasari'] as const).filter((x) => s[x] > 0).map((x) => satir(`stat.${x}`, `+${yuzde(s[x])}`)),
         satir('stat.kalkanGucu', `+${yuzde(s.kalkanGucu)}`)),
       grup('stat.kazancGrubu', 'materyal/altin.png',
         ...(['altin', 'bossAltin', 'tecrube', 'materyal', 'nadirMateryal', 'uretimSansi'] as const).map(kazanc)),

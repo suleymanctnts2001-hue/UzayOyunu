@@ -11,6 +11,8 @@ interface Tek {
   resim: EfektResmi;
   sure: number;
 }
+/** Derinlik: gemilerin arkası, önü ya da ikisini birden saran (üst yarısı arkada, alt yarısı önde). */
+export type Katman = 'arka' | 'on' | 'sarar';
 /** Süresince geminin, düşmanların ortasının ya da her düşmanın üstünde duran görsel. */
 interface Duran {
   resim: EfektResmi;
@@ -18,24 +20,26 @@ interface Duran {
   dx?: number;
   dy?: number;
   suzul?: number;
+  kat?: Katman;
 }
 /** Bir skillin görüntüsü, `skillEfektleri.json`. Kurala karışmaz. */
 export interface SkillEfekti {
   /** `nisan`: atış yoldayken hedefin üstünde nişan durur. */
   mermi?: { resim: EfektResmi; kavis?: number; nisan?: boolean };
   vurus?: Tek;
-  basla?: Tek & { yer: 'dusmanlar' | 'gemi' | 'hedef'; buyu?: boolean };
+  basla?: Tek & { yer: 'dusmanlar' | 'gemi' | 'hedef'; buyu?: boolean; dy?: number; kat?: Katman; /** Sönerek değil, belirip durarak görünür. */ tut?: boolean };
   namlu?: Tek;
   /** Gemiyi etkileyen güçlendirmelerin hepsi: süresince geminin kenarını saran çizginin rengi. */
   cizgi?: string;
-  gemide?: Duran;
+  gemide?: Duran | Duran[];
   alanda?: Duran;
   dusmanda?: Duran;
   sarsinti?: { guc: number; sure: number };
   /** Nihai skil: savaş alanı bu kadar kararır, adı büyük yazılır. */
   karart?: { guc: number; sure: number };
   /** Kodla çizilenler. */
-  ozel?: 'lazer' | 'kacis' | 'kopya' | 'karaDelik' | 'yansima' | 'isiDalgasi' | 'isaret' | 'hat' | 'geri' | 'isin';
+  ozel?: 'lazer' | 'kacis' | 'kopya' | 'karaDelik' | 'yansima' | 'isiDalgasi' | 'isaret' | 'hat' | 'geri' | 'isin'
+    | 'gorunmez' | 'akis' | 'isinlan' | 'gecis' | 'top' | 'cekim' | 'firtina' | 'avcilar' | 'taret' | 'emir' | 'tamFilo';
   resim?: EfektResmi;
 }
 export const skillEfekti = (id: Aktif) => veri.skiller[id] as SkillEfekti;
@@ -64,7 +68,7 @@ export class EfektResimleri {
   hazirla(idler: readonly Aktif[]): void {
     for (const id of idler) {
       const { resim, mermi, vurus, basla, namlu, gemide, alanda, dusmanda } = skillEfekti(id);
-      for (const ad of [resim, ...[mermi, vurus, basla, namlu, gemide, alanda, dusmanda].map((x) => x?.resim)]) if (ad) this.al(ad);
+      for (const ad of [resim, ...[mermi, vurus, basla, namlu, ...[gemide ?? []].flat(), alanda, dusmanda].map((x) => x?.resim)]) if (ad) this.al(ad);
     }
   }
 }
@@ -100,6 +104,16 @@ export function isinHali(gecen: number, gecikme: number): { dolum: number; kalin
   if (t >= 1) return null;
   return { dolum: 1, kalinlik: t < 0.08 ? t / 0.08 : t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5 };
 }
+
+const [YOK, VURUS, DONUS] = [0.16, 0.24, 0.8]; // Işınlanma Saldırısı'nın anları, saniye
+/** Işınlanan gemi: `orada` hedefin arkasında mı, `alfa` görünürlüğü. Bittiyse null. */
+export function isinlanmaHali(gecen: number): { orada: boolean; alfa: number } | null {
+  if (gecen < YOK) return { orada: false, alfa: 1 - gecen / YOK };
+  if (gecen < DONUS) return { orada: true, alfa: Math.min(1, (gecen - VURUS + 0.08) / 0.08, (DONUS - gecen) / 0.12) };
+  return gecen < DONUS + YOK ? { orada: false, alfa: (gecen - DONUS) / YOK } : null;
+}
+/** Dev geminin merkezi, şeridin soluna ve sağına taşarak geçer (0-1). */
+export const GECIS_SURESI = 1.95;
 
 /** Kavisli uçuş: iki nokta arasında yay ve o andaki yön. */
 export function kavisliYol(bas: Nokta, son: Nokta, yol: number, kavis: number): Nokta & { aci: number } {
