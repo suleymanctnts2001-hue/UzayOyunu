@@ -1,7 +1,7 @@
 import type { Plugin } from 'vite';
 
 const BOLGE = /^[ \t]*(?:\/\/|\/\*) #gelistirici[\s\S]*?#son[^\n]*\n?/gm;
-const ANAHTAR = /^\s*"(?:admin\.|sekme\.admin"|ayar\.ozelDepo)[^\n]*\n/gm;
+const ANAHTAR = /^\s*"(?:admin\.|sekme\.admin"|ayar\.ozelDepo|ayar\.dlcSinif)[^\n]*\n/gm;
 
 /** `#gelistirici` ile `#son` arasını ve yalnız test düğmelerinin kullandığı yazıları siler. */
 export function oyuncuyaCevir(dosya: string, metin: string): string {

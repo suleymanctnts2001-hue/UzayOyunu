@@ -54,7 +54,7 @@ let d: PencereDurumu | null = null;
 let sekme: Sekme = 'envanter';
 let suzgec: (typeof SUZGECLER)[number] = 'tumu';
 let secili: string | null = null;
-const duzenArayuzu: DuzenArayuzu = { bolum: 'ana', secim: null };
+const duzenArayuzu: DuzenArayuzu = { bolum: 'ana', secim: null, incelenen: null, incelenenSkil: null };
 /** Envanterin büyüyen ekranları: ayrıntılı özellikler ve rütbe. */
 let buyukEkran: 'stat' | 'rutbe' | null = null;
 let ekranYeni = false;
@@ -84,7 +84,9 @@ const basaSar = () => document.querySelector('.izgara')?.scrollTo(0, 0);
 let beklenenSayfa: { no: number; sayac: number } | null = null;
 
 const renk = (e: Esya) => veri.nadirlikler[e.nadirlik]!.renk;
-const esyaResmi = (e: Esya) => resim(`esyalar/${ESYA_KLASORU[e.sektor - 1]}/${e.model}.png`, e.nadirlik > 4 ? 'ustun' : '');
+/** DLC silahlarının tek görseli vardır, seriye göre değişmez. */
+const SILAH_KLASORU = new Map(Object.values(siniflar).flatMap((s) => ('silahKlasoru' in s ? [s.anaSilah, s.yanSilah].map((m) => [m, s.silahKlasoru] as const) : [])));
+const esyaResmi = (e: Esya) => resim(`esyalar/${SILAH_KLASORU.get(e.model) ?? ESYA_KLASORU[e.sektor - 1]}/${e.model}.png`, e.nadirlik > 4 ? 'ustun' : '');
 const esyaAdi = (e: Esya) => t('esya.ad', {
   seri: t(`seri.${veri.seriler[e.sektor - 1]}` as Anahtar), parca: t(`parca.${e.model}` as Anahtar),
 });

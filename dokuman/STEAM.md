@@ -8,5 +8,10 @@
 6. Yayından önce deneme skorlarını panelden sıfırla.
 7. Yayıncı anahtarını (publisher key) oyuna, koda ya da GitHub'a asla koyma. Hile artarsa listeleri "Trusted" yapıp skoru kendi sunucundan yazdırabilirsin: `SkorYazici` arayüzünün yeni bir uygulaması yeter.
 
+## DLC sınıfları
+- Sahiplik yalnızca `src/pencere/dlc.ts` içindeki `sahipOlunanlar` ile sorulur. DLC AppID'leri gelince Steam'in "bu DLC yüklü mü" sorusu oraya bağlanır, başka dosya değişmez.
+- Steam bağlanmadan "sahip değil" denirse Keskin'le kalmış oyuncu Avcı'ya döner. İlk cevap gelene kadar son bilinen sahiplik kullanılmalı.
+- Eşyalar Steam envanterinden gelince DLC silahları sandık tarifine ancak DLC sahibi için konmalı.
+
 ## Skor sınırları
-Ayarlar `src/veri/siralama.json` içindedir. `hasarSiniri`, tek vuruşun gemi gücünün en çok kaç katı olabileceğidir. Skill ya da eşya güçlenirse `npx tsx arac/hasarOlc.ts` ile yeniden ölç (28.12.2026'da en çok 0,74 çıktı, sınır 5).
+Ayarlar `src/veri/siralama.json` içindedir. `hasarSiniri`, tek vuruşun gemi gücünün en çok kaç katı olabileceğidir. Skill ya da eşya güçlenirse `npx tsx arac/hasarOlc.ts` ile yeniden ölç (28.12.2026'da üç ücretsiz sınıfta en çok 0,74, Keskin'de 1,68 çıktı, sınır 5).

@@ -284,8 +284,8 @@ describe('oyuncu sürümü', () => {
       const yol = `src/dil/${l}.json`;
       const once = Object.keys(JSON.parse(readFileSync(yol, 'utf8')) as object);
       const sonra = Object.keys(JSON.parse(oyuncuyaCevir(yol, readFileSync(yol, 'utf8'))) as object);
-      expect(once.filter((x) => !sonra.includes(x)).every((x) => /admin|^ayar\.ozelDepo/.test(x))).toBe(true);
-      expect(sonra.some((x) => /admin|^ayar\.ozelDepo/.test(x))).toBe(false);
+      expect(once.filter((x) => !sonra.includes(x)).every((x) => /admin|^ayar\.(ozelDepo|dlcSinif)/.test(x))).toBe(true);
+      expect(sonra.some((x) => /admin|^ayar\.(ozelDepo|dlcSinif)/.test(x))).toBe(false);
     }
   });
 });

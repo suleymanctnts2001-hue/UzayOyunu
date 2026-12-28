@@ -18,7 +18,7 @@ describe('efekt verisi', () => {
     expect(Object.keys(veri.skiller).sort()).toEqual(Object.keys(yetenekler.aktifler).sort());
     for (const { yol } of Object.values(veri.resimler)) expect(existsSync(`gorseller/${yol}`), yol).toBe(true);
     for (const id of HEPSI) {
-      const { ozel: _, sarsinti: __, resim, cizgi, ...parcalar } = skillEfekti(id);
+      const { ozel: _, sarsinti: __, karart: ___, resim, cizgi, ...parcalar } = skillEfekti(id);
       for (const ad of [resim, ...Object.values(parcalar).map((p) => p.resim)]) if (ad) expect(veri.resimler).toHaveProperty(ad);
       // Güçlendirmeler yalnızca çizgidir, tek görsel onarım dronudur.
       if (cizgi) expect([cizgi, parcalar.gemide?.resim ?? 'onarim_dronu']).toEqual([expect.stringMatching(/^#[0-9a-f]{6}$/), 'onarim_dronu']);
@@ -60,7 +60,7 @@ describe('skill deneme düğmesi', () => {
     const { sureli, etki, gecikme = 0 } = aktifTanimi(id) as { sureli: boolean; etki: Record<string, number>; gecikme?: number };
     const { kullanim, etkin, yuva } = dene(id);
     expect([kullanim, yuva]).toEqual([1, 0]);
-    if (sureli) expect(etkin).toBeGreaterThan(etki['sure']! - 0.2);
+    if (sureli && !etki['kesinKritik']) expect(etkin).toBeGreaterThan(etki['sure']! - 0.2);
     expect(etkin).toBeLessThan((etki['sure'] ?? 0) + gecikme + 0.2);
   });
 });

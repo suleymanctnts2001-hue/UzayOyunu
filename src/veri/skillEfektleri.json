@@ -26,7 +26,18 @@
     "yercekimi_alani": {"yol": "skill_efektleri/yercekimi_alani.png", "en": 270},
     "kume_bombasi": {"yol": "skill_efektleri/kume_bombasi.png", "en": 62},
     "zirh_kiran": {"yol": "skill_efektleri/zirh_kiran.png", "en": 96},
-    "isi_dalgasi": {"yol": "skill_efektleri/isi_dalgasi.png", "en": 100}
+    "isi_dalgasi": {"yol": "skill_efektleri/isi_dalgasi.png", "en": 100},
+    "keskin_atis": {"yol": "dlc_efektleri/keskin/keskin_atis.png", "en": 128},
+    "keskin_mermi": {"yol": "dlc_efektleri/keskin/keskin_atis.png", "en": 84},
+    "keskin_vurus": {"yol": "dlc_efektleri/keskin/vurus.png", "en": 150},
+    "keskin_vurus_kucuk": {"yol": "dlc_efektleri/keskin/vurus.png", "en": 92},
+    "yildiz_vurus": {"yol": "dlc_efektleri/keskin/vurus.png", "en": 250},
+    "hedef": {"yol": "dlc_efektleri/keskin/hedef.png", "en": 74},
+    "delici": {"yol": "dlc_efektleri/keskin/delici.png", "en": 176},
+    "asit": {"yol": "dlc_efektleri/keskin/asit.png", "en": 108},
+    "zayif_nokta": {"yol": "dlc_efektleri/keskin/zayif_nokta.png", "en": 124},
+    "zaman": {"yol": "dlc_efektleri/keskin/zaman.png", "en": 176},
+    "yildiz_isini": {"yol": "dlc_efektleri/keskin/yildiz_isini.png", "en": 220}
   },
   "skiller": {
     "seri_atis": {"namlu": {"resim": "namlu", "sure": 0.12}, "cizgi": "#7fe3ff"},
@@ -55,6 +66,15 @@
     "isi_dalgasi": {"ozel": "isiDalgasi", "resim": "isi_dalgasi"},
     "napalm": {"dusmanda": {"resim": "ates", "alfa": 0.8}},
     "hali_bombardimani": {"vurus": {"resim": "patlama", "sure": 0.45}},
-    "kiyamet_bombasi": {"basla": {"resim": "kiyamet", "yer": "dusmanlar", "sure": 1.3}, "sarsinti": {"guc": 7, "sure": 0.6}}
+    "kiyamet_bombasi": {"basla": {"resim": "kiyamet", "yer": "dusmanlar", "sure": 1.3}, "sarsinti": {"guc": 7, "sure": 0.6}},
+    "keskin_atis": {"mermi": {"resim": "keskin_atis", "nisan": true}, "vurus": {"resim": "keskin_vurus", "sure": 0.4}, "sarsinti": {"guc": 4, "sure": 0.22}},
+    "hedef_isaretle": {"ozel": "isaret", "resim": "hedef"},
+    "delici_mermi": {"ozel": "hat", "resim": "delici", "vurus": {"resim": "keskin_vurus_kucuk", "sure": 0.3}},
+    "geri_cekilis": {"ozel": "geri", "cizgi": "#8fd8ff", "mermi": {"resim": "keskin_mermi"}, "vurus": {"resim": "keskin_vurus_kucuk", "sure": 0.35}},
+    "zayif_nokta": {"basla": {"resim": "zayif_nokta", "yer": "hedef", "sure": 0.6}, "cizgi": "#ff5a4a"},
+    "coklu_nisan": {"mermi": {"resim": "keskin_mermi", "nisan": true}, "vurus": {"resim": "keskin_vurus_kucuk", "sure": 0.35}},
+    "zaman_odagi": {"alanda": {"resim": "zaman", "alfa": 0.5}},
+    "zirh_eriten": {"mermi": {"resim": "asit"}, "vurus": {"resim": "zayif_nokta", "sure": 0.5}},
+    "yildiz_delen": {"ozel": "isin", "resim": "yildiz_isini", "vurus": {"resim": "keskin_vurus_kucuk", "sure": 0.4}, "karart": {"guc": 0.45, "sure": 1.9}, "sarsinti": {"guc": 6, "sure": 0.5}}
   }
 }

@@ -64,7 +64,7 @@ interface Parca {
   duz?: Partial<Record<EsyaOzelligi, number>>;
   oran?: Partial<Record<EsyaOzelligi, number[]>>;
 }
-interface SinifSilahi {
+export interface SinifSilahi {
   anaSilah: string;
   yanSilah: string;
 }
@@ -124,11 +124,14 @@ export function agirlikliSec(oranlar: readonly number[], rastgele: Rastgele): nu
 
 export const sec = <T>(liste: readonly T[], rastgele: Rastgele): T => liste[Math.floor(rastgele() * liste.length)]!;
 
-/** Yalnızca oynanabilen sınıfların silahları çıkar. */
-export function esyaUret(id: string, tur: SandikTuru, sektor: number, rastgele: Rastgele): Esya {
+/** Ücretsiz sınıflar. */
+const UCRETSIZ: readonly SinifSilahi[] = Object.values(siniflar).filter((s) => !s.dlc);
+
+/** `silahlar`: oynanabilen sınıflar, yalnızca onların silahları çıkar. */
+export function esyaUret(id: string, tur: SandikTuru, sektor: number, rastgele: Rastgele, silahlar: readonly SinifSilahi[] = UCRETSIZ): Esya {
   const yuva = sec(YUVALAR, rastgele);
   const nadirlik = agirlikliSec(veri.sandiklar[tur].oranlar, rastgele);
-  return { ...esyaYap(id, yuva, sektor, nadirlik, sec(Object.values(siniflar), rastgele), rastgele), satilabilir: nadirlik >= 2 };
+  return { ...esyaYap(id, yuva, sektor, nadirlik, sec(silahlar, rastgele), rastgele), satilabilir: nadirlik >= 2 };
 }
 
 /** Parçası ve nadirliği belli eşya. Seti rastgeledir, satılamaz. */

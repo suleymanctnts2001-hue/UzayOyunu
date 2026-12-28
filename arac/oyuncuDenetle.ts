@@ -5,7 +5,7 @@ import { extname, join } from 'node:path';
 import { oyuncuyaCevir } from './oyuncuSurumu';
 
 const YASAK = [
-  /admin/i, /olumsuz\b/, /bossSkilli['"`]?\s*,\s*sektor/, /ozelDepoDeneme['"`]?\s*:\s*!/, /ölümsüz|immortal/i, /skill dene/i,
+  /admin/i, /olumsuz\b/, /bossSkilli['"`]?\s*,\s*sektor/, /(ozelDepo|dlcSinif)Deneme['"`]?\s*:\s*!/, /ölümsüz|immortal/i, /skill dene/i,
   /ornek-\$|OrnekSiralama|GeceAvcısı|Karadelik42/, /publisher.?key|partner\.steam-api\.com/i, /#gelistirici/,
 ];
 const dosyalar = (k: string): string[] => readdirSync(k, { withFileTypes: true, recursive: true }).filter((d) => d.isFile()).map((d) => join(d.parentPath, d.name));

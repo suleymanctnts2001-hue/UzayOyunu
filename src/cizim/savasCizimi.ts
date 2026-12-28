@@ -21,7 +21,7 @@ import { OyuncuPaneli, type PanelParcasi, type Yaz } from './oyuncuPaneli';
 import { BossCizimi } from './bossCizimi';
 import { KAPI_X } from './bossSkilleri';
 import { BOSS_BARI, sektorSahnesiYukle, type DusmanResmi, type SahneTipi, type SektorSahnesi } from './sektorSahnesi';
-import { efektSiniri, EfektResimleri, karaDelikKaresi, kavisliYol, sarsintiKaymasi, simsek, skillEfekti, type EfektResmi, type Nokta, type SkillEfekti } from './skillEfektleri';
+import { efektSiniri, EfektResimleri, karaDelikKaresi, kavisliYol, sarsintiKaymasi, simsek, skillEfekti, isinHali, type EfektResmi, type Nokta, type SkillEfekti } from './skillEfektleri';
 import { yetenekIkonu } from './yetenekYazisi';
 
 interface Efekt {
@@ -130,6 +130,14 @@ export class SavasCizimi {
   /** Kaçış Manevrası'nın süzülme genliği, 0-1 yumuşak. */
   private kacis = 0;
   private sarsinti: { bas: number; guc: number; sure: number } | null = null;
+  /** Yıldız Delen gibi dev ışın. */
+  private isin: { id: Aktif; bas: number; hedef: number } | null = null;
+  /** Bütün hattı delip geçen mermiler. */
+  private hatlar: { id: Aktif; bas: number }[] = [];
+  /** Nihai skilde kararan zemin ve skillin adı. */
+  private karartma: { id: Aktif; bas: number; guc: number; sure: number } | null = null;
+  /** Geri Çekiliş'in 0-1 yumuşak hâli. */
+  private geri = 0;
   private azalt = false;
   private sarsintiAcik = true;
   private readonly skill: EfektResimleri;
@@ -194,7 +202,8 @@ export class SavasCizimi {
   al({ goruntu, olaylar }: Kare, saniye: number): void {
     if (this.g?.savasNo !== goruntu.savasNo) {
       this.izler.clear();
-      this.delik = null;
+      this.delik = this.isin = this.karartma = null;
+      this.hatlar = [];
       this.cekim = 0;
       this.filo.sinif = goruntu.sinif;
       this.panel.yeniSavas();
@@ -333,10 +342,13 @@ export class SavasCizimi {
           break;
         case 'yetenek': {
           this.panel.yetenekKullanildi(olay.id);
-          const { basla } = skillEfekti(olay.id);
+          const { basla, ozel, karart } = skillEfekti(olay.id);
           this.skill.hazirla([olay.id]);
-          if (basla) this.efektler.push({ resim: basla.resim, kare: 1, boy: 0, ...(basla.yer === 'gemi' ? yer : this.dusmanOrtasi(goruntu)), gecen: 0, sure: basla.sure, buyu: basla.buyu });
-          this.yaziEkle(this.t(`yetenek.${olay.id}`), YETENEK_RENGI, 14, { x: Math.max(yer.x, 80 * this.olcek), y: yer.y - (this.g.yetenekler[1]?.id === olay.id ? 30 : 14) * this.olcek }, 1.2);
+          if (ozel === 'isin' && olay.kime !== undefined) this.isin = { id: olay.id, bas: saniye, hedef: olay.kime };
+          if (ozel === 'hat') this.hatlar.push({ id: olay.id, bas: saniye });
+          if (karart) this.karartma = { id: olay.id, bas: saniye, ...karart };
+          if (basla) this.efektler.push({ resim: basla.resim, kare: 1, boy: 0, ...(basla.yer === 'gemi' ? yer : ((basla.yer === 'hedef' && this.izler.get(olay.kime ?? -1)?.yer) || this.dusmanOrtasi(goruntu))), gecen: 0, sure: basla.sure, buyu: basla.buyu });
+          if (!karart) this.yaziEkle(this.t(`yetenek.${olay.id}`), YETENEK_RENGI, 14, { x: Math.max(yer.x, 80 * this.olcek), y: yer.y - (this.g.yetenekler[1]?.id === olay.id ? 30 : 14) * this.olcek }, 1.2);
           break;
         }
         case 'dayanma':
@@ -378,6 +390,9 @@ export class SavasCizimi {
     const ozel = (ad: SkillEfekti['ozel']) => etkinler.find((id) => skillEfekti(id).ozel === ad);
     this.deligiYurut(ozel('karaDelik') !== undefined, saniye, dt);
     this.kacisiYurut(ozel('kacis') !== undefined, saniye, dt);
+    this.geri += ((ozel('geri') ? 1 : 0) - this.geri) * Math.min(1, dt * 9);
+    this.filo.geri = this.geri * 26;
+    this.karart(c, saniye);
 
     // Sarsıntı gemileri ve efektleri oynatır. Zemin, barlar ve panel yerinde kalır.
     c.save();
@@ -396,6 +411,9 @@ export class SavasCizimi {
     for (const id of etkinler) this.duranEfektler(c, g, id, saniye);
     if (ozel('lazer')) this.lazerler(c, g, saniye);
     if (ozel('isiDalgasi')) this.isiDalgasi(c, g, saniye);
+    this.isaret(c, g, saniye);
+    this.hatMermileri(c, g, saniye);
+    this.devIsin(c, saniye);
     this.bozmaDalgasi(c, g, saniye);
     for (const m of g.mermiler) this.mermiCiz(c, g, m, saniye, gecen);
     const sinir = efektSiniri(this.azalt) - etkinler.length;
@@ -423,6 +441,7 @@ export class SavasCizimi {
       this.yaz(c, y.metin, y.x, y.y - y.gecen * 26 * olcek, y.boy, y.renk, 'center', y.kenar);
       c.globalAlpha = 1;
     }
+    this.nihaiAdi(c, saniye);
     this.arayuz(c, g, dt, saniye);
   }
 
@@ -592,9 +611,11 @@ export class SavasCizimi {
     if (!bas || !son) return;
     const yol = Math.min(1, m.yol + gecen * mermiHizi(m));
     const efekt = m.yetenek && skillEfekti(m.yetenek).mermi;
+    if (m.yetenek && skillEfekti(m.yetenek).ozel === 'hat') return; // Tek büyük mermi olarak çizilir
     if (efekt) {
       const kaynak = this.skill.al(efekt.resim);
       if (!kaynak) return;
+      if (efekt.nisan) this.nisan(c, son, 0.85 + 0.5 * (1 - yol) ** 2, saniye, Math.min(1, yol * 5));
       // Kavisli gidenler sırayla üstten ve alttan dolanır.
       const { x, y, aci } = kavisliYol(bas, son, yol, (efekt.kavis ?? 0) * this.olcek * [-1, 0.8, -0.5, 1, -0.75, 0.5][m.id % 6]!);
       c.save();
@@ -685,6 +706,117 @@ export class SavasCizimi {
   private suzulmeAni(saniye: number): number {
     return this.kacis > 0.02 ? Math.sin(saniye * 6.5) * 26 * this.kacis : 0;
   }
+  /** Nihai skilde gemilerin arkası kararır, efekt ve gemiler parlak kalır. Adı sol altta kısa süre yazar. */
+  private karart(c: CanvasRenderingContext2D, saniye: number): void {
+    const k = this.karartma;
+    if (!k) return;
+    const p = (saniye - k.bas) / k.sure;
+    if (p >= 1) {
+      this.karartma = null;
+      return;
+    }
+    const alfa = Math.min(1, p * 8, (1 - p) * 4);
+    c.globalAlpha = k.guc * alfa;
+    c.fillStyle = '#02030a';
+    c.fillRect(-20 * this.olcek, -20 * this.olcek, c.canvas.width + 40 * this.olcek, c.canvas.height + 40 * this.olcek);
+    c.globalAlpha = 1;
+  }
+  private nihaiAdi(c: CanvasRenderingContext2D, saniye: number): void {
+    const k = this.karartma;
+    if (!k) return;
+    const p = (saniye - k.bas) / k.sure;
+    const o = this.olcek;
+    c.globalAlpha = Math.max(0, Math.min(1, p * 10, (1 - p) * 5));
+    this.yaz(c, this.t(`yetenek.${k.id}`).toLocaleUpperCase(this.dil), (150 - 14 * Math.max(0, 1 - p * 9)) * o, 156 * o, 22, '#ffffff', 'left', 5);
+    c.globalAlpha = 1;
+  }
+
+  /** Hedefin üstündeki kırmızı nişan. */
+  private nisan(c: CanvasRenderingContext2D, yer: Nokta, kat: number, saniye: number, alfa: number): void {
+    const resim = this.skill.al('hedef')?.resim;
+    if (!resim) return;
+    c.save();
+    c.translate(yer.x, yer.y);
+    c.rotate(Math.sin(saniye * 1.6) * 0.35);
+    c.globalAlpha = alfa * (this.azalt ? 0.6 : 1);
+    c.drawImage(resim, (-resim.width / 2) * kat, (-resim.height / 2) * kat, resim.width * kat, resim.height * kat);
+    c.restore();
+  }
+  /** Hedef İşaretle: nişan işaretli düşmanla birlikte gider. */
+  private isaret(c: CanvasRenderingContext2D, g: Goruntu, saniye: number): void {
+    const yer = g.isaretli !== null && g.sonuc === 'suruyor' && this.izler.get(g.isaretli)?.yer;
+    if (yer) this.nisan(c, yer, (g.boss ? 1.5 : 1) * (1 + 0.06 * Math.sin(saniye * 5)), saniye, 0.9);
+  }
+
+  /** Delici Mermi: tek büyük mermi hattı boydan boya geçer, sayılar değdikçe çıkar. */
+  private hatMermileri(c: CanvasRenderingContext2D, g: Goruntu, saniye: number): void {
+    const bas = this.filo.ana.burun(saniye);
+    const orta = this.dusmanOrtasi(g);
+    const ilkX = ayar.yerlesim.yuvalar[0]!.x * this.olcek;
+    this.hatlar = this.hatlar.filter(({ id, bas: an }) => {
+      const kaynak = this.skill.al(skillEfekti(id).resim!);
+      if (!kaynak) return true;
+      const { resim } = kaynak;
+      const x = bas.x + (ilkX - bas.x) * (saniye - an) * mermiHizi({ yetenek: id });
+      const aci = Math.atan2(orta.y - bas.y, orta.x - bas.x);
+      c.save();
+      c.translate(x, bas.y + (x - bas.x) * Math.tan(aci));
+      c.rotate(aci);
+      c.globalAlpha = this.azalt ? 0.6 : 1;
+      c.drawImage(resim, -resim.width * 0.85, -resim.height / 2);
+      c.restore();
+      return x - resim.width < c.canvas.width;
+    });
+  }
+
+  /** Yıldız Delen: namluda dolan ışık, hedefi delip ekranın sonuna giden ışın, hedefte yıldız patlaması. */
+  private devIsin(c: CanvasRenderingContext2D, saniye: number): void {
+    if (!this.isin) return;
+    const { id, bas: an, hedef } = this.isin;
+    const hal = isinHali(saniye - an, aktifTanimi(id).gecikme ?? 0);
+    const [isin, yildiz] = [this.skill.al(skillEfekti(id).resim!)?.resim, this.skill.al('yildiz_vurus')?.resim];
+    const son = this.izler.get(hedef)?.yer;
+    if (!hal || !isin || !yildiz || !son) {
+      if (!hal) this.isin = null;
+      return;
+    }
+    const o = this.olcek;
+    const bas = this.filo.ana.burun(saniye);
+    c.save();
+    c.translate(bas.x, bas.y);
+    c.rotate(Math.atan2(son.y - bas.y, son.x - bas.x));
+    const uzak = Math.hypot(son.x - bas.x, son.y - bas.y);
+    const kiv = (x: number, kat: number, alfa: number) => {
+      c.globalAlpha = alfa * (this.azalt ? 0.6 : 1);
+      c.drawImage(yildiz, x - (yildiz.width * kat) / 2, (-yildiz.height * kat) / 2, yildiz.width * kat, yildiz.height * kat);
+    };
+    if (hal.kalinlik > 0) {
+      const boy = isin.height * (hal.kalinlik * (0.94 + 0.06 * Math.sin(saniye * 60)));
+      // Görselin saydam uçları kesilir, parçalar bir piksel üst üste biner: arada çizgi kalmaz.
+      const kes = Math.ceil(isin.width * 0.05);
+      const en = isin.width - 2 * kes;
+      const akis = (saniye * 900 * o) % (2 * en);
+      c.save();
+      c.beginPath();
+      c.rect(0, -boy, c.canvas.width, boy * 2);
+      c.clip();
+      c.globalAlpha = Math.min(1, hal.kalinlik * 2) * (this.azalt ? 0.7 : 1);
+      // Komşu parçalar birbirinin aynadaki eşidir, ek yerinde kopukluk olmaz.
+      for (let x = akis - 2 * en, i = 0; x < c.canvas.width; x += en - 1, i++) {
+        c.save();
+        c.translate(x + (i % 2 ? en : 0), 0);
+        if (i % 2) c.scale(-1, 1);
+        c.drawImage(isin, kes, 0, en, isin.height, 0, -boy / 2, en, boy);
+        c.restore();
+      }
+      c.restore();
+      kiv(uzak, 0.45 + 0.55 * hal.kalinlik, Math.min(1, hal.kalinlik * 1.6));
+    }
+    // Namludaki ışık dolarken büyür, ışın söndükçe küçülür.
+    kiv(4 * o, (hal.kalinlik > 0 ? 0.32 * hal.kalinlik : 0.08 + 0.26 * hal.dolum) * (0.9 + 0.1 * Math.sin(saniye * 50)), 1);
+    c.restore();
+  }
+
   /** Isı Dalgası: gemiden düşmanlara art arda giden yaylar. */
   private isiDalgasi(c: CanvasRenderingContext2D, g: Goruntu, saniye: number): void {
     const kaynak = this.skill.al('isi_dalgasi');

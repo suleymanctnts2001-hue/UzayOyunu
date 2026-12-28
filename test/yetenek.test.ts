@@ -3,7 +3,7 @@ import { adminUygula } from '../src/mantik/admin';
 import { seviyeEsigi } from '../src/mantik/ekonomi';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import type { Ozellikler } from '../src/mantik/formuller';
-import { kayitCoz, yeniDurum } from '../src/mantik/kayit';
+import { kayitCoz, SINIFLAR, yeniDurum } from '../src/mantik/kayit';
 import { komutUygula } from '../src/mantik/komut';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
@@ -44,7 +44,7 @@ describe('ağaç', () => {
       for (const id of agacAktifleri(a)) expect(veri.aktifler).toHaveProperty(id);
       for (const id of agacUstalari(a)) expect(veri.ustalar).toHaveProperty(id);
     }
-    expect(Object.keys(veri.aktifler)).toHaveLength(27);
+    expect(Object.keys(veri.aktifler)).toHaveLength(9 * SINIFLAR.length);
   });
   it('açılış seviyeleri doğru', () => {
     const a = agac('avci');

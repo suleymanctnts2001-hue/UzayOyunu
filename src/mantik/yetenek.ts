@@ -26,8 +26,12 @@ export interface AktifTanimi {
   mermiHizi?: number;
   /** `hasar` saniyeliktir. */
   saniyelik?: boolean;
-  /** Seviyeyle güçlenen değer. */
-  ana?: string;
+  /** Seviyeyle güçlenen değerler. */
+  ana?: string | string[];
+  /** `hat`: önden arkaya herkese değer. `isin`: gecikmeden sonra hedefe `hasar`, ötekilere `hat`. */
+  isle?: 'hat' | 'isin';
+  /** Süresince gemi hasar almaz. */
+  dokunulmaz?: boolean;
   etki: Record<string, number>;
 }
 export interface Agac {
@@ -106,7 +110,7 @@ export function aktifDegerleri(id: Aktif, seviye: number): { etki: Record<string
   const { etki, ana, bekleme, sureli } = aktifTanimi(id);
   const ek = Math.max(0, seviye - 1);
   return {
-    etki: ana ? { ...etki, [ana]: etki[ana]! * (1 + veri.seviyeKazanci * ek) } : etki,
+    etki: { ...etki, ...Object.fromEntries((ana ? [ana].flat() : []).map((ad) => [ad, etki[ad]! * (1 + veri.seviyeKazanci * ek)])) },
     bekleme: sureli ? bekleme * (1 - veri.seviyeBeklemeKisalmasi * ek) : bekleme,
   };
 }
@@ -122,7 +126,13 @@ export function pasifBonuslari(y: YetenekDurumu): Bonus {
   return bonus;
 }
 
+/** Sınıfın savaştaki kendine özgü kuralları, `siniflar.json` içindeki `kurallar`. */
+export interface SinifKurallari {
+  /** `guclu`: can sınırı en yüksek düşman. Yoksa öndeki. */
+  hedef?: 'guclu';
+}
 export interface SavasYetenekleri {
+  kurallar?: SinifKurallari;
   aktifler: { id: Aktif; seviye: number }[];
   usta: Usta | null;
 }

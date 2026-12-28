@@ -55,6 +55,7 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
   const dar = innerWidth < DAR_PENCERE;
   const puan = (id: Yetenek) => y.puan[id] ?? 0;
   const artir = (id: Yetenek) => gonder({ tur: 'yetenekArtir', id });
+  if (a.secili && !yetenekYeri(agaci, a.secili)) a.secili = null; // Sınıf değişmiş, öteki ağacın yeteneği
   const secili = (a.secili ??= y.yuvalar[0] ?? agaci.dallar.saldiri.pasif[0]!);
 
   const tikla = (id: Yetenek) => {

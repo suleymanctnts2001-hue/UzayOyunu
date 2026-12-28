@@ -41,6 +41,8 @@ export class Filo {
 
   /** Bossun çekişi: bütün filo bu kadar sağa kayar, şerit birimi. */
   cekilme = 0;
+  /** Geri Çekiliş: ana gemi bu kadar geriler, şerit birimi. */
+  geri = 0;
 
   gir(saniye: number): void {
     this.girisAni = saniye;
@@ -79,7 +81,7 @@ export class Filo {
         y: yer.y - ilk!.y + (tankOnde.y - yer.y) * onde,
       };
     });
-    this.ana.kayma = { x: kayma + this.cekilme * 0.45, y: 0 };
+    this.ana.kayma = { x: kayma + this.cekilme * 0.45 - this.geri, y: 0 };
     const yasiyor = (d: Destek) => (canlar[secim.indexOf(d)] ?? 0) > 0; // Ölen destek süresi dolunca döner
     for (const d of secim) if (d !== 'tank' && yasiyor(d)) this.gemiler[d].ciz(c, saniye);
     if (anaGemi) this.ana.ciz(c, saniye);

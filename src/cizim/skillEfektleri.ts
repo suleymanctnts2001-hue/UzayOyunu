@@ -21,9 +21,10 @@ interface Duran {
 }
 /** Bir skillin görüntüsü, `skillEfektleri.json`. Kurala karışmaz. */
 export interface SkillEfekti {
-  mermi?: { resim: EfektResmi; kavis?: number };
+  /** `nisan`: atış yoldayken hedefin üstünde nişan durur. */
+  mermi?: { resim: EfektResmi; kavis?: number; nisan?: boolean };
   vurus?: Tek;
-  basla?: Tek & { yer: 'dusmanlar' | 'gemi'; buyu?: boolean };
+  basla?: Tek & { yer: 'dusmanlar' | 'gemi' | 'hedef'; buyu?: boolean };
   namlu?: Tek;
   /** Gemiyi etkileyen güçlendirmelerin hepsi: süresince geminin kenarını saran çizginin rengi. */
   cizgi?: string;
@@ -31,8 +32,10 @@ export interface SkillEfekti {
   alanda?: Duran;
   dusmanda?: Duran;
   sarsinti?: { guc: number; sure: number };
+  /** Nihai skil: savaş alanı bu kadar kararır, adı büyük yazılır. */
+  karart?: { guc: number; sure: number };
   /** Kodla çizilenler. */
-  ozel?: 'lazer' | 'kacis' | 'kopya' | 'karaDelik' | 'yansima' | 'isiDalgasi';
+  ozel?: 'lazer' | 'kacis' | 'kopya' | 'karaDelik' | 'yansima' | 'isiDalgasi' | 'isaret' | 'hat' | 'geri' | 'isin';
   resim?: EfektResmi;
 }
 export const skillEfekti = (id: Aktif) => veri.skiller[id] as SkillEfekti;
@@ -87,6 +90,15 @@ export function sarsintiKaymasi(gecen: number, { guc, sure }: { guc: number; sur
   if (gecen < 0 || gecen >= sure) return { x: 0, y: 0 };
   const kalan = guc * (1 - gecen / sure);
   return { x: Math.sin(gecen * 95) * kalan, y: Math.cos(gecen * 71) * kalan * 0.7 };
+}
+
+const ISIN = 0.95; // Dev ışının ekranda kaldığı süre, saniye
+/** Dev ışın: namluda dolar (`dolum` 0-1), sonra birden açılır, incelerek söner (`kalinlik` 0-1). Bittiyse null. */
+export function isinHali(gecen: number, gecikme: number): { dolum: number; kalinlik: number } | null {
+  if (gecen < gecikme) return { dolum: gecen / gecikme, kalinlik: 0 };
+  const t = (gecen - gecikme) / ISIN;
+  if (t >= 1) return null;
+  return { dolum: 1, kalinlik: t < 0.08 ? t / 0.08 : t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5 };
 }
 
 /** Kavisli uçuş: iki nokta arasında yay ve o andaki yön. */

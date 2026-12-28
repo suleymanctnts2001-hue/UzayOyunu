@@ -1,9 +1,9 @@
 const adresler = import.meta.glob<string>(
   [
-    '../../gorseller/{gemiler,haritalar,efektler,durum,materyal,menu,harita_ekrani,hayat_agaci,bar,panel,sandiklar,sembol,rutbe,yetenek_ekrani,yetenek_ekrani_mavi,skill_efektleri,siralama_ekrani}/*.png',
+    '../../gorseller/{gemiler,haritalar,efektler,durum,materyal,menu,harita_ekrani,hayat_agaci,bar,panel,sandiklar,sembol,rutbe,yetenek_ekrani,yetenek_ekrani_mavi,skill_efektleri,siralama_ekrani,dronlar}/*.png',
     '../../gorseller/siralama_ekrani/ikonlar/*.png',
     '../../gorseller/efektler/mermi/*.png',
-    '../../gorseller/{dusmanlar,bosslar,boss_efektleri,esyalar,yetenek_ikonlari}/*/*.png',
+    '../../gorseller/{dusmanlar,bosslar,boss_efektleri,dlc_efektleri,esyalar,yetenek_ikonlari}/*/*.png',
   ],
   { query: '?url', import: 'default', eager: true },
 );

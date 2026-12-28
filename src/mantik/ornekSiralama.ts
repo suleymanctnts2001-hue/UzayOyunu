@@ -11,7 +11,7 @@ const ADLAR = [
 ];
 const ADET = 240;
 const ARKADAS_ARALIGI = 17;
-const SINIFLAR = ['avci', 'muhafiz', 'bombaci'] as const;
+const SINIFLAR = ['avci', 'muhafiz', 'bombaci', 'keskin'] as const;
 export const ORNEK_BEN = 'ben';
 const BEKLEME = 250;
 
@@ -63,7 +63,7 @@ export class OrnekSiralama implements SiralamaKaynagi, SkorYazici {
     const r = rastgeleKur(tohum);
     const oyuncular = Array.from({ length: ADET }, (_, i): Omit<Satir, 'sira'> => {
       const q = Math.max(0.02, 1 - (i / ADET) * 0.95 - r() * 0.08);
-      const sinif = secilen ?? SINIFLAR[Math.floor(r() * 3)]!;
+      const sinif = secilen ?? SINIFLAR[Math.floor(r() * SINIFLAR.length)]!;
       const x = deger(tablo, q, ek.startsWith('h2'));
       const seviye = tablo === 'seviye' ? x : deger('seviye', q, false);
       const rutbe = tablo === 'rutbe' ? x : deger('rutbe', q, false);

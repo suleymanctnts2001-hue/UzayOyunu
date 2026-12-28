@@ -42,11 +42,11 @@ describe('Bombacı', () => {
     expect(hasar).toHaveLength(5 * s.dusmanlar.length);
     for (const h of hasar) expect(h).toBeCloseTo(0.7);
   });
-  it('Ağır Bomba hedefe %450, çevreye %150 vurur', () => {
+  it('Ağır Bomba hedefe %520, çevreye %150 vurur', () => {
     const s = kur(ozellik('bombaci', { cevreHasari: 0 }), ['agir_bomba']);
     sustur(s);
     const hasar = vuruslar(yurut(s, 4), (o) => o.yetenek === 'agir_bomba');
-    expect(hasar.map((h) => +h.toFixed(4))).toEqual([4.5, ...Array(s.dusmanlar.length - 1).fill(1.5)]);
+    expect(hasar.map((h) => +h.toFixed(4))).toEqual([5.2, ...Array(s.dusmanlar.length - 1).fill(1.5)]);
   });
   it('Napalm 6 saniyede %360 yakar, Yanan Hedef yakılana fazla vurur', () => {
     const olc = (usta: SavasYetenekleri['usta']) => {

@@ -17,12 +17,12 @@ import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type 
 import { dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import { beklenenBolum } from './gelisimProfili';
-import type { OyunDurumu, Sinif } from './kayit';
+import { SINIFLAR, type OyunDurumu, type Sinif } from './kayit';
 import type { Rastgele } from './rastgele';
 import { resetAcik, yeniTur } from './reset';
 import {
   agac, agacAktifleri, artirmaEngeli, bosYetenek, harcananPuan, pasifBonuslari, sifirlamaBedeli, savasYetenekleri, YETENEK_YUVASI,
-  type Aktif, type Yetenek, type YetenekDurumu,
+  type Aktif, type Yetenek, type SinifKurallari, type YetenekDurumu,
 } from './yetenek';
 import { OYUNCU, Savas, type YetenekGoruntusu, type BossDurumu, type OyuncuDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
 
@@ -50,6 +50,8 @@ export interface Goruntu {
   oyuncuDurumlari: OyuncuDurumu[];
   yetenekler: YetenekGoruntusu[];
   etkinSkiller: Aktif[];
+  /** Hedef İşaretle'nin hedefi. */
+  isaretli: number | null;
   sinif: OyunDurumu['sinif'];
   guclu: boolean;
   /** 2 yetenek yuvası, boş olan null. */
@@ -158,7 +160,7 @@ export class Oyun {
 
   private savasYetenekleri() {
     const { puan, yuvalar } = this.yetenek;
-    return savasYetenekleri(agac(this.durum.sinif), { puan, yuvalar: yuvalar.slice(0, this.acikYuva) });
+    return { ...savasYetenekleri(agac(this.durum.sinif), { puan, yuvalar: yuvalar.slice(0, this.acikYuva) }), kurallar: siniflar[this.durum.sinif].kurallar as SinifKurallari };
   }
 
   yetenekArtir(id: Yetenek): Sonuc {
@@ -261,13 +263,25 @@ export class Oyun {
     return { tamam: true };
   }
 
+  /** Sahip olunan DLC sınıfları. Neye sahip olunduğunu yalnızca `src/pencere/dlc.ts` bilir. */
+  private dlcSiniflari: readonly Sinif[] = [];
+  oynanabilir(sinif: Sinif): boolean {
+    return siniflar[sinif].acik && (!siniflar[sinif].dlc || this.dlcSiniflari.includes(sinif));
+  }
+  /** Sahiplik değişince çağrılır. Sahipliği biten sınıf Avcı'ya döner, ilerlemesi saklanır. */
+  dlcAyarla(sahip: readonly Sinif[]): void {
+    this.dlcSiniflari = sahip;
+    this.depo.silahlar = SINIFLAR.filter((s) => this.oynanabilir(s)).map((s) => siniflar[s]);
+    if (!this.oynanabilir(this.durum.sinif)) this.sinifSec('avci');
+  }
+
   /**
    * Başka sınıfa geçer. Sınıf kaldığı bölümden, ilk kez oynanıyorsa seviyesine uygun bölümden başlar.
    * Kapalıyken kazanç, yeni gemi bir bölüm geçene kadar durur: zayıf gemi güçlünün kazancını almasın.
    */
   sinifSec(sinif: Sinif): Sonuc {
     const { durum } = this;
-    if (!Object.hasOwn(siniflar, sinif) || !siniflar[sinif].acik) return { tamam: false, hata: 'hata.islemOlmadi' };
+    if (!Object.hasOwn(siniflar, sinif) || !this.oynanabilir(sinif)) return { tamam: false, hata: 'hata.islemOlmadi' };
     if (sinif === durum.sinif) return { tamam: true };
     durum.sinifBolumu[durum.sinif] = durum.n;
     durum.sinif = sinif;
@@ -344,7 +358,7 @@ export class Oyun {
       bossDurumlari: s.bossDurumlari,
       boss: s.bossGoruntusu,
       oyuncuDurumlari: s.oyuncuDurumlari,
-      yetenekler: s.yetenekGoruntusu, etkinSkiller: s.etkinSkiller,
+      yetenekler: s.yetenekGoruntusu, etkinSkiller: s.etkinSkiller, isaretli: s.isaretli,
       sinif: durum.sinif,
       guclu: s.guclu,
       yuvalar: Array.from({ length: YETENEK_YUVASI }, (_, i) => {

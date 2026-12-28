@@ -329,8 +329,16 @@ Klasöre göre dosyalar ve boyutları (piksel).
 - `destek_sifaci.png` 340×204
 - `destek_tank.png` 360×206
 - `destek_yagmaci.png` 360×248
+- `firtina_ust.png` 437×480
+- `firtina_yan.png` 520×208
+- `hayalet_ust.png` 480×424
+- `hayalet_yan.png` 520×228
+- `keskin_ust.png` 255×480
+- `keskin_yan.png` 520×177
 - `muhafiz_ust.png` 435×480
 - `muhafiz_yan.png` 520×239
+- `tasiyici_ust.png` 480×400
+- `tasiyici_yan.png` 520×235
 
 ## harita_ekrani
 
@@ -562,13 +570,25 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 
 ## yetenek_ikonlari/usta
 
+- `arkadan_vurus.png` 256×256
+- `boss_avcisi.png` 256×256
 - `cift_atis.png` 256×256
+- `cifte_delik.png` 256×256
+- `drone_komutani.png` 256×256
+- `firtina_gozu.png` 256×256
+- `geri_donusum.png` 256×256
+- `golge_zirhi.png` 256×256
+- `kalabalik_filo.png` 256×256
 - `kulden_dogus.png` 256×256
 - `kusatma.png` 256×256
+- `olumcul_sabir.png` 256×256
 - `patlayan_kalkan.png` 256×256
+- `salgin.png` 256×256
 - `savas_zirhi.png` 256×256
 - `son_direnis.png` 256×256
+- `sonsuz_zincir.png` 256×256
 - `yanan_hedef.png` 256×256
+- `yuklu_govde.png` 256×256
 - `zaman_kirici.png` 256×256
 - `zincir_patlama.png` 256×256
 
@@ -639,3 +659,111 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 - `ikonlar/sandik.png` 192×192
 - `ikonlar/seviye.png` 192×192
 - `ikonlar/sure.png` 192×192
+
+## dlc_efektleri/keskin
+
+- `asit.png` 354×160
+- `delici.png` 405×255
+- `hedef.png` 290×280
+- `keskin_atis.png` 382×170
+- `mermi.png` 335×109
+- `vurus.png` 392×282
+- `yildiz_isini.png` 410×151
+- `zaman.png` 338×276
+- `zayif_nokta.png` 401×287
+
+## dlc_efektleri/hayalet
+
+- `can_akisi.png` 391×219
+- `golge_vurusu.png` 382×272
+- `hayalet_gemi.png` 446×324
+- `isinlanma.png` 405×277
+- `iyon_kesigi.png` 386×114
+- `karanlik_perde.png` 406×253
+- `torpido.png` 400×202
+- `vurus.png` 324×201
+- `zehir_patlamasi.png` 394×327
+
+## dlc_efektleri/firtina
+
+- `asiri_gerilim.png` 373×330
+- `firtina_bulutu.png` 392×286
+- `kalkan.png` 312×312
+- `manyetik.png` 377×302
+- `simsek.png` 392×147
+- `simsek_mizragi.png` 394×158
+- `statik_alan.png` 391×160
+- `top_yildirim.png` 383×315
+- `vurus.png` 392×295
+
+## dlc_efektleri/tasiyici
+
+- `drone_patlama.png` 338×287
+- `filo_emri.png` 375×247
+- `firlatma_kapisi.png` 359×338
+- `kalkan.png` 324×298
+- `mermi.png` 365×95
+- `nabiz.png` 372×314
+- `tamir.png` 367×240
+- `taret_mermisi.png` 392×149
+- `vurus.png` 377×286
+
+## dronlar
+
+- `avci_drone.png` 309×222
+- `drone.png` 285×191
+- `gozcu_drone.png` 227×181
+- `igne_drone.png` 370×166
+- `kalkan_drone.png` 288×187
+- `kamikaze_drone.png` 322×201
+- `komutan_drone.png` 314×232
+- `tamir_drone.png` 299×239
+- `taret.png` 332×240
+
+## yetenek_ikonlari/keskin
+
+- `coklu_nisan.png` 256×256
+- `delici_mermi.png` 256×256
+- `geri_cekilis.png` 256×256
+- `hedef_isaretle.png` 256×256
+- `keskin_atis.png` 256×256
+- `yildiz_delen.png` 256×256
+- `zaman_odagi.png` 256×256
+- `zayif_nokta.png` 256×256
+- `zirh_eriten.png` 256×256
+
+## yetenek_ikonlari/hayalet
+
+- `can_emici.png` 256×256
+- `golge_vurusu.png` 256×256
+- `gorunmezlik.png` 256×256
+- `hayalet_gemi.png` 256×256
+- `isinlanma_saldirisi.png` 256×256
+- `iyon_kesigi.png` 256×256
+- `karanlik_perde.png` 256×256
+- `zehir_patlamasi.png` 256×256
+- `zehirli_torpido.png` 256×256
+
+## yetenek_ikonlari/firtina
+
+- `asiri_gerilim.png` 256×256
+- `buyuk_firtina.png` 256×256
+- `elektrik_kalkani.png` 256×256
+- `firtina_bulutu.png` 256×256
+- `manyetik_cekim.png` 256×256
+- `simsek_mizragi.png` 256×256
+- `statik_alan.png` 256×256
+- `top_yildirim.png` 256×256
+- `zincir_simsek.png` 256×256
+
+## yetenek_ikonlari/tasiyici
+
+- `avci_dronlar.png` 256×256
+- `drone_salvosu.png` 256×256
+- `filo_emri.png` 256×256
+- `kalkan_dronu.png` 256×256
+- `kamikaze_dronlar.png` 256×256
+- `nabiz_dalgasi.png` 256×256
+- `tam_filo.png` 256×256
+- `tamir_filosu.png` 256×256
+- `taret_kur.png` 256×256

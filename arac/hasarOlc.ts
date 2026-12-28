@@ -1,13 +1,13 @@
 /** Hile sınırı ölçümü: tek vuruş hasarı gemi gücünün en çok kaç katı oluyor? `npx tsx arac/hasarOlc.ts` */
 import { adminUygula } from '../src/mantik/admin';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
-import { yeniDurum, type Sinif } from '../src/mantik/kayit';
+import { SINIFLAR, yeniDurum } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { SETLER } from '../src/mantik/esya';
 import { agac, agacAktifleri, agacPasifleri, agacUstalari, type AgacSinifi } from '../src/mantik/yetenek';
 
-for (const sinif of ['avci', 'muhafiz', 'bombaci'] as Sinif[]) {
+for (const sinif of SINIFLAR) {
   for (const seviye of [1, 20, 50, 99]) {
     let enCok = 0;
     let ne = '';

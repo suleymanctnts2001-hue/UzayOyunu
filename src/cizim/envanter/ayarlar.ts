@@ -16,7 +16,7 @@ export function ayarPaneli({ d, t, gonder }: PanelOrtak, ayarlar: Ayarlar): HTML
   const satir = (baslik: string, aciklama: string | null, ...icerik: HTMLElement[]) =>
     el('div', { className: 'ayar' }, el('div', {}, el('h3', {}, baslik), aciklama !== null && el('p', {}, aciklama)),
       el('div', { className: 'adizi' }, ...icerik));
-  return el('section', { className: 'ayarlar kutu' },
+  return el('section', { className: 'ayarDis kutu' }, el('div', { className: 'ayarlar' },
     satir(t('ayar.dil'), null, ...DIL_SECENEKLERI.map((x) => dugme(t(`ayar.dil.${x}`), ayarlar.dil === x, () => ayarla({ dil: x })))),
     ...(['efektSesi', 'muzikSesi'] as const).map((ad) => satir(t(`ayar.${ad}`), null,
       ...SES_DUZEYLERI.map((x) => dugme(t(`ayar.ses.${x}`), ayarlar[ad] === x, () => ayarla({ [ad]: x }))))),
@@ -35,6 +35,8 @@ export function ayarPaneli({ d, t, gonder }: PanelOrtak, ayarlar: Ayarlar): HTML
     // #gelistirici
     satir(t('ayar.ozelDepo'), t('ayar.ozelDepo.aciklama'),
       anahtar(t(ayarlar.ozelDepoDeneme ? 'ayar.acik' : 'ayar.kapali'), ayarlar.ozelDepoDeneme, (acik) => ayarla({ ozelDepoDeneme: acik }))),
+    satir(t('ayar.dlcSinif'), t('ayar.dlcSinif.aciklama'),
+      anahtar(t(ayarlar.dlcSinifDeneme ? 'ayar.acik' : 'ayar.kapali'), ayarlar.dlcSinifDeneme, (acik) => ayarla({ dlcSinifDeneme: acik }))),
     // #son
-  );
+  ));
 }

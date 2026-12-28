@@ -6,6 +6,10 @@ export interface GemiVerisi {
   /** Konum ve kalınlık geminin genişliğine ve yüksekliğine oranlıdır. */
   motorlar: { x: number; y: number; kalinlik: number }[];
   alevRengi: string;
+  /** Yerleşimdeki genişliğin katı. */
+  olcu?: number;
+  /** Namlunun merkeze uzaklığı, genişliğe ve yüksekliğe oranlı. */
+  burun?: { x: number; y: number };
 }
 export interface GemiYeri {
   x: number;
@@ -59,15 +63,16 @@ export class Gemi {
     private readonly yer: GemiYeri,
     private readonly olcek: number,
     private readonly faz: number,
+    private readonly namlu = { x: 0.48, y: 0.06 },
   ) {
     this.beyaz = siluet(resim, '#ffffff');
   }
 
   static async yukle(veri: GemiVerisi, yer: GemiYeri, olcek: number, faz: number): Promise<Gemi> {
-    const genislik = yer.genislik * olcek;
+    const genislik = yer.genislik * olcek * (veri.olcu ?? 1);
     const resim = boyutlandir(await gorselYukle(veri.gorselYan), genislik);
     const kalinlik = (veri.motorlar[0]?.kalinlik ?? 0) * resim.height;
-    return new Gemi(resim, alevResmi(veri.alevRengi, genislik * 0.27, kalinlik), veri.motorlar, yer, olcek, faz);
+    return new Gemi(resim, alevResmi(veri.alevRengi, genislik * 0.27, kalinlik), veri.motorlar, yer, olcek, faz, veri.burun);
   }
 
   /** Geminin o andaki merkezi, tuval pikseli olarak. */
@@ -79,7 +84,7 @@ export class Gemi {
   /** Merminin çıktığı burun noktası. */
   burun(saniye: number): { x: number; y: number } {
     const { x, y } = this.merkez(saniye);
-    return { x: x + this.resim.width * 0.48, y: y + this.resim.height * 0.06 };
+    return { x: x + this.resim.width * this.namlu.x, y: y + this.resim.height * this.namlu.y };
   }
 
   /** Geminin saydam mavi ikizi. */

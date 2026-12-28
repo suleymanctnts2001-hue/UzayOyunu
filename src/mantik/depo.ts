@@ -4,7 +4,7 @@ import siniflar from '../veri/siniflar.json';
 import { bolumBul } from './bolum';
 import { materyalEkle, type Materyal, type Materyaller } from './ekonomi';
 import { bedelEngeli, birlestirilir, birlestirmeSansi, ekYuvaSayisi, islemeBedeli, islemeEngeli, sektorUretilir, uretimBedeli, uretimOranlari, type Bedel, type Tarif } from './uretim';
-import { agirlikliSec, ekUret, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type Yuva } from './esya';
+import { agirlikliSec, ekUret, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type SinifSilahi, type Yuva } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bosHayatBonusu, type HayatBonusu } from './hayat';
 import { ekle, esyaGeldi } from './istatistik';
@@ -22,6 +22,8 @@ export class Depo {
 
   /** Özel Depo DLC'si var mı? Yoksa içindekiler geri alınabilir ama yenisi konamaz. */
   ozelDepoAcik = false;
+  /** Silahı düşebilen sınıflar, `Oyun.dlcAyarla` günceller. */
+  silahlar?: readonly SinifSilahi[];
 
   /** Hayat ağacından gelen ekler, `Oyun` günceller. */
   hayat: HayatBonusu = bosHayatBonusu();
@@ -84,7 +86,7 @@ export class Depo {
       const sektor = durum.sandiklar[tur][0];
       if (sektor === undefined) return hata('hata.sandikYok');
       if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
-      const esya = await this.kaynak.sandikAc(tur, sektor);
+      const esya = await this.kaynak.sandikAc(tur, sektor, this.silahlar);
       if (!esya) return hata('hata.islemOlmadi');
       durum.sandiklar[tur].shift();
       ekle(durum.istatistik, 'sandik', 1);

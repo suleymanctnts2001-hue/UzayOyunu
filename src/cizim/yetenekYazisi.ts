@@ -6,7 +6,7 @@ import {
 import veri from '../veri/yetenekler.json';
 
 /** Yüzde olarak değil, düz sayı olarak yazılan değerler. */
-const DUZ_SAYI = new Set(['sure', 'bossSure', 'sersem', 'adet', 'hizCarpani', 'savunmaCarpani', 'aralik', 'kat']);
+const DUZ_SAYI = new Set(['sure', 'bossSure', 'sersem', 'adet', 'hizCarpani', 'savunmaCarpani', 'aralik', 'kat', 'kesinKritik', 'hedefSayisi']);
 const SANIYE = new Set(['sure', 'bossSure', 'sersem', 'bekleme']);
 const KAT = new Set(['hizCarpani', 'savunmaCarpani']);
 const sayi = (x: number, dil: Dil) => x.toLocaleString(dil, { maximumFractionDigits: 1 });

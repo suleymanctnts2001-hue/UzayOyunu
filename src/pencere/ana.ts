@@ -5,6 +5,7 @@ import { cevirici, dilSec } from '../dil';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
 import { OtoGizleme, tamEkranMi } from '../mantik/tamEkran';
 import { onPencereOkuyucu } from './onPencere';
+import { sahipOlunanlar } from './dlc';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
 import { buyut, hazirKonum, konumCoz, sigdir, varsayilanKonum, yapistir, yenidenBoyutla, type Nokta } from '../mantik/konum';
 import { yeniDurum } from '../mantik/kayit';
@@ -30,12 +31,12 @@ function baslat(): void {
   let t = cevirici(dilBul());
   const kayit = new KayitDosyasi(join(app.getPath('userData'), 'kayit.json'));
   const oyun = new Oyun(kayit.oku() ?? yeniDurum(Date.now()), rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
-  // Steam gelince (13. adım) gerçek DLC denetimi buraya bağlanır.
   const dlcDenetle = () => {
-    oyun.depo.ozelDepoAcik = false;
+    const sahip = sahipOlunanlar(ayarlar);
+    oyun.depo.ozelDepoAcik = sahip.ozelDepo;
+    oyun.dlcAyarla(sahip.siniflar);
     // #gelistirici
-    oyun.depo.ozelDepoAcik = ayarlar.ozelDepoDeneme;
-    if (ayarlar.ozelDepoDeneme) oyun.durum.istatistik.testli = true;
+    if (ayarlar.ozelDepoDeneme || ayarlar.dlcSinifDeneme) oyun.durum.istatistik.testli = true;
     // #son
   };
   dlcDenetle();
