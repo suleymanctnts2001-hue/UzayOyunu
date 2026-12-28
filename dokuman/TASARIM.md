@@ -17,7 +17,7 @@ Oyuncunun gemisi ekranın altındaki şeritte kendi kendine savaşır. Oyuncu sa
 
 **Döngü:** Savaş → altın, materyal, tecrübe, sandık → gemiyi güçlendir → daha zor bölüm → 5. sektörden sonra istenirse reset → kalıcı hayat ağacı → yeni tur.
 
-**Hedef süre (DENEME):** İlk tur yaklaşık 30 gün, günde ortalama 8 saat açık varsayımıyla.
+**Hedef süre (DENEME):** İlk tur yaklaşık 22-25 gün (28.12.2026'da onaylandı, önceki hedef 30 gündü), günde ortalama 8 saat açık varsayımıyla.
 
 | Sektör bitişi | Gün | Beklenen seviye |
 |---|---|---|
@@ -716,5 +716,5 @@ Uygulama (12. adım, DENEME):
 - Seri dirençlerinin son hâli
 - Özel Depo'dan 1 yuvanın herkese ücretsiz verilmesi (öneri)
 - Fiyat ve DLC paketleri
-- Tur süresi (hedef 30 gün), set ve Yeniden İşle kullanmayan simülasyon oyuncusuyla: Tank + Şifacı 27-32, Güçlendirici + Şifacı 32, Tank + Güçlendirici 25 gün (zor üretim ve birleştirmeyle).
+- Tur süresi (sabit özelliklerden önceki ölçüm, o günkü hedef 30 gündü), set ve Yeniden İşle kullanmayan simülasyon oyuncusuyla: Tank + Şifacı 27-32, Güçlendirici + Şifacı 32, Tank + Güçlendirici 25 gün (zor üretim ve birleştirmeyle).
 - Admin paneli geçicidir. Steam sürümünden önce `src/mantik/admin.ts` içindeki `ADMIN_ACIK` kapatılır.
