@@ -22,7 +22,23 @@ const yurut = (s: Savas, sn: number) => {
   return olaylar;
 };
 
+const zincir = (o: Oyun) => {
+  for (const id of ['seri_atis', 'saldiri', 'plazma_mizragi', 'savunma', 'kacis', 'bekleme', 'asiri_yuk'] as const) expect(o.yetenekArtir(id).tamam).toBe(true);
+};
+
 describe('ağaç', () => {
+  it('öncekini açmadan sonraki açılmaz, üstü açıkken geri alınmaz', () => {
+    const o = kur(80, 1e9);
+    for (const id of ['can', 'plazma_mizragi', 'kacis', 'fuze_salvosu', 'cift_atis'] as const) {
+      expect(o.yetenekArtir(id)).toEqual({ tamam: false, hata: 'hata.oncekiGerek' });
+    }
+    zincir(o);
+    expect(o.yetenekGeriAl('saldiri')).toEqual({ tamam: false, hata: 'hata.ustuAcik' });
+    o.yetenekArtir('can'); // Başka bir pasif zinciri ayakta tutar
+    expect(o.yetenekGeriAl('saldiri').tamam).toBe(true);
+    expect(o.yetenekGeriAl('seri_atis')).toEqual({ tamam: false, hata: 'hata.ustuAcik' });
+    expect(o.yetenekGeriAl().tamam).toBe(true);
+  });
   it('her sınıfta 5 aktif, 9 pasif, 3 usta var ve hepsi tanımlı', () => {
     for (const s of Object.keys(veri.agaclar) as AgacSinifi[]) {
       const { kademeler, usta } = agac(s);
@@ -38,14 +54,17 @@ describe('ağaç', () => {
     const o = kur(14);
     expect(bosPuan(o.yetenek, o.seviye)).toBe(14);
     expect(o.yetenekArtir('plazma_mizragi')).toEqual({ tamam: false, hata: 'hata.seviyeYetmez' });
+    expect(o.yetenekArtir('saldiri')).toEqual({ tamam: false, hata: 'hata.oncekiGerek' });
+    o.yetenekArtir('seri_atis');
     for (let i = 0; i < 10; i++) expect(o.yetenekArtir('saldiri').tamam).toBe(true);
     expect(o.yetenekArtir('saldiri')).toEqual({ tamam: false, hata: 'hata.enYuksek' });
-    for (let i = 0; i < 4; i++) o.yetenekArtir('can');
+    for (let i = 0; i < 3; i++) o.yetenekArtir('can');
     expect(o.yetenekArtir('can')).toEqual({ tamam: false, hata: 'hata.puanYok' });
     expect(o.savas.oyuncu.saldiri).toBeCloseTo(12 * 1.025 ** 13 * 1.15);
   });
   it('yalnızca 1 usta pasif seçilir, başka sınıfın yeteneği alınamaz', () => {
     const o = kur(80);
+    zincir(o);
     expect(o.yetenekArtir('cift_atis').tamam).toBe(true);
     expect(o.yetenekArtir('zaman_kirici')).toEqual({ tamam: false, hata: 'hata.tekUsta' });
     expect(o.yetenekArtir('napalm').tamam).toBe(false);
@@ -56,13 +75,12 @@ describe('ağaç', () => {
     expect(o.yetenek.yuvalar).toEqual(['seri_atis', null]);
     expect(o.yetenekGeriAl('seri_atis').tamam).toBe(true);
     expect([o.durum.altin, o.yetenek.yuvalar[0], bosPuan(o.yetenek, 20)]).toEqual([0, null, 20]);
-    o.yetenekArtir('can');
+    o.yetenekArtir('seri_atis');
     expect(o.yetenekGeriAl()).toEqual({ tamam: false, hata: 'hata.altinYetmez' });
   });
   it('2. yuva kök açılana kadar kilitli, dolu yuvalar yer değiştirir', () => {
     const o = kur(20);
-    o.yetenekArtir('seri_atis');
-    o.yetenekArtir('plazma_mizragi');
+    for (const id of ['seri_atis', 'can', 'plazma_mizragi'] as const) o.yetenekArtir(id);
     expect(o.yetenekKusan(1, 'plazma_mizragi')).toEqual({ tamam: false, hata: 'hata.yuvaKilitli' });
     o.durum.hayat = { kok: 1 };
     o.yetenekKusan(1, 'plazma_mizragi');
@@ -71,9 +89,9 @@ describe('ağaç', () => {
     expect(o.savas.yetenekGoruntusu.map((y) => y.id)).toEqual(['plazma_mizragi', 'seri_atis']);
   });
   it('kayıtta fazla puan ve açılmamış yetenek atılır', () => {
-    const d = { ...yeniDurum(0), yetenek: { avci: { puan: { saldiri: 50, napalm: 3 }, yuvalar: ['seri_atis', null] } } };
+    const d = { ...yeniDurum(0), tecrube: { avci: seviyeEsigi(2) }, yetenek: { avci: { puan: { can: 1, saldiri: 50, seri_atis: 1, plazma_mizragi: 1, napalm: 3 }, yuvalar: ['plazma_mizragi', null] } } };
     const { puan, yuvalar } = kayitCoz(JSON.stringify(d)).yetenek.avci!;
-    expect([puan, yuvalar]).toEqual([{ saldiri: 1 }, [null, null]]);
+    expect([puan, yuvalar]).toEqual([{ seri_atis: 1, saldiri: 1 }, [null, null]]);
   });
   it('seviye: anlık yetenek %8 güçlenir, süreli olan %3 kısalır', () => {
     expect(aktifDegerleri('plazma_mizragi', 10)).toEqual({ etki: { hasar: expect.closeTo(5 * 1.72) }, bekleme: 10 });

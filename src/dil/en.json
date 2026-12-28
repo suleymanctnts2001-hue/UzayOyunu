@@ -425,5 +425,8 @@
   "admin.agacBosalt": "Clear the life tree",
   "serit.dayanma": "Last Breath!",
   "canta.sayfa": "Page {no}",
-  "hata.sayfaDolu": "This page is full"
+  "hata.sayfaDolu": "This page is full",
+  "hata.oncekiGerek": "Unlock the node before it first",
+  "hata.ustuAcik": "Refund the skill that depends on it first",
+  "yetenekEkrani.onceki": "Unlock one first: {adlar}"
 }

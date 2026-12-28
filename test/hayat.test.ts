@@ -51,14 +51,18 @@ describe('düğüm alma', () => {
     expect(await komutUygula(o, { tur: 'dugumAl', id: 'kok' })).toEqual({ tamam: true });
     expect([o.acikYuva, o.durum.yasamOzu, o.durum.altin]).toEqual([2, 1e5 - 10, 1e12 - 5000]);
     expect(o.dugumAl('savas.2.0')).toEqual({ tamam: false, hata: 'hata.halkaKilitli' });
-    for (let i = 0; i < 9; i++) expect(o.dugumAl(`savas.1.${i % 2}`).tamam).toBe(true);
-    expect(o.dugumAl('savas.1.b')).toEqual({ tamam: false, hata: 'hata.kucukGerek' });
-    expect(o.dugumAl('savas.1.1').tamam).toBe(true);
+    expect(o.dugumAl('savas.1.2')).toEqual({ tamam: false, hata: 'hata.oncekiGerek' });
+    for (let i = 0; i < 8; i++) expect(o.dugumAl(`savas.1.${i % 2}`).tamam).toBe(true);
+    expect(o.dugumAl('savas.1.2').tamam).toBe(true);
+    expect(o.dugumAl('savas.1.b')).toEqual({ tamam: false, hata: 'hata.oncekiGerek' }); // İki uzak küçük de gerekir
+    expect(o.dugumAl('savas.1.3').tamam).toBe(true);
+    expect(kosulEngeli({ ...o.durum.hayat, 'savas.1.0': 3 }, 'savas.1.b')).toBe('hata.kucukGerek');
+    o.dugumAl('savas.1.0');
     expect(o.dugumAl('savas.1.0')).toEqual({ tamam: false, hata: 'hata.dugumDolu' });
     expect(o.dugumAl('savas.1.b').tamam).toBe(true);
     expect(o.dugumAl('savas.2.0').tamam).toBe(true);
     expect(o.dugumAl('kesif.2.0')).toEqual({ tamam: false, hata: 'hata.halkaKilitli' });
-    expect(o.durum.yasamOzu).toBe(1e5 - 10 - 10 - 5 - 2);
+    expect(o.durum.yasamOzu).toBe(1e5 - 10 - 11 - 5 - 2);
   });
   it('öz ve altın yetmezse hiçbir şey harcanmaz, bilinmeyen düğüm reddedilir', () => {
     const o = kur({ yasamOzu: 9, altin: 1e6 });
@@ -85,8 +89,7 @@ describe('düğüm alma', () => {
   });
   it('kök, puan verilmiş ikinci aktifi yeni yuvaya takar', () => {
     const o = kur({ altin: 5000, yasamOzu: 10, tecrube: { avci: seviyeEsigi(20) } });
-    o.yetenekArtir('seri_atis');
-    o.yetenekArtir('plazma_mizragi');
+    for (const id of ['seri_atis', 'can', 'plazma_mizragi'] as const) o.yetenekArtir(id);
     o.dugumAl('kok');
     expect(o.yetenek.yuvalar).toEqual(['seri_atis', 'plazma_mizragi']);
     expect(o.savas.yetenekGoruntusu).toHaveLength(2);

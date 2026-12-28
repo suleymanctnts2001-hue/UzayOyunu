@@ -14,7 +14,7 @@ import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import type { OyunDurumu } from './kayit';
 import type { Rastgele } from './rastgele';
 import {
-  agac, artirmaEngeli, bosYetenek, geriAlmaBedeli, harcananPuan, pasifBonuslari, savasYetenekleri, YETENEK_YUVASI,
+  agac, artirmaEngeli, bosYetenek, geriAlmaBedeli, geriAlmaKilitli, harcananPuan, pasifBonuslari, savasYetenekleri, YETENEK_YUVASI,
   type Aktif, type Yetenek, type YetenekDurumu,
 } from './yetenek';
 import { Savas, type YetenekGoruntusu, type BossDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
@@ -135,6 +135,7 @@ export class Oyun {
     const y = this.yetenek;
     const adet = id ? Math.min(1, y.puan[id] ?? 0) : harcananPuan(y);
     if (adet === 0) return { tamam: false, hata: 'hata.puanYok' };
+    if (id && geriAlmaKilitli(agac(durum.sinif), y, id)) return { tamam: false, hata: 'hata.ustuAcik' };
     const bedel = adet * geriAlmaBedeli(this.seviye, this.hayat.iadeUcreti);
     if (durum.altin < bedel) return { tamam: false, hata: 'hata.altinYetmez' };
     durum.altin -= bedel;

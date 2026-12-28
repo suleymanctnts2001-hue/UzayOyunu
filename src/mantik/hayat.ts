@@ -86,6 +86,11 @@ export const BAGLANTILAR: [Dugum, Dugum][] = DALLAR.flatMap((d) =>
     return [[onceki, al(0)], [onceki, al(1)], [al(0), al(2)], [al(1), al(3)], [al(2), al('b')], [al(3), al('b')]] as [Dugum, Dugum][];
   }).flat());
 
+const ONCEKILER = new Map<string, Dugum[]>();
+for (const [bas, son] of BAGLANTILAR) ONCEKILER.set(son.id, [...(ONCEKILER.get(son.id) ?? []), bas]);
+/** Çizgiyle bağlı önceki düğümler, hepsinden en az 1 seviye alınmış olmalıdır. */
+export const oncekiler = (id: string): Dugum[] => ONCEKILER.get(id) ?? [];
+
 export const seviyesi = (h: HayatDurumu, id: string) => h[id] ?? 0;
 export const doluMu = (h: HayatDurumu, d: Dugum) => seviyesi(h, d.id) >= d.enCok;
 
@@ -108,6 +113,8 @@ export function kosulEngeli(h: HayatDurumu, id: string): Anahtar | null {
   if (d.tur === 'tac') return DAL_DUGUMLERI.every((x) => doluMu(h, x)) ? null : 'hata.agacDolmadi';
   if (d.tur === 'kok') return null;
   if (!halkaAcik(h, d.dal, d.halka)) return d.halka === 0 ? 'hata.kokGerek' : 'hata.halkaKilitli';
+  // Bu kuraldan önce alınmış düğümler geliştirilmeye devam eder.
+  if (!seviyesi(h, id) && oncekiler(id).some((o) => !seviyesi(h, o.id))) return 'hata.oncekiGerek';
   if (d.tur === 'buyuk' && halkaPuani(h, d.dal, d.halka) < veri.buyukIcinKucuk) return 'hata.kucukGerek';
   return null;
 }

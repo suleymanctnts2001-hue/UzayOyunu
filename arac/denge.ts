@@ -31,6 +31,8 @@ function puanDagit(oyun: Oyun): void {
   const y = oyun.yetenek;
   while (bosPuan(y, oyun.seviye) > 0) {
     const adaylar: Yetenek[] = [usta[0]!, ...kademeler.flatMap((k) => k.pasif), 'seri_atis', 'plazma_mizragi'];
+    // Zinciri açmak için 1 puan yeten aktifler
+    for (const id of ['kacis', 'asiri_yuk'] as const) if (!y.puan[id]) adaylar.push(id);
     adaylar.sort((a, b) => (y.puan[a] ?? 0) - (y.puan[b] ?? 0));
     if (!adaylar.some((id) => oyun.yetenekArtir(id).tamam)) return;
   }

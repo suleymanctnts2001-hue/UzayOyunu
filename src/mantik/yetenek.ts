@@ -50,11 +50,34 @@ export const bosPuan = (y: YetenekDurumu, seviye: number) => seviye - harcananPu
 /** Bir puanı geri almanın altın bedeli. */
 export const geriAlmaBedeli = (seviye: number, indirim = 0) => Math.round(veri.geriAlmaAltini * seviye * (1 - indirim));
 
+/**
+ * Yeteneğin açılması için en az birine puan verilmiş olması gerekenler. Boşsa koşul yoktur.
+ * Zincir: aktif → kendi pasifleri → sonraki kademenin aktifleri → ... → usta.
+ */
+export function onKosullar(a: Agac, id: Yetenek): Yetenek[] {
+  const { tur, kademe } = yetenekYeri(a, id)!;
+  if (tur === 'pasif') return a.kademeler[kademe]!.aktif;
+  const onceki = a.kademeler[kademe - 1];
+  if (!onceki) return [];
+  return onceki.pasif.length > 0 ? onceki.pasif : onceki.aktif;
+}
+const kosulTamam = (a: Agac, y: YetenekDurumu, id: Yetenek) => {
+  const k = onKosullar(a, id);
+  return k.length === 0 || k.some((o) => (y.puan[o] ?? 0) > 0);
+};
+/** `id`nin son puanı geri alınırsa üstünde açık kalan yetenek olur mu? */
+export function geriAlmaKilitli(a: Agac, y: YetenekDurumu, id: Yetenek): boolean {
+  if ((y.puan[id] ?? 0) !== 1) return false;
+  const { [id]: _, ...puan } = y.puan;
+  return (Object.keys(puan) as Yetenek[]).some((x) => !kosulTamam(a, { ...y, puan }, x));
+}
+
 /** Puan verilemiyorsa nedenini, verilebiliyorsa null döner. */
 export function artirmaEngeli(a: Agac, y: YetenekDurumu, id: Yetenek, seviye: number): Anahtar | null {
   const yer = yetenekYeri(a, id);
   if (!yer) return 'hata.islemOlmadi';
   if (seviye < veri.kademeSeviyeleri[yer.kademe]!) return 'hata.seviyeYetmez';
+  if (!kosulTamam(a, y, id)) return 'hata.oncekiGerek';
   if ((y.puan[id] ?? 0) >= (yer.tur === 'usta' ? 1 : veri.enYuksekSeviye)) return 'hata.enYuksek';
   if (yer.tur === 'usta' && a.usta.some((u) => (y.puan[u] ?? 0) > 0)) return 'hata.tekUsta';
   return bosPuan(y, seviye) < 1 ? 'hata.puanYok' : null;
@@ -89,12 +112,15 @@ export function savasYetenekleri(a: Agac, y: YetenekDurumu): SavasYetenekleri {
   };
 }
 
-/** Diskten gelen durum: ağaçta olmayan yetenekler ve fazla puanlar atılır. */
+/** Diskten gelen durum: ağaçta olmayan, koşulu tutmayan ve fazla puanlar atılır, yani boş puana döner. */
 export function yetenekCoz(ham: unknown, sinif: AgacSinifi, seviye: number): YetenekDurumu {
   const sonuc = bosYetenek();
   const { puan, yuvalar } = (ham ?? {}) as Partial<YetenekDurumu>;
-  for (const [id, n] of Object.entries(puan ?? {}) as [Yetenek, number][]) {
-    for (let i = 0; i < n && !artirmaEngeli(agac(sinif), sonuc, id, seviye); i++) sonuc.puan[id] = (sonuc.puan[id] ?? 0) + 1;
+  const a = agac(sinif);
+  // Koşullar tutsun diye ağaçtaki sırayla işlenir.
+  for (const id of [...a.kademeler.flatMap((k) => [...k.aktif, ...k.pasif]), ...a.usta]) {
+    const n = puan?.[id] ?? 0;
+    for (let i = 0; i < n && !artirmaEngeli(a, sonuc, id, seviye); i++) sonuc.puan[id] = (sonuc.puan[id] ?? 0) + 1;
   }
   if (Array.isArray(yuvalar)) {
     sonuc.yuvalar = sonuc.yuvalar.map((_, i) => {

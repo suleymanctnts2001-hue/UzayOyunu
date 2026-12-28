@@ -425,5 +425,8 @@
   "admin.agacBosalt": "Hayat ağacını boşalt",
   "serit.dayanma": "Son Nefes!",
   "canta.sayfa": "Sayfa {no}",
-  "hata.sayfaDolu": "Bu sayfa dolu"
+  "hata.sayfaDolu": "Bu sayfa dolu",
+  "hata.oncekiGerek": "Önce buna bağlı önceki düğümü aç",
+  "hata.ustuAcik": "Önce buna bağlı sonraki yeteneği geri al",
+  "yetenekEkrani.onceki": "Önce birini aç: {adlar}"
 }

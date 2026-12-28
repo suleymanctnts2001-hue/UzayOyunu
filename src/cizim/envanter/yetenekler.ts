@@ -3,7 +3,7 @@ import { sayiYaz } from '../../dil';
 import type { Komut, KomutSonucu } from '../../mantik/komut';
 import type { PencereDurumu } from '../../pencere/kanallar';
 import {
-  agac, aktifDegerleri, aktifTanimi, artirmaEngeli, bosPuan, geriAlmaBedeli, harcananPuan, yetenekYeri, YETENEK_YUVASI,
+  agac, geriAlmaKilitli, onKosullar, aktifDegerleri, aktifTanimi, artirmaEngeli, bosPuan, geriAlmaBedeli, harcananPuan, yetenekYeri, YETENEK_YUVASI,
   type Aktif, type Pasif, type Usta, type Yetenek,
 } from '../../mantik/yetenek';
 import siniflar from '../../veri/siniflar.json';
@@ -41,7 +41,8 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
   };
 
   const dugum = (id: Yetenek, renk: string) => {
-    const acik = seviye >= veri.kademeSeviyeleri[yetenekYeri(agaci, id)!.kademe]!;
+    const kosullar = onKosullar(agaci, id);
+    const acik = seviye >= veri.kademeSeviyeleri[yetenekYeri(agaci, id)!.kademe]! && (!kosullar.length || kosullar.some((o) => puan(o) > 0));
     return el('button', {
       className: `dugum ${yetenekYeri(agaci, id)!.tur}${puan(id) ? ' alinmis' : ''}${acik ? '' : ' kilitli'}${a.secili === id ? ' secili' : ''}`,
       stil: `--c:${renk}`, title: t(`yetenek.${id}`), onclick: () => sec(id),
@@ -91,13 +92,14 @@ export function yetenekPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: 
       sv > 0 && sv < enCok(id) && el('div', { className: 'sonraki' }, el('h4', {}, t('yetenekEkrani.sonraki')), ...satirlar(sv + 1)),
       tur === 'aktif' && el('p', { className: 'not' }, t(aktifTanimi(id as Aktif).savunma ? 'yetenekEkrani.savunmaTuru' : 'yetenekEkrani.saldiriTuru')),
       el('div', { className: 'alt' },
-        engel && el('p', { className: 'eksi' }, t(engel)),
+        engel && el('p', { className: 'eksi' }, engel === 'hata.oncekiGerek'
+          ? t('yetenekEkrani.onceki', { adlar: onKosullar(agaci, id).map((o) => t(`yetenek.${o}`)).join(', ') }) : t(engel)),
         el('button', { className: 'dugme ana kutu', disabled: !!engel, onclick: () => void gonder({ tur: 'yetenekArtir', id }) }, t('dugme.gelistir')),
         tur === 'aktif' && sv > 0 && el('div', { className: 'takma' }, ...Array.from({ length: d.acikYuva }, (_, i) =>
           el('button', { className: 'dugme kutu', onclick: () => kusan(i, takili === i ? null : (id as Aktif)) },
             takili === i ? t('dugme.yetenekCikar') : d.acikYuva === 1 ? t('dugme.yetenekKusan') : t('dugme.yuvayaTak', { no: i + 1 })))),
         sv > 0 && el('button', {
-          className: 'dugme kucuk kutu', disabled: d.altin < bedel, onclick: () => void gonder({ tur: 'yetenekGeriAl', id }),
+          className: 'dugme kucuk kutu', disabled: d.altin < bedel || geriAlmaKilitli(agaci, y, id), title: geriAlmaKilitli(agaci, y, id) ? t('hata.ustuAcik') : '', onclick: () => void gonder({ tur: 'yetenekGeriAl', id }),
         }, t('dugme.geriAl', { altin: sayiYaz(bedel, dil) }))));
   };
 

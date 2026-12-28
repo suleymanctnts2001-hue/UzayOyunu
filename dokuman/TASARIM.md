@@ -116,6 +116,7 @@ Seviye başına Saldırı, Can ve Savunma ×1,025 (DENEME). Kritik hasarı başl
 - Sınıf başına 5 aktif, 9 pasif, 3 usta pasif.
 - Aktifler ve pasifler 10 seviyedir, seviye başına 1 puan. Usta pasif 1 puandır ve **3'ünden yalnızca 1'i** seçilir.
 - Kuşanılan aktif sayısı: başlangıçta 1, hayat ağacının köküyle **2**. Pasifler yuva kaplamaz.
+- **Öncekini açmadan sonraki açılmaz** (28.12.2026): Pasif, kendi kademesinin aktifini ister. Sonraki kademe, önceki kademenin pasiflerinden (4. kademede aktiflerinden) en az birini ister. Üstünde açık yetenek varken son puan geri alınamaz.
 - Puanlar altın karşılığında geri alınabilir.
 - Yetenekler **kendiliğinden** kullanılır: saldırı yetenekleri hazır olunca, savunma yetenekleri can %50'nin altına inince. İkisi hazırsa önce 1. yuva çalışır.
 
@@ -331,6 +332,7 @@ Bütün sınıflar **aynı** ağacı kullanır. **Resette sıfırlanmaz**, puan�
 
 ### Yapı
 - Ortada **Kök**, 6 dal, dal başına 6 halka, halka başına 4 küçük (5'er seviye) ve 1 büyük düğüm: 180 düğüm. Sonda **Taç**.
+- **Öncekini açmadan sonraki açılmaz** (28.12.2026): Her düğüm, çizgiyle bağlı olduğu önceki düğümlerin hepsinden en az 1 seviye ister.
 - Sonraki halka, önceki halkanın büyük düğümü alınınca açılır. Büyük düğüm için o halkada en az 10 küçük seviye gerekir.
 
 | Halka | Küçük seviye başına öz | Küçük seviye başına altın (DENEME) | Büyük düğüm özü |
