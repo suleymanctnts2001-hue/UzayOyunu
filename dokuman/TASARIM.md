@@ -224,7 +224,7 @@ Ustalar: **Çift Atış** (her 10. atış iki kat), **Külden Doğuş** (bölüm
 | 99 | Kara Delik | 4 sn boyunca bütün düşmanları çeker, saniyede %150 hasar verir | 32 sn |
 
 ### Muhafız
-Seçimi kapalıdır (5. bölüm). Pasif dağılımı ve yeni skillerin sayıları **öneridir, onay bekliyor**.
+Pasif dağılımı **onaylandı** (28.12.2026). Skillerin sayıları DENEME.
 
 | Seviye | Saldırı | Savunma | Uzmanlık |
 |---|---|---|---|
@@ -254,7 +254,7 @@ Ustalar: **Savaş Zırhı** (savunmanın %20'si saldırıya eklenir), **Son Dire
 | 99 | Kale Modu (S, savunma) | 6 sn boyunca savunma 3 kat olur | 32 sn |
 
 ### Bombacı
-Seçimi kapalıdır (5. bölüm). Pasif dağılımı ve yeni skillerin sayıları **öneridir, onay bekliyor**.
+Pasif dağılımı **onaylandı** (28.12.2026). Skillerin sayıları DENEME.
 
 | Seviye | Saldırı | Savunma | Uzmanlık |
 |---|---|---|---|
