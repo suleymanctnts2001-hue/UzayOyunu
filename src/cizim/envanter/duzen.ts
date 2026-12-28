@@ -76,8 +76,6 @@ function destekGemileri(o: DuzenOrtak, a: DuzenArayuzu): HTMLElement[] {
             title: t('dugme.basiliTut'), ...basiliTut(() => gonder({ tur: 'destekGelistir', destek: x })),
           }, ...(seviye >= DESTEK_EN_YUKSEK ? [t('dugme.enYuksek')] : [
             el('span', {}, t('dugme.destekGelistir')), el('span', {}, resim('materyal/altin.png'), sayiYaz(bedel.altin, dil), resim('materyal/disli.png'), sayiYaz(bedel.disli, dil))])));
-      }),
-      ...Array.from({ length: gelecek.destekSayisi }, () => el('div', { className: 'destek yakinda kutu' },
-        resim('menu/kilit.png'), el('b', {}, t('duzen.yeniDestek')), el('span', {}, t('duzen.yakinda'))))),
+      })),
   ];
 }

@@ -30,6 +30,8 @@ export interface Goruntu {
   dalga: number;
   dalgaSayisi: number;
   sonuc: SavasSonucu;
+  /** Yapılan reset sayısı, rütbe bundan bulunur. */
+  reset: number;
   destekler: DestekSecimi;
   /** `destekler` sırasıyla kalan can oranı, 0 ise savaş dışı. */
   destekCanlari: number[];
@@ -303,7 +305,7 @@ export class Oyun {
     const olaylar: OyunOlayi[] = [...depodan, ...savastan];
     for (const olay of savastan) {
       if (olay.tur !== 'olum' || !olay.tip) continue;
-      const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, durum.reset, this.hayat);
+      const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, durum.reset, this.hayat, savas.yagma);
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
       if (olay.tip === 'ortaboss' || olay.tip === 'boss') {
         const acikti = resetAcik(durum);
@@ -326,6 +328,7 @@ export class Oyun {
       dalga: s.dalga,
       dalgaSayisi: s.dalgaSayisi,
       sonuc: s.sonuc,
+      reset: durum.reset,
       destekler: durum.destekler,
       destekCanlari: durum.destekler.map((d) => s.destekOrani(d)),
       can: s.can,

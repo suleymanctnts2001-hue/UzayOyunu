@@ -56,9 +56,9 @@
     {
       "ad": "filo", "renk": "#b98cff",
       "kucuk": [
-        { "bonus": "sifaci", "deger": 0.01, "ikon": "gemiler/destek_sifaci.png" },
-        { "bonus": "tank", "deger": 0.01, "ikon": "gemiler/destek_tank.png" },
-        { "bonus": "guclendirici", "deger": 0.01, "ikon": "gemiler/destek_guclendirici.png" },
+        { "bonus": "destekEtkisi", "deger": 0.01, "ikon": "menu/destek.png" },
+        { "bonus": "destekCani", "deger": 0.01, "ikon": "yetenekler/pasif/can.png" },
+        { "bonus": "destekCezasi", "deger": 0.01, "ikon": "yetenekler/pasif/can_yenileme.png" },
         { "bonus": "destekMaliyeti", "deger": 0.01, "ikon": "materyal/disli.png" }
       ],
       "buyuk": [{ "destekBaslangic": 5 }, { "destekBaslangic": 5 }, { "destekBaslangic": 5 }, { "destekBaslangic": 5 }, { "destekBaslangic": 5 }, { "ustalik": 1 }]

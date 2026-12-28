@@ -52,5 +52,43 @@
     "savunma": 1,
     "hedefPayi": 0.2,
     "seviyeArtisi": 0.02
+  },
+  "bozucu": {
+    "gorselYan": "gemiler/destek_bozucu.png",
+    "motorlar": [
+      {
+        "x": 0.02,
+        "y": 0.635,
+        "kalinlik": 0.17
+      }
+    ],
+    "alevRengi": "#b06bff",
+    "etki": {
+      "dusurme": 0.1,
+      "enCok": 0.3
+    },
+    "can": 0.4,
+    "savunma": 1,
+    "hedefPayi": 0.2,
+    "seviyeArtisi": 0.02
+  },
+  "yagmaci": {
+    "gorselYan": "gemiler/destek_yagmaci.png",
+    "motorlar": [
+      {
+        "x": 0.02,
+        "y": 0.505,
+        "kalinlik": 0.17
+      }
+    ],
+    "alevRengi": "#ffa62e",
+    "etki": {
+      "kazanc": 0.15,
+      "saldiri": 0.15
+    },
+    "can": 0.5,
+    "savunma": 1,
+    "hedefPayi": 0.2,
+    "seviyeArtisi": 0.02
   }
 }

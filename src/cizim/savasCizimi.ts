@@ -2,7 +2,7 @@ import { bolumBul } from '../mantik/bolum';
 import { salinim } from '../mantik/hareket';
 import { DESTEKLER, type Destek } from '../mantik/destek';
 import type { Goruntu } from '../mantik/oyun';
-import { DESTEK_KIMLIGI, GUCLENDIRICI, OYUNCU, SIFACI, TANK, type BossDurumu, type SektorEtkisi } from '../mantik/savas';
+import { DESTEK_KIMLIGI, GUCLENDIRICI, OYUNCU, SIFACI, TANK, YAGMACI, type BossDurumu, type SektorEtkisi } from '../mantik/savas';
 import { sayiYaz, sureYaz, yuzdeYaz, type Anahtar, type Cevir, type Dil } from '../dil';
 import type { Kare } from '../pencere/kanallar';
 import dusmanVerisi from '../veri/dusmanlar.json';
@@ -18,6 +18,7 @@ import { boyutlandir, cerceveYolu, gorselYukle, parlat, renkCevir } from './gors
 import { Bar } from './barlar';
 import { BolumGostergesi } from './bolumGostergesi';
 import { OyuncuPaneli, type PanelParcasi, type Yaz } from './oyuncuPaneli';
+import { RutbeGostergesi } from './rutbe';
 import { BOSS_BARI, sektorSahnesiYukle, type SektorSahnesi } from './sektorSahnesi';
 
 interface Nokta {
@@ -77,6 +78,7 @@ const YETENEKLER = SINIFLAR.flatMap((s) => agac(s).kademeler.flatMap((k) => k.ak
 const BALONLU: ReadonlySet<Aktif> = new Set(['kacis', 'enerji_kalkani', 'ayna_zirh', 'son_siper']);
 /** Güçlendirici'nin yolladığı güç: şifa mermisinin altın renklisi. */
 const GUC_RENGI = '#ffc64a';
+const BOZMA_SURESI = 2.6; // Mor dalganın yolu, saniye
 const YANMA_RENGI = '#ff9a3d';
 
 async function resimleriYukle(olcek: number) {
@@ -114,6 +116,8 @@ async function resimleriYukle(olcek: number) {
     bar: { dusman: dusmanBari, elit: elitBari, miniboss: minibossBari },
     yetenekMermisi: Object.fromEntries(yetenekMermisi) as Partial<Record<Aktif, HTMLCanvasElement>>,
     gucMermisi: renkCevir(sifaMermisi, 'hue-rotate(-62deg) saturate(2) brightness(1.35)'),
+    bozmaDalgasi: renkCevir(await kucuk('efektler/mermi/sok_dalgasi.png', 62), 'hue-rotate(72deg) saturate(1.8)'),
+    yagmaMermisi: await kucuk('efektler/mermi/agir_mermi.png', 26),
     mermi, ates, yetenekVurusu: parlat(kritik, YETENEK_RENGI, 8 * olcek), vurusMavi, vurusTuruncu, kritik, namlu, sifaMermisi, sifaIsigi, kalkan, altin, isilti, sandik: { normal: normalSandik, boss: bossSandik }, patlama,
     durum: Object.fromEntries(durumlar) as Record<BossDurumu | SektorEtkisi, HTMLCanvasElement>,
   };
@@ -128,6 +132,7 @@ export class SavasCizimi {
   private izler = new Map<number, DusmanIzi>();
   private efektler: Efekt[] = [];
   private yazilar: Yazi[] = [];
+  private readonly rutbe: RutbeGostergesi;
   private duyuru: { metin: string; bitis: number } | null = null;
 
   private constructor(
@@ -138,7 +143,9 @@ export class SavasCizimi {
     private readonly olcek: number,
     private readonly t: Cevir,
     private readonly dil: Dil,
-  ) {}
+  ) {
+    this.rutbe = new RutbeGostergesi(olcek, t);
+  }
 
   static async yukle(filo: Filo, olcek: number, t: Cevir, dil: Dil): Promise<SavasCizimi> {
     const [r, panel, bolum] = await Promise.all([resimleriYukle(olcek), OyuncuPaneli.yukle(olcek, YETENEKLER, t('serit.lvl')), BolumGostergesi.yukle(olcek, t)]);
@@ -222,7 +229,8 @@ export class SavasCizimi {
           if (kimlik === OYUNCU) {
             this.filo.ana.tepme = 1;
             this.efektEkle(this.r.namlu, this.filo.ana.burun(saniye), 0.1);
-          } else if (iz) iz.tepme = 1;
+          } else if (kimlik === YAGMACI) this.filo.gemiler.yagmaci.tepme = 1;
+          else if (iz) iz.tepme = 1;
           break;
         case 'vurus': {
           const bizden = kimlik <= OYUNCU; // Destek kimlikleri eksidir
@@ -328,6 +336,7 @@ export class SavasCizimi {
       const { x, y } = this.filo.gemiler[d].merkez(saniye);
       this.destekBari(c, x - (DESTEK_BARI / 2) * olcek, y - 30 * olcek, oran);
     });
+    this.bozmaDalgasi(c, g, saniye);
     const oyuncu = this.filo.ana;
     const seri = g.yetenekler.some((y) => y.id === 'seri_atis' && y.etkin);
     for (const m of g.mermiler) {
@@ -337,7 +346,7 @@ export class SavasCizimi {
       if (!bas || !son) continue;
       if (m.yol < 0) continue; // Sırası gelmemiş füze
       const yol = Math.min(1, m.yol + gecen / savasVerisi.mermiSuresi);
-      const resim = (m.yetenek && this.r.yetenekMermisi[m.yetenek]) ?? (oyuncudan ? this.r.mermi[g.sinif][seri ? 'seri' : 'normal'] : m.kaynak === SIFACI ? this.r.sifaMermisi : m.kaynak === GUCLENDIRICI ? this.r.gucMermisi : this.sektor.mermi);
+      const resim = (m.yetenek && this.r.yetenekMermisi[m.yetenek]) ?? (oyuncudan ? this.r.mermi[g.sinif][seri ? 'seri' : 'normal'] : m.kaynak === SIFACI ? this.r.sifaMermisi : m.kaynak === GUCLENDIRICI ? this.r.gucMermisi : m.kaynak === YAGMACI ? this.r.yagmaMermisi : this.sektor.mermi);
       c.drawImage(resim, bas.x + (son.x - bas.x) * yol - resim.width / 2, bas.y + (son.y - bas.y) * yol - resim.height / 2);
     }
 
@@ -355,6 +364,27 @@ export class SavasCizimi {
       c.globalAlpha = 1;
     }
     this.arayuz(c, g, dt, saniye);
+  }
+
+  /** Bozucu yaşadıkça düşmanlara büyüyerek giden mor dalgalar yollar. */
+  private bozmaDalgasi(c: CanvasRenderingContext2D, g: Goruntu, saniye: number): void {
+    const sira = g.destekler.indexOf('bozucu');
+    const hedefler = g.dusmanlar.filter((d) => d.giris >= 1);
+    if (sira < 0 || g.destekCanlari[sira]! <= 0 || g.sonuc !== 'suruyor' || hedefler.length === 0) return;
+    const bas = this.filo.gemiler.bozucu.burun(saniye);
+    const son = {
+      x: Math.min(...hedefler.map((d) => this.yuvaYeri(d.yuva).x)),
+      y: hedefler.reduce((t, d) => t + this.yuvaYeri(d.yuva).y, 0) / hedefler.length,
+    };
+    const { bozmaDalgasi: resim } = this.r;
+    for (const faz of [0, 0.5]) {
+      const yol = (saniye / BOZMA_SURESI + faz) % 1;
+      const boy = 0.45 + yol * 1.1;
+      const [en, yuk] = [resim.width * boy, resim.height * boy];
+      c.globalAlpha = 0.75 * Math.min(1, yol * 6, (1 - yol) * 3);
+      c.drawImage(resim, bas.x + (son.x - bas.x) * yol - en / 2, bas.y + (son.y - bas.y) * yol - yuk / 2, en, yuk);
+    }
+    c.globalAlpha = 1;
   }
 
   /** Güçlendirici'nin etkisi sürerken geminin arkasında altın ışık yanar. */
@@ -436,6 +466,7 @@ export class SavasCizimi {
     const yaz: Yaz = (metin, x, y, boy, renk, hiza) => this.yaz(c, metin, x, y, boy, renk, hiza);
     this.panel.ciz(c, g, saniye, dt, yaz);
     this.bolum.ciz(c, g, saniye, yaz);
+    this.rutbe.ciz(c, g.reset, yaz);
     const kose = this.panel.durumYeri;
     g.oyuncuDurumlari.forEach(({ ad, kat }, i) => {
       const [x, y] = [kose.x + (6 + i * 24) * o, kose.y];

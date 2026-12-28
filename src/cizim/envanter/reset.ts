@@ -1,11 +1,11 @@
-import { sayiYaz } from '../../dil';
+import { sayiYaz, type Anahtar } from '../../dil';
 import { bolumYazisi } from '../../mantik/bolum';
 import { esyaAltini } from '../../mantik/reset';
 import savasVerisi from '../../veri/savas.json';
 import { el, resim } from './el';
 import type { EsyaOrtak } from './isleme';
 import { RUTBELER, rutbeBul } from '../../mantik/rutbe';
-import { rutbeAdi, rutbeIsareti } from './rutbe';
+import { rutbeAdi, rutbeGorseli } from '../rutbe';
 
 /** Onay kutusu ekran yeniden çizilse de aynı kalır, yazılan silinmez. */
 const kutu = el('input', { type: 'text', maxLength: 20, autocomplete: 'off', spellcheck: false });
@@ -39,16 +39,18 @@ export function resetPaneli(o: EsyaOrtak, geri: () => void, bitti: (altin: numbe
     if (olay.key === 'Enter') void yap();
   };
 
+  const rozet = (reset: number, baslik: Anahtar, sinif = '') => el('div', { className: sinif },
+    resim(rutbeGorseli(reset)), el('span', {}, t(baslik)), el('b', {}, rutbeAdi(reset, t)));
   const satilabilir = r.satilabilir;
   const simdiki = rutbeBul(r.sayi).sira;
   return el('section', { className: 'reset kutu' },
     el('div', { className: 'rust' },
       el('button', { className: 'dugme kutu', onclick: geri }, `‹ ${t('stat.geri')}`),
-      el('div', { className: 'rterfi' }, rutbeIsareti(r.sayi), el('b', {}, rutbeAdi(r.sayi, t)), el('i', {}, '→'), rutbeIsareti(r.sayi + 1), el('b', { className: 'yeni' }, rutbeAdi(r.sayi + 1, t))),
+      el('div', { className: 'rterfi' }, rozet(r.sayi, 'reset.simdiki'), el('i', {}, '→'), rozet(r.sayi + 1, 'reset.sonraki', 'yeni')),
       el('div', {},
         el('p', {}, t('reset.aciklama', { artis: yuzde(savasVerisi.formul.resetArtisi), toplam: yuzde(savasVerisi.formul.resetArtisi * (r.sayi + 1)) })))),
     el('div', { className: 'rmerdiven', ariaLabel: t('reset.merdiven') }, ...RUTBELER.map((x, i) =>
-      el('span', { className: i === simdiki ? 'simdi' : i < simdiki ? 'gecti' : '', title: t(`rutbe.${x}`) }, rutbeIsareti(i)))),
+      el('span', { className: i === simdiki ? 'simdi' : i < simdiki ? 'gecti' : '', title: t(`rutbe.${x}`) }, resim(rutbeGorseli(i))))),
     el('div', { className: 'rsutunlar' },
       el('div', { className: 'rkutu kutu silinir' }, el('h3', {}, t('reset.sifirlanir')), el('ul', {},
         satir('menu/harita.png', t('reset.bolum'), `${bolumYazisi(d.enYuksek)} → 1-1-1`),

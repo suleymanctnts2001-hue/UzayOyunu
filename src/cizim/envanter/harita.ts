@@ -1,5 +1,6 @@
 import { sayiYaz, type Anahtar } from '../../dil';
 import { BOLUM_SAYISI, bolumBul, bolumGecildi, bolumYazisi, gecilenSayisi, SEKTOR_BOLUMU, ZORLUK_BOLUMU } from '../../mantik/bolum';
+import { yagmaOrani } from '../../mantik/destek';
 import { bolumKazanci } from '../../mantik/ekonomi';
 import type { DusmanTipi } from '../../mantik/formuller';
 import { bolumDalgalari } from '../../mantik/savas';
@@ -168,7 +169,7 @@ function sektorEkrani({ d, t, dil, gonder, ciz }: PanelOrtak, a: HaritaArayuzu):
   const dalgalar = bolumDalgalari(secili);
   // Mini boss, elitin büyüğüdür: aynı resim iki kez gösterilmez.
   const dusmanlar = new Set((dalgalar.flat() as DusmanTipi[]).map((tip) => dusmanVerisi.tipler[tip].gorsel));
-  const kazanc = bolumKazanci(secili, dalgalar, d.reset.sayi, d.hayatBonusu);
+  const kazanc = bolumKazanci(secili, dalgalar, d.reset.sayi, d.hayatBonusu, yagmaOrani(d.destekler, d.destekSeviye, d.hayatBonusu));
   const cevher = Object.keys(kazanc.materyal).find((m) => m.startsWith('cevher')) as 'cevher1';
   const goz = (gorsel: string, metin: string, baslik: string) =>
     el('div', { className: 'goz kutu', title: baslik }, resim(gorsel), metin);

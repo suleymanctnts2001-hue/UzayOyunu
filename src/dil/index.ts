@@ -50,3 +50,14 @@ export function sureYaz(saniye: number, t: Cevir): string {
   const saat = Math.floor(toplam / 60);
   return saat > 0 ? t('sure.saatDakika', { saat, dakika: toplam % 60 }) : t('sure.dakika', { dakika: toplam });
 }
+
+const RAKAM_UNLUSU = ['', 'i', 'i', 'ü', 'ü', 'e', 'ı', 'i', 'i', 'u'];
+const ONLUK_UNLUSU = ['', 'u', 'i', 'u', 'ı', 'i', 'ı', 'i', 'e', 'a'];
+const EK_UNLUSU: Record<string, string> = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' };
+/** Türkçedeki "-sin" eki, son ünlüye uyar: Albay'sın, Çavuş'sun, Mareşali 3'sün. */
+export function sinEki(ad: string): string {
+  if (/general$/i.test(ad)) return 'sin'; // İnce l: Orgeneral'sin
+  const sayi = Number(/\d+$/.exec(ad)?.[0] ?? 0);
+  const unlu = sayi ? RAKAM_UNLUSU[sayi % 10] || ONLUK_UNLUSU[Math.floor(sayi / 10) % 10] || 'ü' : [...ad.toLocaleLowerCase('tr')].findLast((h) => h in EK_UNLUSU) ?? 'i';
+  return `s${EK_UNLUSU[unlu]}n`;
+}

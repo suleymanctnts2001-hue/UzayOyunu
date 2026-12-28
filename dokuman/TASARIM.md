@@ -197,15 +197,20 @@ DLC sınıflarının ağaçları daha sonra yazılacak.
 
 ## 7. Destek gemileri (KURAL)
 
-3 gemiden **2 farklı** gemi seçilir, üçü de seçilebilir. Seçim savaş şeridinde değil, envanterdeki **Düzen** bölümünde yapılır ve **Kaydet** ile uygulanır.
+5 gemiden **2 farklı** gemi seçilir, beşi de temel oyundadır. Düzen'de ana gemi ve destekler ayrı bölümlerdedir. Seçim savaş şeridinde değil, envanterdeki **Düzen** bölümünde yapılır ve **Kaydet** ile uygulanır.
 
-Savaş başlayınca **Tank ana geminin önüne geçer**, Şifacı ve Güçlendirici arkada kalır. Eşya takılmaz, yalnızca seviye alırlar. Seviye resette sıfırlanır.
+Savaş başlayınca **Tank ana geminin önüne geçer**, öteki destekler arkada kalır. Eşya takılmaz, yalnızca seviye alırlar. Seviye resette sıfırlanır.
 
 | Gemi | Etki (seviye 1, DENEME) | Seviye başına |
 |---|---|---|
 | Şifacı | 4 sn'de bir bütün filonun canının %3'ü | +%2 etki |
 | Tank | Gelen atışların %40'ı ona gelir | +%1 etki |
-| Güçlendirici | Saldırı +%22 | +%2 etki |
+| Güçlendirici | 4 sn'de bir ana gemiye güç yollar: 6 sn saldırı +%22 | +%2 etki |
+| Bozucu | Bütün düşmanların saldırısı ve savunması -%10, bosslarda da. Toplam en çok -%30 | +%2 etki |
+| Yağmacı | Düşmandan gelen altın ve materyal +%15. Ana geminin saldırısının %15'i kadar güçle ateş eder | +%2 etki (yalnızca kazanç) |
+
+- Düşmanların ayrı bir savunma sayısı yoktur, "savunma -%10" aldıkları hasarın %10 artmasıdır.
+- Yağmacı sandığın sıklığını ve içeriğini, tecrübeyi, özü ve Veri Kartı'nı değiştirmez. Seçiliyken kapalı kazanca da işler. Ateş hızı ana geminin hızıdır.
 
 **Desteklerin canı vardır ve ölebilirler.** Canı biten destek patlar, etkisi durur ve sonraki bölümde dolu canla döner. Savaşı yalnızca ana geminin ölümü kaybettirir. Değerler ana geminin o anki özelliklerine göredir (DENEME):
 
@@ -214,6 +219,19 @@ Savaş başlayınca **Tank ana geminin önüne geçer**, Şifacı ve Güçlendir
 | Şifacı | ×0,7 | ×1 | %20 |
 | Tank | ×0,85 | ×1,5 | %40 |
 | Güçlendirici | ×0,35 | ×1 | %20 |
+| Bozucu | ×0,4 | ×1 | %20 |
+| Yağmacı | ×0,5 | ×1 | %20 |
+
+**10 ikilinin karşılaştırması** (`IKILI=1 npm run denge`, aynı güçte oyuncu, 3 sınıfın ortalaması). Her durumda en iyi olan ikili yoktur:
+
+| Durum | En iyi | Sonra |
+|---|---|---|
+| Ana boss kazanma | Şifacı + Tank %53 | Şifacı + Bozucu %50, Şifacı + Güçlendirici %28 |
+| Hızlı bölüm geçme | Güçlendirici + Bozucu 41 sn | Güçlendirici + Yağmacı 43 sn |
+| Altın hızı | Güçlendirici + Yağmacı, Şifacı + Tank'ın 1,5 katı | Bozucu + Yağmacı 1,4 katı |
+| Bölüm sonunda kalan can | Şifacı + Tank %87 | Şifacı + Bozucu, Tank + Bozucu %65 |
+
+Yağmacı'lı ikililer altın toplar ama ana bossta zayıftır: bütün tur onlarla oynanınca son bossta (5-3-10) takılınabilir, orada destek değiştirmek gerekir.
 
 En yüksek seviye 99. Seviye maliyeti altın ve Dişli, ilk seviye 1.500 altın ve 12 Dişli (DENEME), seviye başına ×1,09.
 
@@ -396,7 +414,7 @@ Her sınıf seviyesi 1, mini boss 2, ana boss 5 (her biri turda ilk kez), reset 
 | Savaş | Saldırı +%0,6, Saldırı Hızı +%0,4, Kritik Hasarı +1 puan, Boss Hasarı +%1 |
 | Dayanıklılık | Can +%1, Savunma +%0,6, Can Yenileme +%1, Bosstan alınan hasar -%0,4 |
 | Keşif | Tecrübe +%2, Nadir materyal şansı +%1, Üretimde Nadir ve üstü şansı +%1 (göreli), Dalga geçiş hızı +%0,4 |
-| Filo | Şifacı, Tank, Güçlendirici etkisi +%1, Destek maliyeti -%1 |
+| Filo | Destek etkisi +%1, Destek canı +%1, Devre dışı kalma cezası -%1, Destek maliyeti -%1 |
 | Atölye | Üretim maliyeti -%1, Yeniden İşle maliyeti -%1, Parçalama materyali +%1, Puan iade ücreti -%2 |
 
 ### Büyük düğümler, 1. halkadan 6. halkaya
@@ -429,6 +447,7 @@ Uygulama kararları (7. adım, DENEME):
 - Boss bonusları mini boss dahil bütün bosslarda geçerlidir. "Ölümcül vuruşta dayanma" bölümde bir kez çalışır.
 - Taç bütün özellikleri 1,10 ile çarpar. Sonsuz Dal'ın "güç"ü saldırı, can ve savunmadır.
 - Tacın altın bedeli yoktur, yalnızca öz ister.
+- **Devre dışı kalma cezası:** canı biten destek etkisinin tamamını kaybeder, düğümün her seviyesi bunun %1'ini korur. Hiç alınmadıysa etki tamamen durur. (Yorum, onay bekliyor)
 - Reset bonusları (destek ve başlangıç seviyesi) bir sonraki resette işler.
 
 Örnek resimdeki dal adları (Saldırı, Savunma, Yaşam, Enerji, Yetenek, Kritik) ve "Sıfırla" düğmesi **yanlıştır**, yalnızca görünüşü örnek al.
@@ -446,9 +465,25 @@ Uygulama kararları (7. adım, DENEME):
 - **Özel Depo (DLC, 4 yuva):** İçindekiler resette silinmez. Eşya, kendi sektörüne gelinmeden takılamaz.
 - Her resette düşman gücü ve altın/tecrübe ödülü +%5.
 
+### Rütbe (KURAL)
+Ayrı bir sistem değildir, **reset sayısının adıdır**. Güç, bonus ya da ödül vermez, ayrıca kaydedilmez. Oyuncu "reset" yerine "terfi" görür.
+
+| Reset | Rütbe | Reset | Rütbe | Reset | Rütbe | Reset | Rütbe |
+|---|---|---|---|---|---|---|---|
+| 0 | Er | 4 | Asteğmen | 8 | Binbaşı | 12 | Tümgeneral |
+| 1 | Onbaşı | 5 | Teğmen | 9 | Yarbay | 13 | Korgeneral |
+| 2 | Çavuş | 6 | Üsteğmen | 10 | Albay | 14 | Orgeneral |
+| 3 | Üstçavuş | 7 | Yüzbaşı | 11 | Tuğgeneral | 15 | Galaksi Mareşali |
+
+- 16. resetten itibaren rozet aynı kalır, sayı artar: "Galaksi Mareşali 2", "3"...
+- Rozetler `gorseller/rutbe/` içindedir, dosya adının başındaki sayı gereken resettir. Örnek: `referans/rutbeler_ve_destekler.png` (oradaki oyuncu paneli eskidir, yalnızca rozetin yeri örnektir).
+- Şeritte 30×30 rozet ve rütbe adı can barının hemen üstünde, onunla aynı hizada durur.
+- Reset düğmesi **"Terfi Et"**tir. Ekranda şimdiki ve sonraki rozet yan yana görünür.
+- Reset bitince terfi ekranı açılır: rozet büyüyerek gelir, `yildiz_isilti_8kare.png` oynar, "Tebrikler, artık Albay'sın!" yazar. Tıklayınca kapanır.
+
 Uygulama (DENEME):
-- Giriş Harita'da, sol üstteki **tur düğmesidir**. Son boss yenilince altın renge döner, şeritte de yazı çıkar.
-- Onay için "SIFIRLA" yazılır (İngilizcede "RESET"). Büyük küçük harf ve i/ı fark etmez.
+- Giriş Envanter'de geminin üstündeki **rütbe düğmesidir**. Son boss yenilince altın renge döner, şeritte de yazı çıkar.
+- Onay için "TERFİ" yazılır (İngilizcede "PROMOTE"). Büyük küçük harf ve i/ı fark etmez.
 - Eşya altını, parçalama altınının **yarısıdır** ve hayat ağacıyla artmaz. Açılmamış sandık, içinden çıkabileceklerin ortalamasını verir.
 - Bir eşyanın tüketimi onaylanmazsa reset durur: o ana kadar çevrilenlerin altını verilmiştir, ilerleme silinmez, tekrar denenebilir.
 - Resetten hemen önce kayıt `kayit.json.reset-1`, `-2`... olarak yedeklenir. Yedek alınamazsa reset yapılmaz.
@@ -470,11 +505,11 @@ Uygulama (DENEME):
 ## 14. Ekranlar
 
 1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Şeridin altında **menü çubuğu** vardır (Envanter, Yetenekler, Düzen...). Düğmeye basınca ana pencere **savaş alanının hemen üstüne bitişik** ve şeritle aynı katmanda açılır, aynı düğmeye yeniden basınca kapanır.
-2. **Envanter:** Ortada geminin üstten görünümü, solda 5 ve sağda 5 yuva, eşya ızgarası, eşya kartı, sandıklar. Kartta kuşanılan eşyayla karşılaştırma.
+2. **Envanter:** Ortada geminin üstten görünümü, solda 5 ve sağda 5 yuva, eşya ızgarası, eşya kartı, sandıklar. Kartta kuşanılan eşyayla karşılaştırma. Özelliklerin yanındaki büyüteç ayrıntılı özellik ekranını açar. Rütbe düğmesi terfi ekranını açar.
 3. **Yetenekler:** Aşağı kayan ağaç.
 4. **Hayat Ağacı:** Gezilen harita.
 5. **Harita:** Sektör, zorluk ve bölüm seçimi.
-6. **Destek:** 3 gemi, 2 seçim, seviye.
+6. **Düzen:** iki bölüm, ana gemi (7 yer, DLC olanlar "Yakında") ve destek (5 gemi, 2 seçim, seviye).
 7. **Üretim**, **Özel Depo**, **Ayarlar** (ses, dil, şerit konumu, otomatik açma, performans).
 
 Butonlar, çerçeveler, barlar ve kartlar **kodla** çizilir. Görünüş `referans` klasöründeki gibidir: koyu lacivert panel, ince neon mavi kenar, kesik köşe, altın renkli ana düğme.
@@ -518,6 +553,8 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - **Yetenek yuvaları:** hazır yetenek altın kenarlı, süresi süren pembe kenarlı, bekleyen kararmış ve saniyeli. 2. yuva açılana kadar kilit, boş yuvada artı. Tıklayınca Yetenekler açılır.
 - Şerit ve ana pencere Ayarlar'dan ayrı ayrı %80, %100, %125, %150 yapılır. Ekrana sığmayan küçülür.
 - Destek gemilerinin üstünde 42×7 küçük bir bar vardır. Bütün desteklerde aynı renktir: açık mavi çerçeve, yeşil dolgu.
+- Bozucu yaşadıkça düşmanlara büyüyen mor dalgalar yollar. Güçlendirici'nin gücü sürerken ana geminin arkasında altın ışık yanar.
+- Durum ikonları rütbe adının sağına dizilir.
 - Hiçbir gemi alt çubuğun ya da boss barının altında kalmaz.
 - Motor alevi, namlu parlaması, geri tepme, beyaz yanıp sönme ve hasar sayıları kodla yapılır.
 
@@ -552,4 +589,5 @@ Uygulama (12. adım, DENEME):
 - Özel Depo'dan 1 yuvanın herkese ücretsiz verilmesi (öneri)
 - Fiyat ve DLC paketleri
 - Tur süresi (hedef 30 gün), set ve Yeniden İşle kullanmayan simülasyon oyuncusuyla: Tank + Şifacı 27-32, Güçlendirici + Şifacı 32, Tank + Güçlendirici 25 gün (zor üretim ve birleştirmeyle).
+- "Devre dışı kalma cezası" düğümünün anlamı (11. bölümdeki yorum) onay bekliyor.
 - Admin paneli geçicidir. Steam sürümünden önce `src/mantik/admin.ts` içindeki `ADMIN_ACIK` kapatılır.

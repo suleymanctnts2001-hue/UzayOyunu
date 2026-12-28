@@ -1,19 +1,20 @@
 import type { Anahtar } from '../dil';
 
-/** Uzay rütbeleri, alttan üste. Her terfi (turu bitirip yeniden başlamak) bir basamaktır. */
+/** Rütbeler, alttan üste. Sıra, gereken reset sayısıdır. Yalnızca addır, güç ya da ödül vermez. */
 export const RUTBELER = [
-  'er', 'onbasi', 'cavus', 'astegmen', 'tegmen', 'ustegmen', 'yuzbasi', 'binbasi', 'yarbay', 'albay',
-  'tuggeneral', 'tumgeneral', 'korgeneral', 'orgeneral', 'maresal',
+  'er', 'onbasi', 'cavus', 'ustcavus', 'astegmen', 'tegmen', 'ustegmen', 'yuzbasi', 'binbasi', 'yarbay', 'albay',
+  'tuggeneral', 'tumgeneral', 'korgeneral', 'orgeneral', 'galaksi_maresali',
 ] as const;
 
 export interface Rutbe {
   /** `RUTBELER` sırası. */
   sira: number;
   ad: Anahtar;
-  /** En üst rütbeden sonraki terfiler sayıyla gösterilir: Mareşal 2, 3... */
+  /** En üst rütbeden sonraki resetler sayıyla gösterilir: Galaksi Mareşali 2, 3... */
   kat: number;
 }
-export function rutbeBul(terfi: number): Rutbe {
-  const sira = Math.min(Math.max(0, terfi), RUTBELER.length - 1);
-  return { sira, ad: `rutbe.${RUTBELER[sira]}` as Anahtar, kat: Math.max(1, terfi - RUTBELER.length + 2) };
+/** Rütbe kaydedilmez, her zaman reset sayısından bulunur. */
+export function rutbeBul(reset: number): Rutbe {
+  const sira = Math.min(Math.max(0, reset), RUTBELER.length - 1);
+  return { sira, ad: `rutbe.${RUTBELER[sira]}` as Anahtar, kat: Math.max(1, reset - RUTBELER.length + 2) };
 }

@@ -1,5 +1,5 @@
 import { sayiYaz, type Anahtar } from '../../dil';
-import { DESTEKLER } from '../../mantik/destek';
+import { DESTEKLER, yagmaOrani } from '../../mantik/destek';
 import { alinanHasar } from '../../mantik/formuller';
 import type { HayatBonusAdi } from '../../mantik/hayat';
 import siniflar from '../../veri/siniflar.json';
@@ -22,7 +22,10 @@ export function statEkrani(o: PanelOrtak, yeni: boolean, kapat: () => void): HTM
   const engellenen = 1 - alinanHasar(1, s.savunma, d.n);
   const grup = (baslik: Anahtar, ikon: string, ...satirlar: HTMLElement[]) =>
     el('div', { className: 'sgrup kutu' }, el('h3', {}, resim(ikon), t(baslik)), el('ul', {}, ...satirlar));
-  const kazanc = (ad: HayatBonusAdi) => satir(`stat.${ad}` as Anahtar, `+${yuzde(d.hayatBonusu[ad])}`);
+  const yagma = yagmaOrani(d.destekler, d.destekSeviye, d.hayatBonusu);
+  // Yağmacı'nın eki ağacınkiyle çarpılır, bosslara da işler.
+  const kazanc = (ad: HayatBonusAdi) =>
+    satir(`stat.${ad}` as Anahtar, `+${yuzde(ad === 'altin' || ad === 'materyal' ? (1 + d.hayatBonusu[ad]) * (1 + yagma) - 1 : d.hayatBonusu[ad])}`);
   return el('section', { className: `statlar kutu${yeni ? ' acilan' : ''}` },
     el('div', { className: 'sust' }, resim(siniflar[d.sinif].gorselYan),
       el('div', {}, el('h2', {}, `${t(`sinif.${d.sinif}`)} · ${t('serit.seviye', { seviye: d.seviye })}`), el('p', {}, t('stat.aciklama'))),

@@ -9,7 +9,7 @@ import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type Sandik
 import { hayatCoz, type HayatDurumu } from './hayat';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 7;
+export const KAYIT_SURUMU = 8;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 export const SINIFLAR = Object.keys(siniflar) as Sinif[];
@@ -106,6 +106,8 @@ const GOCLER: Gocler = {
   5: (eski) => ({ ...eski, reset: 0, ozelDepo: [] }),
   // 7. sürüm: sınıf değiştirme
   6: (eski) => ({ ...eski, sinifBolumu: {} }),
+  // 8. sürüm: Bozucu ve Yağmacı
+  7: (eski) => ({ ...eski, destekSeviye: { ...ilkDestekSeviyeleri(), ...(eski['destekSeviye'] as object | undefined) } }),
 };
 
 export class YeniSurumHatasi extends Error {}

@@ -1,10 +1,11 @@
 /**
  * Denge simülasyonu: `npm run denge -- [deneme] [destek1,destek2] [tohum]`. Oyunun kendi kodunu penceresiz çalıştırır.
  * 1) Sıfırdan başlayan bir oyuncu sektörü bitirene kadar oynar, sandık açar, iyi eşyayı takar.
+ * IKILI=1 ile bütün destek ikilileri aynı güçte karşılaştırılır.
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
 import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU } from '../src/mantik/bolum';
-import { destekBedeli, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
+import { destekBedeli, DESTEKLER, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
 import { ekipmanEtkisi, type EkipmanEtkisi } from '../src/mantik/ekipman';
 import { esyaOzellikleri, YUVALAR } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
@@ -177,6 +178,45 @@ console.log('Destekler:', destekler.join(' + '));
 const oyunlar = await Promise.all(tohumlar.map(oyna));
 const { gecis } = oyunlar[0]!;
 
+/**
+ * IKILI=1: aynı güçteki oyuncuyla bütün 2'li destek seçimlerini 4 durumda karşılaştırır.
+ * Güç, bölümün ilk geçildiği andakinden bossta %10, normal bölümde %35 fazladır: ilk geçiş çoğunlukla şanslı bir denemedir.
+ */
+if (process.env.IKILI) {
+  const ikililer = DESTEKLER.flatMap((a, i) => DESTEKLER.slice(i + 1).map((b) => [a, b] as const));
+  const tablo = ikililer.map((ikili) => {
+    const boss = { kazanan: 0, toplam: 0 };
+    const kosu = { sure: 0, altin: 0, can: 0, adet: 0 };
+    for (const [n, { guc, yetenek, destekSeviye, hayat, ekipman }] of gecis) {
+      const tur = bolumBul(n).tur;
+      if (tur === 'ortaboss' || (tur === 'normal' && n % 10 !== 7)) continue;
+      const kat = tur === 'boss' ? 1.1 : 1.35;
+      const seviye = Math.max(...Object.values(destekSeviye));
+      for (let i = 0; i < DENEME; i++) {
+        const s = new Savas(n, { ...guc, saldiri: guc.saldiri * kat, can: guc.can * kat }, rastgeleKur(n * 100_003 + i), ikili, yetenek);
+        s.destekSeviyeleri = Object.fromEntries(DESTEKLER.map((d) => [d, seviye])) as DestekSeviyeleri;
+        s.hayat = hayat;
+        s.ekipman = ekipman;
+        let kazanc = 0;
+        while (s.sonuc === 'suruyor' && s.sure < 600) {
+          for (const o of s.ilerle(ADIM)) if (o.tur === 'olum' && o.tip) kazanc += 1 + s.yagma;
+        }
+        if (tur === 'boss') {
+          boss.toplam++;
+          boss.kazanan += Number(s.sonuc === 'kazandi');
+        } else if (s.sonuc === 'kazandi') {
+          kosu.adet++;
+          kosu.sure += s.sure;
+          kosu.altin += kazanc / (s.sure + veri.bolumArasi);
+          kosu.can += s.can / s.oyuncu.can;
+        }
+      }
+    }
+    return { ikili: ikili.join('+'), 'boss kazanma': yuzde(boss.kazanan / boss.toplam), 'bölüm sn': +(kosu.sure / kosu.adet).toFixed(1), 'altın hızı': +((kosu.altin / kosu.adet) * 100).toFixed(2), 'kalan can': yuzde(kosu.can / kosu.adet) };
+  });
+  console.table(tablo);
+  process.exit();
+}
 console.log(`Üretilen: ${uretilen}, birleştirme: ${birlesen}, Kadim ${ustDerece[0]}, Kozmik ${ustDerece[1]}`);
 let hedefDisi = 0;
 const satirlar = [];

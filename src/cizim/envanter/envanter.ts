@@ -15,7 +15,7 @@ import { ekYuvaSayisi } from '../../mantik/uretim';
 import { bolumBul } from '../../mantik/bolum';
 import { resetOnayiniTemizle, resetPaneli } from './reset';
 import { duzenPaneli, type DuzenArayuzu } from './duzen';
-import { rutbeAdi, rutbeIsareti } from './rutbe';
+import { rutbeAdi, rutbeGorseli, tebrikYazisi } from '../rutbe';
 import { statEkrani } from './statlar';
 import { surukleKur } from './surukle';
 import type { Komut } from '../../mantik/komut';
@@ -155,7 +155,7 @@ function gemiPaneli(): HTMLElement {
       resim(siniflar[d!.sinif].gorselUst, 'ust'),
       el('div', { className: 'seviye' }, `${t(`sinif.${d!.sinif}`)} · ${t('serit.seviye', { seviye: d!.seviye })}`),
       el('button', { className: `rutbe kutu${d!.reset.acik ? ' acik' : ''}`, title: t(d!.reset.acik ? 'reset.acikIpucu' : 'reset.giris'), onclick: () => ekranAc('rutbe') },
-        rutbeIsareti(d!.reset.sayi), el('b', {}, rutbeAdi(d!.reset.sayi, t)), d!.reset.acik && el('span', {}, t('reset.hazir'))),
+        resim(rutbeGorseli(d!.reset.sayi)), el('b', {}, rutbeAdi(d!.reset.sayi, t)), d!.reset.acik && el('span', {}, t('reset.hazir'))),
       ekipmanRozetleri(ortakKur())),
     el('div', { className: 'sutun' }, ...YUVALAR.slice(5).map(yuvaKutusu)),
     el('div', { className: 'ozellikler kutu' },
@@ -331,13 +331,27 @@ function altBar(): HTMLElement {
     sandikDugmesi('normal'), sandikDugmesi('boss'));
 }
 
-function resetBitti(altin: number, oz: number): void {
+function resetBitti(yeniRutbe: number, altin: number, oz: number): void {
   buyukEkran = null;
-  bildir(t('bildirim.reset', { rutbe: rutbeAdi(d!.reset.sayi + 1, t), altin: sayiYaz(altin, dil), oz }));
   secili = null;
   sayfa = 0;
   Object.assign(uretimArayuzu, yeniUretimArayuzu());
+  terfiGoster(yeniRutbe, t('bildirim.reset', { altin: sayiYaz(altin, dil), oz }));
   ciz();
+}
+
+/** Terfi ekranı: yeni rozet büyüyerek gelir, tıklayınca kapanır. */
+function terfiGoster(reset: number, odul: string): void {
+  const ac = Date.now();
+  const perde = el('div', { className: 'acilis terfi' },
+    el('div', { className: 'rozet' },
+      el('div', { className: 'isilti', stil: `background-image:url("${gorselAdresi('efektler/yildiz_isilti_8kare.png')}")` }), resim(rutbeGorseli(reset))),
+    el('h2', {}, tebrikYazisi(reset, t)), el('p', {}, odul), el('div', { className: 'ipucu' }, t('sandik.kapat')));
+  perde.onclick = () => {
+    if (Date.now() - ac > 900) perde.remove();
+  };
+  document.querySelector('.acilis')?.remove();
+  kok.append(perde);
 }
 
 /** Yeniden çizimde kaydırması korunan bölüm. */
@@ -347,6 +361,7 @@ function ciz(): void {
   const yazilan = document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'text' ? document.activeElement : null;
   const kaydirma = document.querySelector(KAYAN)?.scrollTop ?? 0;
   const ortak = ortakKur();
+  const yeniRutbe = d.reset.sayi + 1;
   const icerik = sekme === 'duzen' ? [duzenPaneli({ ...ortak, sinifaGec: (x) => void sinifaGec(x), duzenKaydet: (x) => void duzenKaydet(x) }, duzenArayuzu)]
     : sekme === 'yetenek' ? [yetenekPaneli(ortak, yetenekArayuzu)]
     : sekme === 'hayat' ? [hayatPaneli(ortak, hayatArayuzu)]
@@ -355,7 +370,7 @@ function ciz(): void {
     : sekme === 'ayarlar' ? [ayarPaneli(ortak, d.ayarlar)]
     : sekme === 'admin' && d.admin ? [adminPaneli(ortak, d.admin)]
     : buyukEkran === 'stat' ? [statEkrani(ortak, ekranYeni, () => ekranAc(null))]
-    : buyukEkran === 'rutbe' ? [resetPaneli(ortak, () => ekranAc(null), resetBitti)] : [
+    : buyukEkran === 'rutbe' ? [resetPaneli(ortak, () => ekranAc(null), (altin, oz) => resetBitti(yeniRutbe, altin, oz))] : [
     gemiPaneli(),
     el('section', { className: 'sag' },
       el('div', { className: `suzgec${suruklenen ? ' surukleniyor' : ''}` }, ...SUZGECLER.map((s) => {

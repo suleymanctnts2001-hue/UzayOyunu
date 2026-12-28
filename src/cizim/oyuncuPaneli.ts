@@ -56,9 +56,9 @@ export class OyuncuPaneli {
     this.parlamalar[id] = PARLAMA;
   }
 
-  /** Durum ikonları çubuğun üstüne, soldan dizilir. */
+  /** Durum ikonları çubuğun üstüne, rütbe adının sağına dizilir. */
   get durumYeri(): { x: number; y: number } {
-    return { x: 8 * this.olcek, y: (YUKSEK - 20) * this.olcek };
+    return { x: 222 * this.olcek, y: (YUKSEK - 23) * this.olcek };
   }
 
   private yol([x, y, en, boy, kayma]: Egik, ic = 0): Path2D {

@@ -1,3 +1,5 @@
+import { sinEki } from '../src/dil';
+import { readdirSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ayarCoz, VARSAYILAN_AYARLAR } from '../src/mantik/ayarlar';
@@ -8,7 +10,7 @@ import { rastgeleKur } from '../src/mantik/rastgele';
 import { kareSesleri, komutSesleri, muzikSec } from '../src/mantik/sesler';
 import { OtoGizleme, tamEkranMi } from '../src/mantik/tamEkran';
 import { BOLUM_SAYISI } from '../src/mantik/bolum';
-import { rutbeBul } from '../src/mantik/rutbe';
+import { rutbeBul, RUTBELER } from '../src/mantik/rutbe';
 import veri from '../src/veri/sesler.json';
 import type { Esya } from '../src/mantik/esya';
 
@@ -89,11 +91,19 @@ describe('tam ekran', () => {
 });
 
 describe('rütbe', () => {
-  it('her terfi bir basamaktır, en üstten sonrası sayıyla gösterilir', () => {
+  it('reset sayısının adıdır, 15ten sonrası sayıyla gösterilir', () => {
     expect(rutbeBul(0)).toEqual({ sira: 0, ad: 'rutbe.er', kat: 1 });
-    expect(rutbeBul(9).ad).toBe('rutbe.albay');
-    expect(rutbeBul(14)).toEqual({ sira: 14, ad: 'rutbe.maresal', kat: 1 });
-    expect(rutbeBul(16)).toEqual({ sira: 14, ad: 'rutbe.maresal', kat: 3 });
+    expect(rutbeBul(3).ad).toBe('rutbe.ustcavus');
+    expect(rutbeBul(10).ad).toBe('rutbe.albay');
+    expect(rutbeBul(15)).toEqual({ sira: 15, ad: 'rutbe.galaksi_maresali', kat: 1 });
+    expect(rutbeBul(17)).toEqual({ sira: 15, ad: 'rutbe.galaksi_maresali', kat: 3 });
+  });
+  it('her rütbenin rozeti vardır', () => {
+    expect(readdirSync('gorseller/rutbe').sort()).toEqual(RUTBELER.map((ad, i) => `${String(i).padStart(2, '0')}_${ad}.png`));
+  });
+  it('tebrik eki son ünlüye uyar', () => {
+    expect(['Er', 'Onbaşı', 'Çavuş', 'Albay', 'Orgeneral', 'Galaksi Mareşali', 'Galaksi Mareşali 3', 'Galaksi Mareşali 6', 'Galaksi Mareşali 10'].map(sinEki))
+      .toEqual(['sin', 'sın', 'sun', 'sın', 'sin', 'sin', 'sün', 'sın', 'sun']);
   });
   it('özellik dökümü ayrıntı ekranındaki toplamı verir', () => {
     const o = oyunKur();

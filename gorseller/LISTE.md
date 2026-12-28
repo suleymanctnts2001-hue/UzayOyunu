@@ -220,9 +220,11 @@ Klasöre göre dosyalar ve boyutları (piksel).
 - `avci_yan.png` 520×227
 - `bombaci_ust.png` 480×470
 - `bombaci_yan.png` 520×228
+- `destek_bozucu.png` 360×231
 - `destek_guclendirici.png` 360×223
 - `destek_sifaci.png` 340×204
 - `destek_tank.png` 360×206
+- `destek_yagmaci.png` 360×248
 - `muhafiz_ust.png` 435×480
 - `muhafiz_yan.png` 520×239
 
@@ -305,6 +307,27 @@ Klasöre göre dosyalar ve boyutları (piksel).
 - `ses.png` 128×128
 - `uretim.png` 128×128
 - `yetenek.png` 128×128
+
+## rutbe
+
+Baştaki sayı gereken reset sayısıdır.
+
+- `00_er.png` 160×160
+- `01_onbasi.png` 160×160
+- `02_cavus.png` 160×160
+- `03_ustcavus.png` 160×160
+- `04_astegmen.png` 160×160
+- `05_tegmen.png` 160×160
+- `06_ustegmen.png` 160×160
+- `07_yuzbasi.png` 160×160
+- `08_binbasi.png` 160×160
+- `09_yarbay.png` 160×160
+- `10_albay.png` 160×160
+- `11_tuggeneral.png` 160×160
+- `12_tumgeneral.png` 160×160
+- `13_korgeneral.png` 160×160
+- `14_orgeneral.png` 160×160
+- `15_galaksi_maresali.png` 160×160
 
 ## sandiklar
 

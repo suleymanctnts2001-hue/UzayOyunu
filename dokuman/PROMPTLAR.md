@@ -33,7 +33,7 @@ TASARIM.md 6. bölüme göre Avcı'nın yetenek ağacını yap. Ekran referans/y
 
 ## 6. Destek gemileri ve harita
 ```
-3 destek gemisini, 2 seçim kuralını ve seviye sistemini ekle. Harita ekranını yap: sektör, zorluk, bölüm seçimi ve "bu bölümde kal". Ayarlar ekranını ekle.
+5 destek gemisini (Şifacı, Tank, Güçlendirici, Bozucu, Yağmacı), 2 seçim kuralını ve seviye sistemini ekle. Harita ekranını yap: sektör, zorluk, bölüm seçimi ve "bu bölümde kal". Ayarlar ekranını ekle.
 ```
 
 ## 7. Hayat ağacı
@@ -53,7 +53,7 @@ Veri Kartı, Yeniden İşle, setler, seri dirençleri ve üretim ekranını ekle
 
 ## 10. Reset
 ```
-TASARIM.md 12. bölüme göre reseti ekle. Neyin silineceğini ve kaç altın geleceğini göster, yazarak onay iste, resetten hemen önce kaydın yedeğini al. Özel Depo'yu DLC olarak ekle, geliştirmede ayarla açılabilsin.
+TASARIM.md 12. bölüme göre reseti ekle. Neyin silineceğini ve kaç altın geleceğini göster, yazarak onay iste, resetten hemen önce kaydın yedeğini al. Rütbe rozetlerini, "Terfi Et" düğmesini, terfi ekranını ve şeritteki rozeti ekle. Özel Depo'yu DLC olarak ekle, geliştirmede ayarla açılabilsin.
 ```
 
 ## 11. Muhafız ve Bombacı

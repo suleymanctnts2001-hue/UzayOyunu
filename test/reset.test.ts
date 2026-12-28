@@ -9,6 +9,7 @@ import { kayitCoz, yeniDurum } from '../src/mantik/kayit';
 import { komutUygula } from '../src/mantik/komut';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
+import { ilkDestekSeviyeleri } from '../src/mantik/destek';
 import { esyaAltini, resetBilgisi, sandikAltini } from '../src/mantik/reset';
 import { KayitDosyasi } from '../src/pencere/kayitDosyasi';
 import veri from '../src/veri/esyalar.json';
@@ -22,7 +23,7 @@ function kur(kaynak: Partial<EsyaKaynagi> = {}, hayat: Record<string, number> = 
   const durum = yeniDurum(0);
   Object.assign(durum, {
     tecrube: { avci: 5e6 }, altin: 1000, yasamOzu: 7, n: 149, enYuksek: 149, yenilenBosslar: [4, 149], hayat,
-    materyal: { disli: 50, veriKarti: 3 }, destekSeviye: { sifaci: 9, tank: 9, guclendirici: 9 },
+    materyal: { disli: 50, veriKarti: 3 }, destekSeviye: { ...ilkDestekSeviyeleri(), sifaci: 9, tank: 9, guclendirici: 9 },
     canta: [esya('a', { goz: 0 }), esya('b', { goz: 1, sektor: 1, nadirlik: 0, satilabilir: false })],
     kusanilan: { avci: { zirh: esya('c') } }, sandiklar: { normal: [5, 5], boss: [4] },
   });
@@ -52,7 +53,7 @@ describe('reset', () => {
     expect(await komutUygula(oyun, { tur: 'reset', onay: true })).toEqual({ tamam: true, altin: bilgi.altin });
     expect(durum).toMatchObject({
       reset: 1, n: 0, enYuksek: 0, yenilenBosslar: [], canta: [], kusanilan: {}, materyal: {}, tecrube: {},
-      sandiklar: { normal: [], boss: [] }, destekSeviye: { sifaci: 1, tank: 1, guclendirici: 1 },
+      sandiklar: { normal: [], boss: [] }, destekSeviye: { ...ilkDestekSeviyeleri(), sifaci: 1, tank: 1, guclendirici: 1 },
       altin: 1000 + bilgi.altin, yasamOzu: 7 + bilgi.oz, hayat: { kok: 1 },
     });
     expect(durum.ozelDepo[0]?.id).toBe('b');
@@ -89,7 +90,7 @@ describe('reset', () => {
     expect(oz).toBe(29);
     await oyun.resetle();
     expect(oyun.seviye).toBe(5);
-    expect(durum.destekSeviye).toEqual({ sifaci: 10, tank: 10, guclendirici: 10 });
+    expect(durum.destekSeviye).toEqual({ sifaci: 10, tank: 10, guclendirici: 10, bozucu: 10, yagmaci: 10 });
   });
 });
 

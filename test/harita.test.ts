@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import tr from '../src/dil/tr.json';
 import { bolumGecildi, gecilenSayisi } from '../src/mantik/bolum';
-import { destekBedeli, destekCarpani } from '../src/mantik/destek';
+import { destekBedeli, destekCarpani, ilkDestekSeviyeleri } from '../src/mantik/destek';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { KAYIT_SURUMU, kayitCoz, yeniDurum, type OyunDurumu } from '../src/mantik/kayit';
 import { komutUygula } from '../src/mantik/komut';
@@ -64,14 +64,14 @@ describe('destek seviyesi', () => {
   it('maliyet seviye başına %9 artar, 99da durur', () => {
     expect(destekBedeli(11).altin / destekBedeli(1).altin).toBeCloseTo(1.09 ** 10, 2);
     expect(destekCarpani('tank', 99)).toBeCloseTo(1.98);
-    const o = kur({ altin: 1e12, materyal: { disli: 1e9 }, destekSeviye: { sifaci: 1, tank: 99, guclendirici: 1 } });
+    const o = kur({ altin: 1e12, materyal: { disli: 1e9 }, destekSeviye: { ...ilkDestekSeviyeleri(), sifaci: 1, tank: 99, guclendirici: 1 } });
     expect(o.destekGelistir('tank')).toEqual({ tamam: false, hata: 'hata.enYuksek' });
   });
   it('kayıt gider gelir, 3. sürüm kaydı taşınır', () => {
-    const d = { ...yeniDurum(0), kal: true, destekSeviye: { sifaci: 4, tank: 7, guclendirici: 1 } };
+    const d = { ...yeniDurum(0), kal: true, destekSeviye: { ...ilkDestekSeviyeleri(), sifaci: 4, tank: 7, guclendirici: 1 } };
     expect(kayitCoz(JSON.stringify(d))).toEqual(d);
     const { destekSeviye, kal, ...eski } = { ...d, surum: 3 };
-    expect(kayitCoz(JSON.stringify(eski))).toMatchObject({ surum: KAYIT_SURUMU, kal: false, destekSeviye: { sifaci: 1, tank: 1, guclendirici: 1 } });
+    expect(kayitCoz(JSON.stringify(eski))).toMatchObject({ surum: KAYIT_SURUMU, kal: false, destekSeviye: { ...ilkDestekSeviyeleri(), sifaci: 1, tank: 1, guclendirici: 1 } });
     expect(() => kayitCoz(JSON.stringify({ ...d, destekSeviye: { ...destekSeviye, tank: 500 }, kal }))).toThrow();
   });
 });
