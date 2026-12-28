@@ -10,7 +10,7 @@ export interface EsyaKaynagi {
   /** Sandık düşme zamanı geldi mi? `gecen`: aynı türden son sandıktan beri oynanan saniye. */
   sandikIste(tur: SandikTuru, gecen: number): Promise<boolean>;
   /** Sandığı tüketir ve içindeki eşyayı verir. Olmazsa null, o zaman sandık harcanmaz. `silahlar`: silahı çıkabilen sınıflar. */
-  sandikAc(tur: SandikTuru, sektor: number, silahlar?: readonly SinifSilahi[]): Promise<Esya | null>;
+  sandikAc(tur: SandikTuru, seviye: number, silahlar?: readonly SinifSilahi[]): Promise<Esya | null>;
   /** Parçalama gibi eşyayı yok eden işlemler. Ödül ancak bu `true` dönünce verilir. */
   tuket(esya: Esya): Promise<boolean>;
   /** Birleştirme: eşyaların hepsini birden tüketir, olmazsa hiçbirini. Steam'de tek takas tarifidir. */
@@ -29,8 +29,8 @@ export class YerelKaynak implements EsyaKaynagi {
   async sandikIste(tur: SandikTuru, gecen: number): Promise<boolean> {
     return gecen >= veri.sandiklar[tur].aralik;
   }
-  async sandikAc(tur: SandikTuru, sektor: number, silahlar?: readonly SinifSilahi[]): Promise<Esya | null> {
-    return esyaUret(this.kimlikUret(), tur, sektor, this.rastgele, silahlar);
+  async sandikAc(tur: SandikTuru, seviye: number, silahlar?: readonly SinifSilahi[]): Promise<Esya | null> {
+    return esyaUret(this.kimlikUret(), tur, seviye, this.rastgele, silahlar);
   }
   async tuket(): Promise<boolean> {
     return true;

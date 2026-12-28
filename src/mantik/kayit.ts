@@ -6,11 +6,12 @@ import {
 import { seviyeBul, type Materyaller } from './ekonomi';
 import esyaVerisi from '../veri/esyalar.json';
 import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type SandikTuru } from './esya';
+import { eskiSektorSeviyesi, SEVIYELER } from './esyaSeviyesi';
 import { hayatCoz, type HayatDurumu } from './hayat';
 import { bosRekor, istatistikCoz, yeniIstatistik, type Istatistik } from './istatistik';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 10;
+export const KAYIT_SURUMU = 11;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 export const SINIFLAR = Object.keys(siniflar) as Sinif[];
@@ -39,7 +40,7 @@ export interface OyunDurumu {
   kal: boolean;
   canta: Esya[];
   kusanilan: Partial<Record<Sinif, Kusanilan>>;
-  /** Açılmamış sandıklar, her biri düştüğü sektörle. */
+  /** Açılmamış sandıklar, her biri içindeki eşyanın seviyesiyle. */
   sandiklar: Record<SandikTuru, number[]>;
   otomatikAcma: boolean;
   yetenek: Partial<Record<Sinif, YetenekDurumu>>;
@@ -125,6 +126,28 @@ const GOCLER: Gocler = {
     i.sinif = Object.fromEntries(tecrube.map(([s, t]) => [s, { ...bosRekor(), seviye: seviyeBul(t), ...(s === eski['sinif'] && { bolum: (Number(eski['enYuksek']) || 0) + 1 }) }]));
     return { ...eski, istatistik: i };
   },
+  // 11. sürüm: eşya seviyesi ve yeni bölüm sırası. 1-150 bölüm numarası aynı kalır.
+  10: (eski) => {
+    const cevir = (e: unknown) => {
+      if (!e || typeof e !== 'object') return e;
+      const { sektor, ...kalan } = e as { sektor: number };
+      const { satilabilir, nadirlik } = kalan as Partial<Esya>;
+      return { ...kalan, seviye: eskiSektorSeviyesi(sektor), satilabilir: satilabilir === true && nadirlik! >= esyaVerisi.satisEnAzNadirlik }; // Artık yalnızca Epik ve üstü satılır
+    };
+    const { canta, kusanilan, sandiklar, ozelDepo, tecrube } = eski as { canta: unknown[]; kusanilan?: Record<string, object>; sandiklar: Record<string, number[]>; ozelDepo?: unknown[]; tecrube?: Record<string, number> };
+    const yeniCanta = canta.map(cevir);
+    // Seviyesi yetmeyen takılı eşya çantaya döner. Çanta doluysa fazlası boşalana kadar sonda durur.
+    const yeniTakili = Object.fromEntries(Object.entries(kusanilan ?? {}).map(([sinif, takili]) => {
+      const seviye = seviyeBul(tecrube?.[sinif] ?? 0);
+      const hepsi = Object.entries(takili).map(([yuva, e]) => [yuva, cevir(e) as Esya] as const);
+      yeniCanta.push(...hepsi.filter(([, e]) => e.seviye > seviye).map(([, e]) => e));
+      return [sinif, Object.fromEntries(hepsi.filter(([, e]) => e.seviye <= seviye))];
+    }));
+    return {
+      ...eski, canta: yeniCanta, kusanilan: yeniTakili, ozelDepo: (ozelDepo ?? []).map(cevir),
+      sandiklar: Object.fromEntries(Object.entries(sandiklar).map(([tur, liste]) => [tur, liste.map(eskiSektorSeviyesi)])),
+    };
+  },
 };
 
 export class YeniSurumHatasi extends Error {}
@@ -180,6 +203,10 @@ export function kayitCoz(metin: string): OyunDurumu {
     if (!Number.isInteger(s) || s < enAz || s > enCok) throw new Error(`Kayıtta bozuk değer: ${ad}`);
     return s;
   };
+  const esyaSeviyesi = (deger: unknown) => {
+    if (!SEVIYELER.includes(deger as number)) throw new Error('Kayıtta bozuk eşya seviyesi');
+    return deger as number;
+  };
   const esya = (deger: unknown): Esya => {
     const e = deger as Esya;
     if (typeof e?.id !== 'string' || typeof e.model !== 'string' || !YUVALAR.includes(e.yuva)) {
@@ -189,7 +216,7 @@ export function kayitCoz(metin: string): OyunDurumu {
       id: e.id,
       yuva: e.yuva,
       model: e.model,
-      sektor: tamSayi(e.sektor, 1, 5, 'esya'),
+      seviye: esyaSeviyesi(e.seviye),
       nadirlik: tamSayi(e.nadirlik, 0, esyaVerisi.nadirlikler.length - 1, 'esya'),
       set: e.set !== null && SETLER.includes(e.set) ? e.set : null,
       satilabilir: e.satilabilir === true,
@@ -201,7 +228,7 @@ export function kayitCoz(metin: string): OyunDurumu {
   if (!Array.isArray(canta) || !Array.isArray(sandiklar?.normal) || !Array.isArray(sandiklar.boss)) {
     throw new Error('Kayıtta çanta ya da sandık bozuk');
   }
-  const sandik = (liste: unknown[]) => liste.map((s) => tamSayi(s, 1, 5, 'sandik'));
+  const sandik = (liste: unknown[]) => liste.map(esyaSeviyesi);
   const takili = Object.entries(kusanilan ?? {}).map(([sinif, yuvalar]) => [
     sinif,
     Object.fromEntries(Object.entries(yuvalar).map(([yuva, e]) => [yuva, esya(e)])),

@@ -4,19 +4,20 @@ import { BOLUM_SAYISI } from './bolum';
 import { DESTEKLER, type DestekSeviyeleri } from './destek';
 import { seviyeEsigi } from './ekonomi';
 import type { Esya, SandikTuru } from './esya';
+import { seviyeKati } from './esyaSeviyesi';
 import type { HayatBonusu } from './hayat';
 import type { OyunDurumu, Sinif } from './kayit';
 import siniflar from '../veri/siniflar.json';
 
-/** 5. sektörün ana bossu bu turda yenildiyse reset açıktır. */
+/** Zor'daki Boşluk Efendisi bu turda yenildiyse reset açıktır. */
 export const resetAcik = (d: Pick<OyunDurumu, 'yenilenBosslar'>) => d.yenilenBosslar.includes(BOLUM_SAYISI - 1);
 
 /** Parçalamanın altınından düşüktür ve hayat ağacıyla artmaz: pazardan eşya toplayıp bozdurmak kârlı olmasın. */
-const deger = (nadirlik: number, sektor: number) => veri.parcala.altin[nadirlik]! * 2 ** (sektor - 1) * veri.resetAltinOrani;
-export const esyaAltini = (e: Pick<Esya, 'nadirlik' | 'sektor'>) => deger(e.nadirlik, e.sektor);
+const deger = (nadirlik: number, seviye: number) => Math.round(veri.parcala.altin[nadirlik]! * seviyeKati(seviye) * veri.resetAltinOrani);
+export const esyaAltini = (e: Pick<Esya, 'nadirlik' | 'seviye'>) => deger(e.nadirlik, e.seviye);
 /** Açılmamış sandık, içinden çıkabileceklerin ortalamasına çevrilir. */
-export const sandikAltini = (tur: SandikTuru, sektor: number) =>
-  Math.round(veri.sandiklar[tur].oranlar.reduce((t, oran, nadirlik) => t + oran * deger(nadirlik, sektor), 0));
+export const sandikAltini = (tur: SandikTuru, seviye: number) =>
+  Math.round(veri.sandiklar[tur].oranlar.reduce((t, oran, nadirlik) => t + oran * deger(nadirlik, seviye), 0));
 
 const topla = <T>(liste: readonly T[], f: (x: T) => number) => liste.reduce((t, x) => t + f(x), 0);
 export const kusanilanlar = (d: OyunDurumu): Esya[] => Object.values(d.kusanilan).flatMap((k) => Object.values(k));

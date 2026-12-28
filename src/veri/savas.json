@@ -3,13 +3,7 @@
     "canTaban": 52,
     "canArtis": 1.03,
     "saldiriTaban": 3.0,
-    "saldiriArtis": [
-      1.112,
-      1.03,
-      1.022,
-      1.013,
-      1.0
-    ],
+    "saldiriArtis": 1.022,
     "kTaban": 10,
     "kArtis": 1.022,
     "resetArtisi": 0.05
@@ -139,288 +133,30 @@
     "Y": "yuva"
   },
   "yanmaAraligi": 0.5,
-  "yeniDalgalar": [
-    [
-      [
-        "SSS",
-        "SSS",
-        "SSH",
-        "SSS",
-        "SSS",
-        "SHH"
-      ],
-      [
-        "SSS",
-        "SSH",
-        "SSS",
-        "SHH",
-        "SSS",
-        "SSH"
-      ],
-      [
-        "SSH",
-        "KSS",
-        "SHH",
-        "SSA",
-        "KSH",
-        "KHH"
-      ],
-      [
-        "SSS",
-        "KSH",
-        "SSA",
-        "SSH",
-        "KHH",
-        "KSA"
-      ],
-      [
-        "SSH",
-        "KSS",
-        "SNH",
-        "SSA",
-        "SSS",
-        "KNA",
-        "SHH"
-      ],
-      [
-        "KSH",
-        "SSA",
-        "SNH",
-        "QSS",
-        "SSS",
-        "KHA",
-        "NSH"
-      ],
-      [
-        "KHH",
-        "QSS",
-        "NSH",
-        "SSE",
-        "KHN",
-        "KSA",
-        "SSS",
-        "NHE"
-      ],
-      [
-        "KSH",
-        "NHH",
-        "SSE",
-        "YSH",
-        "KSS",
-        "QSS",
-        "SHH",
-        "KNA"
-      ],
-      [
-        "KHH",
-        "QSS",
-        "SS",
-        "YKS",
-        "SSS",
-        "NHE",
-        "KS",
-        "NSH",
-        "KSE"
-      ],
-      [
-        "KS",
-        "NHH",
-        "SA",
-        "KS",
-        "QSS",
-        "HH",
-        "YK",
-        "SS",
-        "KE"
-      ]
+  "yeniDalgalar": {
+    "ilkSektor": [
+      ["SSS", "SSS", "SSH", "SSS", "SSS", "SHH"],
+      ["SSS", "SSH", "SSS", "SHH", "SSS", "SSH"],
+      ["SSH", "KSS", "SHH", "SSA", "KSH", "KHH"],
+      ["SSS", "KSH", "SSA", "SSH", "KHH", "KSA"],
+      ["SSH", "KSS", "SNH", "SSA", "SSS", "KNA", "SHH"],
+      ["KSH", "SSA", "SNH", "QSS", "SSS", "KHA", "NSH"],
+      ["KHH", "QSS", "NSH", "SSE", "KHN", "KSA", "SSS", "NHE"],
+      ["KSH", "NHH", "SSE", "YSH", "KSS", "QSS", "SHH", "KNA"],
+      ["KHH", "QSS", "SS", "YKS", "SSS", "NHE", "KS", "NSH", "KSE"],
+      ["KS", "NHH", "SA", "KS", "QSS", "HH", "YK", "SS", "KE"]
     ],
-    [
-      [
-        "KSS",
-        "SSS",
-        "NSH",
-        "KSS",
-        "SSS",
-        "QSH"
-      ],
-      [
-        "KSS",
-        "NSH",
-        "SSS",
-        "YSH",
-        "KSS",
-        "KSH"
-      ],
-      [
-        "KSH",
-        "SSS",
-        "QSH",
-        "YKS",
-        "KSH",
-        "NHH"
-      ],
-      [
-        "KSS",
-        "NSH",
-        "QKS",
-        "KSH",
-        "HHH",
-        "YSS"
-      ],
-      [
-        "KSH",
-        "SSS",
-        "NHH",
-        "QSS",
-        "KSS",
-        "YSH",
-        "KHH"
-      ],
-      [
-        "NSH",
-        "QSS",
-        "KHH",
-        "KSE",
-        "SSS",
-        "YSH",
-        "KKH"
-      ],
-      [
-        "KHH",
-        "YKS",
-        "NSH",
-        "QSS",
-        "KHH",
-        "KSA",
-        "SSS",
-        "NHE"
-      ],
-      [
-        "KSH",
-        "NHH",
-        "QSS",
-        "YSH",
-        "SSS",
-        "KSE",
-        "KHH",
-        "QSN"
-      ],
-      [
-        "KHH",
-        "QSS",
-        "SS",
-        "YKS",
-        "KSS",
-        "NHE",
-        "SS",
-        "KSH",
-        "KNE"
-      ],
-      [
-        "KS",
-        "NHH",
-        "SA",
-        "KS",
-        "QSS",
-        "HH",
-        "YK",
-        "SS",
-        "NE"
-      ]
-    ],
-    [
-      [
-        "KSS",
-        "SSS",
-        "NSH",
-        "KSS",
-        "SSS",
-        "QSH"
-      ],
-      [
-        "KSS",
-        "NSH",
-        "SSS",
-        "YSH",
-        "KSS",
-        "KSH"
-      ],
-      [
-        "KSH",
-        "SSS",
-        "QSH",
-        "YKS",
-        "KSH",
-        "NHH"
-      ],
-      [
-        "KSS",
-        "NSH",
-        "QKS",
-        "KSH",
-        "HHH",
-        "YSS"
-      ],
-      [
-        "KSH",
-        "SSS",
-        "NHH",
-        "QSS",
-        "KSS",
-        "YSH",
-        "KHH"
-      ],
-      [
-        "NSH",
-        "QSS",
-        "KHH",
-        "KSE",
-        "SSS",
-        "YSH",
-        "KKH"
-      ],
-      [
-        "KHH",
-        "YKS",
-        "NSH",
-        "QSS",
-        "KHH",
-        "KSA",
-        "SSS",
-        "NHE"
-      ],
-      [
-        "KSH",
-        "NHH",
-        "QSS",
-        "YSH",
-        "SSS",
-        "KSE",
-        "KHH",
-        "QSN"
-      ],
-      [
-        "KHH",
-        "QSS",
-        "SS",
-        "YKS",
-        "KSS",
-        "NHE",
-        "SS",
-        "KSH",
-        "KNE"
-      ],
-      [
-        "KS",
-        "NHH",
-        "SA",
-        "KS",
-        "QSS",
-        "HH",
-        "YK",
-        "SS",
-        "NE"
-      ]
+    "karisik": [
+      ["KSS", "SSS", "NSH", "KSS", "SSS", "QSH"],
+      ["KSS", "NSH", "SSS", "YSH", "KSS", "KSH"],
+      ["KSH", "SSS", "QSH", "YKS", "KSH", "NHH"],
+      ["KSS", "NSH", "QKS", "KSH", "HHH", "YSS"],
+      ["KSH", "SSS", "NHH", "QSS", "KSS", "YSH", "KHH"],
+      ["NSH", "QSS", "KHH", "KSE", "SSS", "YSH", "KKH"],
+      ["KHH", "YKS", "NSH", "QSS", "KHH", "KSA", "SSS", "NHE"],
+      ["KSH", "NHH", "QSS", "YSH", "SSS", "KSE", "KHH", "QSN"],
+      ["KHH", "QSS", "SS", "YKS", "KSS", "NHE", "SS", "KSH", "KNE"],
+      ["KS", "NHH", "SA", "KS", "QSS", "HH", "YK", "SS", "NE"]
     ]
-  ]
+  }
 }

@@ -53,7 +53,7 @@ export function resetPaneli(o: EsyaOrtak, geri: () => void, bitti: (altin: numbe
       el('span', { className: i === simdiki ? 'simdi' : i < simdiki ? 'gecti' : '', title: t(`rutbe.${x}`) }, resim(rutbeGorseli(i))))),
     el('div', { className: 'rsutunlar' },
       el('div', { className: 'rkutu kutu silinir' }, el('h3', {}, t('reset.sifirlanir')), el('ul', {},
-        satir('menu/harita.png', t('reset.bolum'), `${bolumYazisi(d.enYuksek)} → 1-1-1`),
+        satir('menu/harita.png', t('reset.bolum'), `${bolumYazisi(d.enYuksek, t)} → ${bolumYazisi(0, t)}`),
         satir('menu/yetenek.png', t('reset.seviye'), `${d.seviye} → ${r.baslangicSeviyesi}`),
         satir('menu/destek.png', t('reset.destek'), `${Object.values(d.destekSeviye).join(', ')} → ${r.destekSeviyesi}`),
         satir('materyal/disli.png', t('reset.materyal'), `${sayiYaz(materyal, dil)} → 0`),
@@ -69,7 +69,7 @@ export function resetPaneli(o: EsyaOrtak, geri: () => void, bitti: (altin: numbe
       el('div', { className: 'rkutu kutu steam' }, el('h3', {}, resim('sembol/steam_damga.png'), t('reset.satilabilir', { adet: satilabilir.length })),
         satilabilir.length
           ? el('div', { className: 'rliste' }, ...satilabilir.map((e) =>
-              el('span', { className: 'hucre kutu', stil: `--c:${o.renk(e)}`, title: `${o.esyaAdi(e)} · ${sayiYaz(esyaAltini(e), dil)} ${t('materyal.altin')}` }, o.esyaResmi(e))))
+              el('span', { className: 'hucre kutu', stil: `--c:${o.renk(e)}`, title: `${o.esyaAdi(e)} · ${sayiYaz(esyaAltini(e), dil)} ${t('materyal.altin')}` }, ...o.esyaIci(e))))
           : el('p', {}, t('reset.satilabilirYok')),
         satilabilir.length > 0 && el('p', {}, t('reset.satUyari')),
         satilabilir.length > 0 && el('button', { className: 'dugme ana kutu', onclick: geri }, t('reset.satmayaDon')))),

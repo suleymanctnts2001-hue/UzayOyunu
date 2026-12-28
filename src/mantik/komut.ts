@@ -3,6 +3,7 @@ import type { Anahtar } from '../dil';
 import { adminUygula, type AdminDurumu, type AdminIslemi } from './admin';
 // #son
 import { DESTEKLER, destekSecimiCoz, type Destek, type DestekSecimi } from './destek';
+import { SIRALAMA_OLCUTLERI, type SiralamaOlcutu } from './depo';
 import { seviyeBul, type Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
 import type { HayatBonusu } from './hayat';
@@ -19,11 +20,12 @@ export type Komut =
   | { tur: 'kusan'; id: string }
   | { tur: 'cikar'; yuva: Yuva; goz?: number }
   | { tur: 'tasi'; id: string; goz: number }
+  | { tur: 'sirala'; olcut: SiralamaOlcutu }
   | { tur: 'parcala'; id: string }
   | { tur: 'kartBas'; id: string; onay: boolean }
   | { tur: 'yenidenIsle'; id: string; yuva: number }
   | { tur: 'islemeSec'; id: string; yeni: boolean }
-  | { tur: 'uret'; tarif: Tarif; sektor: number }
+  | { tur: 'uret'; tarif: Tarif; seviye: number }
   | { tur: 'birlestir'; idler: string[] }
   | { tur: 'depoyaKoy'; id: string; yer?: number }
   | { tur: 'depodanAl'; id: string }
@@ -70,6 +72,8 @@ export interface EnvanterGoruntusu {
   yasamOzu: number;
   cantaYeri: number;
   sandikSiniri: Record<SandikTuru, number>;
+  /** Sıradaki sandığın seviyesi, sandık yoksa null. */
+  sandikSeviyesi: Record<SandikTuru, number | null>;
   /** Otomatik açma aralığı, saniye. */
   otomatikAralik: number;
   n: number;
@@ -106,6 +110,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     hayatBonusu: oyun.hayat,
     yasamOzu: durum.yasamOzu,
     cantaYeri: oyun.depo.cantaYeri,
+    sandikSeviyesi: { normal: durum.sandiklar.normal[0] ?? null, boss: durum.sandiklar.boss[0] ?? null },
     sandikSiniri: { normal: oyun.depo.sinir('normal'), boss: oyun.depo.sinir('boss') },
     otomatikAralik: oyun.depo.otomatikAralik,
     n: durum.n,
@@ -130,6 +135,8 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       return k.sandik === 'normal' || k.sandik === 'boss' ? depo.sandikAc(k.sandik) : gecersiz;
     case 'tasi':
       return depo.tasi(String(k.id), k.goz);
+    case 'sirala':
+      return SIRALAMA_OLCUTLERI.includes(k.olcut) ? depo.sirala(k.olcut) : gecersiz;
     case 'parcala':
       return depo.parcala(String(k.id));
     case 'depoyaKoy':
@@ -139,7 +146,7 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
     case 'reset':
       return k.onay === true ? oyun.resetle() : gecersiz;
     case 'uret':
-      return TARIFLER.includes(k.tarif) ? depo.uret(k.tarif, k.sektor) : gecersiz;
+      return TARIFLER.includes(k.tarif) ? depo.uret(k.tarif, k.seviye) : gecersiz;
     case 'birlestir':
       return Array.isArray(k.idler) ? depo.birlestir(k.idler.map(String)) : gecersiz;
     case 'yenidenIsle':

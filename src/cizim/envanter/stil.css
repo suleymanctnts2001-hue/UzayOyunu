@@ -235,7 +235,7 @@ footer { grid-row: 3; }
 .acilis.uretilen .cikan { animation-delay: 0s !important; }
 
 /* Üretim */
-.uretim { grid-column: 1 / -1; display: grid; grid-template: 60px 1fr / 1fr 1fr; gap: 10px; min-height: 0; }
+.uretim { grid-column: 1 / -1; display: grid; grid-template: 82px 1fr / 1fr 1fr; gap: 10px; min-height: 0; }
 .useriler { grid-column: 1 / -1; padding: 7px 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .useriler button { --k: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 600; } .useriler img { width: 32px; height: 32px; object-fit: contain; }
 .useriler .secili, .bnadirlik .secili { --c: var(--altin); --z: #3b2806; }
@@ -362,3 +362,17 @@ footer { grid-row: 3; }
 .sbenSira { left: 61px; translate: -50% -50%; display: grid; justify-items: center; } .sbenSira b { font-size: 30px; line-height: 1.1; } .sben small { font-size: 13.5px; color: #a9c6ea; }
 .sbenDeger { right: 36px; display: grid; justify-items: end; } .sbenDeger b { font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; } .sben small.arti { font-size: 14.5px; color: #6df08a; } .sben small.eksi { font-size: 14.5px; color: #ff8a7a; }
 .sben p { left: 0; right: 0; margin: 0; text-align: center; font-size: 21px; font-weight: 600; }
+
+/* Eşya seviyesi */
+.sv { position: absolute; left: 7px; top: 5px; font-size: 11.5px; font-weight: 700; line-height: 1; color: #dbeeff; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000; font-variant-numeric: tabular-nums; pointer-events: none; }
+.sv.yuksek { color: #ff6a5a; } img:has(+ .sv.yuksek), .resim.yuksek img { filter: brightness(.5) saturate(.7); }
+.sandik { position: relative; } .sandik .sv { left: 9px; top: 4px; font-size: 11px; }
+.altSatir { display: flex; align-items: stretch; justify-content: space-between; gap: 10px; } .sirala { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--soluk); } .sirala button { --k: 6px; height: 100%; padding: 0 10px; font-weight: 600; color: #cfe6ff; } .sirala button:hover { filter: brightness(1.3); }
+.kart h3 .kguc { margin-left: 12px; font-size: 14px; color: #ffd98a; } .kart h3 .kguc i { margin-left: 7px; font-style: normal; font-size: 13px; } .kart .seviyesi { color: #cfe6ff; } .kart .seviyesi.eksi { color: #ff7468; } .kart .seriAdi { color: #9fbbe0; }
+.suzgec button { padding: 0 12px; font-size: 13.5px; } .suzgec { gap: 6px; }
+.useriler { grid-template-columns: repeat(10, 1fr) !important; gap: 5px 6px !important; } .useriler button { gap: 5px !important; font-size: 12.5px !important; } .useriler img { width: 20px !important; height: 20px !important; } .useriler .yuksek { color: #ff8a7c; }
+.hzorluk { position: absolute; left: 340px; top: 76px; display: flex; gap: 8px; } .hzorluk .dugme { height: 58px; min-width: 104px; display: grid; place-content: center; justify-items: center; font-size: 16px; font-weight: 700; --z: #071025f0; } .hzorluk .dugme.secili { --c: var(--altin); --z: #3b2806; } .hzorluk .kilitli { opacity: .55; } .hzorluk .sart { align-self: center; max-width: 190px; font-size: 12.5px; color: #ffd98a; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+.halt .savas .hesya { font-size: 13px; color: #ffd98a; margin-top: -6px; }
+.kart .dugme.erkenDugme { color: #ff9a8f; font-size: 14.5px; opacity: .65; }
+.hzorluk { width: 420px; flex-wrap: wrap; } .hzorluk .dugme { display: flex; align-items: center; justify-content: center; gap: 7px; } .hzorluk .dugme img { width: 22px; } .hzorluk .sart { max-width: none; width: 100%; }
+.halt { gap: 18px; } .halt .goz.dusman { width: 60px; } .halt .dusman img { max-width: 52px; } .halt .dizi { gap: 7px; }

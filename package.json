@@ -1,7 +1,7 @@
 {
   "name": "uzay-oyunu",
   "productName": "Yildiz Seridi",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "private": true,
   "description": "Görev çubuğunun üstünde duran otomatik uzay RPG'si",
   "author": "UzayOyunu",
@@ -16,7 +16,8 @@
     "paket": "electron-vite build && node arac/koffiWin.mjs && electron-builder --win zip --x64 --publish never",
     "derle:oyuncu": "tsx arac/oyuncuDerle.ts",
     "paket:oyuncu": "npm run derle:oyuncu && node arac/koffiWin.mjs && electron-builder --win zip --x64 --publish never -c.directories.output=dist/oyuncu",
-    "denge": "tsx arac/denge.ts"
+    "denge": "tsx arac/denge.ts",
+    "steam:esya": "tsx arac/steamEsya.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

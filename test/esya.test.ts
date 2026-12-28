@@ -6,11 +6,12 @@ import { kayitCoz, yeniDurum } from '../src/mantik/kayit';
 import { komutUygula } from '../src/mantik/komut';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
+import { SEVIYELER } from '../src/mantik/esyaSeviyesi';
 import veri from '../src/veri/esyalar.json';
 import siniflar from '../src/veri/siniflar.json';
 
 const esya = (ek: Partial<Esya> = {}): Esya => ({
-  id: 'a', yuva: 'anaSilah', model: 'plazma_topu', sektor: 1, nadirlik: 0, set: null, satilabilir: false, ...ek,
+  id: 'a', yuva: 'anaSilah', model: 'plazma_topu', seviye: 1, nadirlik: 0, set: null, satilabilir: false, ...ek,
 });
 const kur = (kaynak?: EsyaKaynagi) => {
   let no = 0;
@@ -18,15 +19,17 @@ const kur = (kaynak?: EsyaKaynagi) => {
 };
 
 describe('eşya özellikleri', () => {
-  it('düz değer sektörde 2 katına çıkar, nadirlikle çarpılır', () => {
-    expect(esyaOzellikleri(esya())).toEqual({ saldiri: 3 });
-    expect(esyaOzellikleri(esya({ sektor: 5, nadirlik: 4 })).saldiri).toBe(144);
+  it('düz değer 20 seviyede 2 katına çıkar, nadirlikle çarpılır, yuvarlanır ve en az 1dir', () => {
+    const saldiri = (seviye: number, nadirlik = 0) => esyaOzellikleri(esya({ seviye, nadirlik })).saldiri;
+    const taban = veri.parcalar.anaSilah.duz.saldiri;
+    const beklenen = (seviye: number, nadirlik: number) => Math.max(1, Math.round(taban * 2 ** ((seviye - 8) / 20) * veri.nadirlikler[nadirlik]!.carpan));
+    for (const seviye of SEVIYELER) for (const n of [0, 4]) expect(saldiri(seviye, n)).toBe(beklenen(seviye, n));
+    expect(saldiri(90, 4)! / saldiri(70, 4)!).toBeCloseTo(2, 1);
   });
   it('oranlar en düşükten en yükseğe gider', () => {
-    expect(esyaOzellikleri(esya({ yuva: 'radar' })).kritikSansi).toBeCloseTo(0.01);
-    expect(esyaOzellikleri(esya({ yuva: 'radar', sektor: 5, nadirlik: 4 })).kritikSansi).toBeCloseTo(0.1);
-    const lazer = esyaOzellikleri(esya({ yuva: 'yanSilah', sektor: 5, nadirlik: 4 }));
-    expect(lazer.saldiri).toBe(96);
+    expect(esyaOzellikleri(esya({ yuva: 'radar', seviye: 1 })).kritikSansi).toBeCloseTo(0.01);
+    expect(esyaOzellikleri(esya({ yuva: 'radar', seviye: 95, nadirlik: 4 })).kritikSansi).toBeCloseTo(0.1);
+    const lazer = esyaOzellikleri(esya({ yuva: 'yanSilah', seviye: 95, nadirlik: 4 }));
     expect(lazer.kritikHasari).toBeCloseTo(0.3);
   });
   it('Efsanevi ve üstünde sabit özellik sayısı artar', () => {
@@ -39,8 +42,8 @@ describe('eşya özellikleri', () => {
   });
   it('kuşanınca özelliklere eklenir', () => {
     const o = bonuslariUygula(siniflar.avci.temel, esyaBonuslari({ anaSilah: esya(), gucCekirdegi: esya({ yuva: 'gucCekirdegi' }), zirh: esya({ yuva: 'zirh' }) }));
-    expect(o.saldiri).toBeCloseTo(15 * 1.02);
-    expect(o.can).toBe(150);
+    expect(o.saldiri).toBeCloseTo(14 * 1.02);
+    expect(o.can).toBe(144); // 120 + 30 * 2^(-7/20)
   });
 });
 
@@ -53,15 +56,15 @@ describe('sandık içeriği', () => {
     veri.sandiklar.normal.oranlar.forEach((o, i) => expect(sayim[i]! / 50_000).toBeCloseTo(o, 2));
     for (let i = 0; i < 2000; i++) expect(esyaUret('x', 'boss', 1, r).nadirlik).toBeGreaterThanOrEqual(2);
   });
-  it('set yalnızca ortak parçada ve Nadir üstünde, satış yalnızca Nadir üstünde', () => {
+  it('set yalnızca ortak parçada ve Nadir üstünde, satış Epik ve üstünde', () => {
     const r = rastgeleKur(4);
     const yuvalar = new Set();
     for (let i = 0; i < 5000; i++) {
-      const e = esyaUret('x', i % 2 ? 'boss' : 'normal', 3, r);
+      const e = esyaUret('x', i % 2 ? 'boss' : 'normal', 45, r);
       yuvalar.add(e.yuva);
       expect(e.set !== null).toBe(e.nadirlik >= 2 && !e.yuva.endsWith('Silah'));
-      expect(e.satilabilir).toBe(e.nadirlik >= 2);
-      expect(e.sektor).toBe(3);
+      expect(e.satilabilir).toBe(e.nadirlik >= 3);
+      expect(e.seviye).toBe(45);
       if (e.yuva === 'anaSilah') expect(['plazma_topu', 'agir_top', 'fuze_rampasi']).toContain(e.model);
     }
     expect(yuvalar.size).toBe(YUVALAR.length);
@@ -119,7 +122,7 @@ describe('depo', () => {
     const o = kur();
     o.durum.canta = [esya()];
     const [bir, iki] = await Promise.all([o.depo.parcala('a'), o.depo.parcala('a')]);
-    expect([bir.tamam, iki.tamam, o.durum.altin]).toEqual([true, false, 20]);
+    expect([bir.tamam, iki.tamam, o.durum.altin]).toEqual([true, false, 16]);
   });
   it('otomatik açma 15 dakikada bir, önce boss sandığı', async () => {
     const o = kur();

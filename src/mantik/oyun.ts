@@ -1,7 +1,7 @@
 import ekonomi from '../veri/ekonomi.json';
 import veri from '../veri/savas.json';
 import siniflar from '../veri/siniflar.json';
-import { BOLUM_SAYISI, bolumBul, yenilgiBolumu } from './bolum';
+import { BOLUM_SAYISI, bolumBul, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
 import { ekle, gemiGucu, haftayiIsle, rekor, vurusIsle } from './istatistik';
 // #gelistirici
@@ -68,10 +68,12 @@ export type OyunOlayi =
   | SavasOlayi
   | { tur: 'altin'; miktar: number }
   | { tur: 'seviye'; seviye: number }
-  | { tur: 'sandik'; sandik: SandikTuru }
+  | { tur: 'sandik'; sandik: SandikTuru; seviye: number }
   | { tur: 'kapaliKazanc'; kazanc: KapaliKazanc }
   /** Son boss bu turda ilk kez yenildi, reset açıldı. */
-  | { tur: 'turBitti' };
+  | { tur: 'turBitti' }
+  /** Zorluğun son bossu ilk kez yenildi. */
+  | { tur: 'zorlukAcildi'; zorluk: number };
 
 /** Özellik = (temel + sabit) × (1 + oran) × (1 + genel). */
 export interface OzellikDokumu {
@@ -329,9 +331,13 @@ export class Oyun {
       const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, durum.reset, this.hayat, savas.yagma);
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
       if (olay.tip === 'ortaboss' || olay.tip === 'boss') {
-        const acikti = resetAcik(durum);
-        this.bossOdulu(olay.tip);
-        if (!acikti && resetAcik(durum)) olaylar.push({ tur: 'turBitti' });
+        if (this.bossOdulu(olay.tip) && (durum.n + 1) % ZORLUK_BOLUMU === 0) {
+          if (resetAcik(durum)) olaylar.push({ tur: 'turBitti' });
+          else {
+            durum.enYuksek = Math.max(durum.enYuksek, durum.n + 1); // "Bu bölümde kal" açıkken de zorluk açılır
+            olaylar.push({ tur: 'zorlukAcildi', zorluk: bolumBul(durum.n + 1).zorluk });
+          }
+        }
         depo.sandikDene('boss');
       }
       depo.sandikDene('normal');
@@ -400,8 +406,8 @@ export class Oyun {
     r.hizliBoss = Math.min(r.hizliBoss ?? Infinity, Math.round(this.savas.bossSuresi * 1000));
   }
 
-  /** Orta ve ana boss: turdaki ilk yenilişte kesin ödül, sonrakilerde şansla Veri Kartı. */
-  private bossOdulu(tip: 'ortaboss' | 'boss'): void {
+  /** Orta ve ana boss: turdaki ilk yenilişte kesin ödül, sonrakilerde şansla Veri Kartı. İlk yenilişse true döner. */
+  private bossOdulu(tip: 'ortaboss' | 'boss'): boolean {
     const { durum } = this;
     const odul = ekonomi.boss[tip];
     const ilk = bolumBul(durum.n).tur === tip && !durum.yenilenBosslar.includes(durum.n);
@@ -411,6 +417,7 @@ export class Oyun {
     }
     const kart = ilk && odul.ilkKart > 0 ? odul.ilkKart : this.rastgele() < odul.kartSansi ? 1 : 0;
     materyalEkle(durum.materyal, { veriKarti: kart });
+    return ilk;
   }
 
   private savasBaslat(n: number): void {

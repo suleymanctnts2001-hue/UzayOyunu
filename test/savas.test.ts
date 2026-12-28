@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import tr from '../src/dil/tr.json';
-import { bolumBul, bolumYazisi, yenilgiBolumu } from '../src/mantik/bolum';
+import { cevirici } from '../src/dil';
+import { bolumAdi, bolumBul, bolumYazisi, yenilgiBolumu } from '../src/mantik/bolum';
 import { destekSecimiCoz, VARSAYILAN_DESTEKLER } from '../src/mantik/destek';
 import { alinanHasar, dusmanCan, seviyeOzellikleri, type Ozellikler } from '../src/mantik/formuller';
 import { yeniDurum } from '../src/mantik/kayit';
@@ -13,6 +14,7 @@ import bosslar from '../src/veri/bosslar.json';
 import sektorler from '../src/veri/sektorler.json';
 import siniflar from '../src/veri/siniflar.json';
 
+const t = cevirici('tr');
 const temel: Ozellikler = siniflar.avci.temel;
 const olumsuz: Ozellikler = { ...temel, can: 1e9, kritikSansi: 0 };
 /** Doğrudan son dalgadan, yani bosstan başlar. */
@@ -31,10 +33,11 @@ const yurut = (s: Savas, saniye: number) => {
 
 describe('bölümler', () => {
   it('numara ve oda türü', () => {
-    expect([0, 9, 19, 29].map(bolumYazisi)).toEqual(['1-1-1', '1-1-10', '1-2-10', '1-3-10']);
+    expect([0, 6, 29, 49, 50, 149].map((n) => bolumYazisi(n, t))).toEqual(['K1-1', 'K1-7', 'K3-10', 'K5-10', 'N1-1', 'Z5-10']);
+    expect([bolumAdi(6, t), bolumAdi(149, cevirici('en'))]).toEqual(['Kolay · Hurda 7', 'Hard · Void 10']);
     expect([0, 4, 9, 14, 29].map((n) => bolumBul(n).tur)).toEqual(['normal', 'ortaboss', 'boss', 'ortaboss', 'boss']);
   });
-  it('yenilince 2 geri, zorluğun başından geriye değil', () => {
+  it('yenilince 2 geri, sektörün başından geriye değil', () => {
     expect([0, 1, 5, 9, 10, 11, 12, 29].map((n) => yenilgiBolumu(n, 2))).toEqual([0, 0, 3, 7, 10, 10, 10, 27]);
   });
   it('her bölüm 6-10 dalgadır ve bossla biter', () => {
@@ -110,10 +113,10 @@ describe('savaş', () => {
 describe('boss mekanikleri', () => {
   it('orta boss 1. zorlukta 1, 2. zorlukta 2 mekanik kullanır', () => {
     const mekanik = (n: number) => new Savas(n, temel, rastgeleKur(1)).bossMekanikleri;
-    expect([mekanik(4), mekanik(14), mekanik(24)]).toEqual([['ofke'], ['ofke', 'hurdaZirhi'], ['ofke', 'hurdaZirhi']]);
+    expect([mekanik(4), mekanik(54), mekanik(104)]).toEqual([['ofke'], ['ofke', 'hurdaZirhi'], ['ofke', 'hurdaZirhi']]);
   });
   it('hurda zırhı hasarı yarıya indirir', () => {
-    const s = bossDalgasi(14, olumsuz);
+    const s = bossDalgasi(54, olumsuz);
     const zirhli = new Set<number>();
     for (let i = 0; i < 400; i++) {
       const durum = s.bossDurumlari.includes('hurdaZirhi');
@@ -133,7 +136,7 @@ describe('boss mekanikleri', () => {
 
 describe('sektör etkileri ve bosslar', () => {
   const zayif = { ...olumsuz, saldiri: 1e-9, canYenileme: 0 };
-  const ilk = (sektor: number) => new Savas((sektor - 1) * 30, zayif, rastgeleKur(1));
+  const ilk = (sektor: number) => new Savas((sektor - 1) * 10, zayif, rastgeleKur(1));
   it('buz: vuruşlar hızı düşürür, en fazla 5 birikir ve sonra geçer', () => {
     const s = ilk(2);
     let enCok = 0;
@@ -148,8 +151,8 @@ describe('sektör etkileri ve bosslar', () => {
   });
   it('kovan: zehir 5 saniyede canın %2,5ini alır', () => {
     const s = ilk(3);
+    s.dusmanlar.forEach((d) => (d.sersem = 1e9)); // Kamikaze çarpıp zehri yenilemesin
     s['zehirKalan'] = 5;
-    s.dusmanlar.forEach((d) => (d.atisaKalan = 1e9));
     yurut(s, 6);
     expect(s.can / s.oyuncu.can).toBeCloseTo(0.975, 2);
   });
@@ -168,9 +171,9 @@ describe('sektör etkileri ve bosslar', () => {
   });
   it('Dikenli Av yalnızca kovanda, nadiren çıkar', () => {
     const say = (n: number) => Array.from({ length: 400 }, (_, i) => new Savas(n, zayif, rastgeleKur(i))['dalgalar'].flat().filter((t) => t === 'dikenliAv').length).reduce((a, b) => a + b);
-    expect([say(0), say(30), say(120)]).toEqual([0, 0, 0]);
-    expect(say(60) / 400).toBeGreaterThan(0.08);
-    expect(say(60) / 400).toBeLessThan(0.35);
+    expect([say(0), say(10), say(40)]).toEqual([0, 0, 0]);
+    expect(say(20) / 400).toBeGreaterThan(0.08);
+    expect(say(20) / 400).toBeLessThan(0.35);
   });
 });
 

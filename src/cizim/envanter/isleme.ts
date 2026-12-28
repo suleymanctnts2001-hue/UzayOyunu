@@ -10,6 +10,8 @@ import type { PanelOrtak } from './yetenekler';
 export interface EsyaOrtak extends PanelOrtak {
   renk(e: Esya): string;
   esyaResmi(e: Esya): HTMLElement;
+  /** Küçük kutunun içi: görsel, seviye ve damga. */
+  esyaIci(e: Esya): (HTMLElement | false)[];
   esyaAdi(e: Esya): string;
 }
 export interface IslemeArayuzu {

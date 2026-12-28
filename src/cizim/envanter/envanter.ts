@@ -1,7 +1,7 @@
 import { cevirici, dilSec, sayiYaz, yuzdeYaz, type Anahtar } from '../../dil';
 import { destekBedeli, DESTEKLER, type DestekSecimi } from '../../mantik/destek';
 import type { Materyal, Materyaller } from '../../mantik/ekonomi';
-import { esyaOzellikleri, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
+import { esyaGucu, esyaOzellikleri, esyaSerisi, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
 // #gelistirici
 import { adminPaneli } from './admin';
 // #son
@@ -14,12 +14,12 @@ import { ekYaz, islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './is
 import { ekipmanRozetleri, setListesi } from './setler';
 import { uretilebilenler, uretimPaneli, yeniUretimArayuzu } from './uretim';
 import { ekYuvaSayisi } from '../../mantik/uretim';
-import { bolumBul } from '../../mantik/bolum';
 import { resetOnayiniTemizle, resetPaneli } from './reset';
 import { duzenPaneli, type DuzenArayuzu } from './duzen';
 import { rutbeAdi, rutbeGorseli, tebrikYazisi } from '../rutbe';
 import { statEkrani } from './statlar';
 import { surukleKur } from './surukle';
+import { SIRALAMA_OLCUTLERI } from '../../mantik/depo';
 import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
 import { siralamaPaneli, yeniSiralamaArayuzu } from './siralama';
@@ -45,7 +45,7 @@ const SANDIK: Record<SandikTuru, { kapali: string; acilis: string }> = {
   normal: { kapali: 'sandiklar/normal_kapali.png', acilis: 'sandiklar/normal_acilis_8kare.png' },
   boss: { kapali: 'sandiklar/boss_kapali.png', acilis: 'sandiklar/boss_acilis_8kare.png' },
 };
-const SUZGECLER = ['tumu', 'silah', 'modul', 'materyal', 'depo'] as const;
+const SUZGECLER = ['tumu', 'takilir', 'silah', 'modul', 'materyal', 'depo'] as const;
 const ORAN_MI: ReadonlySet<EsyaOzelligi> = new Set([
   'kritikHasari', 'yetenekHasari', 'saldiriOrani', 'beklemeAzaltma', 'kritikSansi', 'hizOrani', 'canOrani', 'savunmaOrani', 'bossHasari',
 ]);
@@ -86,10 +86,13 @@ let beklenenSayfa: { no: number; sayac: number } | null = null;
 const renk = (e: Esya) => veri.nadirlikler[e.nadirlik]!.renk;
 /** DLC silahlarının tek görseli vardır, seriye göre değişmez. */
 const SILAH_KLASORU = new Map(Object.values(siniflar).flatMap((s) => ('silahKlasoru' in s ? [s.anaSilah, s.yanSilah].map((m) => [m, s.silahKlasoru] as const) : [])));
-const esyaResmi = (e: Esya) => resim(`esyalar/${SILAH_KLASORU.get(e.model) ?? ESYA_KLASORU[e.sektor - 1]}/${e.model}.png`, e.nadirlik > 4 ? 'ustun' : '');
-const esyaAdi = (e: Esya) => t('esya.ad', {
-  seri: t(`seri.${veri.seriler[e.sektor - 1]}` as Anahtar), parca: t(`parca.${e.model}` as Anahtar),
-});
+const esyaResmi = (e: Esya) => resim(`esyalar/${SILAH_KLASORU.get(e.model) ?? ESYA_KLASORU[esyaSerisi(e) - 1]}/${e.model}.png`, e.nadirlik > 4 ? 'ustun' : '');
+const seriAdi = (e: Esya) => t(`seri.${veri.seriler[esyaSerisi(e) - 1]}` as Anahtar);
+const sadeAd = (e: Esya) => t('esya.ad', { seri: seriAdi(e), parca: t(`parca.${e.model}` as Anahtar) });
+const esyaAdi = (e: Esya) => t('esya.seviyeliAd', { ad: sadeAd(e), seviye: e.seviye });
+/** Geminin seviyesi bu eşyaya yetmiyor. */
+const yuksek = (e: Esya) => e.seviye > d!.seviye;
+const esyaIci = (e: Esya) => [esyaResmi(e), el('span', { className: `sv${yuksek(e) ? ' yuksek' : ''}` }, t('esya.seviye', { seviye: e.seviye })), e.satilabilir && resim('sembol/steam_damga.png', 'damga')];
 const yuzde = (x: number) => yuzdeYaz(x, dil);
 const ozellikYaz = (ad: EsyaOzelligi, x: number) =>
   ORAN_MI.has(ad) ? yuzde(x) : x.toLocaleString(dil, { maximumFractionDigits: 1 });
@@ -117,7 +120,7 @@ async function gonder(komut: Komut) {
 }
 
 /** Her panele verilen durum ve yardımcılar. */
-const ortakKur = (): EsyaOrtak => ({ d: d!, t, dil, gonder, ciz, yuzde, renk, esyaResmi, esyaAdi });
+const ortakKur = (): EsyaOrtak => ({ d: d!, t, dil, gonder, ciz, yuzde, renk, esyaResmi, esyaIci, esyaAdi });
 
 const esyaBul = (id: string | null) => {
   if (!d || !id) return null;
@@ -134,12 +137,11 @@ const sec = (id: string) => {
 };
 const kusan = (id: string) => void gonder({ tur: 'kusan', id });
 
-/** Seçilen eşya takılıysa ne kadar iyi: ana özelliklerin farkı. */
+const takabilir = (e: Esya) => takilabilir(e, siniflar[d!.sinif]) && !yuksek(e);
+/** Hemen takılabiliyor ve takılı olandan güçlü. */
 function dahaIyi(e: Esya): boolean {
   const takili = d!.kusanilan[e.yuva];
-  if (!takilabilir(e, siniflar[d!.sinif]) || e.sektor > bolumBul(d!.enYuksek).sektor) return false;
-  const ilk = (x: Esya) => Object.values(esyaOzellikleri(x))[0]!;
-  return !takili || ilk(e) > ilk(takili);
+  return takabilir(e) && (!takili || esyaGucu(e) > esyaGucu(takili));
 }
 
 function yuvaKutusu(yuva: Yuva): HTMLElement {
@@ -148,7 +150,7 @@ function yuvaKutusu(yuva: Yuva): HTMLElement {
   if (!e) return el('div', { className: `yuva kutu bos${hedef}` }, el('span', {}, t(`yuva.${yuva}`)));
   return el('button', {
     esya: e.id, className: `yuva kutu${hedef}${secili === e.id ? ' secili' : ''}`, stil: `--c:${renk(e)}`, title: esyaAdi(e), onclick: () => sec(e.id),
-  }, esyaResmi(e));
+  }, ...esyaIci(e));
 }
 
 function gemiPaneli(): HTMLElement {
@@ -179,7 +181,7 @@ function ozelDepo(): HTMLElement {
     el('div', { className: 'ogozler' }, ...esyalar.map((e, i) => {
       const hucre = e
         ? el('button', { esya: e.id, className: `hucre kutu${secili === e.id ? ' secili' : ''}`, stil: `--c:${renk(e)}`, title: esyaAdi(e), onclick: () => sec(e.id) },
-            esyaResmi(e), e.satilabilir && resim('sembol/steam_damga.png', 'damga'))
+            ...esyaIci(e))
         : el('div', { className: 'hucre kutu bos' }, !acik && resim('menu/kilit.png'));
       hucre.dataset['depo'] = String(i);
       return hucre;
@@ -190,7 +192,7 @@ function ozelDepo(): HTMLElement {
 function izgara(): HTMLElement {
   const materyaller = (Object.entries(d!.materyal) as [Materyal, number][]).filter(([, n]) => n > 0);
   const silahMi = (e: Esya) => e.yuva.endsWith('Silah');
-  const esyalar = d!.canta.filter((e) => suzgec === 'tumu' || (suzgec === 'silah' ? silahMi(e) : suzgec === 'modul' && !silahMi(e)));
+  const esyalar = d!.canta.filter((e) => suzgec === 'tumu' || (suzgec === 'takilir' ? takabilir(e) : suzgec === 'silah' ? silahMi(e) : suzgec === 'modul' && !silahMi(e)));
   const bosHucre = () => el('div', { className: 'hucre kutu bos' });
   const hepsi: HTMLElement[] = suzgec === 'materyal'
     ? materyaller.map(([ad, n]) => el('div', { className: 'hucre kutu', title: t(`materyal.${ad}`) },
@@ -200,9 +202,9 @@ function izgara(): HTMLElement {
         className: `hucre kutu${secili === e.id ? ' secili' : ''}`, stil: `--c:${renk(e)}`, title: esyaAdi(e),
         // İlk tıklama ızgarayı yeniden çizdiği için dblclick olayı gelmez, tıklama sayısına bakılır.
         onclick: (olay: MouseEvent) => (olay.detail === 2 ? kusan(e.id) : sec(e.id)),
-      }, esyaResmi(e), e.satilabilir && resim('sembol/steam_damga.png', 'damga'), dahaIyi(e) && el('span', { className: 'ok' }, '▲')));
+      }, ...esyaIci(e), dahaIyi(e) && el('span', { className: 'ok' }, '▲')));
   // Süzgeç açıkken eşyalar baştan dizilir, gerçek gözler yalnızca "Tümü"nde görünür ve değiştirilir.
-  const gozler = suzgec === 'tumu' ? Array.from({ length: d!.cantaYeri }, bosHucre) : hepsi;
+  const gozler = suzgec === 'tumu' ? Array.from({ length: Math.max(d!.cantaYeri, ...esyalar.map((e) => e.goz! + 1)) }, bosHucre) : hepsi;
   if (suzgec === 'tumu') {
     esyalar.forEach((e, i) => (gozler[e.goz!] = hepsi[i]!));
     gozler.forEach((h, i) => (h.dataset['goz'] = String(i)));
@@ -217,7 +219,9 @@ function izgara(): HTMLElement {
     return dugme;
   });
   return el('div', { className: `izgaraKutusu kutu${suruklenen ? ' surukleniyor' : ''}` },
-    el('div', { className: 'izgara' }, ...hucreler), el('nav', { className: 'sayfalar' }, ...sayfalar));
+    el('div', { className: 'izgara' }, ...hucreler), el('div', { className: 'altSatir' }, el('nav', { className: 'sayfalar' }, ...sayfalar),
+      suzgec === 'tumu' && el('div', { className: 'sirala' }, el('span', {}, t('sirala.baslik')), ...SIRALAMA_OLCUTLERI.map((olcut) =>
+        el('button', { className: 'kutu', onclick: () => void gonder({ tur: 'sirala', olcut }) }, t(`sirala.${olcut}`))))));
 }
 
 /** Takılı eşyada olup yenisinde olmayan özellikler de farkıyla görünsün. */
@@ -227,7 +231,10 @@ function kart(): HTMLElement {
   const s = esyaBul(secili);
   if (!s) return el('div', { className: 'kart kutu' }, el('div', { className: 'bosyazi' }, t(d!.canta.length ? 'kart.sec' : 'kart.bos')));
   const { esya: e, takili, depoda } = s;
-  const erken = e.sektor > bolumBul(d!.enYuksek).sektor;
+  const erken = yuksek(e);
+  const guc = esyaGucu(e);
+  const takiliEsya = takili ? undefined : d!.kusanilan[e.yuva];
+  const gucFarki = takili || !takilabilir(e, siniflar[d!.sinif]) ? 0 : guc - (takiliEsya ? esyaGucu(takiliEsya) : 0);
   const yeni = esyaOzellikleri(e);
   const eski = takili ? null : d!.kusanilan[e.yuva] ? esyaOzellikleri(d!.kusanilan[e.yuva]!) : {};
   const degerler = (Object.entries({ ...sifirla(eski), ...yeni }) as [EsyaOzelligi, number][])
@@ -257,9 +264,11 @@ function kart(): HTMLElement {
     ciz();
   };
   return el('div', { className: 'kart kutu' },
-    el('div', { className: 'resim kutu', stil: `--c:${renk(e)}` }, esyaResmi(e)),
-    el('div', {}, el('h3', {}, esyaAdi(e)), erken && el('p', { className: 'erken' }, t('hata.sektoreGel')),
+    el('div', { className: `resim kutu${erken ? ' yuksek' : ''}`, stil: `--c:${renk(e)}` }, esyaResmi(e)),
+    el('div', {}, el('h3', {}, sadeAd(e), el('b', { className: 'kguc' }, t('kart.guc', { guc: sayiYaz(guc, dil) }),
+      gucFarki !== 0 && el('i', { className: gucFarki > 0 ? 'arti' : 'eksi' }, `${gucFarki > 0 ? '▲' : '▼'} ${sayiYaz(Math.abs(gucFarki), dil)}`))),
       !takilabilir(e, siniflar[d!.sinif]) && el('p', { className: 'erken' }, t('kart.sinifi', { sinif: silahSinifi(e) })),
+      el('span', { className: `etiket seviyesi${erken ? ' eksi' : ''}` }, t('esya.seviye', { seviye: e.seviye })), el('span', { className: 'etiket seriAdi' }, t('kart.seri', { seri: seriAdi(e) })),
       el('span', { className: 'etiket', stil: `color:${renk(e)}` }, t(`nadirlik.${nadirlik}` as Anahtar)),
       e.set && el('span', { className: 'etiket setli', stil: 'color:#8fd8ff' }, t('kart.set', { set: t(`set.${e.set}`) }), setListesi(ortakKur(), e.set)),
       el('div', { className: `degerler${degerler.length > 2 ? ' cok' : ''}` }, ...degerler)),
@@ -271,7 +280,7 @@ function kart(): HTMLElement {
       el('button', { className: 'dugme ana kutu', onclick: () => void gonder({ tur: 'depodanAl', id: e.id }) }, t('ozelDepo.al'))) : el('div', { className: 'dugmeler' },
       takili
         ? el('button', { className: 'dugme kutu', onclick: () => void gonder({ tur: 'cikar', yuva: e.yuva }) }, t('dugme.cikar'))
-        : el('button', { className: 'dugme ana kutu', disabled: erken || !takilabilir(e, siniflar[d!.sinif]), title: erken ? t('hata.sektoreGel') : '', onclick: () => kusan(e.id) }, t('dugme.kusan')),
+        : el('button', { className: `dugme ana kutu${erken ? ' erkenDugme' : ''}`, disabled: !takabilir(e), onclick: () => kusan(e.id) }, erken ? t('kart.seviyede', { seviye: e.seviye }) : t('dugme.kusan')),
       !takili && d!.ozelDepo.acik && el('button', { className: 'dugme kutu isle', disabled: !d!.ozelDepo.esyalar.includes(null), onclick: () => void gonder({ tur: 'depoyaKoy', id: e.id }) },
         resim('menu/depo.png'), t('ozelDepo.koy')),
       ekYuva > 0 && el('button', { className: 'dugme kutu isle', onclick: isle },
@@ -334,7 +343,7 @@ const bildirimYazisi = () => el('div', { className: `bildirim ${bildirim?.kotu ?
 function altBar(): HTMLElement {
   const sandikDugmesi = (tur: SandikTuru) => el('button', {
     className: 'sandik kutu', disabled: d!.sandiklar[tur] === 0, title: t(`sandik.${tur}`), onclick: () => void sandikAc(tur),
-  }, resim(SANDIK[tur].kapali), `${d!.sandiklar[tur]}/${d!.sandikSiniri[tur]}`);
+  }, resim(SANDIK[tur].kapali), d!.sandikSeviyesi[tur] !== null && el('span', { className: 'sv' }, t('esya.seviye', { seviye: d!.sandikSeviyesi[tur] })), `${d!.sandiklar[tur]}/${d!.sandikSiniri[tur]}`);
   const kutu = el('input', { type: 'checkbox', checked: d!.otomatikAcma });
   kutu.onchange = () => void gonder({ tur: 'otomatikAcma', acik: kutu.checked });
   return el('footer', {},

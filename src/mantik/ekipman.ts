@@ -1,6 +1,6 @@
 import veri from '../veri/esyalar.json';
 import type { Kusanilan, SetAdi } from './esya';
-import { SETLER } from './esya';
+import { esyaSerisi, SETLER } from './esya';
 import { bonuslariTopla, type Bonus } from './formuller';
 import { hayatBonusu, type HayatBonusu, type HayatDurumu } from './hayat';
 import type { SektorEtkisi } from './savas';
@@ -40,7 +40,7 @@ function acikSetEtkileri(takili: Kusanilan): Ek {
   return t;
 }
 
-const seriSayisi = (takili: Kusanilan, sektor: number) => Object.values(takili).filter((e) => e.sektor === sektor).length;
+const seriSayisi = (takili: Kusanilan, seri: number) => Object.values(takili).filter((e) => esyaSerisi(e) === seri).length;
 
 export function ekipmanEtkisi(takili: Kusanilan): EkipmanEtkisi {
   const set = acikSetEtkileri(takili);

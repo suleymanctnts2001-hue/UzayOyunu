@@ -1,0 +1,15 @@
+{
+  "aciklama": "Bölüm sırası ve eşya seviyeleri, TASARIM.md 2. ve 8. bölüm. seviyeler: zorluk > sektör > düşen eşya seviyeleri.",
+  "zorluklar": ["kolay", "normal", "zor"],
+  "seviyeler": [
+    [[1, 5], [10], [15], [20], [25, 30]],
+    [[35], [40], [45], [50], [55, 60]],
+    [[65, 70], [75], [80], [85], [90, 95]]
+  ],
+  "altSeviyeSansi": 0.3,
+  "eskiSektorSeviyesi": [10, 30, 50, 70, 90],
+  "elitArtisi": [0, 0.25, 0.5],
+  "ekElitYerleri": [[4, 5], [6, 2], [9, 1]],
+  "dusmanIsigi": [null, "#b388ff", "#ff5a5a"],
+  "haritaKarartma": [0, 0, 0.22]
+}

@@ -1,10 +1,10 @@
 import type { Anahtar } from '../dil';
 import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
-import { bolumBul } from './bolum';
-import { materyalEkle, type Materyal, type Materyaller } from './ekonomi';
-import { bedelEngeli, birlestirilir, birlestirmeSansi, ekYuvaSayisi, islemeBedeli, islemeEngeli, sektorUretilir, uretimBedeli, uretimOranlari, type Bedel, type Tarif } from './uretim';
-import { agirlikliSec, ekUret, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type SinifSilahi, type Yuva } from './esya';
+import { materyalEkle, seviyeBul, type Materyal, type Materyaller } from './ekonomi';
+import { bedelEngeli, birlestirilir, birlestirmeSansi, ekYuvaSayisi, islemeBedeli, islemeEngeli, seviyeUretilir, uretimBedeli, uretimOranlari, type Bedel, type Tarif } from './uretim';
+import { agirlikliSec, ekUret, esyaGucu, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type SinifSilahi, type Yuva } from './esya';
+import { sandikSeviyesi, seviyeSerisi } from './esyaSeviyesi';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bosHayatBonusu, type HayatBonusu } from './hayat';
 import { ekle, esyaGeldi } from './istatistik';
@@ -14,6 +14,10 @@ import { esyaAltini, sandikAltini } from './reset';
 
 export type Sonuc<T = object> = ({ tamam: true } & T) | { tamam: false; hata: Anahtar };
 const hata = (anahtar: Anahtar): { tamam: false; hata: Anahtar } => ({ tamam: false, hata: anahtar });
+
+const SIRALAMA = { guc: esyaGucu, seviye: (e: Esya) => e.seviye, nadirlik: (e: Esya) => e.nadirlik };
+export type SiralamaOlcutu = keyof typeof SIRALAMA;
+export const SIRALAMA_OLCUTLERI = Object.keys(SIRALAMA) as SiralamaOlcutu[];
 
 /** Çanta, kuşanılan eşyalar ve sandıklar. */
 export class Depo {
@@ -32,7 +36,7 @@ export class Depo {
     private readonly durum: OyunDurumu,
     private readonly kaynak: EsyaKaynagi,
     private readonly rastgele: Rastgele,
-    private readonly olay: (o: { tur: 'sandik'; sandik: SandikTuru }) => void,
+    private readonly olay: (o: { tur: 'sandik'; sandik: SandikTuru; seviye: number }) => void,
   ) {}
 
   /** Çantaya dışarıdan eşya konunca çağrılır. */
@@ -40,6 +44,10 @@ export class Depo {
     gozleriDuzelt(this.durum.canta, this.cantaYeri);
   }
 
+  /** Oynanan sınıfın seviyesi: eşyanın seviyesi bunu geçemez. */
+  get gemiSeviyesi(): number {
+    return seviyeBul(this.durum.tecrube[this.durum.sinif] ?? 0);
+  }
   get cantaYeri(): number {
     return veri.cantaYeri + this.hayat.cantaYeri;
   }
@@ -71,29 +79,29 @@ export class Depo {
     const { aralik } = veri.sandiklar[tur];
     const gecen = durum.sayac.oynanan - durum.sayac.sonSandik[tur];
     if (this.islem || durum.sandiklar[tur].length >= this.sinir(tur) || gecen < aralik) return;
-    const { sektor } = bolumBul(durum.n);
+    const seviye = sandikSeviyesi(tur, durum.n, this.rastgele); // Düştüğü bölümden gelir, sonradan değişmez
     void this.yurut(async () => {
       if (!(await this.kaynak.sandikIste(tur, gecen))) return;
       durum.sayac.sonSandik[tur] = durum.sayac.oynanan;
-      durum.sandiklar[tur].push(sektor);
-      this.olay({ tur: 'sandik', sandik: tur });
+      durum.sandiklar[tur].push(seviye);
+      this.olay({ tur: 'sandik', sandik: tur, seviye });
     });
   }
 
   async sandikAc(tur: SandikTuru): Promise<Sonuc<{ esya: Esya; materyal: Materyaller }>> {
     const { durum } = this;
     return this.sirayla(async () => {
-      const sektor = durum.sandiklar[tur][0];
-      if (sektor === undefined) return hata('hata.sandikYok');
+      const seviye = durum.sandiklar[tur][0];
+      if (seviye === undefined) return hata('hata.sandikYok');
       if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
-      const esya = await this.kaynak.sandikAc(tur, sektor, this.silahlar);
+      const esya = await this.kaynak.sandikAc(tur, seviye, this.silahlar);
       if (!esya) return hata('hata.islemOlmadi');
       durum.sandiklar[tur].shift();
       ekle(durum.istatistik, 'sandik', 1);
       esyaGeldi(durum.istatistik, esya);
       durum.canta.unshift(esya);
       this.duzelt();
-      const materyal = rastgeleMateryal(veri.sandiklar[tur].materyal, sektor, 0.2, this.rastgele);
+      const materyal = rastgeleMateryal(veri.sandiklar[tur].materyal, seviyeSerisi(seviye), 0.2, this.rastgele);
       materyalEkle(durum.materyal, materyal);
       return { tamam: true, esya, materyal };
     });
@@ -106,8 +114,7 @@ export class Depo {
     const esya = durum.canta[i];
     if (!esya) return hata('hata.esyaYok');
     if (!takilabilir(esya, siniflar[durum.sinif])) return hata('hata.baskaSinif');
-    // Özel Depo'dan ya da pazardan gelen eşya, kendi sektörünü bekler.
-    if (esya.sektor > bolumBul(durum.enYuksek).sektor) return hata('hata.sektoreGel');
+    if (esya.seviye > this.gemiSeviyesi) return hata('hata.esyaSeviyesi');
     const takili = (durum.kusanilan[durum.sinif] ??= {});
     const eski = takili[esya.yuva];
     // Çıkan eşya, takılanın boşalttığı göze girer.
@@ -116,6 +123,16 @@ export class Depo {
     const { goz: _, ...gozsuz } = esya;
     takili[esya.yuva] = gozsuz;
     this.duzelt();
+    return { tamam: true };
+  }
+
+  /** Çantayı baştan dizer, en iyisi başa gelir. Eşitlikte ötekilere bakılır. */
+  sirala(olcut: SiralamaOlcutu): Sonuc {
+    if (this.islem) return hata('hata.bekle');
+    const olcutler = [olcut, ...SIRALAMA_OLCUTLERI.filter((x) => x !== olcut)].map((x) => SIRALAMA[x]);
+    const { canta } = this.durum;
+    canta.sort((a, b) => olcutler.reduce((f, deger) => f || deger(b) - deger(a), 0));
+    canta.forEach((e, i) => (e.goz = i));
     return { tamam: true };
   }
 
@@ -285,30 +302,30 @@ export class Depo {
   }
 
   /** Parçası rastgele, silahsa oynanan sınıfın silahı olan yeni eşyayı çantaya koyar. */
-  private yeniEsya(on: string, sektor: number, nadirlik: number): Esya {
+  private yeniEsya(on: string, seviye: number, nadirlik: number): Esya {
     const { durum, rastgele } = this;
     const id = `${on}${Math.floor(durum.sayac.oynanan)}-${Math.floor(rastgele() * 2 ** 40).toString(36)}`;
-    const esya = esyaYap(id, sec(YUVALAR, rastgele), sektor, nadirlik, siniflar[durum.sinif], rastgele);
+    const esya = esyaYap(id, sec(YUVALAR, rastgele), seviye, nadirlik, siniflar[durum.sinif], rastgele);
     durum.canta.unshift(esya);
     this.duzelt();
     return esya;
   }
 
-  uret(tarif: Tarif, sektor: number): Sonuc<{ esya: Esya }> {
+  uret(tarif: Tarif, seviye: number): Sonuc<{ esya: Esya }> {
     const { durum } = this;
     if (this.islem) return hata('hata.bekle');
-    if (!sektorUretilir(sektor, durum.enYuksek)) return hata('hata.sektorKilitli');
+    if (!seviyeUretilir(seviye, durum.enYuksek)) return hata('hata.seviyeKilitli');
     if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
-    const bedel = uretimBedeli(tarif, sektor, this.hayat);
+    const bedel = uretimBedeli(tarif, seviye, this.hayat);
     const engel = bedelEngeli(bedel, durum);
     if (engel) return hata(engel);
     this.ode(bedel);
-    const esya = this.yeniEsya('u', sektor, agirlikliSec(uretimOranlari(tarif, this.hayat), this.rastgele));
+    const esya = this.yeniEsya('u', seviye, agirlikliSec(uretimOranlari(tarif, this.hayat), this.rastgele));
     esyaGeldi(durum.istatistik, esya);
     return { tamam: true, esya };
   }
 
-  /** Aynı seri ve nadirlikten 9 çanta eşyası, bir üst nadirlikten rastgele 1 eşya olur. Şans tutmazsa aynı nadirlikten 1 eşya kalır. */
+  /** Aynı seviye ve nadirlikten 9 çanta eşyası, bir üst nadirlikten rastgele 1 eşya olur. Şans tutmazsa aynı nadirlikten 1 eşya kalır. */
   async birlestir(idler: readonly string[]): Promise<Sonuc<{ esya: Esya }>> {
     const { durum } = this;
     return this.sirayla(async () => {
@@ -316,9 +333,9 @@ export class Depo {
       if (esyalar.length !== idler.length || !birlestirilir(esyalar)) return hata('hata.birlestirilemez');
       if (!(await this.kaynak.tuketHepsi(esyalar))) return hata('hata.islemOlmadi');
       durum.canta = durum.canta.filter((e) => !esyalar.includes(e));
-      const { sektor, nadirlik } = esyalar[0]!;
+      const { seviye, nadirlik } = esyalar[0]!;
       const oldu = this.rastgele() < birlestirmeSansi(nadirlik);
-      const esya = this.yeniEsya('b', sektor, nadirlik + Number(oldu));
+      const esya = this.yeniEsya('b', seviye, nadirlik + Number(oldu));
       if (oldu) esyaGeldi(durum.istatistik, esya); // Şans tutmazsa kalan eşya yeni sayılmaz
       return { tamam: true, esya };
     });

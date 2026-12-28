@@ -1,8 +1,8 @@
 import type { Anahtar } from '../dil';
 import veri from '../veri/esyalar.json';
 import type { Materyal, Materyaller } from './ekonomi';
-import { bolumBul } from './bolum';
 import type { Esya } from './esya';
+import { seviyeKati, seviyeSerisi, ulasilanSeviyeler } from './esyaSeviyesi';
 import type { HayatBonusu } from './hayat';
 
 export type Tarif = keyof typeof veri.uretim;
@@ -15,12 +15,13 @@ export interface Bedel {
 
 const indir = (x: number, oran: number) => Math.max(1, Math.round(x * (1 - oran)));
 
-export function uretimBedeli(tarif: Tarif, sektor: number, b?: HayatBonusu): Bedel {
+/** Serinin cevheri gerekir, miktarı ve altın seviyeyle artar. */
+export function uretimBedeli(tarif: Tarif, seviye: number, b?: HayatBonusu): Bedel {
   const { altin, cevher, materyal } = veri.uretim[tarif];
   const oran = b?.uretimMaliyeti ?? 0;
-  const hepsi = { [`cevher${sektor}`]: cevher, ...materyal } as Record<Materyal, number>;
+  const hepsi = { [`cevher${seviyeSerisi(seviye)}`]: cevher * (1 + (veri.uretimCevherArtisi * (seviye - 1)) / 94), ...materyal } as Record<Materyal, number>;
   return {
-    altin: indir(altin * veri.uretimAltinArtisi ** (sektor - 1), oran),
+    altin: indir(altin * seviyeKati(seviye, veri.uretimAltinArtisi), oran),
     materyal: Object.fromEntries(Object.entries(hepsi).map(([ad, n]) => [ad, indir(n, oran)])),
   };
 }
@@ -34,9 +35,8 @@ export function uretimOranlari(tarif: Tarif, b?: HayatBonusu): number[] {
   return oranlar.map((o, i) => (i >= 2 ? o * kat : (o * (1 - iyi * kat)) / (1 - iyi)));
 }
 
-/** Yalnızca ulaşılmış sektörün eşyası üretilir. */
-export const sektorUretilir = (sektor: number, enYuksek: number) =>
-  Number.isInteger(sektor) && sektor >= 1 && sektor <= bolumBul(enYuksek).sektor;
+/** Yalnızca ulaşılmış seviyenin eşyası üretilir. */
+export const seviyeUretilir = (seviye: number, enYuksek: number) => ulasilanSeviyeler(enYuksek).includes(seviye);
 
 export function bedelEngeli({ altin, materyal }: Bedel, var_: { altin: number; materyal: Materyaller }): Anahtar | null {
   if (var_.altin < altin) return 'hata.altinYetmez';
@@ -48,7 +48,7 @@ export const ekYuvaSayisi = (e: Esya) => veri.nadirlikler[e.nadirlik]!.ekYuva;
 export const islemeHakki = (e: Esya) => veri.isleme.yuva[e.nadirlik]!;
 
 export const islemeBedeli = (e: Esya, b?: HayatBonusu): Bedel => ({
-  altin: indir(veri.isleme.altin * veri.uretimAltinArtisi ** (e.sektor - 1), b?.islemeMaliyeti ?? 0), materyal: { veriKarti: 1 },
+  altin: indir(veri.isleme.altin * seviyeKati(e.seviye, veri.uretimAltinArtisi), b?.islemeMaliyeti ?? 0), materyal: { veriKarti: 1 },
 });
 
 /** Bu yuva yeniden işlenemiyorsa nedeni. Para durumuna bakmaz. */
@@ -64,14 +64,14 @@ export const BIRLESTIRME_ADEDI = veri.birlestirmeAdedi;
 export const birlestirmeSansi = (nadirlik: number) => veri.birlestirmeSansi[nadirlik] ?? 0;
 
 /** Çantada birleştirilebilecek eşyalar. En değersizi (kart basılmamış, satılamaz) başta gelir. */
-export function birlestirmeAdaylari(canta: readonly Esya[], sektor: number, nadirlik: number): Esya[] {
+export function birlestirmeAdaylari(canta: readonly Esya[], seviye: number, nadirlik: number): Esya[] {
   const deger = (e: Esya) => (e.ekler?.length ?? 0) * 2 + Number(e.satilabilir);
-  return canta.filter((e) => e.sektor === sektor && e.nadirlik === nadirlik && !e.bekleyenEk).sort((a, b) => deger(a) - deger(b));
+  return canta.filter((e) => e.seviye === seviye && e.nadirlik === nadirlik && !e.bekleyenEk).sort((a, b) => deger(a) - deger(b));
 }
 
-/** Farklı 9 eşya, aynı seri ve nadirlik, en üst nadirlik değil. */
+/** Farklı 9 eşya, aynı seviye ve nadirlik, en üst nadirlik değil. */
 export const birlestirilir = (esyalar: readonly Esya[]) => {
   const ilk = esyalar[0];
   return !!ilk && new Set(esyalar).size === BIRLESTIRME_ADEDI && ilk.nadirlik < veri.nadirlikler.length - 1 &&
-    esyalar.every((e) => e.sektor === ilk.sektor && e.nadirlik === ilk.nadirlik && !e.bekleyenEk);
+    esyalar.every((e) => e.seviye === ilk.seviye && e.nadirlik === ilk.nadirlik && !e.bekleyenEk);
 };

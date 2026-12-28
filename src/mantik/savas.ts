@@ -175,6 +175,8 @@ export class Savas {
   private olaylar: SavasOlayi[] = [];
   private aktifler: AktifDurumu[] = [];
   // #gelistirici
+  /** Adımın dışında, admin düğmesiyle olanlar. Sonraki adımda bildirilir. */
+  private adminOlaylari: SavasOlayi[] = [];
   /** Admin panelinden denenen skiller. Kuşanılmış gibi işler, etkisi bitince silinir. */
   private denenen: (AktifDurumu & { bekliyor: boolean })[] = [];
   // #son
@@ -343,6 +345,10 @@ export class Savas {
 
   ilerle(dt: number): SavasOlayi[] {
     this.olaylar = [];
+    // #gelistirici
+    this.olaylar = this.adminOlaylari;
+    this.adminOlaylari = [];
+    // #son
     if (this.sonuc !== 'suruyor') return this.olaylar;
     this.sure += dt;
     this.can = Math.min(this.oyuncu.can, this.can + (this.oyuncu.canYenileme + (this.onarim.hiz * Math.min(dt, this.onarim.kalan)) / dt) * this.iyilestirme * dt);
@@ -998,7 +1004,9 @@ export class Savas {
     const { boss, ana } = this;
     if (!boss || boss.giris < 1) return;
     if (ana) ana.korunma = 0;
+    this.olaylar = [];
     this.dusmaniVur({ hedef: boss.id, hasar: boss.enCokCan * 1e3, kritik: false });
+    this.adminOlaylari.push(...this.olaylar);
   }
   /** Admin paneli: bossun skilini can barına bakmadan kullandırır. */
   adminBossSkilli(kademe: Kademe): void {

@@ -1,5 +1,6 @@
 import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/savas.json';
+import ilerleme from '../veri/ilerleme.json';
 import { bolumBul } from './bolum';
 import type { DusmanTipi } from './formuller';
 
@@ -8,10 +9,24 @@ const harfler = veri.harfler as Record<string, DusmanTipi>;
 const oku = (dalga: string) => [...dalga].map((h) => harfler[h]!);
 const BOSS_TURU = { normal: 'miniboss', ortaboss: 'ortaboss', boss: 'boss' } as const;
 
+const { ilkSektor, karisik } = veri.yeniDalgalar;
+/** Karışık dalgalardaki elit sayısı, bir sektörde. */
+const ELIT = karisik.flat().join('').split('E').length - 1;
+/**
+ * Bölümün boss dışındaki dalgaları. Yeni düşmanlar Kolay Hurda'da sırayla tanıtılır, sonra hepsi karışık gelir.
+ * Üst zorlukta bazı küçük düşmanların yerine elit gelir: artış sektörlere bölünür, toplamı veridekine uyar.
+ */
+function dalgaMetinleri(n: number): string[] {
+  const { zorluk, sektor, bolum } = bolumBul(n);
+  const dalgalar = (zorluk === 1 && sektor === 1 ? ilkSektor : karisik)[bolum - 1]!;
+  const toplam = (s: number) => Math.round(s * ELIT * ilerleme.elitArtisi[zorluk - 1]!);
+  const ek = ilerleme.ekElitYerleri.slice(0, toplam(sektor) - toplam(sektor - 1));
+  return dalgalar.map((d, i) => (ek.some(([b, dalga]) => b === bolum && dalga === i) ? d.replace(/[SH]/, 'E') : d));
+}
+
 /** Her bölümün son dalgası bosstur: normalde mini boss, 5'te orta boss, 10'da o zorluğun bossu. */
 export function bolumDalgalari(n: number): DusmanTipi[][] {
-  const { bolum, zorluk, tur } = bolumBul(n);
-  return [...veri.yeniDalgalar[zorluk - 1]![bolum - 1]!.map(oku), [BOSS_TURU[tur]]];
+  return [...dalgaMetinleri(n).map(oku), [BOSS_TURU[bolumBul(n).tur]]];
 }
 
 export interface Guc {
@@ -34,10 +49,9 @@ export const dalgaGucu = (dalga: readonly DusmanTipi[]): Guc =>
 
 /** Yeni düşmanlar dalgayı güçlendirmesin: dalgadaki herkesin canı ve saldırısı bununla çarpılır. */
 export function dalgaOlcegi(n: number, dalga: number): Guc {
-  const { bolum, zorluk } = bolumBul(n);
-  const eski = veri.dalgalar[bolum - 1]![dalga];
+  const eski = veri.dalgalar[bolumBul(n).bolum - 1]![dalga];
   if (eski === undefined) return { can: 1, saldiri: 1 }; // Boss dalgası
-  const [once, simdi] = [dalgaGucu(oku(eski)), dalgaGucu(oku(veri.yeniDalgalar[zorluk - 1]![bolum - 1]![dalga]!))];
+  const [once, simdi] = [dalgaGucu(oku(eski)), dalgaGucu(oku(dalgaMetinleri(n)[dalga]!))];
   return { can: once.can / simdi.can, saldiri: once.saldiri / simdi.saldiri };
 }
 

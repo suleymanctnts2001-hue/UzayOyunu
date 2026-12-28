@@ -2,6 +2,7 @@ import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
 import { materyalEkle, sansliYuvarla, type Materyal, type Materyaller } from './ekonomi';
 import { bonuslariTopla, type Bonus } from './formuller';
+import { seviyeKati, seviyeSerisi, seviyeYolu } from './esyaSeviyesi';
 import type { HayatBonusu } from './hayat';
 import type { Rastgele } from './rastgele';
 
@@ -26,8 +27,8 @@ export interface Esya {
   yuva: Yuva;
   /** Görsel ve isim anahtarı, örneğin `plazma_topu`. Silahlarda sınıfı da belirler. */
   model: string;
-  /** Serisi, 1-5. */
-  sektor: number;
+  /** Takmak için gereken gemi seviyesi. Serisi ve görünüşü de bundan gelir. */
+  seviye: number;
   /** 0 Sıradan, 4 Efsanevi. */
   nadirlik: number;
   set: SetAdi | null;
@@ -71,20 +72,22 @@ export interface SinifSilahi {
 const parca = (yuva: Yuva) => veri.parcalar[yuva] as Parca;
 
 /**
- * Eşyanın kendiliğinden verdiği özellikler, önce ana özelliği. Düz değerler sektörde 2 katına çıkar, oranlar yavaş artar.
+ * Eşyanın kendiliğinden verdiği özellikler, önce ana özelliği. Düz değerler 20 seviyede 2 katına çıkar, oranlar yavaş artar.
  * Efsanevi ve üstünde ana özelliğe parçaya göre belli sabit özellikler eklenir.
  */
-export function esyaOzellikleri(e: Pick<Esya, 'yuva' | 'sektor' | 'nadirlik'>): Partial<Record<EsyaOzelligi, number>> {
+export function esyaOzellikleri(e: Pick<Esya, 'yuva' | 'seviye' | 'nadirlik'>): Partial<Record<EsyaOzelligi, number>> {
   const { carpan } = veri.nadirlikler[e.nadirlik]!;
   const { duz = {}, oran = {} } = parca(e.yuva);
-  const t = (e.sektor - 1 + (carpan - 1) / 2) / 5;
+  const t = (seviyeYolu(e.seviye) + (carpan - 1) / 2) / 5;
   const { adet, sira, deger } = veri.sabitOzellikler;
   const sabit = sira[e.yuva].slice(0, adet[e.nadirlik]).map((ad) => [ad, deger[ad as keyof typeof deger]] as const);
   return {
-    ...Object.fromEntries(Object.entries(duz).map(([ad, taban]) => [ad, taban * 2 ** (e.sektor - 1) * carpan])),
+    ...Object.fromEntries(Object.entries(duz).map(([ad, taban]) => [ad, Math.max(1, Math.round(taban * seviyeKati(e.seviye) * carpan))])),
     ...Object.fromEntries([...Object.entries(oran), ...sabit].map(([ad, [az, cok]]) => [ad, az! + (cok! - az!) * t])),
   };
 }
+
+export const esyaSerisi = (e: Pick<Esya, 'seviye'>) => seviyeSerisi(e.seviye);
 
 export const esyaBonuslari = (takili: Kusanilan): Bonus => bonuslariTopla(
   ...Object.values(takili).flatMap((e) => [
@@ -94,13 +97,21 @@ export const esyaBonuslari = (takili: Kusanilan): Bonus => bonuslariTopla(
   ]),
 );
 
-/** Havuzdan, eşyanın öteki yuvalarında bulunmayan bir ek özellik. Üst sektörün eşyasında değer daha yüksektir. */
+/** Eşyanın tek sayıyla gücü: bütün özellikleri `gucAgirligi` ile toplanır, oranlar seviyenin katıyla büyür. */
+export function esyaGucu(e: Esya): number {
+  const agirlik = veri.gucAgirligi as Record<string, number>;
+  const topla = (o: Record<string, number>) => Object.entries(o).reduce((t, [ad, x]) => t + x * agirlik[ad]! * (DUZ.has(ad) ? 1 : seviyeKati(e.seviye)), 0);
+  return Math.round(topla(esyaOzellikleri(e)) + (e.ekler ?? []).reduce((t, { ad, deger }) => t + topla({ [ad]: deger }), 0));
+}
+const DUZ: ReadonlySet<string> = new Set(['saldiri', 'can', 'savunma', 'canYenileme']);
+
+/** Havuzdan, eşyanın öteki yuvalarında bulunmayan bir ek özellik. Seviyesi yüksek eşyada değer daha yüksektir. */
 export function ekUret(e: Esya, yuva: number, rastgele: Rastgele): EkOzellik {
   const olan = new Set((e.ekler ?? []).filter((_, i) => i !== yuva).map((x) => x.ad));
   const havuz = (Object.keys(veri.ekOzellikler) as EkAdi[]).filter((ad) => !olan.has(ad));
   const ad = sec(havuz, rastgele);
   const [az, cok] = veri.ekOzellikler[ad] as [number, number];
-  const oran = (e.sektor - 1) / 8 + rastgele() / 2;
+  const oran = seviyeYolu(e.seviye) / 8 + rastgele() / 2;
   return { ad, deger: Math.round((az + (cok - az) * oran) * 1000) / 1000 };
 }
 
@@ -128,20 +139,20 @@ export const sec = <T>(liste: readonly T[], rastgele: Rastgele): T => liste[Math
 const UCRETSIZ: readonly SinifSilahi[] = Object.values(siniflar).filter((s) => !s.dlc);
 
 /** `silahlar`: oynanabilen sınıflar, yalnızca onların silahları çıkar. */
-export function esyaUret(id: string, tur: SandikTuru, sektor: number, rastgele: Rastgele, silahlar: readonly SinifSilahi[] = UCRETSIZ): Esya {
+export function esyaUret(id: string, tur: SandikTuru, seviye: number, rastgele: Rastgele, silahlar: readonly SinifSilahi[] = UCRETSIZ): Esya {
   const yuva = sec(YUVALAR, rastgele);
   const nadirlik = agirlikliSec(veri.sandiklar[tur].oranlar, rastgele);
-  return { ...esyaYap(id, yuva, sektor, nadirlik, sec(silahlar, rastgele), rastgele), satilabilir: nadirlik >= 2 };
+  return { ...esyaYap(id, yuva, seviye, nadirlik, sec(silahlar, rastgele), rastgele), satilabilir: nadirlik >= veri.satisEnAzNadirlik };
 }
 
 /** Parçası ve nadirliği belli eşya. Seti rastgeledir, satılamaz. */
-export function esyaYap(id: string, yuva: Yuva, sektor: number, nadirlik: number, silahlar: SinifSilahi, rastgele: Rastgele): Esya {
+export function esyaYap(id: string, yuva: Yuva, seviye: number, nadirlik: number, silahlar: SinifSilahi, rastgele: Rastgele): Esya {
   const silahMi = yuva === 'anaSilah' || yuva === 'yanSilah';
   return {
     id,
     yuva,
     model: silahMi ? silahlar[yuva] : parca(yuva).model!,
-    sektor,
+    seviye,
     nadirlik,
     set: !silahMi && nadirlik >= veri.setEnAzNadirlik ? sec(SETLER, rastgele) : null,
     satilabilir: false,
@@ -163,7 +174,7 @@ export function rastgeleMateryal(adet: number, sektor: number, kristalSansi: num
 export function parcalamaKazanci(e: Esya, rastgele: Rastgele, hayat?: HayatBonusu): { altin: number; materyal: Materyaller } {
   const { altin, materyal, kristalSansi } = veri.parcala;
   return {
-    altin: altin[e.nadirlik]! * 2 ** (e.sektor - 1) * (1 + (hayat?.parcalaAltin ?? 0)),
-    materyal: rastgeleMateryal(sansliYuvarla(materyal[e.nadirlik]! * (1 + (hayat?.parcalaMateryal ?? 0)), rastgele), e.sektor, kristalSansi[e.nadirlik]!, rastgele),
+    altin: Math.round(altin[e.nadirlik]! * seviyeKati(e.seviye) * (1 + (hayat?.parcalaAltin ?? 0))),
+    materyal: rastgeleMateryal(sansliYuvarla(materyal[e.nadirlik]! * (1 + (hayat?.parcalaMateryal ?? 0)), rastgele), seviyeSerisi(e.seviye), kristalSansi[e.nadirlik]!, rastgele),
   };
 }

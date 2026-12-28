@@ -1,5 +1,5 @@
 import { ADMIN_HIZLARI, YENI_DUSMANLAR, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
-import { BOLUM_SAYISI, bolumBul, bolumYazisi } from '../../mantik/bolum';
+import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU, sektorBasi, zorlukAdi } from '../../mantik/bolum';
 import { SETLER } from '../../mantik/esya';
 import { bossKunyesi, type Kademe } from '../../mantik/bossSavasi';
 import harita from '../../veri/harita.json';
@@ -11,7 +11,6 @@ import { el, resim } from './el';
 import type { PanelOrtak } from './yetenekler';
 
 const SEVIYELER = [1, 10, 15, 30, 50, 75, 99];
-const BOLUM_ADEDI = 10; // Bir zorluktaki bölüm sayısı
 
 /** GEÇİCİ: deneme kolaylığı. Mantığı `src/mantik/admin.ts` içindedir. */
 export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): HTMLElement {
@@ -20,11 +19,11 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
     el('button', { className: `adugme kutu${secili ? ' secili' : ''}`, onclick: () => yap(islem) }, metin);
   const grup = (baslik: string, ...dugmeler: HTMLElement[]) =>
     el('div', { className: 'agrup' }, el('h3', {}, baslik), el('div', { className: 'adizi' }, ...dugmeler));
-  const zorluklar = Array.from({ length: BOLUM_SAYISI / BOLUM_ADEDI }, (_, z) =>
-    el('div', { className: 'abolumler' }, el('span', {}, t('admin.zorluk', { no: z + 1 })),
-      ...Array.from({ length: BOLUM_ADEDI }, (_, i) => {
-        const n = z * BOLUM_ADEDI + i;
-        const b = dugme(bolumYazisi(n), { is: 'bolum', n }, d.n === n);
+  const bolumler = Array.from({ length: BOLUM_SAYISI / SEKTOR_BOLUMU }, (_, z) =>
+    el('div', { className: 'abolumler' }, el('span', {}, `${zorlukAdi(bolumBul(z * SEKTOR_BOLUMU).zorluk, t)} · ${t(`sektor.${harita[bolumBul(z * SEKTOR_BOLUMU).sektor - 1]!.ad}` as Anahtar)}`),
+      ...Array.from({ length: SEKTOR_BOLUMU }, (_, i) => {
+        const n = z * SEKTOR_BOLUMU + i;
+        const b = dugme(bolumYazisi(n, t), { is: 'bolum', n }, d.n === n);
         b.classList.toggle('bosslu', bolumBul(n).tur !== 'normal');
         return b;
       })));
@@ -39,7 +38,7 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
   const bosslar = sektorSatirlari('abosslar', (sektor) => [1, 2, 3].map((zorluk) => {
     const { ad, gorsel, skiller } = bossKunyesi({ sektor, zorluk });
     return el('div', { className: 'abossKutusu' },
-      resimli(`${t(`dusman.${ad}` as Anahtar)} (${sektor}-${zorluk}-10)`, `bosslar/${gorsel}.png`, { is: 'boss', sektor, sira: zorluk }),
+      resimli(`${t(`dusman.${ad}` as Anahtar)} (${bolumYazisi(sektorBasi(zorluk, sektor) + SEKTOR_BOLUMU - 1, t)})`, `bosslar/${gorsel}.png`, { is: 'boss', sektor, sira: zorluk }),
       el('div', { className: 'abossSkilleri' }, ...skiller.map((s, i) => {
         const b = dugme(t(`bossSkilli.${s.ad}` as Anahtar), { is: 'bossSkilli', sektor, sira: zorluk, kademe: i as Kademe });
         b.classList.add(`kademe${i}`);
@@ -63,7 +62,7 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
         b.append(resim(yetenekIkonu(s, id)), el('small', {}, t(`yetenek.${id}`)));
         return b;
       })))),
-    el('div', { className: 'agrup' }, el('h3', {}, t('admin.bolum')), ...zorluklar),
+    el('div', { className: 'agrup' }, el('h3', {}, t('admin.bolum')), ...bolumler),
     el('div', { className: 'aikili' },
       grup(t('admin.seviye'), ...SEVIYELER.map((s) => dugme(String(s), { is: 'seviye', seviye: s }, d.seviye === s))),
       grup(t('admin.secenek'),

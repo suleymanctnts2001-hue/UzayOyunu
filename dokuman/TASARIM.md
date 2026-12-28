@@ -15,28 +15,27 @@ Sayılar iki türdür:
 
 Oyuncunun gemisi ekranın altındaki şeritte kendi kendine savaşır. Oyuncu savaşa karışmaz; hazırlık yapar: sınıf, 2 destek gemisi, 10 modül, 2 aktif yetenek, pasifler ve hayat ağacı.
 
-**Döngü:** Savaş → altın, materyal, tecrübe, sandık → gemiyi güçlendir → daha zor bölüm → 5. sektörden sonra istenirse reset → kalıcı hayat ağacı → yeni tur.
+**Döngü:** Savaş → altın, materyal, tecrübe, sandık → gemiyi güçlendir → daha zor bölüm → Zor zorluk bitince istenirse terfi → kalıcı hayat ağacı → yeni tur.
 
-**Hedef süre (DENEME):** İlk tur yaklaşık 22-25 gün (28.12.2026'da onaylandı, önceki hedef 30 gündü), günde ortalama 8 saat açık varsayımıyla.
+**Hedef süre (DENEME):** İlk tur yaklaşık 30 gün, günde ortalama 8 saat açık varsayımıyla (28.12.2026'da yeni sırayla birlikte yenilendi).
 
-| Sektör bitişi | Gün | Beklenen seviye |
-|---|---|---|
-| 1 | 2 | 35 |
-| 2 | 6 | 55 |
-| 3 | 12 | 72 |
-| 4 | 20 | 87 |
-| 5 | 30 | 99 |
+| Zorluk bitişi | Beklenen seviye |
+|---|---|
+| Kolay | 35 |
+| Normal | 65 |
+| Zor | 95 |
 
 ## 2. İlerleme (KURAL)
 
-- 5 sektör × 3 zorluk × 10 bölüm = **150 bölüm**.
-- Gösterim: `sektör-zorluk-bölüm`, örneğin `1-3-10`.
-- **Her bölümün son dalgası bosstur:** normal bölümde **mini boss**, 5. bölümde **orta boss**, 10. bölümde **o zorluğun kendi bossu** (Bölüm 4). (28.12.2026'da değişti)
+- 3 zorluk × 5 sektör × 10 bölüm = **150 bölüm** (28.12.2026'da sıra değişti).
+- Sıra: **Kolay**'da 5 sektör, sonra **Normal**'de 5, sonra **Zor**'da 5. Sektörler: Hurda, Buzul, Kovan, Güneş, Boşluk.
+- Kolay Boşluk bossu yenilince Normal, Normal Boşluk bossu yenilince Zor açılır. Terfi, Zor'daki Boşluk Efendisi yenilince açılır. Yeni zorluk açılınca şeritte "NORMAL ZORLUK AÇILDI" kutlaması çıkar.
+- Gösterim: "Kolay · Hurda 7", dar yerde `K1-7`, `N1-7`, `Z1-7`. Baştaki sayı sektördür. İngilizcede `E`, `N`, `H`.
+- **Her bölümün son dalgası bosstur:** normal bölümde **mini boss**, 5. bölümde **orta boss**, 10. bölümde **o zorluğun kendi bossu** (Bölüm 4).
 - Orta ve ana bossun geldiği dalgada boss odası açılır.
-- 3. zorluk bitmeden sonraki sektör açılmaz.
-- Bölümler **6-10 dalgadır**, bölüm ilerledikçe dalga sayısı artar. (28.12.2026'da değişti)
+- Bölümler **6-10 dalgadır**, bölüm ilerledikçe dalga sayısı artar.
 - Bölüm geçilince bizim gemiler sağa uçup haritadan çıkar, sonra yeni bölüm gelir.
-- Gemi yenilirse **2 bölüm geri** gider ve oradan devam eder. Bulunduğu zorluğun 1. bölümünden geriye düşmez.
+- Gemi yenilirse **2 bölüm geri** gider ve oradan devam eder. Bulunduğu sektörün 1. bölümünden geriye düşmez.
 - Oyuncu açtığı herhangi bir bölümü seçebilir ve "bu bölümde kal" seçeneğini açabilir.
 
 ### Kapalıyken kazanç (KURAL)
@@ -56,15 +55,16 @@ Saldırı, Can, Savunma, Saldırı Hızı, Kritik Şansı, Kritik Hasarı, Can Y
 
 ```
 dusmanCan(n)     = 52  * 1.030^n * (1 + 0.05*r) * tip.can
-dusmanSaldiri(n) = 3.0 * artis(n) * (1 + 0.05*r) * tip.saldiri
-artis(n)         = her sektörün 30 bölümü kendi oranıyla: 1.112 / 1.030 / 1.022 / 1.013 / 1.000
+dusmanSaldiri(n) = 3.0 * 1.022^n * (1 + 0.05*r) * tip.saldiri
 K(n)             = 10  * 1.022^n
 alinanHasar      = saldiri * K / (K + savunma)
 kritik           = hasar * kritikHasari
 oldurmeAltini(n) = 5 * 1.030^n * (1 + 0.05*r)
 ```
 
-Can artışını %3'ün belirgin üstüne çıkarma: %4,7 denendi, 3. sektörden sonra oyun geçilemez oluyor.
+Güç yalnızca bölüm numarasıyla artar, zorluk ayrıca çarpan eklemez.
+
+Can artışını %3'ün belirgin üstüne çıkarma: %4,7 denendi, 60. bölümden sonra oyun geçilemez oluyor.
 
 ### Hedef süreler
 DENEME, 6-10 dalgaya göre güncellendi:
@@ -84,14 +84,16 @@ Her sektörde aynı 8 görev vardır. Sayılar DENEME, `src/veri/dusmanlar.json`
 | Kalkancı | 1,8 | 0,5 | 0,7 | En önde durur, canının %60'ı kadar kalkanı vardır. Kalkan kırılana kadar arkasındakilere giden mermileri karşılar. Alan hasarı ve Plazma Mızrağı kalkanı deler. |
 | Yuva | 2,5 | 0,4 | 0,5 | 6 sn'de bir sürü çıkarır, toplam en fazla 3. Çıkanlar altın, tecrübe ve sandık ilerlemesi vermez. |
 | Mini boss | 5 | 1,4 | 0,8 | Normal bölümlerin sonunda gelir, mekaniği yok. Elit görselinin büyüğü. |
-| Orta boss | 10 | 1,7 | 0,8 | 5. bölümün sonunda gelir. Öfke, 2. zorluktan sonra ayrıca Hurda Zırhı. Ağır görselinin büyüğü. |
+| Orta boss | 10 | 1,7 | 0,8 | 5. bölümün sonunda gelir. Öfke, Normal'den sonra ayrıca Hurda Zırhı. Ağır görselinin büyüğü. |
 | Boss | 15 / 15 / 25 | 2,0 / 2,0 / 2,5 | 0,8 | 10. bölümün sonunda gelir, zorluğa göre (Bölüm 4). |
 
 Kovan sektöründe nadir çıkan **Dikenli Av** (`dusmanlar/ozel/dikenli_av.png`) bol materyal bırakır, az saldırır.
 
 **Yeni düşmanların dalgalara girişi:**
 - Bir dalgada en fazla 2 kamikaze, 1 nişancı, 1 kalkancı, 1 yuva.
-- 1. zorlukta sırayla tanıtılır: kamikaze 3., nişancı 5., kalkancı 6., yuva 8. bölümden başlar. 2. ve 3. zorlukta hepsi karışıktır.
+- Kolay Hurda'da sırayla tanıtılır: kamikaze 3., nişancı 5., kalkancı 6., yuva 8. bölümden başlar. Buzul'dan sonra hepsi karışıktır.
+- Elit düşman Normal'de %25, Zor'da %50 daha sık gelir. Elit, küçük bir düşmanın yerine geçer, dalganın toplam gücü değişmez.
+- Normal'de düşmanlarda hafif mor, Zor'da hafif kırmızı parlama vardır. Zor'da haritalar biraz daha koyudur (`ilerleme.json`).
 - Düşman sayısı değişmez, yeniler eskilerin yerine geçer (`savas.json`: `dalgalar` eski, `yeniDalgalar` oynanan).
 - Dalganın toplam gücü eskisiyle aynı tutulur: yeni dizilişin toplam canı ve saldırısı eski dizilişinkine bölünür, dalgadaki herkes bu oranda güçlenir ya da zayıflar. Hesapta kalkan cana, çıkacak sürüler (ortalama 1,5) yuvaya, kamikazenin tek vuruşu uçuş süresine yayılarak sayılır.
 - Kamikaze çarpıp patlasa da ödülünü verir, kazanç dalganın nasıl bittiğine bağlı olmasın.
@@ -101,7 +103,7 @@ Mini boss ve orta bossun mekanikleri: **Öfke** (can %50 altında %30 hızlı at
 
 ## 4. Sektörler
 
-| No | Sektör | Etkisi | 1. zorluk bossu | 2. zorluk bossu | 3. zorluk bossu |
+| No | Sektör | Etkisi | Kolay bossu | Normal bossu | Zor bossu |
 |---|---|---|---|---|---|
 | 1 | Hurda Kuşağı | Yok | Hurda Yiyen | Demirdiş | Kara Amiral |
 | 2 | Buz Halkası | Vuruşlar saldırı hızını %5 düşürür, en fazla 5 kez birikir | Buz Yılanı | Kırağı Muhafızı | Kristal Dev |
@@ -117,7 +119,7 @@ Mini boss ve orta bossun mekanikleri: **Öfke** (can %50 altında %30 hızlı at
 ### Bosslar
 Her zorluğun 10. bölümünde kendi bossu çıkar, toplam 15 boss. Görseller `gorseller/bosslar/<sektör>/<zorluk>_ad.png`, sayılar `src/veri/bosslar.json` (DENEME).
 
-- **Boyut:** şeridin alt çubuk üstünde kalan savaş alanının 1. zorlukta %86'sı, 2.'de %91'i, 3.'de %97'si. Sağda durur, hafifçe süzülür. Boss, şeridin tam ortasında duran can barının sağında kalır. Geniş bosslar bunun için küçülür: en çok 275 / 281 / 286 piksel (`enCokEn`).
+- **Boyut:** şeridin alt çubuk üstünde kalan savaş alanının Kolay'da %86'sı, Normal'de %91'i, Zor'da %97'si. Sağda durur, hafifçe süzülür. Boss, şeridin tam ortasında duran can barının sağında kalır. Geniş bosslar bunun için küçülür: en çok 275 / 281 / 286 piksel (`enCokEn`).
 - **Giriş:** 1,5 sn "UYARI" yazısı çıkar, boss sağdan ağır ağır girer, adı görünür. Girişte (2,5 sn) kimse hasar almaz.
 - Zırhlı ve iyileşen bossların canı `can` çarpanıyla azaltılır, yoksa oyuncu günlerce takılıyor.
 
@@ -194,7 +196,7 @@ Uygulama kararları (11. adım, DENEME):
   | Taşıyıcı | 264 (2 oyuncu) | aynı | Drone Salvosu + Nabız Dalgası |
   | Fırtına | yaklaşık 290 (kaba ölçüm) | | Zincir Şimşek + Şimşek Mızrağı |
 
-  Yeni bölüm sırası gelince yedi sınıf birlikte yeniden ölçülecek.
+  Bu ölçüm **eski bölüm sırasıyladır**. Yeni sıranın tecrübe hızı onaylanınca yedi sınıf birlikte yeniden ölçülecek.
 
 ### DLC sınıfları (KURAL, 28.12.2026)
 - Sahip olunmayan sınıf Düzen'de **kilitli** ve **"DLC" etiketiyle** görünür. Gemisi, skilleri ve kısa tanıtımı **İncele** ile bakılabilir, oynanamaz.
@@ -485,7 +487,7 @@ Savaş başlayınca **Tank ana geminin önüne geçer**, öteki destekler arkada
 | Altın hızı | Güçlendirici + Yağmacı, Şifacı + Tank'ın 1,5 katı | Bozucu + Yağmacı 1,5 katı |
 | Bölüm sonunda kalan can | Şifacı + Tank %87 | Şifacı + Bozucu %68, Tank + Bozucu %66 |
 
-Yağmacı'lı ikililer altın toplar ama ana bossta zayıftır: bütün tur onlarla oynanınca son bossta (5-3-10) takılınabilir, orada destek değiştirmek gerekir.
+Yağmacı'lı ikililer altın toplar ama ana bossta zayıftır: bütün tur onlarla oynanınca son bossta (Z5-10) takılınabilir, orada destek değiştirmek gerekir.
 
 En yüksek seviye 99. Seviye maliyeti altın ve Dişli, ilk seviye 1.500 altın ve 12 Dişli (DENEME), seviye başına ×1,09.
 
@@ -519,8 +521,39 @@ En yüksek seviye 99. Seviye maliyeti altın ve Dişli, ilk seviye 1.500 altın 
 
 Oyuncunun sahip olmadığı DLC sınıflarının silahları düşmez.
 
+### Eşya seviyesi (28.12.2026)
+20 seviye vardır, hangisinin düşeceğini bölüm belirler (`ilerleme.json`, DENEME):
+
+| Bölüm no | Bölümler | Düşen seviye | Seri |
+|---|---|---|---|
+| 1-5 | K1-1 … K1-5 | **Sv 1** | Hurda |
+| 6-10 | K1-6 … K1-10 | **Sv 5** | Hurda |
+| 11-20 | K2-1 … K2-10 | **Sv 10** | Buzul |
+| 21-30 | K3-1 … K3-10 | **Sv 15** | Kovan |
+| 31-40 | K4-1 … K4-10 | **Sv 20** | Güneş |
+| 41-45 | K5-1 … K5-5 | **Sv 25** | Boşluk |
+| 46-50 | K5-6 … K5-10 | **Sv 30** | Boşluk |
+| 51-60 | N1-1 … N1-10 | **Sv 35** | Hurda |
+| 61-70 | N2-1 … N2-10 | **Sv 40** | Buzul |
+| 71-80 | N3-1 … N3-10 | **Sv 45** | Kovan |
+| 81-90 | N4-1 … N4-10 | **Sv 50** | Güneş |
+| 91-95 | N5-1 … N5-5 | **Sv 55** | Boşluk |
+| 96-100 | N5-6 … N5-10 | **Sv 60** | Boşluk |
+| 101-105 | Z1-1 … Z1-5 | **Sv 65** | Hurda |
+| 106-110 | Z1-6 … Z1-10 | **Sv 70** | Hurda |
+| 111-120 | Z2-1 … Z2-10 | **Sv 75** | Buzul |
+| 121-130 | Z3-1 … Z3-10 | **Sv 80** | Kovan |
+| 131-140 | Z4-1 … Z4-10 | **Sv 85** | Güneş |
+| 141-145 | Z5-1 … Z5-5 | **Sv 90** | Boşluk |
+| 146-150 | Z5-6 … Z5-10 | **Sv 95** | Boşluk |
+
+- Seviye bölüm ilerledikçe hiç geriye gitmez, 20 seviyenin her biri düşer (testle denetlenir).
+- **Takma şartı (KURAL):** geminin seviyesi eşyanın seviyesine eşit veya yüksek olmalı. Sandık, üretim, pazar, Oyuna Al ve Özel Depo dahil her eşyada geçerlidir. Hangi bölüme ulaşıldığı önemsizdir.
+- Eşya seviyesi yükseltilemez.
+- **Güç puanı:** eşyanın bütün özellikleri tek sayıda toplanır (ağırlıklar `esyalar.json` içindeki `gucAgirligi`). Karşılaştırma oku ve sıralama bunu kullanır, savaşta etkisi yoktur.
+
 ### Seriler
-Sektör 1 **Hurda**, 2 **Buzul**, 3 **Kovan**, 4 **Güneş**, 5 **Boşluk**. İsim: seri + parça, örneğin "Buzul Plazma Topu".
+Eşyanın serisi ve görünüşü seviyesinden gelir: **Hurda**, **Buzul**, **Kovan**, **Güneş**, **Boşluk**. Sv 35, 65 ve 70 de Hurda görünümlüdür. İsim: seri + parça + seviye, örneğin "Boşluk Plazma Topu (Sv 90)".
 
 Seri direnci (DENEME, parça başına %2, en fazla %20): Güneş yavaşlatmaya, Buzul yanmaya, Kovan zehre, Boşluk zayıflatmaya karşı. Hurda parça başına %1 altın verir.
 
@@ -538,7 +571,7 @@ Seri direnci (DENEME, parça başına %2, en fazla %20): Güneş yavaşlatmaya, 
 **Kadim ve Kozmik yalnızca birleştirmeyle elde edilir** (28.12.2026), sandıktan ve üretimden çıkmaz. Çok nadir olmaları bilerek böyledir: 9 parça, %50 ve %25 (28.12.2026'da onaylandı, bir Kozmik kabaca 20 tur). Üretim ekranında Kozmik de görünür. En üst derece yalnızca gösterilir, `esyalar.json`'a yeni derece ve şansı eklenince Kozmik de birleştirilebilir.
 
 ### Ana özellik değerleri
-Düz değerler her sektörde 2 katına çıkar: `taban * 2^(sektör-1) * çarpan`
+Düz değerler 20 seviyede 2 katına çıkar: `taban * 2^((seviye-8)/20) * çarpan`, yuvarlanır, en az 1'dir.
 
 | Parça | Taban |
 |---|---|
@@ -548,7 +581,7 @@ Düz değerler her sektörde 2 katına çıkar: `taban * 2^(sektör-1) * çarpan
 | Zırh can | 30 |
 | Üreteç can yenileme | 1 / sn |
 
-Yüzdeler **2 katına çıkmaz**, 1. sektör Sıradan'dan 5. sektör Efsanevi'ye doğru yavaş artar:
+Yüzdeler **2 katına çıkmaz**, Sv 1 Sıradan'dan Sv 95 Efsanevi'ye doğru yavaş artar:
 
 | Parça | En düşük | En yüksek |
 |---|---|---|
@@ -559,7 +592,7 @@ Yüzdeler **2 katına çıkmaz**, 1. sektör Sıradan'dan 5. sektör Efsanevi'ye
 | Motor | %2 | %15 |
 | Yan silah kritik hasarı | %3 | %30 |
 
-Hesap: `t = ((sektör-1) + (çarpan-1)/2) / 5`, değer = en düşük + (en yüksek - en düşük) × t.
+Hesap: `t = (4*(seviye-1)/94 + (çarpan-1)/2) / 5`, değer = en düşük + (en yüksek - en düşük) × t.
 
 ### Sabit özellikler (28.12.2026)
 Eşyanın kendiliğinden gelen özellikleri Efsanevi'den sonra artar: Sıradan-Epik **1**, Efsanevi **2**, Kadim **3**, Kozmik **4**. Yan silahın ana özelliği zaten iki tane olduğu için onda 2 / 3 / 4 / 5'tir. Bunlar Veri Kartı yuvalarından ayrıdır, kart istemez. Hangi parçaya sırayla ne geldiği bellidir, rastgele değildir (değerler DENEME, `esyalar.json` içinde `sabitOzellikler`):
@@ -586,9 +619,9 @@ Eşyanın kendiliğinden gelen özellikleri Efsanevi'den sonra artar: Sıradan-E
 - Havuz: Saldırı, Can, Savunma, Kritik Şansı, Kritik Hasarı, Saldırı Hızı, Boss Hasarı, Yetenek Hasarı, Altın, Tecrübe.
 
 Uygulama kararları (8. adım, DENEME):
-- Değer aralıkları `esyalar.json` içindeki `ekOzellikler`'dedir: Saldırı %1-4, Can ve Savunma %1-5, Kritik Şansı %0,5-2, Kritik ve Yetenek Hasarı %2-8, Saldırı Hızı %1-3, Boss Hasarı %2-6, Altın %2-6, Tecrübe %1-4. Üst sektörün eşyasında aralığın üst kısmı gelir.
+- Değer aralıkları `esyalar.json` içindeki `ekOzellikler`'dedir: Saldırı %1-4, Can ve Savunma %1-5, Kritik Şansı %0,5-2, Kritik ve Yetenek Hasarı %2-8, Saldırı Hızı %1-3, Boss Hasarı %2-6, Altın %2-6, Tecrübe %1-4. Yüksek seviyeli eşyada aralığın üst kısmı gelir.
 - Bir eşyada aynı ek özellik iki kez çıkmaz.
-- Yeniden İşle altını 1. sektörde 2.000, her sektörde 2,4 katı. Seçim yapılmadan oyun kapanırsa iki sonuç da saklanır.
+- Yeniden İşle altını Sv 8'de 2.000, 20 seviyede 2,4 katına çıkar. Seçim yapılmadan oyun kapanırsa iki sonuç da saklanır.
 
 ### Setler
 Yalnızca 8 ortak parçada, Nadir ve üstünde. Set, eşya çıkarken rastgele belirlenir. 6+2 veya 4+4 karıştırılabilir. Kuantum 6, süreli yeteneklerde süreyi 2 katına çıkarır.
@@ -604,17 +637,17 @@ Yalnızca 8 ortak parçada, Nadir ve üstünde. Set, eşya çıkarken rastgele b
 Nadirliğe göre altın ve 1 / 2 / 4 / 8 / 16 / 32 / 64 rastgele materyal. İyi eşyada kristal çıkma şansı yüksektir.
 
 ### Üretim
-Oyuncu yalnızca **seriyi** (Hurda, Buzul...) seçer. Parça, nadirlik ve set rastgele gelir. Üretim bilerek zordur. Üretilen eşya **satılamaz**.
+Oyuncu yalnızca ulaştığı **seviyelerden** birini seçer. O seviyenin serisinin cevheri gerekir, miktarı seviyeyle artar. Parça, nadirlik ve set rastgele gelir. Üretim bilerek zordur. Üretilen eşya **satılamaz**.
 
 | Tarif | Maliyet (DENEME) | Sıradan | Sıra dışı | Nadir | Epik | Efsanevi |
 |---|---|---|---|---|---|---|
-| Temel | 60 sektör cevheri, 30 Dişli, altın | %50 | %30 | %15 | %4,5 | %0,5 |
-| Gelişmiş | 160 sektör cevheri, 30 Mavi Kristal, 10 Mor Kristal, altın | - | - | %75 | %22 | %3 |
+| Temel | 60 seri cevheri (Sv 1; seviyeyle artar, Sv 95'te yaklaşık 2 katı), 30 Dişli, altın | %50 | %30 | %15 | %4,5 | %0,5 |
+| Gelişmiş | 160 seri cevheri (Sv 1), 30 Mavi Kristal, 10 Mor Kristal, altın | - | - | %75 | %22 | %3 |
 
-Uygulama kararları (8. adım, DENEME): altın Temel 1.500, Gelişmiş 10.000, her sektörde 2,4 katı. Yalnızca ulaşılmış sektörün eşyası üretilir. Silahlar oynanan sınıfın silahıdır.
+Uygulama kararları (8. adım, DENEME): altın Temel 1.500, Gelişmiş 10.000 (Sv 8), 20 seviyede 2,4 katına çıkar. Silahlar oynanan sınıfın silahıdır.
 
 ### Birleştirme
-Aynı seriden ve aynı nadirlikten **9 eşya**, aynı serinin bir üst nadirliğinden rastgele 1 eşya olur (ör. 9 Nadir Hurda → 1 Epik Hurda). **9 Efsanevi %50 şansla 1 Kadim, 9 Kadim %25 şansla 1 Kozmik olur.** Şans tutmazsa 9 eşyadan 1'i aynı nadirlikte rastgele bir eşya olarak kalır (DENEME, Steam takası her zaman bir eşya verir). Kozmik birleşmez. Yalnızca çantadaki eşyalar kullanılır, sonuç satılamaz. En değersizler kendiliğinden seçilir, oyuncu seçimi değiştirebilir. Satılabilir eşya kullanılacaksa ekranda yazar. Steam'de 9 eşya tek takasta tüketilir.
+Aynı **seviyeden** ve aynı nadirlikten **9 eşya**, aynı seviyenin bir üst nadirliğinden rastgele 1 eşya olur (ör. 9 Nadir Sv 35 → 1 Epik Sv 35). **9 Efsanevi %50 şansla 1 Kadim, 9 Kadim %25 şansla 1 Kozmik olur.** Şans tutmazsa 9 eşyadan 1'i aynı nadirlikte rastgele bir eşya olarak kalır (DENEME, Steam takası her zaman bir eşya verir). Kozmik birleşmez. Yalnızca çantadaki eşyalar kullanılır, sonuç satılamaz. En değersizler kendiliğinden seçilir, oyuncu seçimi değiştirebilir. Satılabilir eşya kullanılacaksa ekranda yazar. Steam'de 9 eşya tek takasta tüketilir.
 
 ## 9. Sandıklar (KURAL)
 
@@ -631,7 +664,8 @@ Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
 | Epik | %3,5 | %22 |
 | Efsanevi | %0,5 | %3 |
 
-- Eşyanın sektörü, sandığın düştüğü sektördür.
+- **Seviye sandığın düştüğü bölümden gelir** ve sonradan değişmez. Sandık düğmesinde sıradaki sandığın seviyesi yazar.
+- Normal sandık: %70 bölümün seviyesi, %30 bir alt seviye (Sv 1'de hep Sv 1). Boss sandığı her zaman bölümün seviyesini düşürür.
 - **Elle açma** her an yapılabilir. **Otomatik açma** açılıp kapatılır, 15 dakikada 1 sandık açar, boss sandığına öncelik verir.
 - Stok doluyken yeni sandık düşmez.
 - Çanta 120 yer, hayat ağacıyla 200. Sayfa başına 40 göz vardır (120 yer 3 sayfa) ve sayfa aşağı kayar. Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer.
@@ -643,7 +677,7 @@ Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
 | Materyal | Kullanım |
 |---|---|
 | Dişli | Destek seviyesi, temel üretim |
-| Sektör cevheri (5 tür) | O sektörün eşyasını üretme |
+| Seri cevheri (5 tür) | O serinin eşyasını üretme |
 | Mavi Kristal, Mor Kristal | Gelişmiş üretim |
 | Veri Kartı | Ek özellik, Yeniden İşle |
 | Yaşam Özü | Hayat ağacı |
@@ -724,7 +758,7 @@ Uygulama kararları (7. adım, DENEME):
 
 ## 12. Reset (KURAL)
 
-5. sektörün ana bossu yenilince isteğe bağlı açılır.
+Zor'daki Boşluk Efendisi (Z5-10) yenilince isteğe bağlı açılır.
 
 **Sıfırlanır:** bölüm ilerlemesi, bütün sınıf seviyeleri ve yetenek puanları, destek seviyeleri, materyaller, bütün eşyalar.
 **Kalır:** hayat ağacı, Yaşam Özü, altın, sahip olunan sınıflar, Özel Depo.
@@ -732,7 +766,7 @@ Uygulama kararları (7. adım, DENEME):
 - Çantadaki, gemilerdeki ve açılmamış sandıklardaki **bütün eşyalar altına çevrilir**. Altın hayat ağacında harcanır.
 - Altın karşılığı bilerek düşük tutulur, pazardan ucuz eşya toplayıp ağacı doldurmak kârlı olmamalı.
 - Reset ekranı Steam'de satılabilir eşyaları listeler, "Steam'de satmak için geri dön" seçeneği sunar ve **yazarak onay** ister.
-- **Özel Depo (DLC, 4 yuva):** İçindekiler resette silinmez. Eşya, kendi sektörüne gelinmeden takılamaz.
+- **Özel Depo (DLC, 4 yuva):** İçindekiler resette silinmez. Terfide sınıf seviyeleri sıfırlandığı için saklanan eşya, geminin seviyesi yetene kadar takılamaz.
 - Her resette düşman gücü ve altın/tecrübe ödülü +%5.
 
 ### Rütbe (KURAL)
@@ -762,11 +796,12 @@ Uygulama (DENEME):
 
 ## 13. Steam
 
-- Satılabilir eşya: sandıktan çıkan **Nadir ve üstü**, kart basılmamış eşya. Simge: `sembol/steam_damga.png`.
+- Satılabilir eşya: sandıktan çıkan **Epik ve Efsanevi**, kart basılmamış eşya (28.12.2026, eskiden Nadir ve üstüydü). Simge: `sembol/steam_damga.png`.
 - Kendi sunucumuz yok. Steam Inventory Service kullanılır; düşme zamanını ve içeriğini Steam belirler, istemci belli bir eşya isteyemez.
 - Sandık açma, Steam tarafında bir takas tarifi olarak tasarlanır. Kart basma, parçalama ve resette Steam eşyası tüketilir; kart basılan eşya oyun içi eşyaya dönüşür.
 - **Önce Steam sonucu, sonra ödül:** Steam tüketimi onaylamadan altın, materyal veya yerel eşya verilmez.
 - Oyunda `EsyaKaynagi` arayüzü olur: `YerelKaynak` (geliştirme) ve `SteamKaynagi`. Oyunun kalanı farkı bilmez.
+- **Tanımlar:** parça + seviye + nadirlik + set. 14 silah × 20 seviye × 2 nadirlik = 560, 8 ortak parça × 20 × 2 × 4 set = 1.280, toplam **1.840**. `npm run steam:esya` dosyayı `dist/steam_esyalar.json` olarak üretir. Numara `src/mantik/steamTanim.ts` içinde hesaplanır ve hep 1.000.000'un altındadır. Ad seviyeyi içerir.
 - Pazar satışı ilk çıkışta **kapalı** tutulabilir. Benzer oyunda bot trafiği yüzünden ilanlar geçici olarak durdurulmuştu.
 - Mağaza sayfasında **yapay zekâ kullanımı beyan edilir**: görseller yapay zekâ ile üretildi.
 - DLC: 4 ek sınıf, Özel Depo.
@@ -791,7 +826,7 @@ Görseller `gorseller/siralama_ekrani/`, örnek `referans/siralama_onizleme.png`
 | Kod | Puan | Ekranda |
 |---|---|---|
 | seviye | en yüksek sınıf seviyesi × 1000 + bütün sınıf seviyelerinin toplamı | Seviye 87 |
-| bolum | en ileri bölüm (1-150) × 1000 + rütbe | 5-3-10 |
+| bolum | en ileri bölüm (1-150) × 1000 + rütbe | Zor · Boşluk 10 |
 | hasar | tek vuruşta en yüksek hasar | sayı |
 | sure | oyunun açık olduğu süre, kapalı geçen zaman sayılmaz | 128 saat |
 | rutbe | terfi × 1000 + bölüm | rütbe adı |
@@ -826,13 +861,20 @@ Görseller `gorseller/siralama_ekrani/`, örnek `referans/siralama_onizleme.png`
 2. **Envanter:** Ortada geminin üstten görünümü, solda 5 ve sağda 5 yuva, eşya ızgarası, eşya kartı, sandıklar. Kartta kuşanılan eşyayla karşılaştırma. Özelliklerin yanındaki büyüteç ayrıntılı özellik ekranını açar. Rütbe düğmesi terfi ekranını açar.
 3. **Yetenekler:** 3 pasif dalı, aktif skiller ve bilgi paneli tek ekranda (6. bölüm).
 4. **Hayat Ağacı:** Gezilen harita.
-5. **Harita:** Sektör, zorluk ve bölüm seçimi.
+5. **Harita:** Zorluk (Kolay, Normal, Zor), sektör ve bölüm seçimi.
 6. **Düzen:** iki bölüm, ana gemi (7 sınıf, DLC olanlar etiketli ve kilitli)  ve destek (5 gemi, 2 seçim, seviye).
 7. **Üretim**, **Özel Depo**, **Ayarlar** (ses, dil, şerit konumu, otomatik açma, performans).
 
 Butonlar, çerçeveler, barlar ve kartlar **kodla** çizilir. Görünüş `referans` klasöründeki gibidir: koyu lacivert panel, ince neon mavi kenar, kesik köşe, altın renkli ana düğme.
 
+### Eşya seviyesi ekranda
+- Simgenin sol üstünde "Sv 45" yazar. Seviye yetmiyorsa yazı kırmızı, eşya hafif karartılmıştır ve kartta "45. seviyede takılır" yazar. Steam damgası sağ üsttedir.
+- Kartta seviye, seri, nadirlik, tek bir Güç puanı ve takılı eşyayla farkı (▲ / ▼) vardır.
+- Çantada Güç, Seviye, Nadirlik sıralama düğmeleri ve "Takabildiklerim" süzgeci vardır. Sıralama eşyaları baştan dizer.
+- Eski kayıttan dönen eşya çantaya sığmazsa fazladan gözlerde durur, bunlar boşalana kadar yeni eşya girmez.
+
 ### Harita ekranı
+- Üstte **Kolay, Normal, Zor** düğmeleri vardır. Kilitli olan soluktur ve açılma şartı yazar. Sektör panelinde o zorluğun bossu, bölümde "Eşya: Sv 35" görünür.
 - Sektörler **galaksilere** ayrılır (`galaksiler.json`). İlk 5 sektör Samanyolu'dur. Üstteki oklarla galaksi değişir, 2. Galaksi şimdilik "Yakında" yazar. Yeni galaksi oyunu büyütmek için eklenecek.
 
 Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritasi.png` ve `referans/sektor_haritasi.png` yalnızca görünüş örneğidir.
@@ -852,7 +894,7 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 4. `gemi_isareti` şu anki düğümün üstünde yavaşça aşağı yukarı süzülür.
 5. Örnek ekranlarda **doğru olmayanlar**:
    - Biten sektörde 3 zorluk işaretinin 3'ü de yanmalı, resimde 2 yanıyor.
-   - 14/30 ilerlemede yalnızca 1 işaret yanmalı, resimde 2 yanıyor.
+   - İşaretler biten zorlukları gösterir (Kolay, Normal, Zor).
    - Düşman ve boss resimleri örnektir, gerçekleri `gorseller/dusmanlar` klasöründen gelir.
    - Altın ödülünde külçe değil `gorseller/materyal/altin.png` kullanılır.
 
@@ -867,7 +909,7 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - Yetenek vuruşlarının sayısı pembe, normal vuruş beyaz, kritik sarıdır. Seviye oyuncu panelindedir.
 - Şerit 885×220, menü çubuğu 42 pikseldir. Gemiler alt çubuğun üstünde durur. Ekran daha darsa hepsi aynı oranda küçülür. Yerleşim `serit.json` içindedir.
 - **Alt çubuk:** Şeridin altı boydan boya koyu mavi cam bir çubuktur, üst kenarı neon ışıklıdır, sol yanı biraz yükselir. Kodla çizilir. Soldan sağa: seviye ("LVL" ve sayı), eğik can barı (%30 altında kırmızı, kalkan altında parlak çizgi), tecrübe, 2 yetenek, bölüm göstergesi, sandıklar, altın. Ana geminin üstünde bar olmaz. `gorseller/panel/` artık kullanılmıyor.
-- **Bölüm göstergesi:** "1-3-5" yazısı yerine gezegen simgesi, sektör adı, zorluk için 3 elmas, "Bölüm 5" ve eğik dalga kutuları. Son dalga (boss) kırmızıdır.
+- **Bölüm göstergesi:** gezegen simgesi, "Kolay · Hurda 7" yazısı (Normal'de mor, Zor'da kırmızı tonlu) ve eğik dalga kutuları. Son dalga (boss) kırmızıdır.
 - **Yetenek yuvaları:** hazır yetenek altın kenarlı, süresi süren pembe kenarlı, bekleyen kararmış ve saniyeli. 2. yuva açılana kadar kilit, boş yuvada artı. Tıklayınca Yetenekler açılır.
 - Şerit ve ana pencere Ayarlar'dan ayrı ayrı %80, %100, %125, %150 yapılır. Ekrana sığmayan küçülür.
 - Destek gemilerinin üstünde 42×7 küçük bir bar vardır. Bütün desteklerde aynı renktir: açık mavi çerçeve, yeşil dolgu.

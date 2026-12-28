@@ -1,4 +1,4 @@
-import { bolumBul } from '../mantik/bolum';
+import { bolumBul, zorlukAdi, type Bolum } from '../mantik/bolum';
 import { salinim } from '../mantik/hareket';
 import { DESTEKLER, type Destek } from '../mantik/destek';
 import type { Goruntu } from '../mantik/oyun';
@@ -7,6 +7,7 @@ import { bossKunyesi } from '../mantik/bossSavasi';
 import { sayiYaz, sureYaz, yuzdeYaz, type Anahtar, type Cevir, type Dil } from '../dil';
 import type { Kare } from '../pencere/kanallar';
 import dusmanVerisi from '../veri/dusmanlar.json';
+import ilerleme from '../veri/ilerleme.json';
 import sektorler from '../veri/sektorler.json';
 import ayar from '../veri/serit.json';
 import { agac, agacAktifleri, aktifTanimi, type Aktif } from '../mantik/yetenek';
@@ -169,6 +170,8 @@ export class SavasCizimi {
   private izler = new Map<number, DusmanIzi>();
   private efektler: Efekt[] = [];
   private yazilar: Yazi[] = [];
+  /** Zorluk açılınca ortada büyüyen yazı. */
+  private kutlama: { metin: string; bas: number } | null = null;
   private duyuru: { metin: string; bitis: number } | null = null;
 
   private constructor(
@@ -196,11 +199,12 @@ export class SavasCizimi {
   }
 
   /** Yeni sektörün görselleri gelene kadar eskisi çizilir. */
-  private sektoruHazirla(no: number): void {
-    if (this.yuklenen === no) return;
-    this.yuklenen = no;
-    void sektorSahnesiYukle(no, this.olcek).then((s) => {
-      if (this.yuklenen === no) this.sektor = s;
+  private sektoruHazirla({ sektor, zorluk }: Bolum): void {
+    const anahtar = zorluk * 10 + sektor;
+    if (this.yuklenen === anahtar) return;
+    this.yuklenen = anahtar;
+    void sektorSahnesiYukle(sektor, zorluk, this.olcek).then((s) => {
+      if (this.yuklenen === anahtar) this.sektor = s;
     });
   }
 
@@ -214,6 +218,12 @@ export class SavasCizimi {
 
   zeminCiz(c: CanvasRenderingContext2D, saniye: number): void {
     (this.bossOdasi ? this.sektor?.bossHaritasi : this.sektor?.harita)?.ciz(c, saniye);
+    // Üst zorluğun haritası biraz daha koyudur
+    const koyu = this.g ? ilerleme.haritaKarartma[bolumBul(this.g.n).zorluk - 1]! : 0;
+    if (koyu > 0) {
+      c.fillStyle = `rgba(2, 4, 14, ${koyu})`;
+      c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+    }
   }
 
   get bossOdasi(): boolean {
@@ -234,7 +244,7 @@ export class SavasCizimi {
     } else if (this.g.sonuc === 'suruyor' && goruntu.sonuc !== 'suruyor') this.filo.cik(saniye, goruntu.sonuc);
     this.g = goruntu;
     const oda = bolumBul(goruntu.n);
-    this.sektoruHazirla(oda.sektor);
+    this.sektoruHazirla(oda);
     this.boss.hazirla(oda);
     this.gelisAni = saniye;
     this.skill.hazirla([...goruntu.yetenekler.map((y) => y.id), ...goruntu.etkinSkiller]);
@@ -261,7 +271,7 @@ export class SavasCizimi {
       }
       if (olay.tur === 'sandik') {
         this.efektEkle(this.r.isilti, { x: (ayar.genislik - 90) * this.olcek, y: SAYAC_Y * this.olcek }, 0.9);
-        this.yaziEkle(this.t('sandik.dustu'), '#ffd34d', 13, { x: (ayar.genislik - 100) * this.olcek, y: (SAYAC_Y - 32) * this.olcek }, 2);
+        this.yaziEkle(this.t('sandik.dustu', { seviye: olay.seviye }), '#ffd34d', 13, { x: (ayar.genislik - 100) * this.olcek, y: (SAYAC_Y - 32) * this.olcek }, 2);
         continue;
       }
       if (olay.tur === 'seviye') {
@@ -272,6 +282,11 @@ export class SavasCizimi {
       }
       if (olay.tur === 'turBitti') {
         this.duyuru = { metin: this.t('serit.turBitti'), bitis: saniye + 10 };
+        continue;
+      }
+      if (olay.tur === 'zorlukAcildi') {
+        this.kutlama = { metin: this.t('serit.zorlukAcildi', { zorluk: zorlukAdi(olay.zorluk, this.t).toLocaleUpperCase(this.dil) }), bas: saniye };
+        for (const x of [0.3, 0.5, 0.7]) this.efektEkle(this.r.isilti, { x: ayar.genislik * x * this.olcek, y: 70 * this.olcek }, 1.2);
         continue;
       }
       if (olay.tur === 'kapaliKazanc') {
@@ -1238,6 +1253,16 @@ export class SavasCizimi {
       this.yaz(c, String(g.sandiklar[tur]), x + 28 * o, (SAYAC_Y + 1) * o, 12, '#dff3ff', 'left');
       c.globalAlpha = 1;
     });
+    if (this.kutlama) {
+      const p = (saniye - this.kutlama.bas) / 4.5;
+      if (p >= 1) this.kutlama = null;
+      else {
+        c.globalAlpha = Math.min(1, p * 9, (1 - p) * 5);
+        const boy = 24 + 10 * Math.max(0, 1 - p * 9);
+        this.yaz(c, this.kutlama.metin, (ayar.genislik / 2) * o, 74 * o, boy, '#ffe28a');
+        c.globalAlpha = 1;
+      }
+    }
     if (this.duyuru) {
       if (saniye > this.duyuru.bitis) this.duyuru = null;
       else this.yaz(c, this.duyuru.metin, ayar.genislik / 2 * o, 24 * o, 14, '#ffe9a8');
@@ -1261,7 +1286,7 @@ export class SavasCizimi {
     }
     if (g.sonuc !== 'suruyor') {
       const kazandi = g.sonuc === 'kazandi';
-      this.yaz(c, this.t(kazandi ? 'serit.kazandi' : 'serit.yenildi'), YAZI_X * o, 88 * o, 20, kazandi ? '#8ff0b5' : '#ff9d8f');
+      if (!this.kutlama) this.yaz(c, this.t(kazandi ? 'serit.kazandi' : 'serit.yenildi'), YAZI_X * o, 88 * o, 20, kazandi ? '#8ff0b5' : '#ff9d8f');
     }
   }
 

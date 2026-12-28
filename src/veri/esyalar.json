@@ -106,6 +106,10 @@
       "beklemeAzaltma": [0.005, 0.02]
     }
   },
+  "gucAgirligi": {
+    "saldiri": 10, "can": 1, "savunma": 10, "canYenileme": 30, "saldiriOrani": 1500, "hizOrani": 1500, "kritikSansi": 3000, "kritikHasari": 500, "yetenekHasari": 1000,
+    "beklemeAzaltma": 3000, "bossHasari": 800, "canOrani": 1000, "savunmaOrani": 1000, "altin": 500, "tecrube": 500
+  },
   "seriler": [
     "hurda",
     "buzul",
@@ -120,6 +124,7 @@
     "korsan"
   ],
   "setEnAzNadirlik": 2,
+  "satisEnAzNadirlik": 3,
   "nadirlikler": [
     {
       "ad": "siradan",
@@ -334,6 +339,7 @@
     ]
   },
   "uretimAltinArtisi": 2.4,
+  "uretimCevherArtisi": 1,
   "uretim": {
     "temel": {
       "altin": 1500,

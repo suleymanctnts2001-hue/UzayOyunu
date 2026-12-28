@@ -6,13 +6,14 @@
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
 import { writeFileSync } from 'node:fs';
-import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU } from '../src/mantik/bolum';
+import { BOLUM_SAYISI, bolumBul, bolumYazisi as yazi, ZORLUK_BOLUMU, ZORLUK_SAYISI } from '../src/mantik/bolum';
+import { cevirici } from '../src/dil';
+import { bolumSeviyesi } from '../src/mantik/esyaSeviyesi';
 import { destekBedeli, DESTEKLER, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
 import { ekipmanEtkisi, type EkipmanEtkisi } from '../src/mantik/ekipman';
 import { esyaOzellikleri, YUVALAR } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { DAL_DUGUMLERI, DALLAR, seviyesi, type HayatBonusu } from '../src/mantik/hayat';
-import { beklenenSeviye } from '../src/mantik/gelisimProfili';
 import type { Ozellikler } from '../src/mantik/formuller';
 import { yeniDurum, type Sinif } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
@@ -49,16 +50,17 @@ const EN_COK_SAAT = Number(process.env.SAAT ?? 480);
 const tohumlar = process.argv[4] ? [Number(process.argv[4])] : [1, 2, 3];
 /** Günde 8 saat açık, kalanında en çok 8 saat %50 kazanç. */
 const GUNLUK_SAAT = 12;
-// Farklı saldırı artışlarını denemek için: SALDIRI=1.097,1.03,1.03,1.03,1.03
+// Farklı saldırı artışı ve tabanı: SALDIRI=1.022,3
 if (process.env.BOSS) process.env.BOSS.split(',').forEach((x, i) => (bossVerisi.bosslar[Math.floor(i / 3)]![i % 3]!.can = Number(x)));
 // Sınıf denemesi: TEMEL='{"saldiri":10}', YETENEK='{"sok_dalgasi":{"hasar":3}}'
 Object.assign(siniflar[SINIF].temel, JSON.parse(process.env.TEMEL ?? '{}'));
 Object.assign(siniflar[SINIF].seviyeArtisi, JSON.parse(process.env.ARTIS ?? '{}'));
 for (const [ad, deger] of Object.entries(JSON.parse(process.env.PASIF ?? '{}'))) yetenekVerisi.pasifler[ad as PasifTuru].deger = deger as number;
 for (const [ad, deger] of Object.entries(JSON.parse(process.env.YETENEK ?? '{}'))) Object.assign(yetenekVerisi.aktifler[ad as Aktif].etki, deger);
-if (process.env.SALDIRI) veri.formul.saldiriArtis = process.env.SALDIRI.split(',').map(Number);
+if (process.env.SALDIRI) [veri.formul.saldiriArtis, veri.formul.saldiriTaban] = process.env.SALDIRI.split(',').map(Number) as [number, number];
 // Destek denemesi: DESTEK='{"tank":{"can":1}}'
 for (const [ad, deger] of Object.entries(JSON.parse(process.env.DESTEK ?? '{}'))) Object.assign(destekVerisi[ad as keyof typeof destekVerisi], deger);
+const bolumYazisi = (n: number) => yazi(n, cevirici('tr'));
 const yuzde = (x: number) => `%${(x * 100).toFixed(0)}`;
 
 /** Aynı yuvada iki eşyadan iyisi: tek ana özelliği büyük olan. */
@@ -88,11 +90,12 @@ function agaciGelistir(oyun: Oyun): void {
 /** Takılı eşyanın boş yuvalarına kart basar, eldekinden iyisi beklenen parçaları üretir. */
 async function uretVeBas(oyun: Oyun): Promise<void> {
   const { depo, durum } = oyun;
-  const { sektor } = bolumBul(durum.enYuksek);
+  const seviye = bolumSeviyesi(durum.enYuksek);
+  if (seviye > oyun.seviye) return; // Takamayacağını üretmez
   const takili = () => durum.kusanilan[SINIF] ?? {};
   for (let i = 0; i < 5; i++) {
-    const ilk = depo.uret('gelismis', sektor);
-    const sonuc = ilk.tamam ? ilk : depo.uret('temel', sektor);
+    const ilk = depo.uret('gelismis', seviye);
+    const sonuc = ilk.tamam ? ilk : depo.uret('temel', seviye);
     if (!sonuc.tamam) break;
     uretilen++;
     const eski = takili()[sonuc.esya.yuva];
@@ -100,7 +103,7 @@ async function uretVeBas(oyun: Oyun): Promise<void> {
   }
   // Kartlar önce uzun süre kalacak Epik ve Efsanevi parçalara
   for (const e of Object.values(takili()).sort((a, b) => b.nadirlik - a.nadirlik)) {
-    while (e.sektor === sektor && e.nadirlik >= 2 && (await depo.kartBas(e.id, true)).tamam);
+    while (e.seviye > seviye - 10 && e.nadirlik >= 2 && (await depo.kartBas(e.id, true)).tamam);
   }
 }
 let uretilen = 0;
@@ -109,18 +112,18 @@ const ustDerece = [0, 0]; // Kadim ve Kozmik
 /** ZAMAN için kayıt. İlk'ler saat, dereceler 0 Sıradan … 6 Kozmik. */
 const zaman = {
   saat: 0, seviye: {} as Record<number, number>, bolum: {} as Record<number, number>, ilkDerece: {} as Record<number, number>,
-  sandik: { normal: 0, boss: 0 }, sandiktan: [0, 0, 0, 0, 0, 0, 0], deneme: {} as Record<number, number>, tutan: {} as Record<number, number>,
+  sandik: { normal: 0, boss: 0 }, sandiktan: [0, 0, 0, 0, 0, 0, 0], /** Düşen eşya hemen takılabiliyor mu: evet, hayır */ takilir: [0, 0], deneme: {} as Record<number, number>, tutan: {} as Record<number, number>,
   yenilgi: {} as Record<number, number>, saatlik: [] as { s: number; seviye: number; n: number; saldiri: number; can: number; altin: number; derece: number[] }[],
 };
 const dereceGoruldu = (nadirlik: number) => { zaman.ilkDerece[nadirlik] ??= zaman.saat; };
 
-/** O sektörün eşyalarını 9 olana kadar biriktirir, eskileri parçalar. */
+/** Aynı seviyenin eşyalarını 9 olana kadar biriktirir, 2 seviyeden eskileri parçalar. */
 async function birlestirVeParcala(oyun: Oyun): Promise<void> {
   const { depo, durum } = oyun;
-  const { sektor } = bolumBul(durum.enYuksek);
+  const seviye = bolumSeviyesi(durum.enYuksek);
   for (let nadirlik = 0; nadirlik < 6; nadirlik++) {
     for (;;) {
-      const adaylar = birlestirmeAdaylari(durum.canta, sektor, nadirlik).slice(0, 9).map((e) => e.id);
+      const adaylar = birlestirmeAdaylari(durum.canta, seviye, nadirlik).slice(0, 9).map((e) => e.id);
       const sonuc = await depo.birlestir(adaylar);
       if (adaylar.length === 9) zaman.deneme[nadirlik] = (zaman.deneme[nadirlik] ?? 0) + 1;
       if (!sonuc.tamam) break;
@@ -132,7 +135,7 @@ async function birlestirVeParcala(oyun: Oyun): Promise<void> {
       if (!eski || deger(sonuc.esya) > deger(eski)) depo.kusan(sonuc.esya.id);
     }
   }
-  for (const e of [...durum.canta]) if (e.sektor < sektor) await depo.parcala(e.id);
+  for (const e of [...durum.canta]) if (e.seviye < seviye - 5) await depo.parcala(e.id);
 }
 
 async function sandiklariAc(oyun: Oyun): Promise<void> {
@@ -142,11 +145,12 @@ async function sandiklariAc(oyun: Oyun): Promise<void> {
     if (!sonuc.tamam) break;
     zaman.sandik[tur]++;
     zaman.sandiktan[sonuc.esya.nadirlik]!++;
+    zaman.takilir[sonuc.esya.seviye <= oyun.seviye ? 0 : 1]!++;
     dereceGoruldu(sonuc.esya.nadirlik);
   }
   for (const yuva of YUVALAR) {
     const takili = durum.kusanilan[SINIF]?.[yuva];
-    const [iyi] = durum.canta.filter((e) => e.yuva === yuva).sort((a, b) => deger(b) - deger(a));
+    const [iyi] = durum.canta.filter((e) => e.yuva === yuva && e.seviye <= oyun.seviye).sort((a, b) => deger(b) - deger(a));
     if (iyi && (!takili || deger(iyi) > deger(takili))) depo.kusan(iyi.id);
   }
   if (URETIM) await uretVeBas(oyun);
@@ -280,20 +284,12 @@ for (const [n, { saat, seviye, guc, yetenek, destekSeviye, hayat, ekipman }] of 
 }
 if (DENEME > 0) console.table(satirlar);
 console.log(`Hedef süre dışında kalan bölüm: ${hedefDisi}/${BOLUM_SAYISI}`);
-const HEDEF_GUN = [2, 6, 12, 20, 30];
-console.table(HEDEF_GUN.map((hedef, i) => {
-  const son = (i + 1) * SEKTOR_BOLUMU - 1;
+/** Zorluk bitince beklenen oyuncu seviyesi ve gün, TASARIM.md 1. bölüm. */
+const HEDEF = [[35, 6], [65, 16], [95, 30]] as const;
+console.table(HEDEF.slice(0, ZORLUK_SAYISI).map(([hedefSeviye, hedefGun], i) => {
+  const son = (i + 1) * ZORLUK_BOLUMU - 1;
   const goster = (f: (g: { saat: number; seviye: number }) => number) => oyunlar.map((o) => (o.gecis.has(son) ? f(o.gecis.get(son)!) : '-')).join(' / ');
-  // Bir bölümde en çok kaç saat takılındı ve hangisinde
-  const takilma = oyunlar.map(({ gecis }) => {
-    let [enUzun, yer] = [0, 0];
-    for (let n = i * SEKTOR_BOLUMU; n <= son && gecis.has(n); n++) {
-      const fark = gecis.get(n)!.saat - (gecis.get(n - 1)?.saat ?? 0);
-      if (fark > enUzun) [enUzun, yer] = [fark, n];
-    }
-    return `${enUzun.toFixed(0)} (${bolumYazisi(yer)})`;
-  });
-  return { sektör: i + 1, 'takılma sa': takilma.join(' / '), 'hedef gün': hedef, gün: goster((g) => +(g.saat / GUNLUK_SAAT).toFixed(1)), 'hedef seviye': beklenenSeviye(son), seviye: goster((g) => g.seviye) };
+  return { zorluk: bolumYazisi(son), 'hedef seviye': hedefSeviye, seviye: goster((g) => g.seviye), 'hedef gün': hedefGun, gün: goster((g) => +(g.saat / GUNLUK_SAAT).toFixed(1)) };
 }));
 for (const { oyun, gecis: g, sure, yenilgi } of oyunlar) {
   const { altin, yasamOzu, materyal } = oyun.durum;

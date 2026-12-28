@@ -13,6 +13,7 @@ import veri from '../src/veri/savas.json';
 import bosslar from '../src/veri/bosslar.json';
 import efektler from '../gorseller/boss_efektleri/efektler.json';
 import type { BossKunyesi } from '../src/mantik/bossSavasi';
+import { bolumBul, sektorBasi } from '../src/mantik/bolum';
 import siniflar from '../src/veri/siniflar.json';
 
 const dayanikli: Ozellikler = { ...siniflar.avci.temel, can: 1e9, saldiri: 1e-9, kritikSansi: 0, canYenileme: 0, kacinma: 0 };
@@ -23,7 +24,7 @@ const yurut = (s: Savas, saniye: number) => {
 };
 /** Bossu sahneye girmiş hâlde getirir, istenen bara indirir. */
 const boss = (sektor: number, zorluk: number, bar = 3, o = dayanikli) => {
-  const s = new Savas((sektor - 1) * 30 + zorluk * 10 - 1, o, rastgeleKur(3));
+  const s = new Savas(sektorBasi(zorluk, sektor) + 9, o, rastgeleKur(3));
   s.adminDalga(s.dalgaSayisi - 1);
   yurut(s, 2.6);
   for (let i = 3; i > bar; i--) s.adminBarKir();
@@ -53,12 +54,12 @@ describe('3 barlı boss', () => {
     }
     const oran = (zorluk: number) => {
       const b = boss(1, zorluk).boss!;
-      return b.enCokCan / (52 * 1.03 ** (zorluk * 10 - 1));
+      return b.enCokCan / (52 * 1.03 ** (sektorBasi(zorluk, 1) + 9));
     };
     expect([oran(1), oran(2), oran(3)].map((x) => +x.toFixed(4))).toEqual(bosslar.zorluklar.map((z) => z.can));
   });
   it('girişte kimse hasar almaz', () => {
-    const s = new Savas(99, { ...dayanikli, saldiri: 1e6 }, rastgeleKur(1)); // Yanan sektör
+    const s = new Savas(39, { ...dayanikli, saldiri: 1e6 }, rastgeleKur(1)); // Yanan sektör
     s.adminDalga(s.dalgaSayisi - 1);
     const o = yurut(s, 2.4);
     expect(o.filter((e) => e.tur === 'vurus')).toEqual([]);
@@ -125,8 +126,8 @@ describe('3 barlı boss', () => {
     const [firtina, kafatasi] = [toplam(1, 2, 2), toplam(1, 1, 2)];
     expect(firtina.adet).toBe(3);
     expect(kafatasi.adet).toBe(4);
-    expect(firtina.kat / kafatasi.kat).toBeGreaterThan(0.9);
-    expect(firtina.kat / kafatasi.kat).toBeLessThan(1.1); // Savunma bölüme göre az değişir
+    expect(firtina.kat / kafatasi.kat).toBeGreaterThan(1);
+    expect(firtina.kat / kafatasi.kat).toBeLessThan(1.3); // Aradaki 50 bölümde saldırı büyür, aynı savunma daha az keser
   });
   it('yeni aşama başlayan hazırlığı keser', () => {
     const s = boss(1, 1);
@@ -273,7 +274,19 @@ describe('yeni dalgalar', () => {
       });
     }
   });
-  it('1. zorlukta sırayla tanıtılır, sonra hepsi karışık', () => {
+  it('Normal ve Zorda elit daha sıktır ama dalganın gücü değişmez', () => {
+    const harf = veri.harfler as Record<string, DusmanTipi>;
+    const elit = (zorluk: number) => Array.from({ length: 50 }, (_, i) => bolumDalgalari((zorluk - 1) * 50 + i).flat().filter((t) => t === 'elit').length).reduce((a, b) => a + b);
+    expect(elit(2) / elit(1)).toBeCloseTo(1.25, 1);
+    expect(elit(3) / elit(1)).toBeCloseTo(1.5, 1);
+    for (let n = 0; n < 150; n++) bolumDalgalari(n).slice(0, -1).forEach((d, i) => {
+      const e = dalgaGucu([...veri.dalgalar[n % 10]![i]!].map((h) => harf[h]!));
+      const [g, o] = [dalgaGucu(d), dalgaOlcegi(n, i)];
+      expect(Math.abs((g.can * o.can) / e.can - 1)).toBeLessThan(0.05);
+      expect(Math.abs((g.saldiri * o.saldiri) / e.saldiri - 1)).toBeLessThan(0.05);
+    });
+  });
+  it('Kolay Hurdada sırayla tanıtılır, sonra hepsi karışık', () => {
     const ilk = (tip: DusmanTipi) => N.find((n) => bolumDalgalari(n).flat().includes(tip))! + 1;
     expect(YENI_DUSMANLAR.map(ilk)).toEqual([3, 5, 6, 8]);
     for (const z of [10, 20]) for (const tip of YENI_DUSMANLAR) expect(N.filter((n) => n >= z && n < z + 10 && bolumDalgalari(n).flat().includes(tip)).length).toBeGreaterThan(2);
@@ -286,12 +299,12 @@ describe('admin: boss ve düşman düğmeleri', () => {
     for (let sektor = 1; sektor <= 5; sektor++) {
       for (const sira of [1, 2, 3]) {
         expect(adminUygula(o, { is: 'boss', sektor, sira })).toBe(true);
-        expect([o.durum.n, o.savas.boss?.tip]).toEqual([(sektor - 1) * 30 + sira * 10 - 1, 'boss']);
+        expect([o.durum.n, o.savas.boss?.tip]).toEqual([sektorBasi(sira, sektor) + 9, 'boss']);
         for (const kademe of [0, 1, 2] as const) expect(adminUygula(o, { is: 'bossSkilli', sektor, sira, kademe })).toBe(true);
       }
       YENI_DUSMANLAR.forEach((tip, sira) => {
         expect(adminUygula(o, { is: 'dusman', sektor, sira })).toBe(true);
-        expect([Math.floor(o.durum.n / 30) + 1, o.savas.dusmanlar[0]!.tip]).toEqual([sektor, tip]);
+        expect([bolumBul(o.durum.n).sektor, o.savas.dusmanlar[0]!.tip]).toEqual([sektor, tip]);
       });
     }
     expect(adminUygula(o, { is: 'boss', sektor: 6, sira: 1 })).toBe(false);

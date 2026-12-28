@@ -4,7 +4,8 @@
  */
 import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
-import { BOLUM_SAYISI, bolumBul, SEKTOR_BOLUMU, ZORLUK_BOLUMU } from './bolum';
+import { BOLUM_SAYISI, bolumBul, SEKTOR_BOLUMU, sektorBasi, ZORLUK_BOLUMU } from './bolum';
+import { bolumSeviyesi, sandikSeviyesi, SEVIYELER } from './esyaSeviyesi';
 import type { Kademe } from './bossSavasi';
 import type { DusmanTipi } from './formuller';
 import { materyalEkle, seviyeEsigi, type Materyal } from './ekonomi';
@@ -17,7 +18,7 @@ import yetenekVerisi from '../veri/yetenekler.json';
 export const ADMIN_HIZLARI = [1, 2, 5, 10] as const;
 
 export const YENI_DUSMANLAR = ['kamikaze', 'nisanci', 'kalkanci', 'yuva'] as const satisfies DusmanTipi[];
-const sektorVar = (no: number) => Number.isInteger(no) && no >= 1 && no <= BOLUM_SAYISI / SEKTOR_BOLUMU;
+const sektorVar = (no: number) => Number.isInteger(no) && no >= 1 && no <= ZORLUK_BOLUMU / SEKTOR_BOLUMU;
 
 export type AdminIslemi =
   | { is: 'bolum'; n: number }
@@ -73,13 +74,13 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       break;
     case 'sandik':
       for (const tur of ['normal', 'boss'] satisfies SandikTuru[]) {
-        while (durum.sandiklar[tur].length < oyun.depo.sinir(tur)) durum.sandiklar[tur].push(bolumBul(durum.n).sektor);
+        while (durum.sandiklar[tur].length < oyun.depo.sinir(tur)) durum.sandiklar[tur].push(sandikSeviyesi(tur, durum.n, Math.random));
       }
       break;
     case 'esya':
       // Her nadirlikten bir eşya, çantada yer kaldığı kadar
       for (let nadirlik = 0; nadirlik < veri.nadirlikler.length && durum.canta.length < oyun.depo.cantaYeri; nadirlik++) {
-        const esya = esyaYap(`admin-${Date.now()}-${sayac++}`, sec(YUVALAR, Math.random), bolumBul(durum.n).sektor, nadirlik, siniflar[durum.sinif], Math.random);
+        const esya = esyaYap(`admin-${Date.now()}-${sayac++}`, sec(YUVALAR, Math.random), bolumSeviyesi(durum.n), nadirlik, siniflar[durum.sinif], Math.random);
         durum.canta.unshift(esya);
       }
       oyun.depo.duzelt();
@@ -88,21 +89,23 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       // Şanslı birleştirmeyi denemek için
       for (const nadirlik of [4, 5]) {
         for (let i = 0; i < veri.birlestirmeAdedi && durum.canta.length < oyun.depo.cantaYeri; i++) {
-          durum.canta.unshift(esyaYap(`admin-${Date.now()}-${sayac++}`, sec(YUVALAR, Math.random), bolumBul(durum.n).sektor, nadirlik, siniflar[durum.sinif], Math.random));
+          durum.canta.unshift(esyaYap(`admin-${Date.now()}-${sayac++}`, sec(YUVALAR, Math.random), bolumSeviyesi(durum.n), nadirlik, siniflar[durum.sinif], Math.random));
         }
       }
       oyun.depo.duzelt();
       break;
-    case 'set':
-      // Setin 8 ortak parçası, epik
+    case 'set': {
+      // Setin 8 ortak parçası, epik, geminin takabileceği en yüksek seviyeden
       if (!SETLER.includes(k.set)) return false;
+      const takilir = SEVIYELER.findLast((x) => x <= oyun.seviye)!;
       for (const yuva of YUVALAR.filter((y) => !y.endsWith('Silah'))) {
         if (durum.canta.length >= oyun.depo.cantaYeri) break;
-        const esya = esyaYap(`admin-${Date.now()}-${sayac++}`, yuva, bolumBul(durum.n).sektor, 3, siniflar[durum.sinif], Math.random);
+        const esya = esyaYap(`admin-${Date.now()}-${sayac++}`, yuva, takilir, 3, siniflar[durum.sinif], Math.random);
         durum.canta.unshift({ ...esya, set: k.set });
       }
       oyun.depo.duzelt();
       break;
+    }
     case 'turuBitir':
       // Son bossu yenmiş say: reset açılır
       if (!durum.yenilenBosslar.includes(BOLUM_SAYISI - 1)) durum.yenilenBosslar.push(BOLUM_SAYISI - 1);
@@ -117,12 +120,12 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       break;
     case 'boss': // `sira`: zorluk
       if (!sektorVar(k.sektor) || ![1, 2, 3].includes(k.sira)) return false;
-      oyun.bolumeGit((k.sektor - 1) * SEKTOR_BOLUMU + k.sira * ZORLUK_BOLUMU - 1);
+      oyun.bolumeGit(sektorBasi(k.sira, k.sektor) + SEKTOR_BOLUMU - 1);
       oyun.savas.adminDalga(oyun.savas.dalgaSayisi - 1);
       break;
     case 'bossSkilli': { // Boss sahnede değilse önce onu getirir
       if (!sektorVar(k.sektor) || ![1, 2, 3].includes(k.sira) || ![0, 1, 2].includes(k.kademe)) return false;
-      const n = (k.sektor - 1) * SEKTOR_BOLUMU + k.sira * ZORLUK_BOLUMU - 1;
+      const n = sektorBasi(k.sira, k.sektor) + SEKTOR_BOLUMU - 1;
       if (durum.n !== n || !savas.bossGoruntusu || savas.sonuc !== 'suruyor') {
         oyun.bolumeGit(n);
         oyun.savas.adminDalga(oyun.savas.dalgaSayisi - 1);
@@ -132,7 +135,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
     }
     case 'dusman': // `sira`: YENI_DUSMANLAR içindeki yeri
       if (!sektorVar(k.sektor) || !YENI_DUSMANLAR[k.sira]) return false;
-      if (bolumBul(durum.n).sektor !== k.sektor || savas.sonuc !== 'suruyor') oyun.bolumeGit((k.sektor - 1) * SEKTOR_BOLUMU);
+      if (bolumBul(durum.n).sektor !== k.sektor || savas.sonuc !== 'suruyor') oyun.bolumeGit(sektorBasi(1, k.sektor));
       oyun.savas.adminDusman(YENI_DUSMANLAR[k.sira]!);
       break;
     case 'barKir':

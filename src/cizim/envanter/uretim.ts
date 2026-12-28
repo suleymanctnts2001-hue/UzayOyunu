@@ -1,8 +1,8 @@
 import { sayiYaz, type Anahtar } from '../../dil';
-import { bolumBul } from '../../mantik/bolum';
+import { SEVIYELER, seviyeSerisi, ulasilanSeviyeler } from '../../mantik/esyaSeviyesi';
 import type { Materyal } from '../../mantik/ekonomi';
 import type { Esya } from '../../mantik/esya';
-import { bedelEngeli, BIRLESTIRME_ADEDI, birlestirmeAdaylari, birlestirmeSansi, sektorUretilir, TARIFLER, uretimBedeli, uretimOranlari, type Tarif } from '../../mantik/uretim';
+import { bedelEngeli, BIRLESTIRME_ADEDI, birlestirmeAdaylari, birlestirmeSansi, TARIFLER, uretimBedeli, uretimOranlari, type Tarif } from '../../mantik/uretim';
 import veri from '../../veri/esyalar.json';
 import type { PencereDurumu } from '../../pencere/kanallar';
 import { el, materyalGorseli, resim } from './el';
@@ -10,8 +10,8 @@ import type { EsyaOrtak } from './isleme';
 
 type UretimOrtak = EsyaOrtak & { goster(e: Esya): void; bildir(metin: string, kotu?: boolean): void };
 export interface UretimArayuzu {
-  /** null: ulaşılan en ileri sektör. */
-  sektor: number | null;
+  /** null: ulaşılanlardan geminin takabileceği en yükseği. */
+  seviye: number | null;
   /** Birleştirilecek nadirlik. */
   nadirlik: number;
   /** Oyuncunun elle değiştirdiği seçim. null: en değersizler kendiliğinden seçilir. */
@@ -19,31 +19,33 @@ export interface UretimArayuzu {
   /** Şanslı birleştirme ikinci tıklamayla onaylanır. */
   onay: boolean;
 }
-export const yeniUretimArayuzu = (): UretimArayuzu => ({ sektor: null, nadirlik: 0, secilen: null, onay: false });
-const sektoru = (d: PencereDurumu, a: UretimArayuzu) => a.sektor ?? bolumBul(d.enYuksek).sektor;
+export const yeniUretimArayuzu = (): UretimArayuzu => ({ seviye: null, nadirlik: 0, secilen: null, onay: false });
+const seviyesi = (d: PencereDurumu, a: UretimArayuzu) => a.seviye ?? ulasilanSeviyeler(d.enYuksek).findLast((s) => s <= d.seviye) ?? 1;
 
 /** Altın sürekli değiştiği için ekran yalnızca bir tarif alınır ya da alınamaz olunca yenilenir. */
 export const uretilebilenler = (d: PencereDurumu, a: UretimArayuzu) =>
-  TARIFLER.map((tarif) => bedelEngeli(uretimBedeli(tarif, sektoru(d, a), d.hayatBonusu), d));
+  TARIFLER.map((tarif) => bedelEngeli(uretimBedeli(tarif, seviyesi(d, a), d.hayatBonusu), d));
 
 export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement {
   const { d, t, dil, gonder, ciz, yuzde } = ortak;
-  const sektor = sektoru(d, a);
-  const seri = t(`seri.${veri.seriler[sektor - 1]}` as Anahtar);
+  const seviye = seviyesi(d, a);
+  const ulasilan = ulasilanSeviyeler(d.enYuksek);
+  const seri = t(`seri.${veri.seriler[seviyeSerisi(seviye) - 1]}` as Anahtar);
   const nadirlikAdi = (i: number) => el('b', { stil: `color:${veri.nadirlikler[i]!.renk}` }, t(`nadirlik.${veri.nadirlikler[i]!.ad}` as Anahtar));
 
-  const sektorler = veri.seriler.map((ad, i) => el('button', {
-    className: `kutu${i + 1 === sektor ? ' secili' : ''}`, disabled: !sektorUretilir(i + 1, d.enYuksek),
-    onclick: () => { a.sektor = i + 1; a.secilen = null; a.onay = false; ciz(); },
-  }, resim(materyalGorseli(`cevher${i + 1}` as Materyal)), t(`seri.${ad}` as Anahtar)));
+  const seviyeler = SEVIYELER.map((s) => el('button', {
+    className: `kutu${s === seviye ? ' secili' : ''}${s > d.seviye ? ' yuksek' : ''}`, disabled: !ulasilan.includes(s),
+    title: `${t(`seri.${veri.seriler[seviyeSerisi(s) - 1]}` as Anahtar)}${s > d.seviye ? ` · ${t('kart.seviyede', { seviye: s })}` : ''}`,
+    onclick: () => { a.seviye = s; a.secilen = null; a.onay = false; ciz(); },
+  }, resim(materyalGorseli(`cevher${seviyeSerisi(s)}` as Materyal)), t('esya.seviye', { seviye: s })));
 
   const tarifKarti = (tarif: Tarif) => {
-    const bedel = uretimBedeli(tarif, sektor, d.hayatBonusu);
+    const bedel = uretimBedeli(tarif, seviye, d.hayatBonusu);
     const engel = d.canta.length >= d.cantaYeri ? 'hata.cantaDolu' : bedelEngeli(bedel, d);
     const kalem = (gorsel: string, ad: Anahtar, gereken: number, olan: number) =>
       el('span', { className: olan >= gereken ? '' : 'eksi', title: t(ad) }, resim(gorsel), `${sayiYaz(olan, dil)} / ${sayiYaz(gereken, dil)}`);
     const uret = async () => {
-      const sonuc = await gonder({ tur: 'uret', tarif, sektor });
+      const sonuc = await gonder({ tur: 'uret', tarif, seviye });
       if (sonuc?.esya) ortak.goster(sonuc.esya);
     };
     return el('div', { className: `tarif kutu ${tarif}` },
@@ -57,19 +59,19 @@ export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement 
   };
 
   return el('section', { className: 'uretim' },
-    el('div', { className: 'useriler kutu' }, ...sektorler),
+    el('div', { className: 'useriler kutu' }, ...seviyeler),
     el('div', { className: 'usol' },
-      el('div', { className: 'ubaslik' }, el('h2', {}, t('uretim.baslik')), el('p', {}, t('uretim.aciklama', { seri }))),
+      el('div', { className: 'ubaslik' }, el('h2', {}, t('uretim.baslik')), el('p', {}, t('uretim.aciklama', { seri, seviye }))),
       el('div', { className: 'tarifler' }, ...TARIFLER.map(tarifKarti))),
-    birlestirme(ortak, a, sektor, seri, nadirlikAdi));
+    birlestirme(ortak, a, seviye, nadirlikAdi));
 }
 
-/** Aynı seri ve nadirlikten 9 eşya, bir üst nadirlikten rastgele 1 eşya olur. */
+/** Aynı seviye ve nadirlikten 9 eşya, bir üst nadirlikten rastgele 1 eşya olur. */
 function birlestirme(
-  ortak: UretimOrtak, a: UretimArayuzu, sektor: number, seri: string, nadirlikAdi: (i: number) => HTMLElement,
+  ortak: UretimOrtak, a: UretimArayuzu, seviye: number, nadirlikAdi: (i: number) => HTMLElement,
 ): HTMLElement {
   const { d, t, gonder, ciz } = ortak;
-  const adaylar = birlestirmeAdaylari(d.canta, sektor, a.nadirlik);
+  const adaylar = birlestirmeAdaylari(d.canta, seviye, a.nadirlik);
   const kimlikler = new Set(adaylar.map((e) => e.id));
   /** En üst derece yalnızca gösterilir. Veriye yeni derece eklenince kendiliğinden birleştirilir olur. */
   const enUst = a.nadirlik === veri.nadirlikler.length - 1;
@@ -99,9 +101,9 @@ function birlestirme(
   };
   const hazir = secilen.length === BIRLESTIRME_ADEDI;
   return el('div', { className: 'birlestir kutu' },
-    el('div', { className: 'ubaslik' }, el('h2', {}, t('birlestir.baslik')), el('p', {}, t('birlestir.aciklama', { adet: BIRLESTIRME_ADEDI, seri }))),
+    el('div', { className: 'ubaslik' }, el('h2', {}, t('birlestir.baslik')), el('p', {}, t('birlestir.aciklama', { adet: BIRLESTIRME_ADEDI, seviye }))),
     el('div', { className: 'bnadirlik' }, ...veri.nadirlikler.map((_, i) => {
-      const adet = birlestirmeAdaylari(d.canta, sektor, i).length;
+      const adet = birlestirmeAdaylari(d.canta, seviye, i).length;
       const son = i === veri.nadirlikler.length - 1;
       return el('button', { className: `kutu${i === a.nadirlik ? ' secili' : ''}`, onclick: () => { a.nadirlik = i; a.secilen = null; a.onay = false; ciz(); } },
         nadirlikAdi(i), el('span', { className: !son && adet >= BIRLESTIRME_ADEDI ? 'arti' : '' }, son ? String(adet) : `${adet}/${BIRLESTIRME_ADEDI}`));
@@ -110,7 +112,7 @@ function birlestirme(
       : el('div', { className: 'bliste' }, ...adaylar.map((e) => el('button', {
           className: `hucre kutu${secilen.includes(e.id) ? ' alinan' : ''}`, stil: `--c:${ortak.renk(e)}`, title: ortak.esyaAdi(e),
           ariaPressed: String(secilen.includes(e.id)), onclick: () => (enUst ? ortak.goster(e) : degistir(e.id)),
-        }, ortak.esyaResmi(e), e.satilabilir && resim('sembol/steam_damga.png', 'damga')))),
+        }, ...ortak.esyaIci(e)))),
     enUst ? el('div', { className: 'balt' }, el('p', {}, nadirlikAdi(a.nadirlik), t('birlestir.enUst'))) : el('div', { className: 'balt' },
       el('p', { className: satilabilir ? 'buyari' : '' }, ...(satilabilir ? [t('birlestir.satilabilir', { adet: satilabilir })]
         : [nadirlikAdi(a.nadirlik), ' → ', nadirlikAdi(a.nadirlik + 1)]), sans < 1 && el('span', { className: 'bsans' }, t('birlestir.sans', { oran }))),

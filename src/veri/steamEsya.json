@@ -1,0 +1,8 @@
+{
+  "aciklama": "Steam eşya tanımları, TASARIM.md 13. bölüm. Sıraları değiştirme, numara buradan gelir: yeni parça, set ve nadirlik yalnızca sona eklenir. Sınır: numara 1.000.000'dan küçük olmalı.",
+  "nadirlikler": [3, 4],
+  "setler": ["nova", "titan", "kuantum", "korsan"],
+  "ortak": ["kalkan", "zirh", "uretec", "halka_reaktor", "guc_cekirdegi", "devre", "radar", "motor"],
+  "silahlar": ["plazma_topu", "lazer", "agir_top", "sok_yayici", "fuze_rampasi", "bomba_atar", "keskin_top", "ikiz_railgun", "iyon_kilici", "golge_torpido", "tesla_top", "ark_yayici", "drone_yuvasi", "nabiz_yayici"],
+  "pazarAcik": false
+}

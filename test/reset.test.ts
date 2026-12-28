@@ -7,6 +7,7 @@ import type { Esya } from '../src/mantik/esya';
 import { YerelKaynak, type EsyaKaynagi } from '../src/mantik/esyaKaynagi';
 import { kayitCoz, yeniDurum } from '../src/mantik/kayit';
 import { komutUygula } from '../src/mantik/komut';
+import { seviyeEsigi } from '../src/mantik/ekonomi';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { ilkDestekSeviyeleri } from '../src/mantik/destek';
@@ -15,7 +16,7 @@ import { KayitDosyasi } from '../src/pencere/kayitDosyasi';
 import veri from '../src/veri/esyalar.json';
 
 const esya = (id: string, ek: Partial<Esya> = {}): Esya =>
-  ({ id, yuva: 'zirh', model: 'zirh', sektor: 5, nadirlik: 2, guc: 100, satilabilir: true, ...ek }) as Esya;
+  ({ id, yuva: 'zirh', model: 'zirh', seviye: 90, nadirlik: 2, guc: 100, satilabilir: true, ...ek }) as Esya;
 
 function kur(kaynak: Partial<EsyaKaynagi> = {}, hayat: Record<string, number> = {}) {
   const r = rastgeleKur(1);
@@ -24,8 +25,8 @@ function kur(kaynak: Partial<EsyaKaynagi> = {}, hayat: Record<string, number> = 
   Object.assign(durum, {
     tecrube: { avci: 5e6 }, altin: 1000, yasamOzu: 7, n: 149, enYuksek: 149, yenilenBosslar: [4, 149], hayat,
     materyal: { disli: 50, veriKarti: 3 }, destekSeviye: { ...ilkDestekSeviyeleri(), sifaci: 9, tank: 9, guclendirici: 9 },
-    canta: [esya('a', { goz: 0 }), esya('b', { goz: 1, sektor: 1, nadirlik: 0, satilabilir: false })],
-    kusanilan: { avci: { zirh: esya('c') } }, sandiklar: { normal: [5, 5], boss: [4] },
+    canta: [esya('a', { goz: 0 }), esya('b', { goz: 1, seviye: 5, nadirlik: 0, satilabilir: false })],
+    kusanilan: { avci: { zirh: esya('c') } }, sandiklar: { normal: [90, 90], boss: [85] },
   });
   const oyun = new Oyun(durum, r, {
     sandikIste: (...a) => yerel.sandikIste(...a), sandikAc: (...a) => yerel.sandikAc(...a),
@@ -62,8 +63,8 @@ describe('reset', () => {
   });
 
   it('altın, parçalamanın altınından düşüktür', () => {
-    veri.parcala.altin.forEach((altin, nadirlik) => expect(esyaAltini({ nadirlik, sektor: 3 })).toBeLessThan(altin * 4));
-    expect(sandikAltini('boss', 5)).toBeGreaterThan(sandikAltini('normal', 5) * 0.99);
+    veri.parcala.altin.forEach((altin, nadirlik) => expect(esyaAltini({ nadirlik, seviye: 45 })).toBeLessThan(altin * 4));
+    expect(sandikAltini('boss', 95)).toBeGreaterThan(sandikAltini('normal', 95) * 0.99);
   });
 
   it('tüketim onaylanmazsa ödül verilmez ve ilerleme silinmez', async () => {
@@ -108,14 +109,16 @@ describe('Özel Depo', () => {
     expect(durum.canta).toHaveLength(2);
   });
 
-  it('resetten sonra eşya kendi sektörüne gelmeden takılamaz', async () => {
+  it('terfiden sonra eşya, geminin seviyesi yetene kadar takılamaz', async () => {
     const { oyun, durum } = kur();
     oyun.depo.ozelDepoAcik = true;
     oyun.depo.depoyaKoy('a');
     await oyun.resetle();
     oyun.depo.depodanAl('a');
-    expect(oyun.depo.kusan('a')).toEqual({ tamam: false, hata: 'hata.sektoreGel' });
-    durum.enYuksek = BOLUM_SAYISI - 1;
+    expect(oyun.depo.kusan('a')).toEqual({ tamam: false, hata: 'hata.esyaSeviyesi' });
+    durum.enYuksek = BOLUM_SAYISI - 1; // Bölüme ulaşmak yetmez
+    expect(oyun.depo.kusan('a').tamam).toBe(false);
+    durum.tecrube.avci = seviyeEsigi(90);
     expect(oyun.depo.kusan('a').tamam).toBe(true);
   });
 });

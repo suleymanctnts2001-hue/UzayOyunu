@@ -1,7 +1,7 @@
 import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/savas.json';
 import bossVerisi from '../veri/bosslar.json';
-import { bolumBul, SEKTOR_BOLUMU } from './bolum';
+import { bolumBul } from './bolum';
 
 export interface Ozellikler {
   saldiri: number;
@@ -49,12 +49,8 @@ const resetCarpani = (reset: number) => 1 + f.resetArtisi * reset;
 export const dusmanCan = (n: number, tip: DusmanTipi, reset = 0) =>
   f.canTaban * f.canArtis ** n * resetCarpani(reset) * carpan(n, tip).can;
 
-/** Saldırı her sektörde kendi oranıyla büyür: önceki sektörlerin 30'ar bölümü üst üste biner. */
-const saldiriCarpani = (n: number) =>
-  f.saldiriArtis.reduce((t, artis, i) => t * artis ** Math.max(0, Math.min(SEKTOR_BOLUMU, n - i * SEKTOR_BOLUMU)), 1);
-
 export const dusmanSaldiri = (n: number, tip: DusmanTipi, reset = 0) =>
-  f.saldiriTaban * saldiriCarpani(n) * resetCarpani(reset) * carpan(n, tip).saldiri;
+  f.saldiriTaban * f.saldiriArtis ** n * resetCarpani(reset) * carpan(n, tip).saldiri;
 
 export const alinanHasar = (saldiri: number, savunma: number, n: number) => {
   const k = f.kTaban * f.kArtis ** n;

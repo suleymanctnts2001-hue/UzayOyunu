@@ -1,5 +1,5 @@
 import { closeSync, copyFileSync, existsSync, fsyncSync, openSync, readFileSync, renameSync, writeFileSync, writeSync } from 'node:fs';
-import { kayitCoz, YeniSurumHatasi, type OyunDurumu } from '../mantik/kayit';
+import { KAYIT_SURUMU, kayitCoz, YeniSurumHatasi, type OyunDurumu } from '../mantik/kayit';
 
 /**
  * Kayıt önce geçici dosyaya yazılır, sonra yerine taşınır: elektrik kesilse de yarım kayıt kalmaz.
@@ -12,7 +12,11 @@ export class KayitDosyasi {
     for (const dosya of [this.yol, `${this.yol}.yedek`, `${this.yol}.acilis`]) {
       if (!existsSync(dosya)) continue;
       try {
-        const durum = kayitCoz(readFileSync(dosya, 'utf8'));
+        const metin = readFileSync(dosya, 'utf8');
+        const durum = kayitCoz(metin);
+        // Eski biçimdeki kayıt yenisine çevrilmeden önce olduğu gibi saklanır.
+        const { surum } = JSON.parse(metin) as { surum: number };
+        if (surum < KAYIT_SURUMU && !existsSync(`${this.yol}.surum${surum}`)) copyFileSync(dosya, `${this.yol}.surum${surum}`);
         if (dosya !== this.yol) {
           console.warn('Kayıt yedekten açıldı:', dosya);
           if (existsSync(this.yol)) copyFileSync(this.yol, `${this.yol}.bozuk`);
