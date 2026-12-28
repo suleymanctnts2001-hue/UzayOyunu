@@ -18,7 +18,6 @@ import { boyutlandir, cerceveYolu, gorselYukle, parlat, renkCevir } from './gors
 import { Bar } from './barlar';
 import { BolumGostergesi } from './bolumGostergesi';
 import { OyuncuPaneli, type PanelParcasi, type Yaz } from './oyuncuPaneli';
-import { RutbeGostergesi } from './rutbe';
 import { BOSS_BARI, sektorSahnesiYukle, type SektorSahnesi } from './sektorSahnesi';
 
 interface Nokta {
@@ -132,7 +131,6 @@ export class SavasCizimi {
   private izler = new Map<number, DusmanIzi>();
   private efektler: Efekt[] = [];
   private yazilar: Yazi[] = [];
-  private readonly rutbe: RutbeGostergesi;
   private duyuru: { metin: string; bitis: number } | null = null;
 
   private constructor(
@@ -143,9 +141,7 @@ export class SavasCizimi {
     private readonly olcek: number,
     private readonly t: Cevir,
     private readonly dil: Dil,
-  ) {
-    this.rutbe = new RutbeGostergesi(olcek, t);
-  }
+  ) {}
 
   static async yukle(filo: Filo, olcek: number, t: Cevir, dil: Dil): Promise<SavasCizimi> {
     const [r, panel, bolum] = await Promise.all([resimleriYukle(olcek), OyuncuPaneli.yukle(olcek, YETENEKLER, t('serit.lvl')), BolumGostergesi.yukle(olcek, t)]);
@@ -259,7 +255,6 @@ export class SavasCizimi {
           this.yaziEkle(`+${Math.max(1, Math.round(olay.miktar))}`, '#7dffa8', 13, { x: yer.x, y: yer.y - 18 * this.olcek });
           break;
         case 'guc':
-          this.efektEkle(this.r.isilti, yer, 0.5);
           this.yaziEkle(this.t('serit.guc', { oran: yuzdeYaz(olay.oran, this.dil) }), GUC_RENGI, 12, { x: yer.x, y: yer.y - 30 * this.olcek });
           break;
         case 'donus':
@@ -270,7 +265,7 @@ export class SavasCizimi {
           break;
         case 'yetenek':
           this.panel.yetenekKullanildi(olay.id);
-          this.efektEkle(BALONLU.has(olay.id) ? this.r.kalkan : this.r.isilti, yer, 0.6);
+          if (BALONLU.has(olay.id)) this.efektEkle(this.r.kalkan, yer, 0.6);
           this.yaziEkle(this.t(`yetenek.${olay.id}`), YETENEK_RENGI, 14, { x: yer.x, y: yer.y - (this.g.yetenekler[1]?.id === olay.id ? 30 : 14) * this.olcek }, 1.2);
           break;
         case 'dayanma':
@@ -330,7 +325,7 @@ export class SavasCizimi {
     }
 
     if (g.mayinli) this.mayinlariCiz(c, saniye);
-    if (g.guclu && g.sonuc !== 'yenildi') this.gucIsigi(c, saniye);
+    this.filo.ana.cizgi = g.guclu ? GUC_RENGI : null;
     this.filo.ciz(c, saniye, g.destekler, g.destekCanlari, g.sonuc !== 'yenildi');
     if (g.sonuc !== 'yenildi') this.gemiEtkisi(c, g, saniye);
     g.destekler.forEach((d, i) => {
@@ -390,15 +385,6 @@ export class SavasCizimi {
       c.globalAlpha = 0.75 * Math.min(1, yol * 6, (1 - yol) * 3);
       c.drawImage(resim, bas.x + (son.x - bas.x) * yol - en / 2, bas.y + (son.y - bas.y) * yol - yuk / 2, en, yuk);
     }
-    c.globalAlpha = 1;
-  }
-
-  /** Güçlendirici'nin etkisi sürerken geminin arkasında altın ışık yanar. */
-  private gucIsigi(c: CanvasRenderingContext2D, saniye: number): void {
-    const { x, y } = this.filo.ana.merkez(saniye);
-    const { isilti } = this.r;
-    c.globalAlpha = 0.45 + 0.15 * Math.sin(saniye * 4);
-    c.drawImage(isilti, x - isilti.width / 2, y - isilti.height * 0.62);
     c.globalAlpha = 1;
   }
 
@@ -472,7 +458,6 @@ export class SavasCizimi {
     const yaz: Yaz = (metin, x, y, boy, renk, hiza) => this.yaz(c, metin, x, y, boy, renk, hiza);
     this.panel.ciz(c, g, saniye, dt, yaz);
     this.bolum.ciz(c, g, saniye, yaz);
-    this.rutbe.ciz(c, g.reset, yaz);
     const kose = this.panel.durumYeri;
     g.oyuncuDurumlari.forEach(({ ad, kat }, i) => {
       const [x, y] = [kose.x + (6 + i * 24) * o, kose.y];

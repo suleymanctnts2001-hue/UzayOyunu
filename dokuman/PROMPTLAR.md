@@ -53,7 +53,7 @@ Veri Kartı, Yeniden İşle, setler, seri dirençleri ve üretim ekranını ekle
 
 ## 10. Reset
 ```
-TASARIM.md 12. bölüme göre reseti ekle. Neyin silineceğini ve kaç altın geleceğini göster, yazarak onay iste, resetten hemen önce kaydın yedeğini al. Rütbe rozetlerini, "Terfi Et" düğmesini, terfi ekranını ve şeritteki rozeti ekle. Özel Depo'yu DLC olarak ekle, geliştirmede ayarla açılabilsin.
+TASARIM.md 12. bölüme göre reseti ekle. Neyin silineceğini ve kaç altın geleceğini göster, yazarak onay iste, resetten hemen önce kaydın yedeğini al. Rütbe rozetlerini, "Terfi Et" düğmesini ve terfi ekranını ekle, rütbe yalnızca envanterde görünsün. Özel Depo'yu DLC olarak ekle, geliştirmede ayarla açılabilsin.
 ```
 
 ## 11. Muhafız ve Bombacı

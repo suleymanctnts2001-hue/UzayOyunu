@@ -476,8 +476,8 @@ Ayrı bir sistem değildir, **reset sayısının adıdır**. Güç, bonus ya da 
 | 3 | Üstçavuş | 7 | Yüzbaşı | 11 | Tuğgeneral | 15 | Galaksi Mareşali |
 
 - 16. resetten itibaren rozet aynı kalır, sayı artar: "Galaksi Mareşali 2", "3"...
-- Rozetler `gorseller/rutbe/` içindedir, dosya adının başındaki sayı gereken resettir. Örnek: `referans/rutbeler_ve_destekler.png` (oradaki oyuncu paneli eskidir, yalnızca rozetin yeri örnektir).
-- Şeritte 30×30 rozet ve rütbe adı can barının hemen üstünde, onunla aynı hizada durur.
+- Rozetler `gorseller/rutbe/` içindedir, dosya adının başındaki sayı gereken resettir. Örnek: `referans/rutbeler_ve_destekler.png` (oradaki oyuncu paneli ve şeritteki rozet geçersizdir).
+- Rozet ve rütbe adı **yalnızca Envanter'de** görünür, savaş şeridinde yazmaz.
 - Reset düğmesi **"Terfi Et"**tir. Ekranda şimdiki ve sonraki rozet yan yana görünür.
 - Reset bitince terfi ekranı açılır: rozet büyüyerek gelir, `yildiz_isilti_8kare.png` oynar, "Tebrikler, artık Albay'sın!" yazar. Tıklayınca kapanır.
 
@@ -553,8 +553,7 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - **Yetenek yuvaları:** hazır yetenek altın kenarlı, süresi süren pembe kenarlı, bekleyen kararmış ve saniyeli. 2. yuva açılana kadar kilit, boş yuvada artı. Tıklayınca Yetenekler açılır.
 - Şerit ve ana pencere Ayarlar'dan ayrı ayrı %80, %100, %125, %150 yapılır. Ekrana sığmayan küçülür.
 - Destek gemilerinin üstünde 42×7 küçük bir bar vardır. Bütün desteklerde aynı renktir: açık mavi çerçeve, yeşil dolgu.
-- Bozucu yaşadıkça düşmanlara büyüyen mor dalgalar yollar. Güçlendirici'nin gücü sürerken ana geminin arkasında altın ışık yanar.
-- Durum ikonları rütbe adının sağına dizilir.
+- Bozucu yaşadıkça düşmanlara büyüyen mor dalgalar yollar. Güçlendirici'nin gücü sürerken ana geminin kenarını ince altın bir çizgi sarar.
 - Hiçbir gemi alt çubuğun ya da boss barının altında kalmaz.
 - Motor alevi, namlu parlaması, geri tepme, beyaz yanıp sönme ve hasar sayıları kodla yapılır.
 

@@ -78,6 +78,19 @@ export function disCizgi(resim: HTMLCanvasElement, kalinlik: number, renk: strin
   return tuval;
 }
 
+/** Görselin yalnızca kenarını saran çizgi. Her yanı `kalinlik` kadar taşar, içi boştur. */
+export function kenarCizgisi(resim: HTMLCanvasElement, kalinlik: number, renk: string): HTMLCanvasElement {
+  const [tuval, c] = tuvalAc(resim.width + 2 * kalinlik, resim.height + 2 * kalinlik);
+  const golge = siluet(resim, renk);
+  for (let i = 0; i < 16; i++) {
+    const aci = (i * Math.PI) / 8;
+    c.drawImage(golge, kalinlik * (1 + Math.cos(aci)), kalinlik * (1 + Math.sin(aci)));
+  }
+  c.globalCompositeOperation = 'destination-out';
+  c.drawImage(golge, kalinlik, kalinlik);
+  return tuval;
+}
+
 /** Şeridin köşeleri kesik dış hattı. */
 export function cerceveYolu(w: number, h: number, kose: number, ic: number): Path2D {
   const yol = new Path2D();

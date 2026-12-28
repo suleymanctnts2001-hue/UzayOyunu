@@ -30,8 +30,6 @@ export interface Goruntu {
   dalga: number;
   dalgaSayisi: number;
   sonuc: SavasSonucu;
-  /** Yapılan reset sayısı, rütbe bundan bulunur. */
-  reset: number;
   destekler: DestekSecimi;
   /** `destekler` sırasıyla kalan can oranı, 0 ise savaş dışı. */
   destekCanlari: number[];
@@ -330,7 +328,6 @@ export class Oyun {
       dalga: s.dalga,
       dalgaSayisi: s.dalgaSayisi,
       sonuc: s.sonuc,
-      reset: durum.reset,
       destekler: durum.destekler,
       destekCanlari: durum.destekler.map((d) => s.destekOrani(d)),
       destekDonusleri: durum.destekler.map((d) => s.destekDonusu(d)),

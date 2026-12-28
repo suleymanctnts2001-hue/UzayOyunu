@@ -1,5 +1,5 @@
 import { alevBoyu, salinim } from '../mantik/hareket';
-import { boyutlandir, gorselYukle, siluet, tuvalAc } from './gorseller';
+import { boyutlandir, gorselYukle, kenarCizgisi, siluet, tuvalAc } from './gorseller';
 
 export interface GemiVerisi {
   gorselYan: string;
@@ -44,6 +44,9 @@ export class Gemi {
   tepme = 0;
   /** Yerleşimdeki yerinden anlık uzaklığı, şerit birimiyle (ölçeksiz). */
   kayma = { x: 0, y: 0 };
+  /** Verilirse geminin kenarını bu renkte ince bir çizgi sarar. */
+  cizgi: string | null = null;
+  private cizgiResmi: { renk: string; resim: HTMLCanvasElement } | null = null;
   private readonly beyaz: HTMLCanvasElement;
 
   private constructor(
@@ -88,6 +91,13 @@ export class Gemi {
     });
     c.globalCompositeOperation = 'source-over';
     c.drawImage(resim, sol, ust);
+    if (this.cizgi) {
+      const kalin = 1.8 * olcek;
+      if (this.cizgiResmi?.renk !== this.cizgi) this.cizgiResmi = { renk: this.cizgi, resim: kenarCizgisi(resim, kalin, this.cizgi) };
+      c.globalAlpha = 0.8 + 0.2 * Math.sin(saniye * 4);
+      c.drawImage(this.cizgiResmi.resim, sol - kalin, ust - kalin);
+      c.globalAlpha = 1;
+    }
     if (this.parlama > 0) {
       c.globalAlpha = this.parlama * 0.8;
       c.drawImage(this.beyaz, sol, ust);

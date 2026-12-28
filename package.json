@@ -1,7 +1,7 @@
 {
   "name": "uzay-oyunu",
   "productName": "Yildiz Seridi",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "private": true,
   "description": "Görev çubuğunun üstünde duran otomatik uzay RPG'si",
   "author": "UzayOyunu",
