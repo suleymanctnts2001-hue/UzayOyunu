@@ -708,7 +708,7 @@ export class SavasCizimi {
   private get delikYeri(): Nokta {
     const yerler = ayar.yerlesim.yuvalar.slice(0, 4).map((_, i) => this.yuvaYeri(i));
     const bossVar = this.g?.dusmanlar.some((d) => dusmanVerisi.tipler[d.tip].boss);
-    const kayma = this.g?.boss ? 210 : bossVar ? 70 : 0;
+    const kayma = this.g?.boss ? 170 : bossVar ? 70 : 0;
     return { x: yerler.reduce((t, n) => t + n.x, 0) / yerler.length - kayma * this.olcek, y: yerler.reduce((t, n) => t + n.y, 0) / yerler.length };
   }
   private deligiYurut(acik: boolean, saniye: number, dt: number): void {

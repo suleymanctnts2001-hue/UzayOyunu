@@ -117,7 +117,7 @@ Mini boss ve orta bossun mekanikleri: **Öfke** (can %50 altında %30 hızlı at
 ### Bosslar
 Her zorluğun 10. bölümünde kendi bossu çıkar, toplam 15 boss. Görseller `gorseller/bosslar/<sektör>/<zorluk>_ad.png`, sayılar `src/veri/bosslar.json` (DENEME).
 
-- **Boyut:** şeridin alt çubuk üstünde kalan savaş alanının 1. zorlukta %86'sı, 2.'de %91'i, 3.'de %97'si. Sağda durur, hafifçe süzülür. Alt çubuk hesaba katılmazsa bossun ayakları çubuğun altında kalır.
+- **Boyut:** şeridin alt çubuk üstünde kalan savaş alanının 1. zorlukta %86'sı, 2.'de %91'i, 3.'de %97'si. Sağda durur, hafifçe süzülür. Boss, şeridin tam ortasında duran can barının sağında kalır. Geniş bosslar bunun için küçülür: en çok 275 / 281 / 286 piksel (`enCokEn`).
 - **Giriş:** 1,5 sn "UYARI" yazısı çıkar, boss sağdan ağır ağır girer, adı görünür. Girişte (2,5 sn) kimse hasar almaz.
 - Zırhlı ve iyileşen bossların canı `can` çarpanıyla azaltılır, yoksa oyuncu günlerce takılıyor.
 
@@ -127,7 +127,7 @@ Her zorluğun 10. bölümünde kendi bossu çıkar, toplam 15 boss. Görseller `
 - Hasar alınca giden kısım kısa süre açık renk kalıp erir.
 - Bar bitince beyaz parlama, sarsıntı, sayı büyüyüp küçülür, boss 1 sn hasar almaz. Fazla hasar sonraki bara geçmez.
 - İyileşme kırılmış barı geri getirmez.
-- Can barı bossun üstüne binmez, yer darsa bar kısalır.
+- Can barı ve UYARI yazısı şeridin tam ortasındadır. Bar bossun üstüne binmez, gerekirse boss küçülür (28.12.2026).
 
 **Saldırılar.** Boss ×3'te normal saldırır, ×2'de özel saldırısı açılır, ×1'de öfkelenir: %20 hızlı saldırır, hafif kırmızı parlar. 3. zorluk bosslarının ×1'de ikinci özelliği de açılır. Büyük saldırılar 2 sn önceden belli olur. EMP, sayaçlarını da durdurur.
 

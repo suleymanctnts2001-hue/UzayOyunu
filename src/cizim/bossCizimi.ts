@@ -20,10 +20,7 @@ const BAR: Record<number, { dolgu: Dolgu; yazi: string }> = {
   2: { dolgu: 'turuncu', yazi: '#ffa64d' },
   1: { dolgu: 'kirmizi', yazi: '#ff5c4d' },
 };
-const BAR_ENI = 270;
-const EN_KISA_BAR = 150;
-const SAYI_YERI = 34; // ×3 yazısı için barın sağında kalan yer
-const BAR_SOLU = 140; // Bar soldaki destek gemisinin üstüne gelmesin
+const BAR_ENI = 220; // Şeridin tam ortasında durur. Boss, barın ve ×3 yazısının sağında kalır (`enCokEn`).
 const KENAR = 4;
 const ON = 0.19; // Ağzın ve vuruş yerinin gövdedeki yatay yeri
 /** Alt çubuğun üstünde kalan savaş alanı. Boss buna sığar, ayakları çubuğun altında kalmaz. */
@@ -104,11 +101,11 @@ export class BossCizimi {
   private async yukle(kunye: BossKunyesi, { sektor, zorluk }: Bolum): Promise<Resimler> {
     const { olcek } = this;
     const kaynak = await gorselYukle(`bosslar/${kunye.gorsel}.png`);
-    const boy = ALAN * veri.boyOrani[zorluk - 1]! - 2;
-    const ana = disCizgi(boyutlandir(kaynak, ((boy * kaynak.width) / kaynak.height) * olcek), olcek, '#a9b8d8');
+    const oran = kaynak.width / kaynak.height;
+    const boy = Math.min(ALAN * veri.boyOrani[zorluk - 1]!, veri.enCokEn[zorluk - 1]! / oran) - 2;
+    const ana = disCizgi(boyutlandir(kaynak, boy * oran * olcek), olcek, '#a9b8d8');
     const adlar = [kunye.ozel, kunye.ikinci].flatMap((o) => (o ? [o] : []));
     const sol = ayar.genislik - KENAR - ana.width / olcek;
-    const barEni = Math.max(EN_KISA_BAR, Math.min(BAR_ENI, sol - 8 - SAYI_YERI - BAR_SOLU));
     const klasor = sektorler[sektor - 1]!.dusmanKlasoru.split('/')[1];
     const zirh: Resimler['zirh'] = {};
     const vurus: Resimler['vurus'] = {};
@@ -130,7 +127,7 @@ export class BossCizimi {
         atilan[ad] = tuval;
       }
     }
-    const bar = await Bar.yukle(`cerceve_boss_${klasor}` as BarCercevesi, [Object.values(BAR).map((b) => b.dolgu)], barEni * olcek);
+    const bar = await Bar.yukle(`cerceve_boss_${klasor}` as BarCercevesi, [Object.values(BAR).map((b) => b.dolgu)], BAR_ENI * olcek);
     return { gorsel: kunye.gorsel, sol, ana, beyaz: siluet(ana, '#ffffff'), kirmizi: siluet(ana, '#ff2a1a'), zirh, bar, vurus, atilan };
   }
 
@@ -338,8 +335,8 @@ export class BossCizimi {
     iz.can = oran;
     if ((iz.bekle -= dt) <= 0) iz.hayalet = Math.max(iz.can, iz.hayalet - dt * Math.max(0.12, (iz.hayalet - iz.can) * 4));
 
-    const sag = Math.min((ayar.genislik / 2) * o + r.bar.en / 2, r.sol * o - (8 + SAYI_YERI) * o);
-    const x = sag - r.bar.en;
+    const x = Math.round((ayar.genislik * o - r.bar.en) / 2);
+    const sag = x + r.bar.en;
     const y = 2 * o;
     const { dolgu, yazi } = BAR[bar]!;
     r.bar.ciz(c, x, y, [{ oran: iz.can, iz: iz.hayalet, renk: dolgu, arka: BAR[bar - 1]?.dolgu ?? null, izRengi: '#fff0c8' }]);
@@ -358,7 +355,7 @@ export class BossCizimi {
     const giris = saniye - this.girisAni;
     if (giris < veri.uyariYazisi) {
       const solma = Math.min(1, giris * 6, (veri.uyariYazisi - giris) * 5);
-      const [ox, oy] = [(r.sol / 2 + 40) * o, 96 * o];
+      const [ox, oy] = [(ayar.genislik / 2) * o, 96 * o];
       c.globalAlpha = solma * 0.55;
       c.fillStyle = '#b3120c';
       c.fillRect(0, oy - 24 * o, ayar.genislik * o, 48 * o);
