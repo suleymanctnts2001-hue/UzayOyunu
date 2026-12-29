@@ -65,7 +65,7 @@ export function statEkrani(o: EsyaOrtak, yeni: boolean, kapat: () => void, secil
     }
   };
 
-  const dugme = (ad: StatSecimi, sinif: string, ...ic: Cocuk[]) => el('button', { className: `${sinif}${secili === ad ? ' secili' : ''}`, onclick: () => sec(ad) }, ...ic);
+  const dugme = (ad: StatSecimi, sinif: string, ...ic: Cocuk[]) => el('button', { className: `${sinif}${secili === ad ? ' secili' : ''}`, title: `${t(deger(ad).ad)}\n${t(`statNe.${ad}`)}`, onclick: () => sec(ad) }, ...ic);
   const buyuk = (ad: 'saldiri' | 'can' | 'savunma' | 'saniyelik', ...alt: Cocuk[]) => {
     const x = deger(ad);
     return dugme(ad, 'dbuyuk kutu', el('span', {}, t(x.ad)), el('b', {}, x.yazi), ...alt);
@@ -88,7 +88,7 @@ export function statEkrani(o: EsyaOrtak, yeni: boolean, kapat: () => void, secil
   return el('section', { className: `degerler kutu${yeni ? ' acilan' : ''}` },
     el('div', { className: 'dust' }, resim(siniflar[d.sinif].gorselYan, 'dgemi'),
       el('div', {}, el('h2', {}, resim(`sembol/sinif_${d.sinif}.png`), t(`sinif.${d.sinif}`), el('em', {}, t('esya.seviye', { seviye: d.seviye }))), el('p', {}, t('stat.basinca'))),
-      el('div', { className: 'dtoplam' }, el('span', {}, t('stat.toplamGuc')), el('b', {}, sayiYaz(gemiGucu(s), dil))),
+      el('div', { className: 'dtoplam', title: `${t('stat.toplamGuc')}\n${t('ipucu.guc')}` }, el('span', {}, t('stat.toplamGuc')), el('b', {}, sayiYaz(gemiGucu(s), dil))),
       el('button', { className: 'dugme kutu', onclick: kapat }, `‹  ${t('stat.geri')}`)),
     el('div', { className: 'dbuyukler' },
       buyuk('saldiri', ...dagilim('saldiri')), buyuk('can', ...dagilim('can')),

@@ -10,7 +10,7 @@ import type { PanelOrtak } from './yetenekler';
 
 export interface HayatArayuzu {
   secili: string;
-  harita: HayatHaritasi | null;
+  harita: HayatHaritasi | null; ipucu?: (d: Dugum) => string;
 }
 
 /** Yüzde olarak değil, düz sayı olarak yazılanlar. */
@@ -39,10 +39,27 @@ export function hayatPaneli({ d, t, dil, gonder, ciz, yuzde }: PanelOrtak, a: Ha
   const { hayat: h } = d;
   const bonusAdi = (dugum: Dugum) =>
     dugum.bonus === 'ustalik' ? `${t(dalAdi(dugum.dal))} · ${t('hayat.ustalik')}` : t(`hayat.${dugum.bonus ?? 'kok'}`);
+  /** Düğümün adı, verdiği, seviyesi ve bedeli. */
+  const dugumYazisi = (x: Dugum): string => {
+    const kat = x.tur === 'kucuk' && ustaMi(h, x.dal) ? 1 + veri.ustalik : 1;
+    const seviye = seviyesi(h, x.id);
+    const deger = x.deger * kat;
+    const yazi = x.bonus && DUZ_SAYI.has(x.bonus) ? (x.bonus === 'otomatikKisalma' ? deger / 60 : deger).toLocaleString(dil) : yuzde(deger);
+    const { oz, altin } = dugumBedeli(x.id);
+    const engel = doluMu(h, x) ? 'hayat.dolu' : kosulEngeli(h, x.id);
+    return [
+      bonusAdi(x),
+      (x.bonus ? t(`hayat.${x.bonus}.aciklama`, { deger: yazi }) : t('hayat.kok.aciklama')) + (x.enCok > 1 ? ` (${t('hayat.herSeviye')})` : ''),
+      ...(x.enCok > 1 ? [t('hayat.seviye', { simdi: seviye, enCok: x.enCok })] : []),
+      ...(doluMu(h, x) ? [] : [`${t('hayat.bedeli')}: ${oz} ${t('hayat.oz')}${altin > 0 ? `, ${sayiYaz(altin, dil)} ${t('materyal.altin')}` : ''}`]),
+      ...(engel ? [t(engel)] : []),
+    ].join('\n');
+  };
   a.harita ??= new HayatHaritasi((id) => {
     a.secili = id;
     ciz();
-  }, bonusAdi, (dal) => t(dalAdi(dal)));
+  }, bonusAdi, (dal) => t(dalAdi(dal)), (x) => a.ipucu!(x));
+  a.ipucu = dugumYazisi;
   const harita = a.harita;
   harita.guncelle(h, a.secili);
   const dugum = dugumBul(a.secili)!;

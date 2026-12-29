@@ -17,6 +17,7 @@ import type { Filo, Yerlesim } from './filo';
 import { onYuz, boyutlandir, gorselYukle, renkCevir, siluet, tuvalAc } from './gorseller';
 import { Bar } from './barlar';
 import { BolumGostergesi } from './bolumGostergesi';
+import { NisanLazeri } from './nisanLazeri';
 import { TamirCizimi } from './tamirCizimi';
 import { OyuncuPaneli, type PanelParcasi, type Yaz } from './oyuncuPaneli';
 import type { BossKati } from './bossSkilleri';
@@ -223,6 +224,7 @@ export class SavasCizimi {
     private readonly panel: OyuncuPaneli | null,
     private readonly bolum: BolumGostergesi | null,
     private readonly tamir: TamirCizimi,
+    private readonly lazer: NisanLazeri,
     private readonly olcek: number,
     private readonly t: Cevir,
     private readonly dil: Dil,
@@ -235,14 +237,14 @@ export class SavasCizimi {
   }
 
   ayarla({ efektAzalt, sarsinti }: { efektAzalt: boolean; sarsinti: boolean }): void {
-    this.azalt = this.tamir.azalt = efektAzalt;
+    this.azalt = this.tamir.azalt = this.lazer.azalt = efektAzalt;
     this.sarsintiAcik = sarsinti;
   }
 
   static async yukle(filo: Filo, olcek: number, t: Cevir, dil: Dil, sahne = SERIT): Promise<SavasCizimi> {
-    const [r, dronlar, panel, bolum, tamir] = await Promise.all([resimleriYukle(olcek), Dronlar.yukle(olcek),
-      sahne.yalin ? null : OyuncuPaneli.yukle(olcek, YETENEK_IKONLARI, t, dil), sahne.yalin ? null : BolumGostergesi.yukle(olcek, t), TamirCizimi.yukle(olcek, t)]);
-    return new SavasCizimi(r, filo, dronlar, panel, bolum, tamir, olcek, t, dil, sahne);
+    const [r, dronlar, panel, bolum, tamir, lazer] = await Promise.all([resimleriYukle(olcek), Dronlar.yukle(olcek),
+      sahne.yalin ? null : OyuncuPaneli.yukle(olcek, YETENEK_IKONLARI, t, dil), sahne.yalin ? null : BolumGostergesi.yukle(olcek, t), TamirCizimi.yukle(olcek, t), NisanLazeri.yukle(olcek)]);
+    return new SavasCizimi(r, filo, dronlar, panel, bolum, tamir, lazer, olcek, t, dil, sahne);
   }
 
   /** Yeni sektörün görselleri gelene kadar eskisi çizilir. */
@@ -262,6 +264,9 @@ export class SavasCizimi {
     }
     if (this.g && this.bolum?.terfide(this.g, x, y)) return 'terfi';
     const parca = this.panel?.parca(x, y);
+    const [a, b] = [x / this.olcek, y / this.olcek];
+    if (this.panel && !parca && b > 184) return a > 440 && a < 704 ? 'bolum' : a > 806 && a < 876 ? 'altin' : null;
+    if (this.panel && this.g && a < 6 + this.g.oyuncuDurumlari.length * 24 && b > 138 && b < 160) return 'etkiler';
     if (parca || !this.g || this.g.sonuc !== 'suruyor') return parca ?? null;
     const sira = this.g.destekler.findIndex((d, i) => {
       const { en, boy } = this.filo.gemiler[d].boyut;
@@ -704,7 +709,7 @@ export class SavasCizimi {
     c.globalAlpha = 1;
   }
 
-  /** Nişancının ateşten önceki ince kırmızı çizgisi. */
+  /** Nişancının ateşten önceki ince ışını ve ateşin kendisi. */
   private nisanCizgileri(c: CanvasRenderingContext2D, g: Goruntu, saniye: number): void {
     for (const d of g.dusmanlar) {
       if (d.nisan === null || d.sersem > 0) continue;
@@ -712,18 +717,14 @@ export class SavasCizimi {
       const { x, y } = this.izler.get(d.id)!.yer;
       if (!son) continue;
       const p = 1 - Math.min(1, d.atisaKalan / dusmanVerisi.nisanci.nisan);
-      c.globalAlpha = 0.35 + 0.65 * p;
-      c.strokeStyle = '#ff3b30';
-      c.lineWidth = (1 + p) * this.olcek;
-      c.beginPath();
-      c.moveTo(x - this.sektor!.dusman.nisanci.resim.width * 0.46, y);
-      c.lineTo(son.x, son.y);
-      c.stroke();
-      c.beginPath();
-      c.arc(son.x, son.y, (15 - 7 * p) * this.olcek, 0, Math.PI * 2);
-      c.stroke();
+      this.lazer.nisan(c, { x: x - this.nisanciNamlusu, y }, son, p, saniye);
     }
-    c.globalAlpha = 1;
+    this.lazer.ciz(c, new Set(g.mermiler.map((m) => m.id)), saniye);
+  }
+
+  /** Nişancının merkezinden namlusunun ucuna. */
+  private get nisanciNamlusu(): number {
+    return this.sektor!.dusman.nisanci.resim.width * 0.46;
   }
 
   /** Boss skili gemiye değince sektörün vuruş efekti patlar. */
@@ -846,6 +847,7 @@ export class SavasCizimi {
       bas.x += KOPYA_YERI.x * this.olcek;
       bas.y += KOPYA_YERI.y * this.olcek;
     }
+    if (m.kaynak > OYUNCU && g.dusmanlar.some((d) => d.id === m.kaynak && d.tip === 'nisanci')) return this.lazer.al(m.id, { x: bas.x - this.nisanciNamlusu, y: bas.y }, son, yol);
     if (m.dron !== undefined) return this.atisCiz(c, 'dron_mermi', bas, son, yol);
     const resim = oyuncudan ? this.r.mermi[g.sinif] : m.kaynak === SIFACI ? this.r.sifaMermisi : m.kaynak === GUCLENDIRICI ? this.r.gucMermisi : m.kaynak === YAGMACI ? this.r.yagmaMermisi : this.sektor!.mermi;
     c.drawImage(resim, bas.x + (son.x - bas.x) * yol - resim.width / 2, bas.y + (son.y - bas.y) * yol - resim.height / 2);

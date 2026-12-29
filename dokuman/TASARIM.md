@@ -19,7 +19,7 @@ Oyuncunun gemisi ekranın altındaki şeritte kendi kendine savaşır. Oyuncu sa
 
 **Döngü:** Savaş → altın, materyal, tecrübe, sandık → gemiyi güçlendir → daha zor bölüm → Zor zorluk bitince istenirse terfi → kalıcı hayat ağacı → yeni tur.
 
-**Hedef süre (DENEME):** İlk tur yaklaşık 30 gün, günde ortalama 8 saat açık varsayımıyla (28.12.2026'da yeni sırayla birlikte yenilendi).
+**Hedef süre (DENEME):** Oyuncunun seviyesi düşen eşyanın seviyesinin önünde gider, en yüksek seviyeye turun sonuna doğru ulaşılır (29.12.2026). Simülasyonda ilk tur 15-17 gün, günde ortalama 8 saat açık varsayımıyla. Eski 30 gün hedefi seviyeyi eşyanın gerisinde bırakıyordu.
 
 | Zorluk bitişi | Beklenen seviye |
 |---|---|
@@ -83,7 +83,7 @@ Her sektörde aynı 8 görev vardır. Sayılar DENEME, `src/veri/dusmanlar.json`
 | Ağır | 2,0 | 1,3 | 0,6 | Yavaş, zırhlı |
 | Elit | 1,6 | 1,0 | 0,9 | Yanındakilere +%20 hasar veya iyileştirme verir |
 | Kamikaze | 0,4 | 2,5 | 1,8 | Gemiye uçar, çarpınca bir kez patlar. Yolda vurulursa hasar vermez, EMP durdurur. |
-| Nişancı | 0,7 | 2,2 | 0,35 | En arkada durur. Ateşten 1 sn önce ince kırmızı nişan çizgisi çıkar. |
+| Nişancı | 0,7 | 2,2 | 0,35 | En arkada durur. Ateşten 1 sn önce namlusunda ışık birikir ve ince kırmızı ışın hedefe uzanır, ateşte kalın lazer vurur (`src/cizim/nisanLazeri.ts`). Hedefin üstüne daire çizilmez. |
 | Kalkancı | 1,8 | 0,5 | 0,7 | En önde durur, canının %60'ı kadar kalkanı vardır. Kalkan kırılana kadar arkasındakilere giden mermileri karşılar. Alan hasarı ve Plazma Mızrağı kalkanı deler. |
 | Yuva | 2,5 | 0,4 | 0,5 | 6 sn'de bir sürü çıkarır, toplam en fazla 3. Çıkanlar altın, tecrübe ve sandık ilerlemesi vermez. |
 | Mini boss | 5 | 1,4 | 0,8 | Normal bölümlerin sonunda gelir, mekaniği yok. Elit görselinin büyüğü. |

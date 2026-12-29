@@ -34,3 +34,14 @@ Simülasyon oyuncusu, Şifacı + Bozucu, günde 12 saatlik kazanç. 0.34.0'da uy
 
 ## Normal Güneş kilitliyken Sv 50 sandık
 Yeniden oluşmuyor: sandık en çok düştüğü bölümün seviyesinde olur, bunu denetleyen test var (`test/cogalma.test.ts`).
+
+## 0.38.0: tecrübe hızı
+Tecrübe `saat` 40, `us` 1,8 (Avcı, Şifacı + Bozucu, günde 12 saatlik kazanç).
+
+| | 0.34.0 | 0.38.0 |
+|---|---|---|
+| Seviyenin düşen eşyadan geri kalmadığı süre | %67 | %99-100 |
+| 1. gün | Sv 10 | Sv 18 |
+| 5,5. gün | Sv 28 | Sv 60 |
+| Sv 99 | 28. günden sonra | 12-15. gün |
+| Zor biter | 28. gün | 15-17. gün |

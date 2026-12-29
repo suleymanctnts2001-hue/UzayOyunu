@@ -1,4 +1,4 @@
-import { cevirici, dilSec, yuzdeYaz } from '../dil';
+import { cevirici, dilSec, sayiYaz, yuzdeYaz } from '../dil';
 import { cerceveYolu, yuklenen } from './gorseller';
 import type { Goruntu } from '../mantik/oyun';
 import type { PanelParcasi } from './oyuncuPaneli';
@@ -6,7 +6,9 @@ import { beklemeYazisi, yetenekAciklamasi } from './yetenekYazisi';
 import { VARSAYILAN_AYARLAR } from '../mantik/ayarlar';
 import type { Bildirimler } from '../mantik/oyun';
 import { MENU_SEKMELERI, type SeritKoprusu, type YeniSurum } from '../pencere/kanallar';
+import { bolumAdi } from '../mantik/bolum';
 import { el, resim } from './envanter/el';
+import { kaynakYazisi } from './envanter/ipucu';
 import { SEKME_IKONU } from './sekmeler';
 import ayar from '../veri/serit.json';
 import { fareAyarla, fareKur } from './fare';
@@ -74,6 +76,11 @@ const SANDIK_TURU = { sandikNormal: 'normal', sandikBoss: 'boss' } as const;
 /** İlk satır başlıktır. */
 function ipucuYazisi(parca: PanelParcasi, g: Goruntu): string[] {
   if (parca === 'tecrube') return [t('serit.tecrube', { oran: yuzdeYaz(g.seviyeYolu, dil) })];
+  if (parca === 'seviye') return t('ipucu.seviye').split('\n');
+  if (parca === 'can') return [`${t('ipucu.can').split('\n')[0]!}: ${sayiYaz(g.can, dil)} / ${sayiYaz(g.enCokCan, dil)}`, t('ipucu.can').split('\n')[1]!];
+  if (parca === 'altin') return kaynakYazisi(t, 'altin')!.split('\n');
+  if (parca === 'bolum') return [bolumAdi(g.n, t), t('ipucu.bolum')];
+  if (parca === 'etkiler') return g.oyuncuDurumlari.map(({ ad }) => t(`etki.${ad}`));
   if (parca === 'terfi') return [t('reset.acikIpucu')];
   if (parca === 'tamir0' || parca === 'tamir1') {
     const i = parca === 'tamir0' ? 0 : 1;
@@ -221,7 +228,7 @@ async function basla(): Promise<void> {
     const eski = ustunde;
     ustunde = parcaBul(olay);
     if (ustunde !== eski && ustunde?.startsWith('sandik')) window.serit.sandikHazirla();
-    const basilir = !!ustunde && ustunde !== 'tecrube' && !ustunde.startsWith('tamir');
+    const basilir = !!ustunde && /^(terfi|sandik|yetenek)/.test(ustunde);
     tuval.style.cursor = basilir ? 'pointer' : '';
     tuval.classList.toggle('parlakFare', basilir);
     ipucunuYenile();

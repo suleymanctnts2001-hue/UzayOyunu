@@ -10,6 +10,7 @@ import { hayatAdedi, hayatPaneli, type HayatArayuzu } from './hayat';
 import { haritaPaneli, yeniHaritaArayuzu } from './harita';
 import { zorlukMenusunuKapat } from './zorlukMenusu';
 import { sifirlanabilir, yetenekPaneli, yeniYetenekArayuzu, type YetenekArayuzu } from './yetenekler';
+import { ipucuKur, yuvaYazisi } from './ipucu';
 import { materyalBul, materyalKarti } from './materyalKarti';
 import { el, materyalGorseli, resim, type Cocuk } from './el';
 import { islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
@@ -199,7 +200,7 @@ const ornekParca = (yuva: Yuva) => {
 function yuvaKutusu(yuva: Yuva): HTMLElement {
   const e = d!.kusanilan[yuva];
   const hedef = suruklenen?.yuva === yuva ? ' hedef' : '';
-  if (!e) return el('div', { className: `yuva kutu ekutu bos${hedef}`, title: t(`yuva.${yuva}`) }, ornekParca(yuva), el('span', {}, t(`yuvaKisa.${yuva}`)));
+  if (!e) return el('div', { className: `yuva kutu ekutu bos${hedef}`, title: yuvaYazisi(t, yuva) }, ornekParca(yuva), el('span', {}, t(`yuvaKisa.${yuva}`)));
   return el('button', {
     esya: e.id, className: `yuva kutu ekutu${hedef}${secili === e.id ? ' secili' : ''}`, stil: esyaStili(e), title: esyaAdi(e), onclick: () => sec(e.id),
   }, ...esyaIci(e));
@@ -208,20 +209,20 @@ function yuvaKutusu(yuva: Yuva): HTMLElement {
 function gemiPaneli(): HTMLElement {
   const o = d!.ozellikler;
   const { acik } = d!.reset;
-  const sayi = (ad: Anahtar, deger: string) => el('div', {}, el('span', {}, t(ad)), el('b', {}, deger));
+  const sayi = (ad: Anahtar, deger: string, stat: 'saldiri' | 'can' | 'savunma' | 'saldiriHizi' | 'kritikSansi' | 'kritikHasari') => el('div', { title: `${t(stat === 'saldiriHizi' ? 'stat.atisHizi' : `ozellik.${stat}`)}\n${t(`statNe.${stat}`)}` }, el('span', {}, t(ad)), el('b', {}, deger));
   return el('section', { className: 'gemi kutu' },
     el('div', { className: 'isik' }), el('div', { className: 'platform' }), resim(siniflar[d!.sinif].gorselUst, 'ust'),
-    el('div', { className: 'gad' }, resim(`sembol/sinif_${d!.sinif}.png`), t(`sinif.${d!.sinif}`), el('em', {}, t('esya.seviye', { seviye: d!.seviye }))),
-    el('button', { className: `rutbe kutu${acik ? ' acik' : ''}`, title: t(acik ? 'reset.acikIpucu' : 'reset.giris'), onclick: () => ekranAc('rutbe') },
+    el('div', { className: 'gad' }, resim(`sembol/sinif_${d!.sinif}.png`), t(`sinif.${d!.sinif}`), el('em', { title: t('ipucu.seviye') }, t('esya.seviye', { seviye: d!.seviye }))),
+    el('button', { className: `rutbe kutu${acik ? ' acik' : ''}`, title: `${t(acik ? 'reset.acikIpucu' : 'reset.giris')}\n${t('reset.aciklama')}`, onclick: () => ekranAc('rutbe') },
       resim(rutbeGorseli(d!.reset.sayi)), el('b', {}, rutbeAdi(d!.reset.sayi, t)), el('span', {}, t('reset.dugme')), el('i')),
     ekipmanRozetleri(ortakKur()),
     el('div', { className: 'sutun' }, ...YUVALAR.slice(0, 5).map(yuvaKutusu)),
     el('div', { className: 'sutun sagda' }, ...YUVALAR.slice(5).map(yuvaKutusu)),
     el('div', { className: 'ozellikler kutu' },
-      sayi('ozellik.saldiri', sayiYaz(o.saldiri, dil)), sayi('ozellik.can', sayiYaz(o.can, dil)),
-      sayi('ozellik.savunma', sayiYaz(o.savunma, dil)),
-      sayi('ozellikKisa.saldiriHizi', o.saldiriHizi.toLocaleString(dil, { maximumFractionDigits: 2 })),
-      sayi('ozellikKisa.kritikSansi', yuzde(o.kritikSansi)), sayi('ozellikKisa.kritikHasari', yuzde(o.kritikHasari)),
+      sayi('ozellik.saldiri', sayiYaz(o.saldiri, dil), 'saldiri'), sayi('ozellik.can', sayiYaz(o.can, dil), 'can'),
+      sayi('ozellik.savunma', sayiYaz(o.savunma, dil), 'savunma'),
+      sayi('ozellikKisa.saldiriHizi', o.saldiriHizi.toLocaleString(dil, { maximumFractionDigits: 2 }), 'saldiriHizi'),
+      sayi('ozellikKisa.kritikSansi', yuzde(o.kritikSansi), 'kritikSansi'), sayi('ozellikKisa.kritikHasari', yuzde(o.kritikHasari), 'kritikHasari'),
       el('button', { className: 'buyutec kutu', title: t('stat.ac'), ariaLabel: t('stat.ac'), onclick: () => ekranAc('stat') }, el('i'))));
 }
 
@@ -446,11 +447,11 @@ function altBar(): HTMLElement {
     const seviye = d!.sandikSeviyesi[tur];
     return el('button', {
       className: 'sandik kutu', disabled: d!.sandiklar[tur] === 0, onclick: () => void sandikAc(tur),
-      title: seviye === null ? t(`sandik.${tur}`) : `${t(`sandik.${tur}`)} · ${t('esya.seviye', { seviye })}`,
+      title: `${t(`sandik.${tur}`)}${seviye === null ? '' : ` · ${t('esya.seviye', { seviye })}`}\n${t(`ipucu.sandik.${tur}`, { sinir: d!.sandikSiniri[tur], dk: veri.sandiklar[tur].aralik / 60 })}`,
     }, resim(SANDIK[tur]), el('b', {}, `${d!.sandiklar[tur]}/${d!.sandikSiniri[tur]}`));
   };
   const acik = d!.otomatikAcma;
-  const oto = el('button', { className: `oto kutu${acik ? ' acik' : ''}`, title: t('sandik.otomatik', { dk: d!.otomatikAralik / 60 }), onclick: () => void gonder({ tur: 'otomatikAcma', acik: !acik }) },
+  const oto = el('button', { className: `oto kutu${acik ? ' acik' : ''}`, title: `${t('sandik.otomatikAc')}\n${t('ipucu.otomatik', { dk: d!.otomatikAralik / 60 })}`, onclick: () => void gonder({ tur: 'otomatikAcma', acik: !acik }) },
     el('i', { className: `salter${acik ? ' acik' : ''}` }), el('span', {}, el('b', {}, t('sandik.otomatikAc')), el('small', {}, otoYazisi())));
   oto.setAttribute('role', 'switch');
   oto.setAttribute('aria-checked', String(acik));
@@ -520,7 +521,7 @@ function ciz(): void {
       const dugme = el('button', { className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; secili = parcalaOnayi = null; depoSecimi.clear(); basaSar(); ciz(); } }, t(`suzgec.${s}`));
       if (s === 'depo') dugme.dataset['depo'] = '';
       return dugme;
-    }), el('span', { className: 'yer' }, t('canta.yer', { dolu: cantadakiler(d.canta).length, yer: d.cantaYeri }))),
+    }), el('span', { className: 'yer', title: t('ipucu.cantaYeri') }, t('canta.yer', { dolu: cantadakiler(d.canta).length, yer: d.cantaYeri }))),
     ...(suzgec === 'depo' ? [ozelDepo(), izgara(false)] : seciliEsya ? [izgara(true), kart(seciliEsya), ...(parcalaOnayi === seciliEsya.esya.id ? [parcalamaSorusu(ortak, seciliEsya.esya, { vazgec: parcalamadanVazgec, parcala: () => void parcala(seciliEsya.esya) })] : [])]
       : materyal && materyalAdet > 0 ? [izgara(true), materyalKarti(t, dil, materyal, materyalAdet, materyal === 'veriKarti' ? null : () => materyaleGit(materyal))] : [izgara(false)])]),
   ];
@@ -632,6 +633,7 @@ surukleKur({
 
 // Küçük ekranda pencere küçülür, içerik de onunla aynı oranda küçülür.
 void fareKur();
+ipucuKur(kok, t, dil);
 topluSurukleKur(() => (sekme === 'envanter' ? toplu : null), ciz);
 const olcekle = () => (kok.style.zoom = String(innerWidth / kok.offsetWidth));
 window.addEventListener('resize', olcekle);

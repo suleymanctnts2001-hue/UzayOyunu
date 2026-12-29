@@ -3,8 +3,9 @@ import { BOLUM_SAYISI } from './bolum';
 import {
   DESTEK_EN_YUKSEK, DESTEKLER, destekSecimiCoz, ilkDestekSeviyeleri, type DestekSecimi, type DestekSeviyeleri,
 } from './destek';
-import { eskiTecrubeyiCevir, MATERYALLER, seviyeBul, type Materyaller } from './ekonomi';
+import { eskiTecrubeyiCevir, MATERYALLER, onUcuncuSeviye, seviyeBul, type Materyaller } from './ekonomi';
 import { beklenenBolum } from './gelisimProfili';
+import ekonomi from '../veri/ekonomi.json';
 import esyaVerisi from '../veri/esyalar.json';
 import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type SandikTuru } from './esya';
 import { eskiSektorSeviyesi, SEVIYELER } from './esyaSeviyesi';
@@ -12,7 +13,7 @@ import { hayatCoz, type HayatDurumu } from './hayat';
 import { bosRekor, istatistikCoz, yeniIstatistik, type Istatistik } from './istatistik';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 13;
+export const KAYIT_SURUMU = 14;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 export const SINIFLAR = Object.keys(siniflar) as Sinif[];
@@ -160,7 +161,13 @@ const GOCLER: Gocler = {
     const { tecrube, sinif, n, kararli } = eski as unknown as OyunDurumu;
     const yeni = Object.fromEntries(Object.entries(tecrube ?? {}).map(([s, t]) => [s, typeof t === 'number' ? eskiTecrubeyiCevir(t) : t]));
     const yer = Math.min(n, Math.floor(beklenenBolum(seviyeBul(yeni[sinif] ?? 0))));
-    return { ...eski, tecrube: yeni, n: yer, kararli: kararli && kararli.n > yer ? null : kararli };
+    return { ...eski, tecrube: yeni, n: yer, kararli: kararli && kararli.n > yer ? null : kararli, yeniEsikte: true };
+  },
+  // 14. sürüm: seviyeler kolaylaştı. Tecrübe aynı kalır, birden atlanan seviyelerin özü de verilir.
+  13: (eski) => {
+    const { tecrube, yasamOzu } = eski as unknown as OyunDurumu;
+    const atlanan = Object.values(tecrube ?? {}).reduce((a, x) => a + (typeof x === 'number' ? seviyeBul(x) - onUcuncuSeviye(x) : 0), 0);
+    return eski['yeniEsikte'] || typeof yasamOzu !== 'number' ? eski : { ...eski, yasamOzu: yasamOzu + atlanan * ekonomi.seviyeOzu };
   },
   // 12. sürüm: Steam'e Çek. Üretilen (u…) ve birleştirmeden çıkan (b…) Epik ve üstü çekilir.
   11: (eski) => {

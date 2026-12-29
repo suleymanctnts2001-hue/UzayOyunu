@@ -17,7 +17,11 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   e.append(...cocuklar.filter((c): c is Node | string => c !== null && c !== false));
   return e;
 }
-export const resim = (yol: string, sinif = '') => el('img', { src: gorselAdresi(yol), alt: '', className: sinif });
+export function resim(yol: string, sinif = ''): HTMLImageElement {
+  const e = el('img', { src: gorselAdresi(yol), alt: '', className: sinif });
+  if (yol.startsWith('materyal/')) e.dataset['kaynak'] = yol.slice(9, -4); // Üstüne gelince açıklaması çıkar, bkz. ipucu.ts
+  return e;
+}
 
 /** Seviye elmasları: dolu, sıradaki (`acik` ise yeşil) ve boş, aralarında çizgi. */
 export const elmaslar = (seviye: number, enCok: number, acik: boolean, sinif: string) => el('div', { className: `elmaslar ${sinif}` },

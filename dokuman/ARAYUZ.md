@@ -119,3 +119,4 @@ Animasyon yaklaşık 3 sn: eşyalar borulardan reaktöre akar, `birlesme_8kare.p
 ## Çanta eklemeleri
 - Tek eşyada **Parçala** her nadirlikte önce onay açar: eşya, kesin altın, materyal adedi ve türlerin gerçek şansı yazar. Vazgeç ve Esc hiçbir şeyi parçalamaz.
 - Çantadaki materyale basınca kartı açılır: adı, sayısı, ne işe yaradığı, nereden geldiği ve harcandığı ekrana giden düğme.
+- Fareyle üstünde durulan altın, materyal, Yaşam Özü, sandık, özellik, boş yuva ve ağaç düğümünün açıklaması çıkar (`src/cizim/envanter/ipucu.ts`). Yeni kaynak görseli `materyal/` altındaysa açıklaması kendiliğinden bağlanır, yazısı dil dosyasına eklenir.

@@ -6,7 +6,7 @@ import { boyutlandir, egik, gorselYukle, tuvalAc } from './gorseller';
 
 export type Yaz = (metin: string, x: number, y: number, boy: number, renk: string, hiza?: CanvasTextAlign, kenar?: number) => void;
 /** İmlecin altındaki panel parçası. */
-export type PanelParcasi = 'tecrube' | 'yetenek0' | 'yetenek1' | 'terfi' | 'tamir0' | 'tamir1' | 'sandikNormal' | 'sandikBoss';
+export type PanelParcasi = 'tecrube' | 'yetenek0' | 'yetenek1' | 'terfi' | 'seviye' | 'can' | 'altin' | 'bolum' | 'etkiler' | 'tamir0' | 'tamir1' | 'sandikNormal' | 'sandikBoss';
 
 const AZ_CAN = 0.35;
 const PARLAMA = 0.45; // Yetenek kullanılınca parlamanın süresi
@@ -105,6 +105,8 @@ export class OyuncuPaneli {
     const [a, b] = [x / this.olcek, y / this.olcek];
     const [tx, ty, ten, tboy, tk] = TECRUBE;
     if (a >= tx - 3 && a <= tx + ten + tk + 3 && b >= ty - 3 && b <= ty + tboy + 3) return 'tecrube';
+    if (Math.hypot(a - ROZET.x, b - ROZET.y) <= ROZET.r) return 'seviye';
+    if (a >= CAN[0] && a <= CAN[0] + CAN[2] + CAN[4] && b >= CAN[1] && b <= CAN[1] + CAN[3]) return 'can';
     const i = YUVALAR.findIndex((s) => a >= s.x && a <= s.x + YUVA && b >= s.y && b <= s.y + YUVA);
     return i < 0 ? null : i === 0 ? 'yetenek0' : 'yetenek1';
   }

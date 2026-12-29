@@ -27,5 +27,5 @@ export function ekipmanRozetleri(o: PanelOrtak): HTMLElement {
     ...SETLER.filter((s) => sayilar[s]).map((s) => el('span', { className: `rozetli${sayilar[s]! >= 2 ? ' acik' : ''}` },
       resim(`sembol/set_${s}.png`), String(sayilar[s]), setListesi(o, s))),
     ...(Object.entries(direnc) as [SektorEtkisi, number][]).filter(([, x]) => x > 0).map(([ad, x]) =>
-      el('span', { className: 'rozetli', title: o.t(`direnc.${ad}`) }, resim(`durum/${DIRENC_IKONU[ad]}.png`), o.yuzde(x))));
+      el('span', { className: 'rozetli', title: `${o.t(`direnc.${ad}`)}\n${o.t('ipucu.direnc')}` }, resim(`durum/${DIRENC_IKONU[ad]}.png`), o.yuzde(x))));
 }

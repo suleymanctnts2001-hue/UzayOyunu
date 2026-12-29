@@ -76,7 +76,7 @@ export class HayatHaritasi {
   private bekleyenKare = 0;
   private sonKare = 0;
 
-  constructor(private readonly sec: (id: string) => void, private readonly adi: (d: Dugum) => string, private readonly dalAdi: (dal: number) => string) {
+  constructor(private readonly sec: (id: string) => void, private readonly adi: (d: Dugum) => string, private readonly dalAdi: (dal: number) => string, private readonly ipucu: (d: Dugum) => string) {
     this.tuval.className = 'hharita';
     this.kucuk.className = 'hkucuk';
     void this.yukle();
@@ -85,12 +85,14 @@ export class HayatHaritasi {
       const d = this.bul(this.yer(o));
       if (d === this.ustundeki) return;
       this.ustundeki = d;
+      this.tuval.dataset['ipucu'] = d ? this.ipucu(d) : '';
       this.tuval.style.cursor = d ? 'pointer' : '';
       this.tuval.classList.toggle('parlakFare', !!d);
       this.iste();
     });
     this.tuval.addEventListener('pointerleave', () => {
       this.ustundeki = null;
+      this.tuval.dataset['ipucu'] = '';
       this.iste();
     });
     this.tuval.addEventListener('wheel', (o) => {
@@ -307,22 +309,6 @@ export class HayatHaritasi {
         this.yazi(ad, sinirla(X(son.x * k), yari, EN - yari), sinirla(Y(son.y * k), 12, BOY - 12), d.renk);
       });
       this.yazi(this.adi(TAC), X(TAC.x), Y(TAC.y) + YARICAP.tac * b.z + 10, renkBul(TAC));
-    }
-    if (this.ustundeki) {
-      const u = this.ustundeki;
-      c.font = `600 11px ${YAZI}`;
-      const metin = this.adi(u);
-      const g = c.measureText(metin).width + 16;
-      const [x, y] = [sinirla(X(u.x), g / 2 + 4, EN - g / 2 - 4), Math.max(15, Y(u.y) - YARICAP[u.tur] * b.z - 16)];
-      c.fillStyle = '#071025ee';
-      c.strokeStyle = renkBul(u);
-      c.lineWidth = 1.2;
-      c.beginPath();
-      c.rect(x - g / 2, y - 11, g, 22);
-      c.fill();
-      c.stroke();
-      c.fillStyle = '#dff3ff';
-      c.fillText(metin, x, y + 0.5);
     }
   }
 

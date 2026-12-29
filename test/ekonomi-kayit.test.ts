@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cevirici, sayiYaz, sureYaz } from '../src/dil';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
-import { eskiSeviyeEsigi, eskiTecrubeyiCevir, oldurmeAltini, sansliYuvarla, seviyeBul, seviyeEsigi, seviyeYolu } from '../src/mantik/ekonomi';
+import { eskiSeviyeEsigi, eskiTecrubeyiCevir, onUcuncuSeviye, oldurmeAltini, sansliYuvarla, seviyeBul, seviyeEsigi, seviyeYolu } from '../src/mantik/ekonomi';
 import { kapaliKazancHesapla } from '../src/mantik/kapaliKazanc';
 import { kayitCoz, surumeTasi, yeniDurum, YeniSurumHatasi, type OyunDurumu } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
@@ -151,6 +151,15 @@ describe('kayıt', () => {
     const tecrube = { avci: eskiTecrubeyiCevir(Math.ceil((1234 * 0.31) / 0.24)) };
     expect(kayitCoz(JSON.stringify({ ...eski, surum: 1 }))).toEqual({ ...oynanmis(), tecrube, canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, hayat, destekSeviye, kal,
       istatistik: { ...istatistik, sinif: { avci: { seviye: 11, bolum: 8, hasar: 0, guc: 0, hizliBoss: null } } } });
+  });
+  it('13. sürümden taşınınca tecrübe durur, atlanan seviyelerin özü bir kez verilir', () => {
+    const d = { ...oynanmis(), surum: 13, tecrube: { avci: 5_000_000 }, yasamOzu: 7 };
+    const yeni = kayitCoz(JSON.stringify(d));
+    const fark = seviyeBul(5_000_000) - onUcuncuSeviye(5_000_000);
+    expect(fark).toBeGreaterThan(3);
+    expect(yeni).toMatchObject({ tecrube: { avci: 5_000_000 }, yasamOzu: 7 + fark });
+    expect(kayitCoz(JSON.stringify(yeni)).yasamOzu).toBe(7 + fark);
+    expect(kayitCoz(JSON.stringify({ ...d, surum: 12 })).yasamOzu).toBe(7);
   });
   it('12. sürümden taşınınca seviye ve yolu aynı kalır, seviyesinden ilerideki gemi geri çekilir', () => {
     for (const s of [1, 2, 15, 50, 98]) expect(seviyeBul(eskiTecrubeyiCevir(eskiSeviyeEsigi(s)))).toBe(s);
