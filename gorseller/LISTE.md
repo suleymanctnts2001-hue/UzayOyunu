@@ -116,6 +116,8 @@ Klasöre göre dosyalar ve boyutları (piksel).
 - `2_kor_tasiyici.png` 782×398
 - `3_alev_titani.png` 806×459
 
+Her bossun yanında parlayan yerlerini gösteren `_isik.png` durur. Hareket değerleri `bosslar/hareket.json`, kurallar `dokuman/BOSS_HAREKET.md`.
+
 ## bosslar/5_bosluk
 - `1_bin_goz.png` 745×358
 - `2_golge_yargic.png` 789×391

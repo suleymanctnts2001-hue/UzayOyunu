@@ -308,6 +308,7 @@ export class SavasCizimi {
     const oda = bolumBul(goruntu.n);
     this.sektoruHazirla(oda);
     this.boss.hazirla(oda);
+    this.boss.al(goruntu, saniye);
     this.gelisAni = saniye;
     this.skill.hazirla([...goruntu.yetenekler.map((y) => y.id), ...goruntu.etkinSkiller]);
     for (const d of goruntu.dusmanlar) {
@@ -385,7 +386,10 @@ export class SavasCizimi {
           const destek = this.destekBul(kimlik);
           if (kimlik === OYUNCU) this.filo.ana.parlama = 0.6;
           else if (destek) this.filo.gemiler[destek].parlama = 0.6;
-          else if (iz) iz.parlama = 1;
+          else if (iz) {
+            iz.parlama = 1;
+            if (!olay.yanma && goruntu.dusmanlar.some((d) => d.id === kimlik && d.tip === 'boss')) this.boss.vuruldu(olay.kritik);
+          }
           if (olay.bossSkilli !== undefined) {
             // Efektin üstünde duran büyük sayı
             if (kimlik === OYUNCU) this.filo.ana.parlama = 1;
@@ -488,8 +492,9 @@ export class SavasCizimi {
           if (tip === 'boss') {
             // Gövde boyunca art arda patlar
             const { x: en, y: boy } = this.boss.boyut;
-            for (let i = 0; i < 6; i++) this.efektler.push({ resim: this.r.patlama, kare: 8, boy: (i === 5 ? 260 : 130) * this.olcek, x: yer.x + (i === 5 ? 0.26 : [0, 0.5, 0.2, 0.65, 0.35][i]!) * en, y: yer.y + [-0.2, 0.15, 0.25, -0.15, 0, 0][i]! * boy, gecen: -0.13 * i, sure: 0.6 });
-            this.sarsinti = { bas: saniye, guc: 7, sure: 0.8 };
+            const once = this.boss.oldu(yer, saniye, this.azalt);
+            for (let i = 0; i < 6; i++) this.efektler.push({ resim: this.r.patlama, kare: 8, boy: (i === 5 ? 260 : 130) * this.olcek, x: yer.x + (i === 5 ? 0.26 : [0, 0.5, 0.2, 0.65, 0.35][i]!) * en, y: yer.y + [-0.2, 0.15, 0.25, -0.15, 0, 0][i]! * boy, gecen: -once - 0.13 * i, sure: 0.6 });
+            this.sarsinti = { bas: saniye + once, guc: 7, sure: 0.8 };
             break;
           }
           if (this.destekBul(kimlik)) break; // Patlamasını tamir görüntüsü çizer
@@ -537,6 +542,7 @@ export class SavasCizimi {
     bossSkilleri('dip');
     this.cizilen.clear();
     if (boss) this.derindekiDusman(c, boss, saniye, dt, gecen);
+    else this.boss.sonunuCiz(c, saniye, dt);
     // Arka katman: bossun önünde, gemilerin ve küçük düşmanların gerisinde kalanlar.
     for (const id of etkinler) this.duranEfektler(c, g, id, saniye, 'arka');
     this.miknatisCiz(c, saniye);
@@ -625,7 +631,7 @@ export class SavasCizimi {
       iz.yer = this.boss.yer(saniye, giris);
       if (this.cekim > 0.01) iz.yer.x += Math.sin(saniye * 41) * 1.8 * olcek * this.cekim;
       iz.yer.x += iz.tepme * 3 * olcek;
-      this.boss.ciz(c, iz.yer, this.g!, iz.parlama, saniye);
+      this.boss.ciz(c, iz.yer, this.g!, iz.parlama, saniye, dt, this.azalt);
       if (d.sersem > 0) this.kivilcim(c, iz.yer, this.boss.boyut.y, saniye, d.id);
       return;
     }
