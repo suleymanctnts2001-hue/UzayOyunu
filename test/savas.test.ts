@@ -59,7 +59,7 @@ describe('bölümler', () => {
 describe('formüller', () => {
   it('can ve savunma', () => {
     expect(dusmanCan(0, 'suru')).toBe(26);
-    expect(dusmanCan(10, 'agir')).toBeCloseTo(104 * 1.03 ** 10);
+    expect(dusmanCan(10, 'agir')).toBeCloseTo(104 * 1.0315 ** 10);
     expect(dusmanCan(0, 'suru', 2)).toBeCloseTo(28.6);
     expect(alinanHasar(30, 10, 0)).toBe(15);
   });

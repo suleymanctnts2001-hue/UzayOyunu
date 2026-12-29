@@ -54,7 +54,7 @@ describe('3 barlı boss', () => {
     }
     const oran = (zorluk: number) => {
       const b = boss(1, zorluk).boss!;
-      return b.enCokCan / (52 * 1.03 ** (sektorBasi(zorluk, 1) + 9));
+      return b.enCokCan / (52 * 1.0315 ** (sektorBasi(zorluk, 1) + 9));
     };
     expect([oran(1), oran(2), oran(3)].map((x) => +x.toFixed(4))).toEqual(bosslar.zorluklar.map((z) => z.can));
   });

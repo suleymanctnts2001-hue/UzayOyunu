@@ -1,9 +1,9 @@
 {
   "formul": {
     "canTaban": 52,
-    "canArtis": 1.03,
-    "saldiriTaban": 17,
-    "saldiriArtis": 1.022,
+    "canArtis": 1.0315,
+    "saldiriTaban": 17.5,
+    "saldiriArtis": 1.0235,
     "acemiPayi": 0.18,
     "acemiBolumu": 40,
     "kTaban": 10,

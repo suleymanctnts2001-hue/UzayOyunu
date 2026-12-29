@@ -2,7 +2,7 @@
   "enYuksekSeviye": 99,
   "tecrube": {
     "aciklama": "Seviye L'ye toplam süre = saat * ((L-1)/(seviye-1))^us. Oyuncunun seviyesi düşen eşyanın önünde gider. Günde 8 saat açık, kalanında en çok 8 saat %50 kazanç, yani günde 12 saatlik kazanç.",
-    "saat": 40, "seviye": 35, "us": 1.8,
+    "saat": 30, "seviye": 35, "us": 2.2,
     "acemiSeviye": 14,
     "saniyedeBirim": 0.31
   },

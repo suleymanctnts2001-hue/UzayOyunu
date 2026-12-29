@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cevirici, sayiYaz, sureYaz } from '../src/dil';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
-import { eskiSeviyeEsigi, eskiTecrubeyiCevir, onUcuncuSeviye, oldurmeAltini, sansliYuvarla, seviyeBul, seviyeEsigi, seviyeYolu } from '../src/mantik/ekonomi';
+import { eskiSeviyeEsigi, eskiTecrubeyiCevir, surumSeviyesi, oldurmeAltini, sansliYuvarla, seviyeBul, seviyeEsigi, seviyeYolu } from '../src/mantik/ekonomi';
 import { kapaliKazancHesapla } from '../src/mantik/kapaliKazanc';
 import { kayitCoz, surumeTasi, yeniDurum, YeniSurumHatasi, type OyunDurumu } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
@@ -155,11 +155,18 @@ describe('kayıt', () => {
   it('13. sürümden taşınınca tecrübe durur, atlanan seviyelerin özü bir kez verilir', () => {
     const d = { ...oynanmis(), surum: 13, tecrube: { avci: 5_000_000 }, yasamOzu: 7 };
     const yeni = kayitCoz(JSON.stringify(d));
-    const fark = seviyeBul(5_000_000) - onUcuncuSeviye(5_000_000);
+    const fark = seviyeBul(5_000_000) - surumSeviyesi(13, 5_000_000);
     expect(fark).toBeGreaterThan(3);
     expect(yeni).toMatchObject({ tecrube: { avci: 5_000_000 }, yasamOzu: 7 + fark });
     expect(kayitCoz(JSON.stringify(yeni)).yasamOzu).toBe(7 + fark);
     expect(kayitCoz(JSON.stringify({ ...d, surum: 12 })).yasamOzu).toBe(7);
+  });
+  it('14. sürümden taşınınca hiçbir seviye düşmez', () => {
+    for (let x = 1000; x < seviyeEsigi(99) * 1.2; x *= 1.4) {
+      const tecrube = Math.floor(x);
+      const yeni = kayitCoz(JSON.stringify({ ...oynanmis(), surum: 14, tecrube: { avci: tecrube } }));
+      expect(seviyeBul(yeni.tecrube.avci!)).toBeGreaterThanOrEqual(surumSeviyesi(14, tecrube));
+    }
   });
   it('12. sürümden taşınınca seviye ve yolu aynı kalır, seviyesinden ilerideki gemi geri çekilir', () => {
     for (const s of [1, 2, 15, 50, 98]) expect(seviyeBul(eskiTecrubeyiCevir(eskiSeviyeEsigi(s)))).toBe(s);

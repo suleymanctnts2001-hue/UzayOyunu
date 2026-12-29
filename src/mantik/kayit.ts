@@ -3,7 +3,7 @@ import { BOLUM_SAYISI } from './bolum';
 import {
   DESTEK_EN_YUKSEK, DESTEKLER, destekSecimiCoz, ilkDestekSeviyeleri, type DestekSecimi, type DestekSeviyeleri,
 } from './destek';
-import { eskiTecrubeyiCevir, MATERYALLER, onUcuncuSeviye, seviyeBul, type Materyaller } from './ekonomi';
+import { eskiTecrubeyiCevir, MATERYALLER, seviyeEsigi, surumSeviyesi, seviyeBul, type Materyaller } from './ekonomi';
 import { beklenenBolum } from './gelisimProfili';
 import ekonomi from '../veri/ekonomi.json';
 import esyaVerisi from '../veri/esyalar.json';
@@ -13,7 +13,7 @@ import { hayatCoz, type HayatDurumu } from './hayat';
 import { bosRekor, istatistikCoz, yeniIstatistik, type Istatistik } from './istatistik';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 14;
+export const KAYIT_SURUMU = 15;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 export const SINIFLAR = Object.keys(siniflar) as Sinif[];
@@ -102,6 +102,20 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
 type Ham = Record<string, unknown>;
 /** `gocler[1]`, 1. sürüm kaydı 2. sürüme taşır. Kayıt biçimi değişince buraya bir adım eklenir. */
 export type Gocler = Record<number, (eski: Ham) => Ham>;
+/** Eşikler değişince seviye düşmez. Birden atlanan seviyelerin özü de verilir. */
+function esikDegisti(eski: Ham, surum: 13 | 14): Ham {
+  const { tecrube, yasamOzu } = eski as unknown as OyunDurumu;
+  if (eski['yeniEsikte'] || typeof yasamOzu !== 'number') return eski;
+  let atlanan = 0;
+  const yeni = Object.fromEntries(Object.entries(tecrube ?? {}).map(([sinif, x]) => {
+    if (typeof x !== 'number') return [sinif, x];
+    const onceki = surumSeviyesi(surum, x);
+    atlanan += Math.max(0, seviyeBul(x) - onceki);
+    return [sinif, Math.max(x, seviyeEsigi(onceki))];
+  }));
+  return { ...eski, tecrube: yeni, yasamOzu: yasamOzu + atlanan * ekonomi.seviyeOzu, yeniEsikte: true };
+}
+
 const GOCLER: Gocler = {
   // 2. sürüm: eşyalar ve sandıklar
   1: (eski) => ({ ...eski, ...bosDepo() }),
@@ -163,12 +177,9 @@ const GOCLER: Gocler = {
     const yer = Math.min(n, Math.floor(beklenenBolum(seviyeBul(yeni[sinif] ?? 0))));
     return { ...eski, tecrube: yeni, n: yer, kararli: kararli && kararli.n > yer ? null : kararli, yeniEsikte: true };
   },
-  // 14. sürüm: seviyeler kolaylaştı. Tecrübe aynı kalır, birden atlanan seviyelerin özü de verilir.
-  13: (eski) => {
-    const { tecrube, yasamOzu } = eski as unknown as OyunDurumu;
-    const atlanan = Object.values(tecrube ?? {}).reduce((a, x) => a + (typeof x === 'number' ? seviyeBul(x) - onUcuncuSeviye(x) : 0), 0);
-    return eski['yeniEsikte'] || typeof yasamOzu !== 'number' ? eski : { ...eski, yasamOzu: yasamOzu + atlanan * ekonomi.seviyeOzu };
-  },
+  // 14. ve 15. sürüm: seviye eşikleri değişti
+  13: (eski) => esikDegisti(eski, 13),
+  14: (eski) => esikDegisti(eski, 14),
   // 12. sürüm: Steam'e Çek. Üretilen (u…) ve birleştirmeden çıkan (b…) Epik ve üstü çekilir.
   11: (eski) => {
     const cevir = (e: Esya | null) =>

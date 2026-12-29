@@ -45,3 +45,14 @@ Tecrübe `saat` 40, `us` 1,8 (Avcı, Şifacı + Bozucu, günde 12 saatlik kazan�
 | 5,5. gün | Sv 28 | Sv 60 |
 | Sv 99 | 28. günden sonra | 12-15. gün |
 | Zor biter | 28. gün | 15-17. gün |
+
+## 0.39.0: seviye önde, tur 25-30 gün
+Tecrübe `saat` 30, `us` 2,2. Düşman `canArtis` 1,0315, `saldiriTaban` 17,5, `saldiriArtis` 1,0235. 8 deneme (Avcı, Muhafız, Bombacı):
+
+| | Hedef | Ortalama | Aralık |
+|---|---|---|---|
+| 1. gün | Sv 20 | Sv 20 | 17-24 |
+| 7. gün | Sv 65 | Sv 65 | 61-67 |
+| İlk tur | 25-30 gün | 27 gün | 18-34 |
+
+Avcı 29-33, Muhafız 23-34, Bombacı 18-22 gün. Fark en çok son bossta oluşur.
