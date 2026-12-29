@@ -206,6 +206,16 @@ export function kayitCoz(metin: string): OyunDurumu {
     if (typeof deger !== 'number' || !Number.isFinite(deger) || deger < 0) throw new Error(`Kayıtta bozuk değer: ${ad}`);
     return deger;
   };
+  /** Kalkan sektör cevherleri 1'e 1 dişli olur. */
+  const cevherleriCevir = (eski: Record<string, number>): Materyaller => {
+    const { disli = 0, ...kalan } = eski;
+    let toplam = disli;
+    for (const ad of ['cevher1', 'cevher2', 'cevher3', 'cevher4', 'cevher5']) {
+      toplam += kalan[ad] ?? 0;
+      delete kalan[ad];
+    }
+    return { ...kalan, ...(toplam > 0 && { disli: toplam }) };
+  };
   const sayilar = <T>(deger: unknown, ad: string) => {
     if (typeof deger !== 'object' || deger === null) throw new Error(`Kayıtta bozuk değer: ${ad}`);
     for (const d of Object.values(deger)) sayi(d, ad);
@@ -271,7 +281,7 @@ export function kayitCoz(metin: string): OyunDurumu {
     tecrube,
     altin: sayi(k['altin'], 'altin'),
     yasamOzu: sayi(k['yasamOzu'], 'yasamOzu'),
-    materyal: sayilar(k['materyal'], 'materyal'),
+    materyal: cevherleriCevir(sayilar(k['materyal'], 'materyal')),
     n: sinif === kayitli ? n : (sinifBolumu.avci ?? 0),
     sinifBolumu,
     // Son bölümü geçmiş eski kayıtta, sonradan eklenen sektör hemen açılır.

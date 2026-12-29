@@ -42,13 +42,13 @@ describe('sesler', () => {
     expect(muzikSec({ n: BOLUM_SAYISI - 1, dalga: 0, dalgaSayisi: 6 })).toBe('sektor5');
     expect(muzikSec({ n: BOLUM_SAYISI - 1, dalga: 5, dalgaSayisi: 6 })).toBe('boss');
   });
-  it('işlem sesleri: efsanevi kutlanır, tutmayan birleştirme kırılır, hata sessizdir', () => {
+  it('işlem sesleri: efsanevi kutlanır, birleştirme sonucu ele vermez, hata sessizdir', () => {
     const esya = (nadirlik: number) => ({ tamam: true, esya: { nadirlik } as Esya }) as const;
     const adlar = (...a: Parameters<typeof komutSesleri>) => komutSesleri(...a).map((x) => x.ad);
     expect(adlar({ tur: 'sandikAc', sandik: 'boss' }, esya(4))).toEqual(['bossSandik', 'efsanevi']);
     expect(adlar({ tur: 'sandikAc', sandik: 'normal' }, esya(1))).toEqual(['normalSandik']);
-    expect(adlar({ tur: 'birlestir', idler: [] }, esya(4), 4)).toEqual(['uret', 'parcala']);
-    expect(adlar({ tur: 'birlestir', idler: [] }, esya(5), 4)).toEqual(['uret', 'efsanevi']);
+    expect(adlar({ tur: 'birlestir', idler: [] }, { tamam: true })).toEqual(['uret']);
+    expect(adlar({ tur: 'birlestir', idler: [] }, esya(5))).toEqual(['uret']);
     expect(adlar({ tur: 'parcala', id: 'x' }, { tamam: false, hata: 'hata.cantaDolu' })).toEqual([]);
   });
   it('ses kısık başlar, eski ve bozuk ayar dosyası bozmaz', () => {

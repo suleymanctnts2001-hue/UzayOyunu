@@ -48,7 +48,7 @@
       "kucuk": [
         { "bonus": "tecrube", "deger": 0.02, "ikon": "menu/yetenek.png" },
         { "bonus": "nadirMateryal", "deger": 0.01, "ikon": "materyal/kristal_mavi.png" },
-        { "bonus": "uretimSansi", "deger": 0.01, "ikon": "menu/uretim.png" },
+        { "bonus": "veriKarti", "deger": 0.01, "ikon": "materyal/veri_karti.png" },
         { "bonus": "dalgaHizi", "deger": 0.004, "ikon": "yetenek_ikonlari/pasif/kacinma.png" }
       ],
       "buyuk": [{ "kapaliSaat": 1 }, { "kapaliSaat": 1 }, { "kapaliSaat": 1 }, { "kapaliSaat": 1 }, { "kapaliSaat": 1 }, { "ustalik": 1 }]
@@ -66,7 +66,7 @@
     {
       "ad": "atolye", "renk": "#ff9a3d",
       "kucuk": [
-        { "bonus": "uretimMaliyeti", "deger": 0.01, "ikon": "menu/uretim.png" },
+        { "bonus": "parcaSecme", "deger": 0.01, "ikon": "menu/uretim.png" },
         { "bonus": "islemeMaliyeti", "deger": 0.01, "ikon": "materyal/veri_karti.png" },
         { "bonus": "parcalaMateryal", "deger": 0.01, "ikon": "materyal/disli.png" },
         { "bonus": "iadeUcreti", "deger": 0.02, "ikon": "menu/reset.png" }

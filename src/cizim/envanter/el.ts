@@ -2,8 +2,7 @@ import type { Materyal } from '../../mantik/ekonomi';
 import { gorselAdresi } from '../gorseller';
 
 const MATERYAL: Record<Materyal, string> = {
-  disli: 'disli', cevher1: 'cevher_1_hurda', cevher2: 'cevher_2_buzul', cevher3: 'cevher_3_kovan', cevher4: 'cevher_4_gunes',
-  cevher5: 'cevher_5_bosluk', kristalMavi: 'kristal_mavi', kristalMor: 'kristal_mor', veriKarti: 'veri_karti',
+  disli: 'disli', kristalMavi: 'kristal_mavi', kristalMor: 'kristal_mor', veriKarti: 'veri_karti',
 };
 export const materyalGorseli = (ad: Materyal) => `materyal/${MATERYAL[ad]}.png`;
 
@@ -19,6 +18,10 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 export const resim = (yol: string, sinif = '') => el('img', { src: gorselAdresi(yol), alt: '', className: sinif });
+
+const NADIRLIK_TASI = ['siradan', 'sira_disi', 'nadir', 'epik', 'efsanevi', 'kadim', 'kozmik'];
+export const nadirlikTasi = (nadirlik: number, sinif = 'ntas') => resim(`uretim/nadirlik/${NADIRLIK_TASI[nadirlik]}.png`, sinif);
+export const makineGorseli = (hedef: number) => `uretim/makine_${NADIRLIK_TASI[hedef]}.png`;
 
 const BASILI_BEKLEME = 350;
 const BASILI_ARALIK = 70;

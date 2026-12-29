@@ -5,7 +5,7 @@ import { cekilebilir } from '../../mantik/steamCekme';
 import { ekYuvaSayisi } from '../../mantik/uretim';
 import veri from '../../veri/esyalar.json';
 import siniflar from '../../veri/siniflar.json';
-import { el, resim, type Cocuk } from './el';
+import { el, nadirlikTasi, resim, type Cocuk } from './el';
 import { ekYaz, type EsyaOrtak } from './isleme';
 import { setListesi } from './setler';
 
@@ -79,7 +79,7 @@ export function esyaKarti(o: EsyaOrtak, { esya: e, takili, parcalaOnayi }: KartB
   return el('div', { className: `ekart kutu${cok ? ' cok' : ''}`, stil: `--c:${renk(e)};--r:${renk(e)}` },
     el('div', { className: `kresim kutu ekutu${erken ? ' yuksek' : ''}`, stil: o.esyaStili(e) }, o.esyaResmi(e)),
     el('h3', {}, y.sadeAd(e)),
-    el('p', { className: 'knadirlik' }, el('b', {}, nadirlik(e).toLocaleUpperCase(dil)), '  ·  ', el('span', { className: erken ? 'eksi' : '' }, t('esya.seviye', { seviye: e.seviye })),
+    el('p', { className: 'knadirlik' }, nadirlikTasi(e.nadirlik), el('b', {}, nadirlik(e).toLocaleUpperCase(dil)), '  ·  ', el('span', { className: erken ? 'eksi' : '' }, t('esya.seviye', { seviye: e.seviye })),
       e.set && el('span', { className: 'setli' }, '  ·  ', t('kart.set', { set: t(`set.${e.set}`) }), setListesi(o, e.set))),
     serit,
     el('div', { className: 'kguc' }, el('b', {}, t('kart.guc', { guc: sayiYaz(esyaGucu(e), dil) })),

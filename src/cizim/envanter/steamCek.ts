@@ -6,7 +6,7 @@ import type { PencereDurumu } from '../../pencere/kanallar';
 import veri from '../../veri/esyalar.json';
 import steam from '../../veri/steamEsya.json';
 import { gorselAdresi } from '../gorseller';
-import { el, resim, type Cocuk } from './el';
+import { el, resim, type Cocuk, nadirlikTasi } from './el';
 import type { EsyaOrtak } from './isleme';
 
 export interface SteamArayuzu {
@@ -20,7 +20,6 @@ export interface SteamArayuzu {
 export const yeniSteamArayuzu = (): SteamArayuzu => ({ secilen: [], onay: false, isleniyor: false, sonuc: null });
 
 const { yuva: HERKESE } = steam.cekme;
-const NADIRLIK_SIMGESI = ['siradan', 'sira_disi', 'nadir', 'epik', 'efsanevi', 'kadim', 'kozmik'];
 const simdiAcik = (d: PencereDurumu) => d.steam.yuvalar.flatMap((y, i) => ((!y || y.bitis <= Date.now() + d.steam.saatFarki) && (i < HERKESE || d.steam.dlc) ? [i] : []));
 
 /** Çantadaki eşyayı boş yuvaya koyar. Oyunda hiçbir şey değişmez. */
@@ -99,7 +98,7 @@ export function steamPaneli(o: EsyaOrtak & { bildir: (metin: string, kotu?: bool
     return yuva(k.sirada ? 'dolu bekler' : 'dolu', el('button', {
       className: 'hucre kutu ekutu', stil: esyaStili(k.e), title: neden && k.sirada ? t(neden) : esyaAdi(k.e), disabled: a.isleniyor,
       onclick: () => { if (k.sirada) void gonder({ tur: 'steamIptal', id: k.e.id }); else koy(k.e); },
-    }, ...esyaIci(k.e)), ...(k.sirada ? [t('steamCek.siradaKisa')] : [resim(`uretim/nadirlik/${NADIRLIK_SIMGESI[k.e.nadirlik]}.png`), el('b', { stil: `color:${renk(k.e)}` }, nadirlik(k.e))]));
+    }, ...esyaIci(k.e)), ...(k.sirada ? [t('steamCek.siradaKisa')] : [nadirlikTasi(k.e.nadirlik, ''), el('b', { stil: `color:${renk(k.e)}` }, nadirlik(k.e))]));
   });
   const herkese = s.dlc ? s.yuvalar.length : HERKESE;
   const adet = a.secilen.length;

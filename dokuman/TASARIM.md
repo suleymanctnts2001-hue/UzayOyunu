@@ -185,7 +185,7 @@ Seviye başına Saldırı, Can ve Savunma ×1,025; Muhafız saldırısı ×1,04,
 Uygulama kararları (11. adım, DENEME):
 - Sınıf, Düzen bölümünde seçilir. Her sınıf kaldığı bölümden devam eder, ilk kez oynanan sınıf seviyesine uygun bölümden başlar.
 - Sınıf değişince kapalıyken kazanç, yeni gemi bir bölüm geçene kadar durur.
-- Sandıktan yalnızca oynanabilen sınıfların silahı düşer (üç ücretsiz sınıf ve sahip olunan DLC sınıfları), üretim ve birleştirme oynanan sınıfın silahını verir.
+- Sandıktan yalnızca oynanabilen sınıfların silahı düşer (üç ücretsiz sınıf ve sahip olunan DLC sınıfları), birleştirmede altınla seçilen silah oynanan geminindir.
 - Simülasyonda ilk tur (28.12.2026, sınıf başına 6 oyuncu, aynı destekler, sınıfın en iyi skil ikilisi; hedef: fark %15'i geçmesin). Ölçmek için `SINIF=muhafiz npm run denge`.
 
   | Sınıf | Ortalama saat | Avcı'ya göre | Skil ikilisi |
@@ -574,7 +574,7 @@ Seri direnci (DENEME, parça başına %2, en fazla %20): Güneş yavaşlatmaya, 
 | Kadim | Kırmızı | 4,00 | 5 |
 | Kozmik | Turkuaz | 5,25 | 6 |
 
-**Kadim ve Kozmik yalnızca birleştirmeyle elde edilir** (28.12.2026), sandıktan ve üretimden çıkmaz. Çok nadir olmaları bilerek böyledir: 9 parça, %50 ve %25 (28.12.2026'da onaylandı, bir Kozmik kabaca 20 tur). Üretim ekranında Kozmik de görünür. En üst derece yalnızca gösterilir, `esyalar.json`'a yeni derece ve şansı eklenince Kozmik de birleştirilebilir.
+**Kadim ve Kozmik yalnızca birleştirmeyle elde edilir** (28.12.2026), sandıktan çıkmaz. Çok nadir olmaları bilerek böyledir: iki basamak da %50 şanslıdır (29.12.2026).
 
 ### Ana özellik değerleri
 Düz değerler 20 seviyede 2 katına çıkar: `taban * 2^((seviye-8)/20) * çarpan`, yuvarlanır, en az 1'dir.
@@ -644,18 +644,16 @@ Nadirliğe göre altın ve 1 / 2 / 4 / 8 / 16 / 32 / 64 rastgele materyal. İyi 
 
 **Toplu parçala:** Seçilen nadirliklerin çantadaki hepsini parçalar. Yalnızca Sıradan, Sıra dışı ve Nadir seçilebilir; kilitli, zincirli ve kart basılmış eşya atlanır.
 
-### Üretim
-Oyuncu yalnızca ulaştığı **seviyelerden** birini seçer. O seviyenin serisinin cevheri gerekir, miktarı seviyeyle artar. Parça, nadirlik ve set rastgele gelir. Üretim bilerek zordur. Üretilen eşya da Steam'e çekilebilir (29.12.2026).
+### Üretim: birleştirme (29.12.2026, `ARAYUZ.md` 5)
+Temel ve Gelişmiş Üretim ile sektör cevherleri kalktı. Düşmandan ve parçalamadan cevher düşmez, parçalamanın cevher payı dişli olur. Eski kayıttaki cevher 1'e 1 dişliye döner.
 
-| Tarif | Maliyet (DENEME) | Sıradan | Sıra dışı | Nadir | Epik | Efsanevi |
-|---|---|---|---|---|---|---|
-| Temel | 60 seri cevheri (Sv 1; seviyeyle artar, Sv 95'te yaklaşık 2 katı), 30 Dişli, altın | %50 | %30 | %15 | %4,5 | %0,5 |
-| Gelişmiş | 160 seri cevheri (Sv 1), 30 Mavi Kristal, 10 Mor Kristal, altın | - | - | %75 | %22 | %3 |
-
-Uygulama kararları (8. adım, DENEME): altın Temel 1.500, Gelişmiş 10.000 (Sv 8), 20 seviyede 2,4 katına çıkar. Silahlar oynanan sınıfın silahıdır.
-
-### Birleştirme
-Aynı **seviyeden** ve aynı nadirlikten **9 eşya**, aynı seviyenin bir üst nadirliğinden rastgele 1 eşya olur (ör. 9 Nadir Sv 35 → 1 Epik Sv 35). **9 Efsanevi %50 şansla 1 Kadim, 9 Kadim %25 şansla 1 Kozmik olur.** Şans tutmazsa 9 eşyadan 1'i aynı nadirlikte rastgele bir eşya olarak kalır (DENEME, Steam takası her zaman bir eşya verir). Kozmik birleşmez. Yalnızca çantadaki eşyalar kullanılır. Sonuç Epik ve üstüyse Steam'e çekilebilir (29.12.2026). En değersizler kendiliğinden seçilir, oyuncu seçimi değiştirebilir. Steam'e çekilebilen eşya kullanılacaksa ekranda yazar. Zincirli eşya birleştirilemez.
+- **Aynı nadirlikten 9 eşya, bir üst nadirlikten 1 eşya verir.** Efsanevi'ye kadar kesindir. **Efsanevi → Kadim ve Kadim → Kozmik %50 (KURAL).** Şans tutmazsa konan 9 eşya kaybolur (`basarisizlikta_iade: 0`). Şansı artıran bonus yoktur.
+- Seviye grupları 1-5, 10-15 … 90-95. Yalnızca aynı grup birlikte konur. Çıkan seviye, konan eşyaların oranıyla gruptaki iki seviyeden biridir; kristal orana katılmaz.
+- Eksik yer kristalle dolar: yer başına 5, en fazla 4 yer. Sıradan, Sıra dışı ve Nadir'de mavi, Epik'te mor kristal. Efsanevi ve Kadim'de kristal kullanılamaz.
+- Parça rastgeledir. Altınla seçilebilir: 500 × konanların en yüksek seviyesi (DENEME), başarısızlıkta alınmaz. Rastgele silah sahip olunan sınıflardan, seçilen silah oynanan geminin silahından gelir.
+- Takılı, kilitli, zincirli, depodaki ve seçimi bekleyen eşya konamaz. Kart basılmış eşya konunca ve %50'lik basamaklarda onay sorulur.
+- Sonuç basıldığı anda belirlenip kaydedilir, canlandırma yalnızca gösterir (kesin basamak 2,75 sn, şanslı basamak 3,5 sn civarı, basınca atlanır). Şanslı basamakta iki sonuç da gerilim bölümünün sonuna kadar aynı görünür.
+- Menüdeki bildirim, kristal harcamadan yapılabilen birleştirmeleri sayar.
 
 ## 9. Sandıklar (KURAL)
 
@@ -686,9 +684,8 @@ Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
 
 | Materyal | Kullanım |
 |---|---|
-| Dişli | Destek seviyesi, temel üretim |
-| Seri cevheri (5 tür) | O serinin eşyasını üretme |
-| Mavi Kristal, Mor Kristal | Gelişmiş üretim |
+| Dişli | Destek seviyesi |
+| Mavi Kristal, Mor Kristal | Birleştirmede eksik yerler |
 | Veri Kartı | Ek özellik, Yeniden İşle |
 | Yaşam Özü | Hayat ağacı |
 
@@ -727,9 +724,9 @@ Her sınıf seviyesi 1, mini boss 2, ana boss 5 (her biri turda ilk kez), reset 
 | Zenginlik | Altın +%2, Materyal +%2, Parçalama altını +%2, Boss altını +%2 |
 | Savaş | Saldırı +%0,6, Saldırı Hızı +%0,4, Kritik Hasarı +1 puan, Boss Hasarı +%1 |
 | Dayanıklılık | Can +%1, Savunma +%0,6, Can Yenileme +%1, Bosstan alınan hasar -%0,4 |
-| Keşif | Tecrübe +%2, Nadir materyal şansı +%1, Üretimde Nadir ve üstü şansı +%1 (göreli), Dalga geçiş hızı +%0,4 |
+| Keşif | Tecrübe +%2, Nadir materyal şansı +%1, Veri Kartı düşme şansı +%1 (göreli), Dalga geçiş hızı +%0,4 |
 | Filo | Destek etkisi +%1, Destek canı +%1, Devre dışı kalma cezası -%1, Destek maliyeti -%1 |
-| Atölye | Üretim maliyeti -%1, Yeniden İşle maliyeti -%1, Parçalama materyali +%1, Puan iade ücreti -%2 |
+| Atölye | Parça seçme ücreti -%1, Yeniden İşle maliyeti -%1, Parçalama materyali +%1, Puan iade ücreti -%2 |
 
 ### Büyük düğümler, 1. halkadan 6. halkaya
 - **Zenginlik:** çanta +20 / %5 çift altın / çanta +20 / bossta +%50 materyal / çanta +40 / Ustalık

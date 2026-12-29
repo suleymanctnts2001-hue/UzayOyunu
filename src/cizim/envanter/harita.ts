@@ -170,7 +170,6 @@ function sektorEkrani(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
   // Mini boss elitin, orta boss ağırın büyüğüdür: aynı resim iki kez gösterilmez.
   const dusmanlar = new Set(dalgalar.flat().map((tip) => (tip === 'boss' ? `bosslar/${bossKunyesi(bolumBul(secili)).gorsel}` : `${h.dusmanKlasoru}/${dusmanVerisi.tipler[tip].gorsel}`)));
   const kazanc = bolumKazanci(secili, dalgalar, d.reset.sayi, d.hayatBonusu, yagmaOrani(d.destekler, d.destekSeviye, d.hayatBonusu));
-  const cevher = Object.keys(kazanc.materyal).find((m) => m.startsWith('cevher')) as 'cevher1';
   const goz = (gorsel: string, metin: string, baslik: string) =>
     el('div', { className: 'goz kutu', title: baslik }, resim(gorsel), metin);
   const ortalama = (x: number) => (x >= 10 ? sayiYaz(x, dil) : x.toLocaleString(dil, { maximumFractionDigits: 1 }));
@@ -180,7 +179,7 @@ function sektorEkrani(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
     el('div', {}, el('h3', {}, t('harita.oduller')), el('div', { className: 'dizi' },
       goz('materyal/altin.png', ortalama(kazanc.altin), t('materyal.altin')),
       goz('materyal/disli.png', ortalama(kazanc.materyal.disli ?? 0), t('materyal.disli')),
-      goz(materyalGorseli(cevher), ortalama(kazanc.materyal[cevher] ?? 0), t(`materyal.${cevher}`)))),
+      goz(materyalGorseli('kristalMavi'), ortalama(kazanc.materyal.kristalMavi ?? 0), t('materyal.kristalMavi')))),
     el('div', { className: 'kal' }, anahtar(t('harita.kal'), d.kal, (acik) => void gonder({ tur: 'kal', acik })), el('p', {}, t('harita.kalAciklama'))),
     el('div', { className: 'savas' }, el('b', {}, bolumAdi(secili, t)), el('span', { className: 'hesya' }, t('harita.esya', { seviye: bolumSeviyesi(secili) })),
       el('button', { className: 'dugme ana kutu', disabled: secili > d.enYuksek, onclick: () => void gonder({ tur: 'bolumSec', n: secili }) }, t('harita.savas'))));

@@ -66,14 +66,13 @@ export const muzikSec = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'>): Muzik
   bossOdasiMi(g) ? 'boss' : `sektor${bolumBul(g.n).sektor}`;
 
 /** Ana penceredeki işlemin sesi. `eskiNadirlik`: birleştirilen eşyaların nadirliği. */
-export function komutSesleri(komut: Komut, sonuc: KomutSonucu, eskiNadirlik = 0): CalinacakSes[] {
+export function komutSesleri(komut: Komut, sonuc: KomutSonucu): CalinacakSes[] {
   if (!sonuc.tamam) return [];
   const nadirlik = sonuc.esya?.nadirlik ?? 0;
   const kutlama = (gecikme: number): CalinacakSes[] => (nadirlik >= EFSANEVI ? [{ ad: 'efsanevi', gecikme }] : []);
   switch (komut.tur) {
     case 'sandikAc': return [{ ad: komut.sandik === 'boss' ? 'bossSandik' : 'normalSandik' }, ...kutlama(SANDIK_ACILISI)];
-    case 'uret': return [{ ad: 'uret' }, ...kutlama(0.6)];
-    case 'birlestir': return nadirlik > eskiNadirlik ? [{ ad: 'uret' }, ...kutlama(0.6)] : [{ ad: 'uret' }, { ad: 'parcala', gecikme: 0.6 }];
+    case 'birlestir': return [{ ad: 'uret' }]; // Sonucun sesini canlandırma bitince pencere ister
     case 'kusan': case 'cikar': case 'yetenekKusan': case 'duzenKaydet': case 'sinifSec': return [{ ad: 'kusan' }];
     case 'parcala': case 'topluParcala': return [{ ad: 'parcala' }];
     case 'kartBas': case 'yenidenIsle': return [{ ad: 'kartBas' }];

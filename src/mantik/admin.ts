@@ -68,7 +68,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       durum.altin += 100_000;
       break;
     case 'materyal':
-      for (const ad of ['disli', 'cevher1', 'cevher2', 'cevher3', 'cevher4', 'cevher5', 'kristalMavi', 'kristalMor', 'veriKarti'] satisfies Materyal[]) {
+      for (const ad of ['disli', 'kristalMavi', 'kristalMor', 'veriKarti'] satisfies Materyal[]) {
         materyalEkle(durum.materyal, { [ad]: 100 });
       }
       break;

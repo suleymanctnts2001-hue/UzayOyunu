@@ -163,13 +163,13 @@ export function esyaYap(id: string, yuva: Yuva, seviye: number, nadirlik: number
   };
 }
 
-export function rastgeleMateryal(adet: number, sektor: number, kristalSansi: number, rastgele: Rastgele): Materyaller {
+export function rastgeleMateryal(adet: number, kristalSansi: number, rastgele: Rastgele): Materyaller {
   const sonuc: Materyaller = {};
   for (let i = 0; i < adet; i++) {
     const kristal = rastgele() < kristalSansi;
     const ad: Materyal = kristal
       ? rastgele() < 0.25 ? 'kristalMor' : 'kristalMavi'
-      : rastgele() < 0.5 ? 'disli' : (`cevher${sektor}` as Materyal);
+      : 'disli';
     materyalEkle(sonuc, { [ad]: 1 });
   }
   return sonuc;
@@ -179,6 +179,6 @@ export function parcalamaKazanci(e: Esya, rastgele: Rastgele, hayat?: HayatBonus
   const { altin, materyal, kristalSansi } = veri.parcala;
   return {
     altin: Math.round(altin[e.nadirlik]! * seviyeKati(e.seviye) * (1 + (hayat?.parcalaAltin ?? 0))),
-    materyal: rastgeleMateryal(sansliYuvarla(materyal[e.nadirlik]! * (1 + (hayat?.parcalaMateryal ?? 0)), rastgele), seviyeSerisi(e.seviye), kristalSansi[e.nadirlik]!, rastgele),
+    materyal: rastgeleMateryal(sansliYuvarla(materyal[e.nadirlik]! * (1 + (hayat?.parcalaMateryal ?? 0)), rastgele), kristalSansi[e.nadirlik]!, rastgele),
   };
 }

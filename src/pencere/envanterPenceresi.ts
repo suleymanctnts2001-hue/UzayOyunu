@@ -8,7 +8,7 @@ import { bitisikYer, buyut } from '../mantik/konum';
 import type { Oyun } from '../mantik/oyun';
 import { komutSesleri, type CalinacakSes } from '../mantik/sesler';
 import { sayfaYukle } from './sayfa';
-import { KANAL, SEKMELER, type PencereDurumu, type Sekme } from './kanallar';
+import { KANAL, PENCERE_SESLERI, SEKMELER, type PencereDurumu, type PencereSesi, type Sekme } from './kanallar';
 
 /** Bütün ekranların tasarım boyutu. */
 const BOYUT = { width: 944, height: 532 };
@@ -37,14 +37,13 @@ export class EnvanterPenceresi {
       if (komut?.tur === 'admin') kaydet(); // Admin kullanılınca kayıt durur, önce gerçek ilerleme yazılsın
       // #son
       if (komut?.tur === 'reset' && resetAcik(oyun.durum) && !resetYedegi()) return { tamam: false, hata: 'hata.yedekYazilamadi' } satisfies KomutSonucu;
-      const eskiNadirlik = komut?.tur === 'birlestir' ? oyun.durum.canta.find((e) => e.id === komut.idler?.[0])?.nadirlik : undefined;
       const sonuc = await komutUygula(oyun, komut);
       if (sonuc.tamam) kaydet();
-      this.sesCal(komutSesleri(komut, sonuc, eskiNadirlik));
+      this.sesCal(komutSesleri(komut, sonuc));
       this.gonder();
       return sonuc;
     });
-    ipcMain.on(KANAL.dugmeSesi, () => this.sesCal([{ ad: 'dugme' }]));
+    ipcMain.on(KANAL.dugmeSesi, (_olay, ses?: PencereSesi) => this.sesCal([{ ad: ses && PENCERE_SESLERI.includes(ses) ? ses : 'dugme' }]));
     ipcMain.on(KANAL.kapat, () => this.kapat());
     this.gonderici = setInterval(() => this.gonder(), 500);
   }

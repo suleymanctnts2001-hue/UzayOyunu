@@ -12,7 +12,6 @@ import type { HayatBonusu } from './hayat';
 import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
 import { SINIFLAR, type OyunDurumu, type Sinif } from './kayit';
-import { TARIFLER, type Tarif } from './uretim';
 import { resetBilgisi, type ResetBilgisi } from './reset';
 import type { Oyun } from './oyun';
 
@@ -30,8 +29,7 @@ export type Komut =
   | { tur: 'kartBas'; id: string; onay: boolean }
   | { tur: 'yenidenIsle'; id: string; yuva: number }
   | { tur: 'islemeSec'; id: string; yeni: boolean }
-  | { tur: 'uret'; tarif: Tarif; seviye: number }
-  | { tur: 'birlestir'; idler: string[] }
+  | { tur: 'birlestir'; idler: string[]; parca?: Yuva | null }
   | { tur: 'depoyaKoy'; id: string; yer?: number }
   | { tur: 'depodanAl'; id: string; goz?: number }
   | { tur: 'steamCek'; idler: string[] }
@@ -183,10 +181,8 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       return { tamam: true };
     case 'reset':
       return k.onay === true ? oyun.resetle() : gecersiz;
-    case 'uret':
-      return TARIFLER.includes(k.tarif) ? depo.uret(k.tarif, k.seviye) : gecersiz;
     case 'birlestir':
-      return Array.isArray(k.idler) ? depo.birlestir(k.idler.map(String)) : gecersiz;
+      return Array.isArray(k.idler) && (k.parca == null || YUVALAR.includes(k.parca)) ? depo.birlestir(k.idler.map(String), k.parca ?? null) : gecersiz;
     case 'yenidenIsle':
       return depo.yenidenIsle(String(k.id), k.yuva);
     case 'kartBas':

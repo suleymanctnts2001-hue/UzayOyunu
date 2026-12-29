@@ -1,14 +1,13 @@
 import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/ekonomi.json';
 import savasVerisi from '../veri/savas.json';
-import { bolumBul } from './bolum';
 import type { DusmanTipi } from './formuller';
 import { beklenenBolum } from './gelisimProfili';
 import type { HayatBonusu } from './hayat';
 import type { Rastgele } from './rastgele';
 
 export type Materyal =
-  | 'disli' | 'cevher1' | 'cevher2' | 'cevher3' | 'cevher4' | 'cevher5' | 'kristalMavi' | 'kristalMor' | 'veriKarti';
+  | 'disli' | 'kristalMavi' | 'kristalMor' | 'veriKarti';
 export type Materyaller = Partial<Record<Materyal, number>>;
 
 export interface Kazanc {
@@ -31,8 +30,7 @@ type Oranlar = (typeof veri.materyal)['normal'];
 function materyalOranlari(n: number, tip: DusmanTipi): [Materyal, number][] {
   const tablo: Record<string, Oranlar> = veri.materyal;
   const o = tablo[tip] ?? veri.materyal.normal;
-  const cevher = `cevher${bolumBul(n).sektor}` as Materyal;
-  return [['disli', o.disli], [cevher, o.cevher], ['kristalMavi', o.kristalMavi], ['kristalMor', o.kristalMor]];
+  return [['disli', o.disli], ['kristalMavi', o.kristalMavi], ['kristalMor', o.kristalMor]];
 }
 
 /** Tam kısmı kesin, kesirli kısmı şansla verilir: 2.3 → 2 ya da %30 ihtimalle 3. */

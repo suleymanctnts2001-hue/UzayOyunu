@@ -453,7 +453,7 @@ export class Oyun {
       durum.yenilenBosslar.push(durum.n);
       durum.yasamOzu += odul.ilkOz;
     }
-    const kart = ilk && odul.ilkKart > 0 ? odul.ilkKart : this.rastgele() < odul.kartSansi ? 1 : 0;
+    const kart = ilk && odul.ilkKart > 0 ? odul.ilkKart : this.rastgele() < odul.kartSansi * (1 + this.depo.hayat.veriKarti) ? 1 : 0;
     materyalEkle(durum.materyal, { veriKarti: kart });
     return ilk;
   }

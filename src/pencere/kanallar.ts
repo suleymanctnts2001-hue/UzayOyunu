@@ -35,6 +35,10 @@ export const SEKMELER = [
 export const MENU_SEKMELERI = SEKMELER.filter((s) => s !== 'steam');
 export type Sekme = (typeof SEKMELER)[number];
 
+/** Pencerenin kendisinin isteyebildiği sesler. */
+export const PENCERE_SESLERI = ['dugum', 'efsanevi', 'parcala'] as const;
+export type PencereSesi = (typeof PENCERE_SESLERI)[number];
+
 export type PencereDurumu = EnvanterGoruntusu & { ayarlar: Ayarlar };
 
 /** Oyunun çizime her adımda gönderdiği paket. */
@@ -68,7 +72,8 @@ export interface EnvanterKoprusu {
   sekmeGelince(dinleyici: (sekme: Sekme, terfi: boolean) => void): void;
   komut(komut: Komut): Promise<KomutSonucu>;
   ayarla(istek: AyarIstegi): void;
-  dugmeSesi(): void;
+  /** Düğme tıkı ya da birleştirmenin sonuç sesi. */
+  dugmeSesi(ses?: PencereSesi): void;
   /** İstek tanınmazsa null. */
   siralama(istek: SiralamaIstegi): Promise<SiralamaCevabi | null>;
   /** Ana pencerede başka bölüme geçer. */

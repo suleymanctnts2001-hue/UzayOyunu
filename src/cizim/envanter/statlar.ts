@@ -13,12 +13,12 @@ import type { EsyaOrtak } from './isleme';
 import { yetenekAdi } from '../yetenekYazisi';
 
 type Ozellik = keyof Ozellikler;
-type Kazanc = Extract<HayatBonusAdi, 'altin' | 'tecrube' | 'materyal' | 'bossAltin' | 'nadirMateryal' | 'uretimSansi'>;
+type Kazanc = Extract<HayatBonusAdi, 'altin' | 'tecrube' | 'materyal' | 'bossAltin' | 'nadirMateryal' | 'veriKarti'>;
 export type StatSecimi = Ozellik | Kazanc | 'bossAlinan' | 'saniyelik';
 
 /** Gemi, eşya, yetenek, hayat ağacı, Yağmacı. */
 const RENKLER = ['#4292ff', '#ffa640', '#b460ff', '#54dc8c', '#ffd46e'];
-const KAZANCLAR: readonly Kazanc[] = ['altin', 'tecrube', 'materyal', 'bossAltin', 'nadirMateryal', 'uretimSansi'];
+const KAZANCLAR: readonly Kazanc[] = ['altin', 'tecrube', 'materyal', 'bossAltin', 'nadirMateryal', 'veriKarti'];
 /** Özelliğe eklenen bonusların adları, ilki düz ya da doğrudan ek, ikincisi yüzde. */
 const EKLERI: Partial<Record<Ozellik, (keyof Bonus)[]>> = {
   saldiri: ['saldiri', 'saldiriOrani'], can: ['can', 'canOrani'], savunma: ['savunma', 'savunmaOrani'],

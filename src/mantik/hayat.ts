@@ -7,8 +7,8 @@ export type HayatDurumu = Record<string, number>;
 
 const HAYAT_BONUSLARI = [
   'altin', 'materyal', 'parcalaAltin', 'bossAltin', 'saldiriOrani', 'hizOrani', 'kritikHasari', 'bossHasari', 'canOrani',
-  'savunmaOrani', 'canYenilemeOrani', 'bossAlinan', 'tecrube', 'nadirMateryal', 'uretimSansi', 'dalgaHizi', 'destekEtkisi',
-  'destekCani', 'destekCezasi', 'destekMaliyeti', 'uretimMaliyeti', 'islemeMaliyeti', 'parcalaMateryal', 'iadeUcreti',
+  'savunmaOrani', 'canYenilemeOrani', 'bossAlinan', 'tecrube', 'nadirMateryal', 'veriKarti', 'dalgaHizi', 'destekEtkisi',
+  'destekCani', 'destekCezasi', 'destekMaliyeti', 'parcaSecme', 'islemeMaliyeti', 'parcalaMateryal', 'iadeUcreti',
   'cantaYeri', 'ciftAltin', 'bossMateryal', 'ilkAtisKritik', 'zayifHasar', 'yetenekHasari', 'bossBaslangic', 'beklemeAzaltma',
   'dalgaKalkani', 'dalgaSifasi', 'yenilgiGeri', 'dayanma', 'kapaliSaat', 'destekBaslangic', 'normalStok', 'otomatikKisalma',
   'bossStok', 'baslangicSeviyesi', 'ustalik', 'tumOzellikler', 'guc',
