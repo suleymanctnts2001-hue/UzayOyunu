@@ -1153,5 +1153,6 @@
   "isim.alinmis": "That name is taken, try another one",
   "isim.kaydet": "Save",
   "isim.vazgec": "Cancel",
-  "isim.degistir": "Name: {ad}"
+  "isim.degistir": "Name: {ad}",
+  "acilis.kuruluyor": "Installing the new version..."
 }

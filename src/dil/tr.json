@@ -1153,5 +1153,6 @@
   "isim.alinmis": "Bu ad alınmış, başka bir ad dene",
   "isim.kaydet": "Kaydet",
   "isim.vazgec": "Vazgeç",
-  "isim.degistir": "Adın: {ad}"
+  "isim.degistir": "Adın: {ad}",
+  "acilis.kuruluyor": "Yeni sürüm kuruluyor..."
 }

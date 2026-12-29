@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { app } from 'electron';
 import type { AppUpdater } from 'electron-updater';
 import { WINDOWS_ILE } from './baslatmaEki';
+import { indirmeyiOlc } from './indirmeOlcer';
 
 /** Sunucu bu sürede yanıt vermezse oyun güncellemesiz açılır. */
 const SORMA = 4000;
@@ -45,10 +46,10 @@ export class Guncelleme {
     }
     const indi = await new Promise<boolean>((tamam) => {
       let sayac = setTimeout(() => tamam(false), SORMA);
-      g.on('download-progress', ({ percent }) => {
+      indirmeyiOlc(g, (oran) => {
         clearTimeout(sayac);
         if (!acilis) return;
-        ilerleme(percent / 100);
+        ilerleme(oran);
         sayac = setTimeout(() => tamam(false), TAKILMA);
       });
       g.once('update-available', () => {
@@ -67,13 +68,15 @@ export class Guncelleme {
       ilerleme(null);
       return false;
     }
+    ilerleme(1);
+    await new Promise((tamam) => setTimeout(tamam, 700)); // %100 görünsün
     this.kur();
     return true;
   }
 
-  /** Oyunu kapatır, yeni sürümü sessizce kurar ve yeniden açar. */
+  /** Oyunu kapatır, yeni sürümü kurar ve yeniden açar. Kurulurken Windows'un küçük kurulum penceresi görünür. */
   kur(): void {
-    this.g?.quitAndInstall(true, true);
+    this.g?.quitAndInstall(false, true);
   }
 
   private async sor(): Promise<void> {
