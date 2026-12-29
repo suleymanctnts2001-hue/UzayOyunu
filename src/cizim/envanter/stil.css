@@ -104,7 +104,7 @@ footer .bildirim { left: 190px; width: 364px; display: grid; place-items: center
 
 #kok > .bildirim { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font-weight: 700; text-shadow: 0 0 4px #000, 0 0 4px #000; pointer-events: none; }
 
-/* #gelistirici */
+/* #yonetici */
 .admin { grid-column: 1 / -1; padding: 16px 22px; display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow-y: auto; } .admin > * { flex: none; } .admin::-webkit-scrollbar { width: 10px; } .admin::-webkit-scrollbar-thumb { background: #2a6ea8; border-radius: 5px; } .admin h3 { margin: 0 0 8px; font-size: 14px; color: var(--soluk); }
 .auyari { margin: 0; color: #ffd98a; } .auyari b { color: #ff8a7a; } .aikili { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .adizi { display: flex; gap: 8px; flex-wrap: wrap; }
 .adugme { --k: 7px; height: 36px; padding: 0 13px; font-weight: 600; } .adugme:hover { filter: brightness(1.35); } .adugme.secili { --c: var(--altin); --z: #3b2806; }
@@ -176,7 +176,8 @@ header { z-index: 1; }
 /* Üretim */
 .ustun { filter: drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 2px var(--c)); }
 .izgara::-webkit-scrollbar { width: 8px; } .izgara::-webkit-scrollbar-thumb-thumb { background: #2a6ea8; border-radius: 4px; }
-/* #gelistirici */
+/* #yonetici */
+.adminEtiketi { flex: none; margin-left: 5px; padding: 0 5px; border: 1px solid #ffd45a; color: #ffd45a; font: 600 9px/13px inherit; font-style: normal; font-size: 9px; line-height: 13px; letter-spacing: .5px; }
 .adminKutu { grid-column: 1 / -1; padding: 8px 6px 8px 0; min-height: 0; } .adminKutu .admin { height: 100%; }
 /* #son */
 

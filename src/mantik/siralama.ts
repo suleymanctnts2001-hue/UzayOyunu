@@ -137,6 +137,8 @@ export interface Satir {
   sira: number;
   puan: number;
   ek: EkVeri | null;
+  /** Arkadaş denemesindeki admin hesabı, adının yanında yazar. */
+  yonetici?: boolean;
 }
 export interface HamListe {
   satirlar: Satir[];
@@ -187,7 +189,7 @@ export type GonderimSiniri = Pick<typeof veri, 'gonderAraligi' | 'turdaEnCok' | 
 
 /** Skor kuyruğu: yalnızca değişeni, önce rekorları, Steam'in sınırlarını aşmadan gönderir. */
 export class SkorKuyrugu {
-  private calisiyor = false;
+  calisiyor = false;
 
   constructor(private readonly yazici: SkorYazici, readonly kayit: KuyrukKaydi, private readonly saat: () => number, private readonly degisti: () => void = () => {},
     private readonly sinir: GonderimSiniri = veri) {}

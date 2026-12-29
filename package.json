@@ -1,7 +1,7 @@
 {
   "name": "uzay-oyunu",
   "productName": "Starbelt",
-  "version": "0.32.1",
+  "version": "0.33.0",
   "private": true,
   "description": "Görev çubuğunun üstünde duran otomatik uzay RPG'si",
   "author": "UzayOyunu",
@@ -15,6 +15,7 @@
     "tip": "tsc --noEmit",
     "paket": "electron-vite build && node arac/koffiWin.mjs && electron-builder --win zip --x64 --publish never",
     "derle:oyuncu": "tsx arac/oyuncuDerle.ts",
+    "derle:deneme": "tsx arac/oyuncuDerle.ts deneme",
     "paket:oyuncu": "npm run derle:oyuncu && node arac/koffiWin.mjs && electron-builder --win zip --x64 --publish never -c.directories.output=dist/oyuncu",
     "paket:kurulum": "node sunucu/kurulumPaketi.mjs",
     "denge": "tsx arac/denge.ts",

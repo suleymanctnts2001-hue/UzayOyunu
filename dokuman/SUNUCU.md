@@ -37,10 +37,23 @@ Steam gelene kadar sıralama bu sunucudadır (`sunucu/siralama.mjs`, oyunda `src
 
 - İlk girişte Sıralama ekranı açılır ve ad sorulur: 3-16 karakter, aynı ad iki kişide olamaz. Sağ üstteki düğmeyle değişir. Şifre yoktur, kimlik oyuncunun bilgisayarında `siralama.json.kimlik` dosyasındadır, silinirse yeni oyuncu sayılır.
 - Skorlar 30 saniyede bir gönderilir, listeler 60 saniye önbellekte kalır. Herkes ile Arkadaşlar aynı listeyi gösterir.
-- Admin paneli ya da test düğmesi kullanılmış kayıtların skoru gönderilmez.
+- Admin paneli ya da test düğmesi kullanılmış kayıtların skoru gönderilmez (admin hesapları hariç).
 - Skorlar oyuncunun bilgisayarından gelir, hileye karşı korumalı değildir. Yalnızca deneme içindir.
-- **Yönetici sayfası** `/yonetim.html`: oyuncuları, son görülmelerini, seviyelerini gösterir, birini listeden gizler ya da skorlarını siler. Şifreyi `kur.sh` üretir (`/etc/starbelt-yonetici.conf`), depoda ve oyunda yoktur. Oyunun içindeki admin paneli oyuncu paketine girmez.
+- **Yönetici sayfası** `/yonetim.html`: oyuncuları, son görülmelerini, seviyelerini gösterir, birini listeden gizler ya da skorlarını siler. Şifreyi `kur.sh` üretir (`/etc/starbelt-yonetici.conf`), depoda ve oyunda yoktur. Buradan hesap admin de yapılır.
 - Kayıtlar sunucuda `/home/starbelt/siralama.json` dosyasındadır.
+
+### Admin hesapları
+
+Oyunda adını seçmiş bir hesap, kendi bilgisayarındaki PowerShell'den tek komutla admin olur. Oyun açıksa panel 30 saniye içinde şeridin menüsünde belirir.
+
+```bash
+ssh root@SUNUCU node /home/starbelt/oyun/sunucu/admin.mjs OyuncuAdi
+```
+
+- Ad verilmezse oyuncular listelenir. Yazılamayan ad için listedeki numara kullanılır: `--no 3`. Adminliği almak: `--kaldir OyuncuAdi`, skorları da silinir.
+- Admin hesabında panelle yapılanlar kalıcıdır, skorlar sıralamada ADMIN etiketiyle görünür.
+- "Hesabımı sıfırla" hesabı 1. seviyeye döndürür ve sunucudaki skorlarını siler. Eski kayıt `yedekler` klasöründe kalır.
+- Yetkiyi sunucu verir, oyun her açılışta ve 30 saniyede bir sorar. Panelin kodu `#yonetici` ile `#son` arasındadır: arkadaş denemesinde (`npm run derle:deneme`) vardır, Steam paketinde (`npm run derle:oyuncu`) yoktur.
 
 ```bash
 journalctl -u starbelt-siralama -n 30 --no-pager
@@ -48,7 +61,7 @@ journalctl -u starbelt-siralama -n 30 --no-pager
 
 ## Kurallar
 
-- Paket oyuncu sürümüdür: admin paneli ve deneme kodu içinde yoktur. Steam bağlantısı da yoktur. Denenebilsin diye bütün DLC'ler (4 sınıf ve Özel Depo) açıktır.
+- Paket deneme sürümüdür: geliştirici kodu içinde yoktur, admin paneli yalnızca yetkili hesapta açılır. Steam bağlantısı da yoktur. Denenebilsin diye bütün DLC'ler (4 sınıf ve Özel Depo) açıktır.
 - Kayıt `%APPDATA%/Yildiz Seridi` klasöründedir, güncelleme ve kaldırma ona dokunmaz.
 - Açılışta sunucu 4 saniyede yanıt vermezse ya da indirme 20 saniye ilerlemezse oyun beklemeden açılır.
 - Açılıştaki bar asıl oyun paketinin inen oranını gösterir. %100 olunca Windows'un küçük kurulum penceresi çıkar, oyun kendiliğinden açılır (`src/pencere/indirmeOlcer.ts`).

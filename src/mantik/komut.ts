@@ -1,6 +1,8 @@
 import type { Anahtar } from '../dil';
-// #gelistirici
+// #yonetici
 import { adminUygula, type AdminDurumu, type AdminIslemi } from './admin';
+// #son
+// #gelistirici
 import type { SahteIslem } from './sahteSteam';
 // #son
 import { KAPALI_STEAM, type SteamGoruntusu } from './steamCekme';
@@ -46,7 +48,7 @@ export type Komut =
   | { tur: 'yetenekSifirla' }
   | { tur: 'yetenekKusan'; yuva: number; id: Aktif | null }
   | { tur: 'dugumAl'; id: string; adet?: number }
-  // #gelistirici
+  // #yonetici
   | { tur: 'admin'; islem: AdminIslemi }
   // #son
   | { tur: 'bolumSec'; n: number }
@@ -98,7 +100,7 @@ export interface EnvanterGoruntusu {
   ozelDepo: { acik: boolean; esyalar: (Esya | null)[] };
   reset: ResetBilgisi;
   steam: SteamGoruntusu;
-  // #gelistirici
+  // #yonetici
   admin: AdminDurumu;
   // #son
 }
@@ -137,7 +139,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     ozelDepo: { acik: oyun.depo.ozelDepoAcik, esyalar: durum.ozelDepo },
     reset: resetBilgisi(durum, oyun.hayat),
     steam: oyun.steam?.goruntu() ?? KAPALI_STEAM,
-    // #gelistirici
+    // #yonetici
     admin: oyun.admin,
     // #son
   };
@@ -207,7 +209,7 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       if (sonuc.tamam) oyun.gucuYenile();
       return sonuc;
     }
-    // #gelistirici
+    // #yonetici
     case 'admin':
       return adminUygula(oyun, k.islem) ? { tamam: true } : gecersiz;
     // #son

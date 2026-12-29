@@ -37,6 +37,21 @@ const kendisi = (b) => {
   const o = Object.hasOwn(veri.oyuncular, b.id) ? veri.oyuncular[b.id] : null;
   return o && timingSafeEqual(Buffer.from(o.anahtar, 'hex'), ozet(b.anahtar)) ? o : null;
 };
+/** Oyun, hesabının admin olup olmadığını sorar. */
+function ben(b) {
+  if (!kimlikMi(b)) return 400;
+  const o = kendisi(b);
+  return o ? { yonetici: !!o.yonetici } : 404;
+}
+const skorSil = (id) => { for (const l of Object.values(veri.listeler)) delete l[id]; };
+/** Admin kendi hesabını sıfırlar, adı kalır. */
+function sifirla(b) {
+  if (!kimlikMi(b)) return 400;
+  if (!kendisi(b)?.yonetici) return 403;
+  skorSil(b.id);
+  degisti = true;
+  return 200;
+}
 const sade = (ad) => ad.normalize('NFKC').toLocaleLowerCase('tr').replace(/[ _.-]/g, '');
 
 function isim(b) {
@@ -73,7 +88,7 @@ function liste(ad, id) {
   const yon = artanMi(ad) ? 1 : -1;
   const hepsi = Object.entries(veri.listeler[ad] ?? {}).filter(([x]) => Object.hasOwn(veri.oyuncular, x) && !veri.oyuncular[x].engelli)
     .sort((a, b) => yon * (a[1].puan - b[1].puan))
-    .map(([x, { puan, ek }], i) => ({ id: x, ad: veri.oyuncular[x].ad, sira: i + 1, puan, ek }));
+    .map(([x, { puan, ek }], i) => ({ id: x, ad: veri.oyuncular[x].ad, sira: i + 1, puan, ek, ...(veri.oyuncular[x].yonetici && { yonetici: true }) }));
   return { satirlar: hepsi.slice(0, 100), ben: hepsi.find((s) => s.id === id) ?? null };
 }
 
@@ -83,11 +98,16 @@ function yonet(b) {
   if (YONETICI.length < 16 || typeof b.sifre !== 'string' || !timingSafeEqual(ozet(b.sifre), ozet(YONETICI))) return null;
   const o = typeof b.id === 'string' && Object.hasOwn(veri.oyuncular, b.id) ? veri.oyuncular[b.id] : null;
   if (o && b.is === 'engelle') o.engelli = !o.engelli;
-  if (o && b.is === 'skorSil') for (const l of Object.values(veri.listeler)) delete l[b.id];
+  if (o && b.is === 'skorSil') skorSil(b.id);
+  if (o && b.is === 'adminYap') o.yonetici = true;
+  if (o && b.is === 'adminAl' && o.yonetici) {
+    o.yonetici = false;
+    skorSil(b.id); // Panelle yapılmış skorlar etiketsiz kalmasın
+  }
   if (o) degisti = true;
   return {
-    oyuncular: Object.entries(veri.oyuncular).map(([id, { ad, son, engelli }]) => ({
-      id, ad, son: son ?? 0, engelli: !!engelli, seviye: Math.floor((veri.listeler.seviye?.[id]?.puan ?? 0) / 1000), sure: veri.listeler.sure?.[id]?.puan ?? 0,
+    oyuncular: Object.entries(veri.oyuncular).map(([id, { ad, son, engelli, yonetici }]) => ({
+      id, ad, son: son ?? 0, engelli: !!engelli, yonetici: !!yonetici, seviye: Math.floor((veri.listeler.seviye?.[id]?.puan ?? 0) / 1000), sure: veri.listeler.sure?.[id]?.puan ?? 0,
     })).sort((x, y) => y.son - x.son),
   };
 }
@@ -129,10 +149,11 @@ const sunucu = createServer(async (istek, yanit) => {
       const sonuc = yonet((await govde(istek)) ?? {});
       return cevapla(sonuc ? 200 : 403, sonuc ?? {});
     }
-    const is = istek.method === 'POST' && { '/api/isim': isim, '/api/skor': skor }[pathname];
+    const is = istek.method === 'POST' && { '/api/isim': isim, '/api/skor': skor, '/api/ben': ben, '/api/sifirla': sifirla }[pathname];
     if (!is) return cevapla(404);
     const b = await govde(istek);
-    return cevapla(b ? is(b) : 413);
+    const sonuc = b ? is(b) : 413;
+    return typeof sonuc === 'number' ? cevapla(sonuc) : cevapla(200, sonuc);
   } catch (hata) {
     console.error(hata);
     if (!yanit.headersSent) cevapla(500);

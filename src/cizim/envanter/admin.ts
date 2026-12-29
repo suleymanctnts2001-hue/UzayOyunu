@@ -1,6 +1,8 @@
 import { ADMIN_HIZLARI, YENI_DUSMANLAR, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
 import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU, sektorBasi, zorlukAdi } from '../../mantik/bolum';
+// #gelistirici
 import { SAHTE_ISLEMLER } from '../../mantik/sahteSteam';
+// #son
 import { SETLER } from '../../mantik/esya';
 import { bossKunyesi, type Kademe } from '../../mantik/bossSavasi';
 import harita from '../../veri/harita.json';
@@ -13,6 +15,10 @@ import type { PanelOrtak } from './yetenekler';
 
 const SEVIYELER = [1, 10, 15, 30, 50, 75, 99];
 
+/** Hesabı sıfırlama iki tıklama ister, ikincisi 5 saniye içinde. */
+let onayAni = 0;
+let sifirlamaHatasi = false;
+
 /** GEÇİCİ: deneme kolaylığı. Mantığı `src/mantik/admin.ts` içindedir. */
 export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): HTMLElement {
   const yap = (islem: AdminIslemi) => void gonder({ tur: 'admin', islem });
@@ -20,6 +26,12 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
     el('button', { className: `adugme kutu${secili ? ' secili' : ''}`, onclick: () => yap(islem) }, metin);
   const grup = (baslik: string, ...dugmeler: HTMLElement[]) =>
     el('div', { className: 'agrup' }, el('h3', {}, baslik), el('div', { className: 'adizi' }, ...dugmeler));
+  const sifirla = async (olay: MouseEvent) => {
+    const onayli = Date.now() - onayAni < 5000;
+    onayAni = onayli ? 0 : Date.now();
+    if (!onayli) (olay.currentTarget as HTMLElement).textContent = t('admin.sifirlaOnay');
+    if (onayli) sifirlamaHatasi = !(await window.envanter.hesapSifirla()); // Olursa oyun yeniden açılır
+  };
   const bolumler = Array.from({ length: BOLUM_SAYISI / SEKTOR_BOLUMU }, (_, z) =>
     el('div', { className: 'abolumler' }, el('span', {}, `${zorlukAdi(bolumBul(z * SEKTOR_BOLUMU).zorluk, t)} · ${t(`sektor.${harita[bolumBul(z * SEKTOR_BOLUMU).sektor - 1]!.ad}` as Anahtar)}`),
       ...Array.from({ length: SEKTOR_BOLUMU }, (_, i) => {
@@ -49,11 +61,16 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
   const dusmanlar = sektorSatirlari('adusmanlar', (sektor) => YENI_DUSMANLAR.map((tip, sira) =>
     resimli(t(`dusman.${tip}`), `${harita[sektor - 1]!.dusmanKlasoru}/${tip}.png`, { is: 'dusman', sektor, sira })));
   return el('section', { className: 'adminKutu kutu' }, el('div', { className: 'admin' },
-    el('p', { className: 'auyari' }, t('admin.uyari'), admin.kullanildi && el('b', {}, ` ${t('admin.kayitDurdu')}`)),
+    el('p', { className: 'auyari' }, t(admin.yetki === 'kalici' ? 'admin.kaliciUyari' : 'admin.uyari'), admin.kullanildi && el('b', {}, ` ${t('admin.kayitDurdu')}`)),
+    admin.yetki === 'kalici' && grup(t('admin.hesap'),
+      el('button', { className: 'adugme kutu', onclick: sifirla }, t(Date.now() - onayAni < 5000 ? 'admin.sifirlaOnay' : 'admin.sifirla')),
+      el('span', { className: 'anot' }, t(sifirlamaHatasi ? 'siralama.sunucuYok' : 'admin.sifirlaAciklama'))),
     el('div', { className: 'aikili' },
       grup(t('admin.savas'), ...(['dalgayiGec', 'bossaGit', 'bolumuGec', 'beklemeSifirla', 'turuBitir'] as const).map((is) => dugme(t(`admin.${is}`), { is }))),
       grup(t('admin.hiz'), ...ADMIN_HIZLARI.map((kat) => dugme(`${kat}×`, { is: 'hiz', kat }, admin.hiz === kat)))),
+    // #gelistirici
     grup(t('admin.steam'), ...SAHTE_ISLEMLER.map((is) => el('button', { className: 'adugme kutu', onclick: () => void gonder({ tur: 'sahteSteam', is }) }, t(`admin.steam.${is}`)))),
+    // #son
     el('div', { className: 'agrup' }, el('h3', {}, t('admin.bosslar')), el('p', { className: 'anot' }, t('admin.bossAciklama'), ' ', dugme(t('admin.barKir'), { is: 'barKir' })), ...bosslar),
     el('div', { className: 'agrup' }, el('h3', {}, t('admin.dusmanlar')), ...dusmanlar),
     el('div', { className: 'agrup' }, el('h3', {}, t('admin.skill')), el('p', { className: 'anot' }, t('admin.skillAciklama')),

@@ -1154,5 +1154,11 @@
   "isim.kaydet": "Kaydet",
   "isim.vazgec": "Vazgeç",
   "isim.degistir": "Adın: {ad}",
-  "acilis.kuruluyor": "Yeni sürüm kuruluyor..."
+  "acilis.kuruluyor": "Yeni sürüm kuruluyor...",
+  "admin.etiket": "ADMIN",
+  "admin.kaliciUyari": "Bu hesap admin. Burada yaptıkların kalıcıdır ve skorların sıralamada ADMIN etiketiyle görünür.",
+  "admin.hesap": "Hesap",
+  "admin.sifirla": "Hesabımı sıfırla",
+  "admin.sifirlaOnay": "Emin misin? Tekrar bas",
+  "admin.sifirlaAciklama": "1. seviyeden başlar, skorların silinir. Eski kaydın yedeklenir, oyun yeniden açılır."
 }

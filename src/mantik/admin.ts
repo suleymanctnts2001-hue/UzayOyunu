@@ -1,6 +1,6 @@
 /**
- * Deneme aracı, yalnız geliştirici sürümünde. Bu dosyayı kullanan her satır `#gelistirici` ile `#son` arasında durur.
- * Kullanılınca gerçek kayda dokunulmaz: oyun yeniden açılınca ilerleme eski hâline döner.
+ * Deneme aracı. Bu dosyayı kullanan her satır `#yonetici` ile `#son` arasında durur ve Steam paketine girmez.
+ * Geliştirici sürümünde gerçek kayda dokunmaz. Arkadaş denemesinde yalnızca sunucunun admin dediği hesapta açılır, orada kalıcıdır.
  */
 import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
@@ -32,17 +32,25 @@ export type AdminIslemi =
   | { is: 'olumsuz'; acik: boolean };
 
 export interface AdminDurumu {
+  /** `gecici`: geliştirici sürümü, kayıt durur. `kalici`: arkadaş denemesindeki admin hesabı. */
+  yetki: 'yok' | 'gecici' | 'kalici';
   /** Bir kez kullanıldıysa oyun kapanana kadar kayıt durur. */
   kullanildi: boolean;
   hiz: number;
   olumsuz: boolean;
 }
-export const yeniAdmin = (): AdminDurumu => ({ kullanildi: false, hiz: 1, olumsuz: false });
+export const yeniAdmin = (): AdminDurumu => ({ yetki: 'gecici', kullanildi: false, hiz: 1, olumsuz: false });
+
+export function yetkiVer(admin: AdminDurumu, yetki: AdminDurumu['yetki']): void {
+  if (yetki === 'yok') Object.assign(admin, { hiz: 1, olumsuz: false });
+  admin.yetki = yetki;
+}
 
 let sayac = 0;
 
 export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
   const { durum, savas, admin } = oyun;
+  if (admin.yetki === 'yok') return false;
   switch (k?.is) {
     case 'bolum':
       if (!Number.isInteger(k.n) || k.n < 0 || k.n >= BOLUM_SAYISI) return false;
@@ -163,8 +171,8 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
     default:
       return false;
   }
-  admin.kullanildi = true;
-  durum.istatistik.testli = true; // Bu kayıttan sıralamaya skor gitmez
+  if (admin.yetki === 'gecici') admin.kullanildi = true;
+  durum.istatistik.testli = true; // Admin olmayan hesaptan sıralamaya skor gitmez
   oyun.gucuYenile();
   return true;
 }

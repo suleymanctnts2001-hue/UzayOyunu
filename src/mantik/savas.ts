@@ -156,7 +156,7 @@ export class Savas {
   sonuc: SavasSonucu = 'suruyor';
   dalga = 0;
   sure = 0;
-  // #gelistirici
+  // #yonetici
   olumsuz = false; // Admin panelinden açılır
   // #son
   destekSeviyeleri = ilkDestekSeviyeleri();
@@ -174,7 +174,7 @@ export class Savas {
   private readonly dalgalar: DusmanTipi[][];
   private olaylar: SavasOlayi[] = [];
   private aktifler: AktifDurumu[] = [];
-  // #gelistirici
+  // #yonetici
   /** Adımın dışında, admin düğmesiyle olanlar. Sonraki adımda bildirilir. */
   private adminOlaylari: SavasOlayi[] = [];
   /** Admin panelinden denenen skiller. Kuşanılmış gibi işler, etkisi bitince silinir. */
@@ -284,7 +284,7 @@ export class Savas {
 
   /** İşleyen skiller: kuşanılanlar ve denenenler. */
   private get isleyenler(): AktifDurumu[] {
-    // #gelistirici
+    // #yonetici
     if (this.denenen.length > 0) return [...this.aktifler, ...this.denenen];
     // #son
     return this.aktifler;
@@ -345,7 +345,7 @@ export class Savas {
 
   ilerle(dt: number): SavasOlayi[] {
     this.olaylar = [];
-    // #gelistirici
+    // #yonetici
     this.olaylar = this.adminOlaylari;
     this.adminOlaylari = [];
     // #son
@@ -373,7 +373,7 @@ export class Savas {
     this.dronlariYurut(dt);
     this.mermileriIlerlet(dt);
 
-    // #gelistirici
+    // #yonetici
     if (this.olumsuz) this.can = Math.max(1, this.can);
     // #son
     if (this.can <= 0 && this.hayat.dayanma > 0 && !this.dayanmaKullanildi) {
@@ -565,7 +565,7 @@ export class Savas {
     const hedef = DESTEK_KIMLIGI[d];
     const hasar = alinanHasar(gelen, this.oyuncu.savunma * savunma, this.bolum.n);
     let kalan = this.destekOrani(d) - hasar / (this.oyuncu.can * can * (1 + this.hayat.destekCani));
-    // #gelistirici
+    // #yonetici
     if (this.olumsuz) kalan = Math.max(0.01, kalan);
     // #son
     this.destekCani[d] = Math.max(0, kalan);
@@ -758,7 +758,7 @@ export class Savas {
     for (const b of bekleyen) if ((b.kalan -= dt) > 1e-9) this.bekleyenler.push(b);
     else b.is();
     const hedefVar = this.hedefBul() !== undefined;
-    // #gelistirici
+    // #yonetici
     for (const a of this.denenen) {
       if (!a.bekliyor || !hedefVar) continue;
       if (!this.kosulTutuyor(a.id)) for (const d of this.sahnedekiler) d.zehir = { kat: 3, kalan: 4, hasar: 0 };
@@ -968,7 +968,7 @@ export class Savas {
     return this.bossSayaci;
   }
 
-  // #gelistirici
+  // #yonetici
   /** Admin paneli: bölümü hemen kazandırır. */
   adminBitir(): void {
     if (this.sonuc !== 'suruyor') return;

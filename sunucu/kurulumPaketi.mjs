@@ -10,6 +10,6 @@ if (!adres || !/^https?:\/\/[\w.:-]+$/.test(adres)) throw new Error('STARBELT_AD
 const yol = process.platform === 'linux' ? `${resolve('sunucu/arac')}:${process.env.PATH}` : process.env.PATH;
 const calistir = (komut) => execSync(komut, { stdio: 'inherit', env: { ...process.env, PATH: yol } });
 rmSync('dist/kurulum', { recursive: true, force: true });
-calistir('npm run derle:oyuncu');
+calistir('npm run derle:deneme');
 calistir('node arac/koffiWin.mjs');
 calistir(`npx electron-builder --config sunucu/kurulum.yml --win nsis-web --x64 --publish never -c.publish.provider=generic -c.publish.url=${adres}`);

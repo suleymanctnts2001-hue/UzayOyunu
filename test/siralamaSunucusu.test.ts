@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -67,6 +67,25 @@ describe('deneme sıralama sunucusu', () => {
     expect((await liste('seviye')).satirlar).toHaveLength(1);
     await yonet({ sifre: SIFRE, is: 'engelle', id: oyuncu(2).id });
     expect((await liste('seviye')).satirlar).toHaveLength(2);
+  });
+  it('admin yapılan hesap listede etiketli görünür, kendini sıfırlar, adminlik alınınca skorları silinir', async () => {
+    const ben = async (n: number) => (await fetch(`${kok}/ben`, { method: 'POST', body: JSON.stringify(oyuncu(n)) })).json();
+    const komut = (...girdi: string[]) => spawnSync(process.execPath, ['sunucu/admin.mjs', ...girdi], { encoding: 'utf8', env: { ...process.env, SIRALAMA_KAPISI: String(KAPI), SIRALAMA_YONETICI: SIFRE } });
+    expect(await ben(1)).toEqual({ yonetici: false });
+    expect(await yolla('sifirla', oyuncu(1))).toBe(403);
+    expect(komut('Yok', 'Böyle').status).toBe(1);
+    expect(komut('çılgın', 'pilot').stdout).toContain('Çılgın Pilot artık admin');
+    expect(komut().stdout).toContain('Çılgın Pilot  [ADMIN]');
+    expect(await ben(1)).toEqual({ yonetici: true });
+    expect((await liste('seviye')).satirlar.map((x) => 'yonetici' in x)).toEqual([false, true]);
+    expect(await yolla('sifirla', { ...oyuncu(1), anahtar: '9'.repeat(64) })).toBe(403);
+    expect(await yolla('sifirla', oyuncu(1))).toBe(200);
+    expect((await liste('seviye')).ben).toBeNull();
+    await skor(1, 'seviye', 10);
+    expect(komut('--kaldir', 'Çılgın Pilot').status).toBe(0);
+    expect(await ben(1)).toEqual({ yonetici: false });
+    expect((await liste('seviye')).ben).toBeNull();
+    await skor(1, 'seviye', 50);
   });
   it('kapanıp açılınca kayıt durur, anahtar açık yazılmaz', async () => {
     await kapat();

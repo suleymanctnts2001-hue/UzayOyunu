@@ -38,8 +38,9 @@ function menuKur(): (b: Bildirimler | null) => void {
       window.serit.tikla(s);
     } }, resim(SEKME_IKONU[s]), el('span', {}, t(`sekme.${s}`)), sayi);
     dugme.classList.add(s);
-    // #gelistirici
-    if (s === 'admin') { // Yalnızca simgesi görünür
+    // #yonetici
+    if (s === 'admin') { // Yalnızca simgesi, yalnızca yetkisi olana görünür
+      dugme.hidden = true;
       dugme.style.flex = '0 0 28px';
       dugme.querySelector('span')!.style.display = 'none';
     }
@@ -80,7 +81,12 @@ window.serit.sesGelince((sesler) => sesler.forEach((s) => ses.cal(s)));
 let efektAyari = { efektAzalt: VARSAYILAN_AYARLAR.efektAzalt, sarsinti: VARSAYILAN_AYARLAR.sarsinti };
 let bildirimAcik = VARSAYILAN_AYARLAR.menuBildirimleri;
 let sahneyiAyarla = () => {};
-window.serit.ayarGelince(({ gorunur, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, ...ayari }) => {
+window.serit.ayarGelince((gelen) => {
+  const { gorunur, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, ...ayari } = gelen;
+  // #yonetici
+  const adminDugmesi = document.querySelector<HTMLElement>('#menu .admin');
+  if (adminDugmesi) adminDugmesi.hidden = !gelen.admin;
+  // #son
   fareAyarla(oyunFaresi);
   bildirimAcik = menuBildirimleri;
   ses.ayarla(ayari);

@@ -280,6 +280,10 @@ describe('oyuncu sürümü', () => {
   it('bölgeler ve test yazıları silinir', () => {
     expect(oyuncuyaCevir('a.ts', 'a;\n  // #gelistirici\n  admin();\n  // #son\nb;\n')).toBe('a;\nb;\n');
     expect(oyuncuyaCevir('a.css', '/* #gelistirici */\n.admin {}\n/* #son */\n.b {}\n')).toBe('.b {}\n');
+    // Arkadaş denemesinde yalnızca admin paneli kalır
+    const iki = 'a;\n// #yonetici\nadmin();\n// #son\n// #gelistirici\ntest();\n// #son\n';
+    expect(oyuncuyaCevir('a.ts', iki)).toBe('a;\n');
+    expect(oyuncuyaCevir('a.ts', iki, 'deneme')).toBe('a;\n// #yonetici\nadmin();\n// #son\n');
     for (const l of ['tr', 'en']) {
       const yol = `src/dil/${l}.json`;
       const once = Object.keys(JSON.parse(readFileSync(yol, 'utf8')) as object);

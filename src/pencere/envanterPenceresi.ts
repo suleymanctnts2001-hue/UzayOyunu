@@ -31,7 +31,7 @@ export class EnvanterPenceresi {
     resetYedegi: () => boolean,
   ) {
     ipcMain.handle(KANAL.komut, async (_olay, komut: Komut) => {
-      // #gelistirici
+      // #yonetici
       if (komut?.tur === 'admin') kaydet(); // Admin kullanılınca kayıt durur, önce gerçek ilerleme yazılsın
       // #son
       if (komut?.tur === 'reset' && resetAcik(oyun.durum) && !resetYedegi()) return { tamam: false, hata: 'hata.yedekYazilamadi' } satisfies KomutSonucu;

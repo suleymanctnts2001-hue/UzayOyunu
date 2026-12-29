@@ -10,6 +10,9 @@ import { sahipOlunanlar } from './dlc';
 import { steamKur } from './steamKur';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
 import { buyut, hazirKonum, konumCoz, seritYeri, sigdir, varsayilanKonum, yapistir, yenidenBoyutla, type Nokta } from '../mantik/konum';
+// #yonetici
+import { yetkiVer } from '../mantik/admin';
+// #son
 import { yeniDurum } from '../mantik/kayit';
 import { Oyun } from '../mantik/oyun';
 import { rastgeleKur } from '../mantik/rastgele';
@@ -61,9 +64,11 @@ async function baslat(): Promise<void> {
   dlcDenetle();
   let kayitDurdu = () => false;
   let hiz = () => 1;
-  // #gelistirici
-  // Admin paneli gerçek kaydı bozmasın
-  kayitDurdu = () => oyun.admin.kullanildi;
+  // #yonetici
+  let sifirlandi = false;
+  if (denemeAdresi() !== null) yetkiVer(oyun.admin, 'yok'); // Yetkiyi sunucu verir
+  // Geliştirici sürümünde admin paneli gerçek kaydı bozmasın
+  kayitDurdu = () => sifirlandi || oyun.admin.kullanildi;
   hiz = () => oyun.admin.hiz;
   // #son
   const kaydet = () => {
@@ -155,11 +160,28 @@ async function baslat(): Promise<void> {
     const sessiz = tamEkranda && ayarlar.tamEkrandaSustur;
     const { efektAzalt, sarsinti, menuBildirimleri, oyunFaresi } = ayarlar;
     p.webContents.send(KANAL.seritAyari, {
+      // #yonetici
+      admin: oyun.admin.yetki !== 'yok',
+      // #son
       efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(),
     } satisfies SeritAyari);
   };
   p.on('show', ayariBildir);
   p.on('hide', ayariBildir);
+
+  // #yonetici
+  siralama.yetkiDegisince = ayariBildir;
+  ipcMain.handle(KANAL.hesapSifirla, async () => {
+    if (oyun.admin.yetki !== 'kalici' || !(await siralama.sifirla())) return false;
+    kayit.yaz(oyun.durum);
+    if (!kayit.yedekAl(new Date())) return false; // Eski hesap yedekler klasöründe kalır
+    kayit.yaz(yeniDurum(Date.now()));
+    sifirlandi = true;
+    app.relaunch();
+    app.quit();
+    return true;
+  });
+  // #son
 
   const otoGizleme = new OtoGizleme();
   const elleGoster = () => {

@@ -1154,5 +1154,11 @@
   "isim.kaydet": "Save",
   "isim.vazgec": "Cancel",
   "isim.degistir": "Name: {ad}",
-  "acilis.kuruluyor": "Installing the new version..."
+  "acilis.kuruluyor": "Installing the new version...",
+  "admin.etiket": "ADMIN",
+  "admin.kaliciUyari": "This is an admin account. What you do here is permanent and your scores show an ADMIN tag in the rankings.",
+  "admin.hesap": "Account",
+  "admin.sifirla": "Reset my account",
+  "admin.sifirlaOnay": "Sure? Press again",
+  "admin.sifirlaAciklama": "Starts from level 1 and deletes your scores. Your old save is backed up and the game restarts."
 }

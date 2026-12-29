@@ -2,6 +2,9 @@ import type { Oyun } from '../mantik/oyun';
 // #gelistirici
 import { OrnekSiralama } from '../mantik/ornekSiralama';
 // #son
+// #yonetici
+import { yetkiVer } from '../mantik/admin';
+// #son
 import {
   istekCoz, kuyrukCoz, Siralama, SkorKuyrugu, skorlar, supheler, type IsimSonucu, type KuyrukKaydi, type SiralamaCevabi, type SiralamaKaynagi, type SkorYazici,
 } from '../mantik/siralama';
@@ -59,6 +62,9 @@ export class SiralamaServisi {
     this.siralama = new Siralama(() => this.kaynak, Date.now, this.dosya.siralar);
     if (kaynak === this.steam) this.steam.basla();
     this.sayac = setInterval(() => this.gonder(), ARALIK);
+    // #yonetici
+    void this.yetkiSor();
+    // #son
   }
 
   private gonder(): void {
@@ -72,13 +78,43 @@ export class SiralamaServisi {
       }
     }
     void this.kuyruk.isle();
+    // #yonetici
+    void this.yetkiSor();
+    // #son
   }
+  // #yonetici
+  private sifirlaniyor = false;
+  yetkiDegisince = () => {};
+  private async yetkiSor(): Promise<void> {
+    if (!this.deneme?.hazir()) return;
+    const cevap = await this.deneme.adminMi();
+    const { admin } = this.oyun;
+    if (cevap === null || cevap === (admin.yetki === 'kalici')) return;
+    yetkiVer(admin, cevap ? 'kalici' : 'yok');
+    if (!cevap) Object.assign(this.dosya.kuyruk, { gonderilen: {}, bekleyen: {} }); // Sunucu skorlarını sildi
+    this.siralama.temizle();
+    this.yetkiDegisince();
+  }
+  /** Admin hesabının sunucudaki skorlarını siler. Başarılıysa oyun kapanana kadar yenisi gönderilmez. */
+  async sifirla(): Promise<boolean> {
+    if (!this.deneme || this.sifirlaniyor) return false;
+    this.sifirlaniyor = true;
+    const { kuyruk } = this.dosya;
+    kuyruk.bekleyen = {};
+    while (this.kuyruk.calisiyor) await new Promise((tamam) => setTimeout(tamam, 50)); // Yoldaki skor silinenden sonra varmasın
+    this.sifirlaniyor = await this.deneme.sifirla();
+    if (this.sifirlaniyor) kuyruk.gonderilen = {};
+    return this.sifirlaniyor;
+  }
+  // #son
   private skorlariTopla(): void {
-    // #gelistirici
-    if (this.oyun.admin.kullanildi) return;
+    let izinli = false;
+    // #yonetici
+    if (this.oyun.admin.kullanildi || this.sifirlaniyor) return;
+    izinli = this.oyun.admin.yetki === 'kalici'; // Admin hesabı listede etiketiyle görünür
     // #son
     const { durum } = this.oyun;
-    if (supheler(durum.istatistik, Math.max(Date.now(), durum.sonZaman)).length === 0) this.kuyruk.ekle(skorlar(durum));
+    if (izinli || supheler(durum.istatistik, Math.max(Date.now(), durum.sonZaman)).length === 0) this.kuyruk.ekle(skorlar(durum));
   }
 
   async getir(istek: unknown): Promise<SiralamaCevabi | null> {

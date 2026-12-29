@@ -5,7 +5,7 @@ import { savasGoruntusu } from './savasGoruntusu';
 import { BOLUM_SAYISI, bolumBul, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
 import { ekle, gemiGucu, haftayiIsle, rekor, vurusIsle } from './istatistik';
-// #gelistirici
+// #yonetici
 import { yeniAdmin, type AdminDurumu } from './admin';
 // #son
 import { Depo, type Sonuc } from './depo';
@@ -106,7 +106,7 @@ export class Oyun {
   // #gelistirici
   sahteSteam: SahteSteam | null = null;
   // #son
-  // #gelistirici
+  // #yonetici
   readonly admin: AdminDurumu = yeniAdmin();
   // #son
   /** Hayat ağacının ve ekipmanın genel etkisi, `gucuYenile` tazeler. */
@@ -465,7 +465,7 @@ export class Oyun {
 
   private savasiAyarla(): void {
     this.rekoruYenile();
-    // #gelistirici
+    // #yonetici
     this.savas.olumsuz = this.admin.olumsuz;
     // #son
     this.savas.destekSeviyeleri = this.durum.destekSeviye;

@@ -132,7 +132,7 @@ export class BossSavasi {
   private etkin: Etkin | null = null;
   private mola = 0;
   private kalkan: { k: Kalkan; kademe: Kademe; kalan: number; kritikler: number } | null = null;
-  // #gelistirici
+  // #yonetici
   private denenen: Kademe | null = null;
   // #son
 
@@ -170,7 +170,7 @@ export class BossSavasi {
     };
   }
 
-  // #gelistirici
+  // #yonetici
   /** Admin paneli: sıradaki işi bu skil olur, can barına bakmaz. */
   dene(kademe: Kademe): void {
     this.denenen = kademe;
@@ -185,7 +185,7 @@ export class BossSavasi {
       const ust = (boss.enCokCan * this.bar) / veri.bar; // Kırılan bar geri gelmez
       boss.can = Math.min(ust, boss.can + boss.enCokCan * this.sifaOrani * this.ortam.yavruSayisi() * dt);
     }
-    // #gelistirici
+    // #yonetici
     if (this.denenen !== null) {
       this.basla(this.denenen);
       this.denenen = null;

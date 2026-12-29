@@ -34,12 +34,15 @@ export const KANAL = {
   acilisBitti: 'acilis:bitti',
   acilisYeniden: 'acilis:yeniden',
   acilisKapat: 'acilis:kapat',
+  // #yonetici
+  hesapSifirla: 'admin:sifirla',
+  // #son
 } as const;
 
 /** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
 export const SEKMELER = [
   'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'siralama', 'ayarlar', 'steam',
-  // #gelistirici
+  // #yonetici
   'admin',
   // #son
 ] as const;
@@ -66,7 +69,12 @@ export interface Kare {
 }
 
 /** Şeridin sayfa yenilenmeden değişen ayarları. */
-export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri' | 'oyunFaresi'> & { gorunur: boolean };
+export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri' | 'oyunFaresi'> & {
+  gorunur: boolean;
+  // #yonetici
+  admin?: boolean;
+  // #son
+};
 
 /** Açılış ekranının köprüsü. */
 export interface AcilisKoprusu {
@@ -116,6 +124,10 @@ export interface EnvanterKoprusu {
   siralama(istek: SiralamaIstegi): Promise<SiralamaCevabi | null>;
   /** Arkadaş denemesinde sıralamada görünecek ad. */
   isimSec(ad: string): Promise<IsimSonucu>;
+  // #yonetici
+  /** Admin hesabını 1. seviyeye döndürür ve oyunu yeniden açar. Sunucuya ulaşılamazsa false. */
+  hesapSifirla(): Promise<boolean>;
+  // #son
   /** Ana pencerede başka bölüme geçer. */
   sekmeAc(sekme: Sekme): void;
   kapat(): void;

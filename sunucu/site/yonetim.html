@@ -32,6 +32,7 @@
           const tr = document.createElement('tr');
           tr.className = o.engelli ? 'engelli' : '';
           for (const x of [o.ad, o.seviye || '-', `${Math.floor(o.sure / 3600)} sa ${Math.floor((o.sure % 3600) / 60)} dk`, o.son ? new Date(o.son).toLocaleString('tr') : '-']) tr.insertCell().textContent = x;
+          if (o.yonetici) tr.cells[0].textContent += ' (ADMIN)';
           const son = tr.insertCell();
           const dugme = (yazi, soru, ad) => {
             const d = document.createElement('button');
@@ -40,6 +41,7 @@
             son.append(d);
           };
           dugme(o.engelli ? 'Geri aç' : 'Gizle', o.engelli ? 'Sıralamada yeniden görünsün mü?' : 'Sıralamadan gizlensin mi?', 'engelle');
+          dugme(o.yonetici ? 'Adminliği al' : 'Admin yap', o.yonetici ? 'Adminliği alınsın mı? Skorları da silinir.' : 'Oyunda admin paneli açılsın mı?', o.yonetici ? 'adminAl' : 'adminYap');
           dugme('Skorlarını sil', 'Bütün skorları silinsin mi? Geri alınamaz.', 'skorSil');
           return tr;
         }));

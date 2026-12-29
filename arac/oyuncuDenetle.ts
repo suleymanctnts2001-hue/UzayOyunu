@@ -4,8 +4,11 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } f
 import { extname, join } from 'node:path';
 import { oyuncuyaCevir } from './oyuncuSurumu';
 
+const surum = process.env['SURUM'] === 'deneme' ? 'deneme' : 'oyuncu';
+/** Arkadaş denemesinde serbest, Steam paketinde yasak. */
+const YONETICI = [/admin/i, /#yonetici/, /olumsuz\b/, /bossSkilli['"`]?\s*,\s*sektor/, /ölümsüz|immortal/i, /skill dene/i];
 const YASAK = [
-  /admin/i, /olumsuz\b/, /bossSkilli['"`]?\s*,\s*sektor/, /(ozelDepo|dlcSinif)Deneme['"`]?\s*:\s*!/, /ölümsüz|immortal/i, /skill dene/i,
+  ...(surum === 'oyuncu' ? YONETICI : []), /(ozelDepo|dlcSinif)Deneme['"`]?\s*:\s*!/,
   /ornek-\$|OrnekSiralama|GeceAvcısı|Karadelik42/, /publisher.?key|partner\.steam-api\.com/i, /#gelistirici/, /SahteSteam|sahteSteam|Sahte Steam/,
 ];
 const dosyalar = (k: string): string[] => readdirSync(k, { withFileTypes: true, recursive: true }).filter((d) => d.isFile()).map((d) => join(d.parentPath, d.name));
@@ -26,11 +29,11 @@ const kopya = 'dist/oyuncu-kaynak';
 rmSync(kopya, { recursive: true, force: true });
 mkdirSync(kopya, { recursive: true });
 cpSync('src', join(kopya, 'src'), { recursive: true });
-rmSync(join(kopya, 'src/mantik/admin.ts'));
+if (surum === 'oyuncu') rmSync(join(kopya, 'src/mantik/admin.ts'));
 rmSync(join(kopya, 'src/mantik/sahteSteam.ts'));
 rmSync(join(kopya, 'src/mantik/ornekSiralama.ts'));
-rmSync(join(kopya, 'src/cizim/envanter/admin.ts'));
-for (const d of dosyalar(join(kopya, 'src'))) writeFileSync(d, oyuncuyaCevir(d, readFileSync(d, 'utf8')));
+if (surum === 'oyuncu') rmSync(join(kopya, 'src/cizim/envanter/admin.ts'));
+for (const d of dosyalar(join(kopya, 'src'))) writeFileSync(d, oyuncuyaCevir(d, readFileSync(d, 'utf8'), surum));
 for (const d of dosyalar('gorseller').filter((x) => x.endsWith('.json'))) cpSync(d, join(kopya, d));
 const ayar = JSON.parse(readFileSync('tsconfig.json', 'utf8')) as Record<string, unknown>;
 writeFileSync(join(kopya, 'tsconfig.json'), JSON.stringify({ ...ayar, include: ['src'] }));
@@ -45,4 +48,4 @@ if (bulunan.length > 0) {
   console.error(`Oyuncu derlemesinde geliştirici kodu kalmış:\n${bulunan.join('\n')}`);
   process.exit(1);
 }
-console.log(`Oyuncu derlemesi temiz: ${bakilan} dosyaya bakıldı.`);
+console.log(`${surum === 'deneme' ? 'Deneme' : 'Oyuncu'} derlemesi temiz: ${bakilan} dosyaya bakıldı.`);

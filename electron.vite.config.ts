@@ -3,8 +3,9 @@ import { defineConfig } from 'electron-vite';
 import { oyuncuSurumu } from './arac/oyuncuSurumu';
 
 const kok = import.meta.dirname;
-/** `SURUM=oyuncu`: satışa giren derleme, geliştirici kodu çıkarılır. */
-const plugins = process.env['SURUM'] === 'oyuncu' ? [oyuncuSurumu()] : [];
+/** `SURUM=oyuncu`: satışa giren derleme, `SURUM=deneme`: arkadaş denemesi. İkisinden de geliştirici kodu çıkarılır. */
+const surum = process.env['SURUM'];
+const plugins = surum === 'oyuncu' || surum === 'deneme' ? [oyuncuSurumu(surum)] : [];
 
 export default defineConfig({
   main: {

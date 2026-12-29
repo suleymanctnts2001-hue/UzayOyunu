@@ -2,7 +2,7 @@ import { cevirici, dilSec, sayiYaz, yuzdeYaz, type Anahtar } from '../../dil';
 import { destekBedeli, DESTEKLER, type DestekSecimi } from '../../mantik/destek';
 import type { Materyal, Materyaller } from '../../mantik/ekonomi';
 import { cantadakiler, esyaGucu, esyaSerisi, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
-// #gelistirici
+// #yonetici
 import { adminPaneli } from './admin';
 // #son
 import { ayarPaneli, surguTutuluyor } from './ayarlar';
@@ -464,7 +464,7 @@ function terfiGoster(reset: number, odul: string): void {
 
 /** Yeniden çizimde kaydırması korunan bölüm. */
 const kayanlar = ['.izgara', '.uizgara', '.agenel .asatirlar', '.tesyalar', '.siraListe', '.sizgara', '.skartlar'];
-// #gelistirici
+// #yonetici
 kayanlar.push('.admin');
 // #son
 const KAYAN = kayanlar.join();
@@ -487,7 +487,7 @@ function ciz(): void {
     : sekme === 'ayarlar' ? [ayarPaneli({ ...ortak, yedekAl: () => void yedekAl() }, d.ayarlar)]
     : sekme === 'steam' ? [steamPaneli({ ...ortak, bildir }, steamArayuzu)]
     : sekme === 'siralama' ? [siralamaPaneli(t, dil, siralamaArayuzu, ciz)]
-    // #gelistirici
+    // #yonetici
     : sekme === 'admin' ? [adminPaneli(ortak, d.admin)]
     // #son
     : buyukEkran === 'stat' ? [statEkrani(ortak, ekranYeni, () => ekranAc(null), statSecimi, (x) => { statSecimi = x; ciz(); })]
@@ -509,7 +509,7 @@ function ciz(): void {
     : terfide && el('button', { className: 'dugme kutu basDugme geri', onclick: () => ekranAc(null) }, `‹  ${t('sekme.envanter')}`));
   // `yeni`: içi 944×532 ölçüsüyle çizilen ekranlar
   let yeniOlcu = sekme !== 'harita';
-  // #gelistirici
+  // #yonetici
   yeniOlcu &&= sekme !== 'admin';
   // #son
   if (toplu) secili = null; // Bu sırada açılan sandığın eşyası

@@ -76,15 +76,30 @@ export class DenemeSunucusu implements SiralamaKaynagi, SkorYazici {
     return { satirlar: satirlar.map(satirYap), ben: ben && satirYap(ben) };
   }
 
+  // #yonetici
+  /** Sunucuya göre bu hesap admin mi? Ulaşılamazsa null. */
+  async adminMi(): Promise<boolean | null> {
+    const yanit = await this.iste('ben', {}).catch(() => null);
+    return yanit?.ok ? ((await yanit.json().catch(() => null)) as { yonetici?: boolean } | null)?.yonetici === true : null;
+  }
+  /** Admin kendi skorlarını siler. */
+  async sifirla(): Promise<boolean> {
+    return (await this.gonder('sifirla', {}).catch(() => 0)) === 200;
+  }
+  // #son
+
   private async gonder(yol: string, icerik: object): Promise<number> {
-    const { id, anahtar } = this.kimlik;
-    const yanit = await fetch(`${this.adres}/api/${yol}`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, anahtar, ...icerik }), signal: AbortSignal.timeout(SURE),
-    });
+    const yanit = await this.iste(yol, icerik);
     await yanit.arrayBuffer();
     return yanit.status;
   }
+  private iste(yol: string, icerik: object): Promise<Response> {
+    const { id, anahtar } = this.kimlik;
+    return fetch(`${this.adres}/api/${yol}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, anahtar, ...icerik }), signal: AbortSignal.timeout(SURE),
+    });
+  }
 }
 
-type HamSatir = Pick<Satir, 'id' | 'ad' | 'sira' | 'puan'> & { ek: number[] };
-const satirYap = ({ id, ad, sira, puan, ek }: HamSatir): Satir => ({ id, ad, sira, puan, resim: null, ek: ekOku(ek) });
+type HamSatir = Pick<Satir, 'id' | 'ad' | 'sira' | 'puan' | 'yonetici'> & { ek: number[] };
+const satirYap = ({ id, ad, sira, puan, ek, yonetici }: HamSatir): Satir => ({ id, ad, sira, puan, resim: null, ek: ekOku(ek), yonetici: yonetici === true });
