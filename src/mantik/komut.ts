@@ -41,10 +41,11 @@ export type Komut =
   // #son
   | { tur: 'reset'; onay: true }
   | { tur: 'otomatikAcma'; acik: boolean }
-  | { tur: 'yetenekArtir'; id: Yetenek }
+  /** `adet` verilirse engel çıkana kadar en çok o kadar yinelenir. */
+  | { tur: 'yetenekArtir'; id: Yetenek; adet?: number }
   | { tur: 'yetenekSifirla' }
   | { tur: 'yetenekKusan'; yuva: number; id: Aktif | null }
-  | { tur: 'dugumAl'; id: string }
+  | { tur: 'dugumAl'; id: string; adet?: number }
   // #gelistirici
   | { tur: 'admin'; islem: AdminIslemi }
   // #son
@@ -142,6 +143,14 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
   };
 }
 
+/** İlki olduysa işlem olmuştur, sonrakiler engelde durur. */
+function yinele(adet: unknown, islem: () => KomutSonucu): KomutSonucu {
+  const ilk = islem();
+  for (let i = 1; ilk.tamam && i < Math.min(EN_COK_YINELEME, Number(adet) || 1) && islem().tamam; i++);
+  return ilk;
+}
+const EN_COK_YINELEME = 10; // En uzun yetenek 10 seviyedir
+
 /** Pencereden gelen veri denetlenmeden kullanılmaz. */
 export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
   const { depo, durum } = oyun;
@@ -203,7 +212,7 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       return adminUygula(oyun, k.islem) ? { tamam: true } : gecersiz;
     // #son
     case 'dugumAl':
-      return oyun.dugumAl(String(k.id));
+      return yinele(k.adet, () => oyun.dugumAl(String(k.id)));
     case 'bolumSec':
       return oyun.bolumSec(k.n);
     case 'kal':
@@ -212,7 +221,7 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
     case 'destekGelistir':
       return DESTEKLER.includes(k.destek) ? oyun.destekGelistir(k.destek) : gecersiz;
     case 'yetenekArtir':
-      return oyun.yetenekArtir(k.id);
+      return yinele(k.adet, () => oyun.yetenekArtir(k.id));
     case 'yetenekSifirla':
       return oyun.yetenekSifirla();
     case 'yetenekKusan':

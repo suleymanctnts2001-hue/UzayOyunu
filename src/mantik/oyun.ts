@@ -1,6 +1,7 @@
 import ekonomi from '../veri/ekonomi.json';
 import veri from '../veri/savas.json';
 import siniflar from '../veri/siniflar.json';
+import { savasGoruntusu } from './savasGoruntusu';
 import { BOLUM_SAYISI, bolumBul, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
 import { ekle, gemiGucu, haftayiIsle, rekor, vurusIsle } from './istatistik';
@@ -39,7 +40,7 @@ export interface Goruntu {
   dalga: number;
   dalgaSayisi: number;
   sonuc: SavasSonucu;
-  destekler: DestekSecimi;
+  destekler: readonly Destek[];
   /** `destekler` sırasıyla kalan can oranı, 0 ise savaş dışı. */
   destekCanlari: number[];
   /** Canı bitenin dönmesine kalan saniye, yaşayanda 0. */
@@ -387,23 +388,8 @@ export class Oyun {
     return {
       savasNo: this.savasNo,
       n: durum.n,
-      dalga: s.dalga,
-      dalgaSayisi: s.dalgaSayisi,
-      sonuc: s.sonuc,
-      destekler: durum.destekler,
-      destekCanlari: durum.destekler.map((d) => s.destekOrani(d)),
-      destekDonusleri: durum.destekler.map((d) => s.destekDonusu(d)),
-      can: s.can,
-      enCokCan: s.oyuncu.can,
-      kalkan: s.kalkan,
-      dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, zehir, kalkan, enCokKalkan, ucus, nisan, atisaKalan }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, ucus, nisan, atisaKalan, yanik: { ...yanik }, zehir: { ...zehir } })),
-      mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek, dron }) => ({ id, kaynak, hedef, yol, yetenek, dron })),
-      bossDurumlari: s.bossDurumlari,
-      boss: s.bossGoruntusu,
-      oyuncuDurumlari: s.oyuncuDurumlari,
-      yetenekler: s.yetenekGoruntusu, etkinSkiller: s.etkinSkiller, isaretli: s.isaretli, dronSayisi: s.dronSayisi,
+      ...savasGoruntusu(s, durum.destekler),
       sinif: durum.sinif,
-      guclu: s.guclu,
       yuvalar: Array.from({ length: YETENEK_YUVASI }, (_, i) => {
         const id = this.yetenek.yuvalar[i];
         return i >= this.acikYuva ? 'kilitli' : id ? { id, seviye: this.yetenek.puan[id] ?? 0 } : null;

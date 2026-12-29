@@ -46,20 +46,21 @@ function isikli(resim: HTMLCanvasElement, olcek: number): HTMLCanvasElement {
 export const dusmanGorseli = (klasor: string, tip: SahneTipi) =>
   tip === 'dikenliAv' ? 'dusmanlar/ozel/dikenli_av.png' : `${klasor}/${dusmanVerisi.tipler[tip].gorsel}.png`;
 
-export async function sektorSahnesiYukle(no: number, zorluk: number, olcek: number): Promise<SektorSahnesi> {
+/** `kucuk`: boss odası yüklenmez, yerine savaş haritası kullanılır. */
+export async function sektorSahnesiYukle(no: number, zorluk: number, olcek: number, dusmanOlcegi = ayar.yerlesim.dusmanOlcegi, kucuk = false): Promise<SektorSahnesi> {
   const s = sektorler[no - 1]!;
   const boy = ayar.yukseklik * olcek;
   const dusman = async (tip: SahneTipi) => {
     const kaynak = await gorselYukle(dusmanGorseli(s.dusmanKlasoru, tip));
-    const en = Math.min(dusmanVerisi.tipler[tip].genislik * ayar.yerlesim.dusmanOlcegi, (EN_COK_BOY * kaynak.width) / kaynak.height);
+    const en = Math.min(dusmanVerisi.tipler[tip].genislik * dusmanOlcegi, (EN_COK_BOY * kaynak.width) / kaynak.height);
     const sade = disCizgi(boyutlandir(kaynak, en * olcek), olcek, '#7d5560');
     return [tip, { resim: isikli(sade, olcek), beyaz: isikli(siluet(sade, '#ffffff'), olcek), govde: { width: sade.width, height: sade.height } }] as const;
   };
-  const [harita, bossHaritasi, mermi, ...dusmanlar] = await Promise.all([
+  const [harita, bossOdasi, mermi, ...dusmanlar] = await Promise.all([
     gorselYukle(s.harita).then((r) => kayanHarita(r, s.bant, boy, ayar.haritaHizi * olcek, ilerleme.haritaParlakligi[zorluk - 1]!)),
-    gorselYukle(s.bossHaritasi).then((r) => sabitHarita(r, s.bossBandi, boy, ayar.genislik * olcek, ilerleme.bossHaritasiParlakligi)),
+    kucuk ? null : gorselYukle(s.bossHaritasi).then((r) => sabitHarita(r, s.bossBandi, boy, ayar.genislik * olcek, ilerleme.bossHaritasiParlakligi)),
     gorselYukle(`efektler/mermi/${s.mermi}.png`).then((r) => boyutlandir(r, 26 * olcek, true)),
     ...TIPLER.map(dusman),
   ]);
-  return { no, harita, bossHaritasi, mermi, dusman: Object.fromEntries(dusmanlar) as Record<SahneTipi, DusmanResmi> };
+  return { no, harita, bossHaritasi: bossOdasi ?? harita, mermi, dusman: Object.fromEntries(dusmanlar) as Record<SahneTipi, DusmanResmi> };
 }

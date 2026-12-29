@@ -51,7 +51,7 @@ function anaGemiler({ d, t, ciz, sinifaGec }: DuzenOrtak, a: DuzenArayuzu): HTML
         if (!d.oynanabilir.includes(s)) {
           return el('div', { className: 'sinif kilitli kutu' }, dlcEtiketi(t),
             resim(siniflar[s].gorselYan), el('b', {}, resim(siniflar[s].sembol), t(`sinif.${s}`)),
-            el('span', { className: 'seviye' }, resim('yetenek_ekrani/kilit.png'), t('duzen.kilitli')), el('p', {}, t(`sinif.${s}.not`)),
+            el('span', { className: 'seviye' }, resim('menu/kilit.png'), t('duzen.kilitli')), el('p', {}, t(`sinif.${s}.not`)),
             el('button', { className: 'dugme kutu', onclick: incele }, t('dugme.incele')));
         }
         return el('div', { className: `sinif kutu${secilen ? ' secili' : ''}` }, dlc && dlcEtiketi(t),

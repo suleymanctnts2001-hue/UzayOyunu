@@ -114,7 +114,7 @@ export function kosulEngeli(h: HayatDurumu, id: string): Anahtar | null {
   if (d.tur === 'kok') return null;
   if (!halkaAcik(h, d.dal, d.halka)) return d.halka === 0 ? 'hata.kokGerek' : 'hata.halkaKilitli';
   // Bu kuraldan önce alınmış düğümler geliştirilmeye devam eder.
-  if (!seviyesi(h, id) && oncekiler(id).some((o) => !seviyesi(h, o.id))) return 'hata.oncekiGerek';
+  if (!seviyesi(h, id) && oncekiler(id).some((o) => !seviyesi(h, o.id))) return 'hata.oncekiDugum';
   if (d.tur === 'buyuk' && halkaPuani(h, d.dal, d.halka) < veri.buyukIcinKucuk) return 'hata.kucukGerek';
   return null;
 }

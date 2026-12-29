@@ -6,10 +6,10 @@ import { esyaGucu, esyaSerisi, takilabilir, YUVALAR, type Esya, type EsyaOzellig
 import { adminPaneli } from './admin';
 // #son
 import { ayarPaneli } from './ayarlar';
-import { hayatAlinabilir, hayatPaneli, type HayatArayuzu } from './hayat';
+import { hayatAdedi, hayatPaneli, type HayatArayuzu } from './hayat';
 import { haritaPaneli, yeniHaritaArayuzu } from './harita';
 import { zorlukMenusunuKapat } from './zorlukMenusu';
-import { yetenekPaneli, yeniYetenekArayuzu } from './yetenekler';
+import { sifirlanabilir, yetenekPaneli, yeniYetenekArayuzu, type YetenekArayuzu } from './yetenekler';
 import { el, materyalGorseli, resim, type Cocuk } from './el';
 import { islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
 import { ekipmanRozetleri } from './setler';
@@ -73,7 +73,7 @@ const ekranAc = (x: typeof buyukEkran) => {
 };
 let haritaArayuzu = yeniHaritaArayuzu();
 const hayatArayuzu: HayatArayuzu = { secili: 'kok', harita: null };
-const yetenekArayuzu = yeniYetenekArayuzu();
+const yetenekArayuzu: YetenekArayuzu = { ...yeniYetenekArayuzu(), onizleme: null };
 const uretimArayuzu = yeniUretimArayuzu();
 /** Süren canlandırmayı bırakır, ekran baştan açılmış gibi olur. */
 const uretimiKapat = () => { uretimArayuzu.oynayan?.canlandirma?.durdur(); Object.assign(uretimArayuzu, yeniUretimArayuzu()); };
@@ -423,7 +423,7 @@ function terfiGoster(reset: number, odul: string): void {
 }
 
 /** Yeniden çizimde kaydırması korunan bölüm. */
-const kayanlar = ['.izgara', '.uizgara', '.ayarlar', '.yliste', '.sliste', '.sizgara', '.skartlar'];
+const kayanlar = ['.izgara', '.uizgara', '.ayarlar', '.sliste', '.sizgara', '.skartlar'];
 // #gelistirici
 kayanlar.push('.admin');
 // #son
@@ -461,13 +461,13 @@ function ciz(): void {
   const perde = document.querySelector('.acilis');
   const kapat = el('button', { className: 'kapat kutu', title: t('dugme.kapat'), ariaLabel: t('dugme.kapat'), onclick: () => window.envanter.kapat() });
   const steam = sekme === 'envanter' && !buyukEkran && el('button', { className: 'dugme kutu basDugme', onclick: () => window.envanter.sekmeAc('steam') }, resim('sembol/steam_damga.png'), t('sekme.steam'));
-  // GEÇİCİ: Yetenek ve Sıralama ekranlarının kendi başlığı, Sıralama'nın çerçevesi de vardır.
-  const cerceveli = sekme === 'yetenek' || sekme === 'siralama';
+  // GEÇİCİ: Sıralama ekranının kendi başlığı ve çerçevesi vardır.
+  const cerceveli = sekme === 'siralama';
   // `yeni`: içi 944×532 ölçüsüyle çizilen ekranlar
-  const yeniOlcu = sekme === 'steam' || sekme === 'uretim' || (sekme === 'envanter' && buyukEkran !== 'rutbe');
-  kok.className = sekme === 'siralama' ? 'cerceveli' : cerceveli ? 'cerceveli kutu' : yeniOlcu ? 'kutu yeni' : 'kutu';
+  const yeniOlcu = ['steam', 'yetenek', 'hayat'].includes(sekme) || sekme === 'uretim' || (sekme === 'envanter' && buyukEkran !== 'rutbe');
+  kok.className = cerceveli ? 'cerceveli' : yeniOlcu ? 'kutu yeni' : 'kutu';
   if (cerceveli) kok.replaceChildren(...icerik, kapat, bildirimYazisi());
-  else kok.replaceChildren(el('header', {}, resim(SEKME_IKONU[sekme]), el('h1', {}, t(`sekme.${sekme}`))), ...(steam ? [steam] : []), kapat, el('main', {}, ...icerik), altBar());
+  else kok.replaceChildren(el('header', {}, resim(SEKME_IKONU[sekme]), el('h1', {}, t(`sekme.${sekme}`))), ...(steam ? [steam] : []), kapat, el('main', {}, ...icerik), sekme === 'yetenek' ? bildirimYazisi() : altBar());
   const islenen = esyaBul(islemeArayuzu.id);
   if (islenen) kok.append(islemePenceresi(ortak, islenen.esya, islemeArayuzu));
   if (perde) kok.append(perde);
@@ -549,10 +549,7 @@ surukleKur({
 
 // Küçük ekranda pencere küçülür, içerik de onunla aynı oranda küçülür.
 const olcekle = () => (kok.style.zoom = String(innerWidth / kok.offsetWidth));
-window.addEventListener('resize', () => {
-  olcekle();
-  if (sekme === 'yetenek') ciz(); // Dar pencerede listesi kayar
-});
+window.addEventListener('resize', olcekle);
 window.addEventListener('click', (olay) => {
   if (olay.detail === 2 && sekme === 'envanter' && sonTik && Date.now() - sonTik.an < 600) {
     olay.stopImmediatePropagation();
@@ -578,7 +575,7 @@ window.envanter.sekmeGelince((yeni, terfi) => {
   haritaArayuzu = yeniHaritaArayuzu();
   zorlukMenusunuKapat();
   resetOnayiniTemizle();
-  yetenekArayuzu.sifirlaOnayi = yetenekArayuzu.yuvaSecimi = false;
+  yetenekArayuzu.sifirlaOnayi = false;
   islemeArayuzu.id = null;
   siralamaArayuzu.sinifMenusu = false;
   steamArayuzu.onay = false;
@@ -600,8 +597,8 @@ window.envanter.durumGelince((yeni) => {
   if (sekme === 'siralama') return void (onceki || ciz(), onceki = '-'); // Oyunun durumu bu ekranı değiştirmez
   const metin = JSON.stringify(sekme === 'hayat'
     // Ağaçta materyal ve çanta görünmez, onlar değişince ekran yenilenmez.
-    ? [yeni.hayat, yeni.yasamOzu, hayatAlinabilir(yeni, hayatArayuzu.secili), yeni.sandiklar, yeni.otomatikAcma, yeni.ayarlar]
-    : { ...yeni, altin: 0, otomatikKalan: 0, yeterler, uretim: uretimAltiniYeter(yeni, uretimArayuzu) });
+    ? [yeni.hayat, yeni.yasamOzu, hayatAdedi(yeni, hayatArayuzu.secili), yeni.sandiklar, yeni.otomatikAcma, yeni.ayarlar]
+    : { ...yeni, altin: 0, otomatikKalan: 0, yeterler, sifirla: sekme === 'yetenek' && sifirlanabilir(yeni), uretim: uretimAltiniYeter(yeni, uretimArayuzu) });
   if (metin === onceki) {
     const oto = document.querySelector('.oto small');
     if (oto) oto.textContent = otoYazisi();

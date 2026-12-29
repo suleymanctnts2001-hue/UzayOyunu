@@ -1,10 +1,13 @@
-import { DESTEKLER, type Destek, type DestekSecimi } from '../mantik/destek';
+import { DESTEKLER, type Destek } from '../mantik/destek';
 import { SINIFLAR, type Sinif } from '../mantik/kayit';
 import type { SavasSonucu } from '../mantik/savas';
 import destekler from '../veri/destekler.json';
 import ayar from '../veri/serit.json';
 import siniflar from '../veri/siniflar.json';
 import { Gemi } from './gemi';
+
+/** Gemilerin sahnedeki yerleri, şerit birimi. */
+export type Yerlesim = typeof ayar.yerlesim;
 
 const GIRIS = 0.9; // Soldan sahneye giriş süresi
 const TOPLANMA = 0.8; // Zaferden sonra kalkışa kadar bekleme
@@ -24,19 +27,20 @@ export class Filo {
   private donusAni: Partial<Record<Destek, number>> = {};
   private cikis: { an: number; sonuc: SavasSonucu } | null = null;
 
-  private constructor(readonly gemiler: Record<Destek | Sinif, Gemi>) {}
+  private constructor(readonly gemiler: Record<Destek | Sinif, Gemi>, private readonly yerlesim: Yerlesim) {}
 
   get ana(): Gemi {
     return this.gemiler[this.sinif];
   }
 
-  static async yukle(olcek: number): Promise<Filo> {
-    const [arka] = ayar.yerlesim.destekler;
+  /** `siniflari`: yalnızca bu gemiler yüklenir, önizleme tek gemiyle çalışır. */
+  static async yukle(olcek: number, yerlesim: Yerlesim = ayar.yerlesim, siniflari: readonly Sinif[] = SINIFLAR, destekleri: readonly Destek[] = DESTEKLER): Promise<Filo> {
+    const [arka] = yerlesim.destekler;
     const cift = await Promise.all([
-      ...SINIFLAR.map(async (s) => [s, await Gemi.yukle(siniflar[s], ayar.yerlesim.oyuncu, olcek, 4.1)] as const),
-      ...DESTEKLER.map(async (d, i) => [d, await Gemi.yukle(destekler[d], arka!, olcek, i * 2.4)] as const),
+      ...siniflari.map(async (s) => [s, await Gemi.yukle(siniflar[s], yerlesim.oyuncu, olcek, 4.1)] as const),
+      ...destekleri.map(async (d, i) => [d, await Gemi.yukle(destekler[d], arka!, olcek, i * 2.4)] as const),
     ]);
-    return new Filo(Object.fromEntries(cift) as Record<Destek | Sinif, Gemi>);
+    return new Filo(Object.fromEntries(cift) as Record<Destek | Sinif, Gemi>, yerlesim);
   }
 
   /** Bossun çekişi: bütün filo bu kadar sağa kayar, şerit birimi. */
@@ -47,6 +51,11 @@ export class Filo {
   isin = { x: 0, y: 0 };
   /** Filonun yatay kayması, dronlar da onunla gider. */
   kayma = 0;
+
+  /** Giriş uçuşu olmadan yerinde durur. */
+  hazirBekle(): void {
+    this.girisAni = -GIRIS * 3;
+  }
 
   gir(saniye: number): void {
     this.girisAni = saniye;
@@ -62,7 +71,7 @@ export class Filo {
     this.cikis = { an: saniye, sonuc };
   }
 
-  ciz(c: CanvasRenderingContext2D, saniye: number, secim: DestekSecimi, canlar: readonly number[], anaGemi: boolean): void {
+  ciz(c: CanvasRenderingContext2D, saniye: number, secim: readonly Destek[], canlar: readonly number[], anaGemi: boolean): void {
     const gecen = saniye - this.girisAni;
     let kayma = -GERI * (1 - yumusak(sinirla(gecen / GIRIS)));
     let one = yumusak(sinirla((gecen - GIRIS * 0.7) / 0.7)); // Tankın öne geçişi
@@ -74,12 +83,12 @@ export class Filo {
         this.cikis.sonuc === 'kazandi' ? YOL * sinirla((t - TOPLANMA) / KALKIS) ** 2 : -GERI * sinirla((t - 0.3) / 1) ** 2;
     }
     kayma += this.cekilme * 0.55;
-    const [ilk, ikinci] = ayar.yerlesim.destekler;
+    const [ilk, ikinci] = this.yerlesim.destekler;
     secim.forEach((d, i) => {
       const yer = i === 0 ? ilk! : ikinci!;
       const donen = saniye - (this.donusAni[d] ?? -Infinity);
       const onde = d === 'tank' ? one * yumusak(sinirla((donen - GIRIS * 0.7) / 0.7)) : 0;
-      const { tankOnde } = ayar.yerlesim;
+      const { tankOnde } = this.yerlesim;
       this.gemiler[d].kayma = {
         x: yer.x - ilk!.x + kayma - GERI * (1 - yumusak(sinirla(donen / GIRIS))) + (tankOnde.x - yer.x) * onde,
         y: yer.y - ilk!.y + (tankOnde.y - yer.y) * onde,

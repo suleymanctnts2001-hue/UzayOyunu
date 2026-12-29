@@ -19,6 +19,10 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 }
 export const resim = (yol: string, sinif = '') => el('img', { src: gorselAdresi(yol), alt: '', className: sinif });
 
+/** Seviye elmasları: dolu, sıradaki (`acik` ise yeşil) ve boş, aralarında çizgi. */
+export const elmaslar = (seviye: number, enCok: number, acik: boolean, sinif: string) => el('div', { className: `elmaslar ${sinif}` },
+  ...Array.from({ length: enCok }, (_, i) => el('i', { className: i < seviye ? 'dolu' : i === seviye && acik ? 'sira' : '' })));
+
 const NADIRLIK_TASI = ['siradan', 'sira_disi', 'nadir', 'epik', 'efsanevi', 'kadim', 'kozmik'];
 export const nadirlikTasi = (nadirlik: number, sinif = 'ntas') => resim(`uretim/nadirlik/${NADIRLIK_TASI[nadirlik]}.png`, sinif);
 export const makineGorseli = (hedef: number) => `uretim/makine_${NADIRLIK_TASI[hedef]}.png`;

@@ -51,10 +51,10 @@ describe('düğüm alma', () => {
     expect(await komutUygula(o, { tur: 'dugumAl', id: 'kok' })).toEqual({ tamam: true });
     expect([o.acikYuva, o.durum.yasamOzu, o.durum.altin]).toEqual([2, 1e5 - 10, 1e12 - 5000]);
     expect(o.dugumAl('savas.2.0')).toEqual({ tamam: false, hata: 'hata.halkaKilitli' });
-    expect(o.dugumAl('savas.1.2')).toEqual({ tamam: false, hata: 'hata.oncekiGerek' });
+    expect(o.dugumAl('savas.1.2')).toEqual({ tamam: false, hata: 'hata.oncekiDugum' });
     for (let i = 0; i < 8; i++) expect(o.dugumAl(`savas.1.${i % 2}`).tamam).toBe(true);
     expect(o.dugumAl('savas.1.2').tamam).toBe(true);
-    expect(o.dugumAl('savas.1.b')).toEqual({ tamam: false, hata: 'hata.oncekiGerek' }); // İki uzak küçük de gerekir
+    expect(o.dugumAl('savas.1.b')).toEqual({ tamam: false, hata: 'hata.oncekiDugum' }); // İki uzak küçük de gerekir
     expect(o.dugumAl('savas.1.3').tamam).toBe(true);
     expect(kosulEngeli({ ...o.durum.hayat, 'savas.1.0': 3 }, 'savas.1.b')).toBe('hata.kucukGerek');
     o.dugumAl('savas.1.0');

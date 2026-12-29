@@ -226,16 +226,14 @@ Uygulama kararları (Keskin, DENEME):
 - Yetenek düzeni değişince eski kayıttaki puanlar ücretsiz geri verilir (kayıt sürümü 9).
 
 ### Ekran
-- Pencerenin dış çerçevesi öteki pencerelerle aynı ince mavi çerçevedir. `pencere.png`'nin yalnızca sütunları ve sağ paneli kullanılır (28.12.2026).
-Görünüş `referans/yetenek_ekrani.png`, parçalar `gorseller/yetenek_ekrani_mavi/`, ikonlar `gorseller/yetenek_ikonlari/`.
-- Zemin `pencere.png`. Bütün konumlar `parcalar.json` içindeki `yerlesim`den okunur, 1536×1024'e göredir ve pencereyle orantılı ölçeklenir. Hepsi tek ekrana sığar. Pencere çok küçülürse yalnızca soldaki liste kayar.
-- Soldan sağa: seviye plakaları, Saldırı, Savunma, Uzmanlık, Aktif Skiller, bilgi paneli.
-- Çizim sırası: bağlantı çizgisi, ikon, çerçeve, seviye yazısı. İkon çerçevenin penceresini doldurur ve onun şekline göre kırpılır.
-- **Renk (28.12.2026):** Ekran oyunun mavi temasındadır. Bütün çerçeveler ve bağlantılar mavi, yalnızca seçili çerçeve, rozet ve Yuva düğmesi altındır. Mavi parçaları `arac/maviTema.py` özgün parçalardan üretir.
-- 99. seviye skiller ötekilerle aynı boydadır: ustalar pasif, nihai aktif boyunda.
-- Kilitli olan gri ikon ve kilitli çerçeve, açık ama puansız olan soluk renkli.
-- Tıklayınca sağda adı, büyük görseli, seviyesi, şimdiki ve sonraki değeri görünür. Aktifte Kuşan / Yuva 1 / Yuva 2 ve Geliştir, pasifte yalnızca Geliştir vardır. Çift tıklama 1 puan verir. Geliştir'e basılı tutunca art arda verir.
-- Kuşanılan skillin üstünde `rozet.png` ve yuva numarası durur. Bütün yazılar kodla yazılır.
+Görünüş ve ölçüler `ARAYUZ.md` 6. bölümde ve `referans/arayuz/yetenekler.png`'dedir (29.12.2026, önceki ekranın yerine geçer). İkonlar `gorseller/yetenek_ikonlari/`, çerçeveler kodla çizilir.
+- Ekran 944×532'dir, alt çubuğu yoktur. Soldan sağa: seviye plakaları, Saldırı, Savunma, Uzmanlık, Aktif Skiller, sağ panel. İkonlar 46, aktifler 54, nihai 58 pikseldir.
+- **Renk:** dolu altın, puan verilmiş mavi, açılabilir yeşil ve "+" işaretli, kilitli soluk lacivert ve kilit simgeli. Seçili olanın çevresinde altın çerçeve vardır.
+- Üstte "Harcanacak puan" yazar, 0 ise soluktur.
+- **Canlı önizleme:** Seçili skill, kullanılan gemiyle ve bulunulan sektörün düşmanlarıyla küçük bir sahnede 4 saniyede bir baştan oynar. Savaşın mantık ve çizim kodunu kendi küçük savaşında çalıştırır; asıl savaşa, kayda ve rastgeleliğe dokunmaz. Kilitli skiller de izlenir. Pasifin etkisi görünsün diye önizlemede abartılır, gerçek değeri yazıyla durur. Süreler ve abartı `onizleme.json`'dadır (DENEME). Sekme değişince ve pencere kapanınca durur.
+- Altında ikon, ad, bekleme, açıklama, seviye elmasları, şimdiki ve sonraki değer, **Geliştir** ve **Hepsini ver** vardır. Hepsini ver, seçilene verilebilecek bütün puanları bir basışta verir ve sayısını yazar. Çift tıklama 1 puan verir, Geliştir'e basılı tutunca art arda verir.
+- **Savaşta kullanılan 2 skill** en alttadır. Öğrenilmiş ama takılı olmayan bir skill seçiliyken yuvalar altın yanar, basınca oraya takılır. Yuvadaki "×" skilli çıkarır.
+- "Puanları sıfırla" onay ister ve bedelini yazar.
 
 ### Avcı
 | Seviye | Saldırı | Savunma | Uzmanlık |
@@ -741,7 +739,12 @@ Her sınıf seviyesi 1, mini boss 2, ana boss 5 (her biri turda ilk kez), reset 
 Sandıktan çıkan eşyanın oranı ve düşme sıklığı **hiçbir bonusla değişmez**, çünkü bunları Steam belirler.
 
 ### Ekran
-Tek ekrana sığmaz. **Sürüklenerek gezilen, yakınlaştırılan büyük bir haritadır.** Küçük harita, dal kısayolları ve "Tümü" düğmesi vardır. Sağda düğüm kartı açılır. Yerleşim (dünya birimi):
+Görünüş ve ölçüler `ARAYUZ.md` 7. bölümde ve `referans/arayuz/hayat_agaci.png`'dedir (29.12.2026).
+- Tek ekrana sığmaz, **sürüklenerek gezilen, yakınlaştırılan bir haritadır.** Solda 6 dal düğmesi (dolan düğüm sayısı ve çubuğu), küçük harita, Merkez, − ve +. Dala basınca harita o dala kayar ve dalın sıradaki düğümü seçilir.
+- Her dalın kendi rengi vardır, haritanın o dilimi de hafifçe bu renktedir. Dolu düğüm altın kenarlı, alınmış ve açılabilir olan dalın renginde, kilitli soluk ama görünürdür. Küçük düğümün altında 5 seviye elması durur. İkonlar `gorseller/hayat_agaci/dugum/`.
+- Sağdaki kartta seviye, şimdiki ve sonraki değer, bedel, **Geliştir** ve **Hepsini ver** (öz ve altının yettiği kadar seviye) vardır.
+
+Yerleşim (dünya birimi):
 
 ```
 aci  = -90° + dalNo*60°
@@ -760,8 +763,6 @@ Uygulama kararları (7. adım, DENEME):
 - Tacın altın bedeli yoktur, yalnızca öz ister.
 - **Devre dışı kalma cezası** desteğin dönüş süresidir, düğümün her seviyesi %1 kısaltır.
 - Reset bonusları (destek ve başlangıç seviyesi) bir sonraki resette işler.
-
-Örnek resimdeki dal adları (Saldırı, Savunma, Yaşam, Enerji, Yetenek, Kritik) ve "Sıfırla" düğmesi **yanlıştır**, yalnızca görünüşü örnek al.
 
 ## 12. Reset (KURAL)
 
@@ -885,15 +886,15 @@ Görseller `gorseller/siralama_ekrani/`, örnek `referans/siralama_onizleme.png`
 
 1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Şeridin altında **menü çubuğu** vardır (Envanter, Yetenekler, Hayat Ağacı, Düzen, Üretim, Harita, Sıralama, Ayarlar; Steam'e Çek, Envanter'den açılır). İlk üçünde ve Üretim'de kırmızı bildirim sayısı çıkar, Ayarlar'dan kapatılır. Düğmeye basınca ana pencere **savaş alanının hemen üstüne bitişik** ve şeritle aynı katmanda açılır, aynı düğmeye yeniden basınca kapanır.
 2. **Envanter** (`ARAYUZ.md` 4): Solda geminin üstten görünümü ve 10 yuva, sağda çanta. Eşya seçilmemişken 5 sıra, seçilince 3 sıra ve altında eşya kartı görünür, boş yere basınca kart kapanır. Kartta takılı eşyayla karşılaştırma ve düğmeler vardır. Büyüteç ayrıntılı değerleri açar: her değerin gemi, eşya, yetenek ve hayat ağacından gelen payı, değere basınca tek tek kaynakları. Özel Depo sekmesinde 4 göz ve çanta birlikte görünür.
-3. **Yetenekler:** 3 pasif dalı, aktif skiller ve bilgi paneli tek ekranda (6. bölüm).
-4. **Hayat Ağacı:** Gezilen harita.
+3. **Yetenekler** (`ARAYUZ.md` 6): 3 pasif dalı, aktif skiller, canlı önizleme ve seçili skill tek ekranda (6. bölüm).
+4. **Hayat Ağacı** (`ARAYUZ.md` 7): Gezilen harita, solda dallar, sağda düğüm kartı (11. bölüm).
 5. **Harita:** Zorluk (Kolay, Normal, Zor), sektör ve bölüm seçimi.
 6. **Düzen:** iki bölüm, ana gemi (7 sınıf, DLC olanlar etiketli ve kilitli)  ve destek (5 gemi, 2 seçim, seviye).
 7. **Üretim**, **Özel Depo**, **Ayarlar** (ses, dil, şerit konumu, otomatik açma, performans).
 
 Butonlar, çerçeveler, barlar ve kartlar **kodla** çizilir, görünüş `dokuman/ARAYUZ.md` 1. bölümdedir.
 
-**Ortak bileşenler:** Bütün pencereler 944×532 tasarım pikselidir ve pencere boyutu ayarıyla topluca büyür (Yetenekler, Sıralama ve Steam'e Çek kendi aşamalarına kadar 944×630'dur). Düğme (mavi, altın, soluk, kırmızı), sekme, panel, eşya kutusu, altın seçim çerçevesi, anahtar ve alt çubuk (altın, "Otomatik aç" kutusu, 2 sandık) tek yerde tanımlıdır (`envanter/stil.css`).
+**Ortak bileşenler:** Bütün pencereler 944×532 tasarım pikselidir ve pencere boyutu ayarıyla topluca büyür (Sıralama kendi aşamasına kadar 944×630'dur). Düğme (mavi, altın, soluk, kırmızı), sekme, panel, eşya kutusu, altın seçim çerçevesi, anahtar ve alt çubuk (altın, "Otomatik aç" kutusu, 2 sandık) tek yerde tanımlıdır (`envanter/stil.css`).
 
 ### Eşya seviyesi ekranda
 - Eşya kutusunun sol üstünde yalnızca seviye sayısı, sağ üstünde silahın sınıf amblemi, sol altında takılıya göre yeşil ya da kırmızı ok, sağ altında Steam damgası vardır. Seviye yetmiyorsa sayı kırmızı, eşya soluktur ve kartta "45. seviyede takılır" yazar. Seçili eşyayı parlak altın çerçeve sarar.

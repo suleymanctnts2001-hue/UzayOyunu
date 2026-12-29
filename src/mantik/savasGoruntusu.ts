@@ -1,0 +1,24 @@
+import type { Destek } from './destek';
+import type { Savas } from './savas';
+
+/** Çizimin savaştan okuduğu her şey. Asıl savaş da Yetenekler ekranındaki önizleme de bunu kullanır. */
+export function savasGoruntusu(s: Savas, destekler: readonly Destek[]) {
+  return {
+    dalga: s.dalga,
+    dalgaSayisi: s.dalgaSayisi,
+    sonuc: s.sonuc,
+    destekler,
+    destekCanlari: destekler.map((d) => s.destekOrani(d)),
+    destekDonusleri: destekler.map((d) => s.destekDonusu(d)),
+    can: s.can,
+    enCokCan: s.oyuncu.can,
+    kalkan: s.kalkan,
+    dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, zehir, kalkan, enCokKalkan, ucus, nisan, atisaKalan }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, ucus, nisan, atisaKalan, yanik: { ...yanik }, zehir: { ...zehir } })),
+    mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek, dron }) => ({ id, kaynak, hedef, yol, yetenek, dron })),
+    bossDurumlari: s.bossDurumlari,
+    boss: s.bossGoruntusu,
+    oyuncuDurumlari: s.oyuncuDurumlari,
+    yetenekler: s.yetenekGoruntusu, etkinSkiller: s.etkinSkiller, isaretli: s.isaretli, dronSayisi: s.dronSayisi,
+    guclu: s.guclu,
+  };
+}

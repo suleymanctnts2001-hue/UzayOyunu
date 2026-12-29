@@ -1,19 +1,26 @@
 import {
   BAGLANTILAR, DAL_DUGUMLERI, DALLAR, DIS_CEMBER, doluMu, DUGUMLER, HALKA_SAYISI, kosulEngeli, seviyesi, TAC, type Dugum, type HayatDurumu,
 } from '../../mantik/hayat';
-import { gorselYukle, tuvalAc } from '../gorseller';
+import { boyutlandir, gorselYukle, renkCevir, tuvalAc } from '../gorseller';
 
-/** Ekran birimleri, pencerenin tasarım pikselidir. Merkez, yan panellerin arasında kalan boşluğun ortasıdır. */
-const EN = 1177;
-const BOY = 661;
-const MERKEZ = { x: 556, y: 324 };
-const YAKINLIK = { enAz: 0.105, enCok: 1.3, ilk: 0.62, dal: 0.62 };
-const KUCUK_HARITA = 150;
-const YARICAP = { kok: 105, kucuk: 27, buyuk: 44, tac: 95 };
-const KILITLI = '#4a6388';
+/** Harita penceresinin tasarım pikseli, merkez tam ortadadır. */
+const EN = 532;
+const BOY = 414;
+const MERKEZ = { x: EN / 2, y: BOY / 2 };
+const YAKINLIK = { enAz: 0.079, enCok: 1, ilk: 0.385 };
+/** Köşedeki küçük harita: tuvali ve merkezden dış çembere uzaklığı. */
+const KUCUK = { en: 154, boy: 122, uzak: 59 };
+const YARICAP = { kok: 112, kucuk: 40, buyuk: 60, tac: 112 };
+const ALTIN = '#ffecaa';
+const KOYU = '#071024';
 const YAZI = "'Segoe UI', system-ui, sans-serif";
 
-const renkBul = (d: Dugum) => (d.dal < 0 ? (d.tur === 'kok' ? '#4cc3ff' : '#ffd34d') : DALLAR[d.dal]!.renk);
+export const renkBul = (d: Dugum) => (d.dal < 0 ? (d.tur === 'kok' ? '#4cc3ff' : '#ffd34d') : DALLAR[d.dal]!.renk);
+/** `renk`in `pay` kadarı koyu zemine karışır. */
+function karistir(renk: string, pay: number, zemin = KOYU): string {
+  const al = (r: string, i: number) => parseInt(r.slice(1 + 2 * i, 3 + 2 * i), 16);
+  return `rgb(${[0, 1, 2].map((i) => Math.round(al(renk, i) * pay + al(zemin, i) * (1 - pay))).join()})`;
+}
 const sinirla = (x: number, enAz: number, enCok: number) => Math.max(enAz, Math.min(enCok, x));
 
 function altigen(c: CanvasRenderingContext2D, x: number, y: number, r: number): void {
@@ -55,7 +62,9 @@ export class HayatHaritasi {
   readonly kucuk = document.createElement('canvas');
   private readonly c = this.tuval.getContext('2d')!;
   private readonly kc = this.kucuk.getContext('2d')!;
-  private readonly resimler = new Map<string, HTMLImageElement>();
+  private readonly resimler = new Map<string, HTMLCanvasElement>();
+  /** Kilitli düğümlerin soluk ikonları. */
+  private readonly soluklar = new Map<string, HTMLCanvasElement>();
   private readonly isiklar = new Map<string, HTMLCanvasElement>();
   private readonly yildiz = yildizlar();
   private bakis = { x: 0, y: 0, z: YAKINLIK.ilk };
@@ -93,7 +102,12 @@ export class HayatHaritasi {
   private async yukle(): Promise<void> {
     const yollar = ['menu/kilit.png', 'hayat_agaci/kok.png', 'hayat_agaci/tac.png',
       ...DALLAR.flatMap((d) => [`hayat_agaci/${d.ad}.png`, ...d.kucuk.map((k) => k.ikon)])];
-    await Promise.all([...new Set(yollar)].map(async (y) => this.resimler.set(y, await gorselYukle(y))));
+    await Promise.all([...new Set(yollar)].map(async (y) => {
+      const kaynak = await gorselYukle(y);
+      const resim = boyutlandir(kaynak, Math.min(kaynak.width, 256));
+      this.resimler.set(y, resim);
+      this.soluklar.set(y, renkCevir(resim, 'saturate(.55) brightness(.75)'));
+    }));
     this.iste();
   }
 
@@ -108,8 +122,13 @@ export class HayatHaritasi {
     this.iste();
   }
 
-  tumunuGoster(): void {
-    this.git(0, 0, YAKINLIK.enAz);
+  merkezeGit(): void {
+    this.git(0, 0, YAKINLIK.ilk);
+  }
+  /** + ve − düğmeleri: görünen yerin ortasına yaklaşır ya da uzaklaşır. */
+  yakinlik(kat: number): void {
+    const { x, y, z } = this.hedef ?? this.bakis;
+    this.git(x, y, sinirla(z * kat, YAKINLIK.enAz, YAKINLIK.enCok));
   }
   /** Dalda sıradaki halkaya gider. */
   dalaGit(dal: number): void {
@@ -117,7 +136,7 @@ export class HayatHaritasi {
     const halka = siradaki?.halka ?? HALKA_SAYISI - 1;
     const halkadakiler = DAL_DUGUMLERI.filter((d) => d.dal === dal && d.halka === halka);
     const ort = (al: (d: Dugum) => number) => halkadakiler.reduce((t, d) => t + al(d), 0) / halkadakiler.length;
-    this.git(ort((d) => d.x), ort((d) => d.y), Math.max(YAKINLIK.dal, this.bakis.z));
+    this.git(ort((d) => d.x), ort((d) => d.y), Math.max(YAKINLIK.ilk, this.bakis.z));
   }
   private git(x: number, y: number, z: number): void {
     this.hedef = { x, y, z };
@@ -184,10 +203,10 @@ export class HayatHaritasi {
   }
   private kucuktenGit(bas: PointerEvent): void {
     const git = (o: MouseEvent) => {
-      const p = this.yer(o, this.kucuk, KUCUK_HARITA);
-      const olcek = KUCUK_HARITA / (2 * DIS_CEMBER * 1.06);
+      const p = this.yer(o, this.kucuk, KUCUK.en);
+      const olcek = KUCUK.uzak / DIS_CEMBER;
       this.hedef = null;
-      this.bak((p.x - KUCUK_HARITA / 2) / olcek, (p.y - KUCUK_HARITA / 2) / olcek, this.bakis.z);
+      this.bak((p.x - KUCUK.en / 2) / olcek, (p.y - KUCUK.boy / 2) / olcek, this.bakis.z);
     };
     git(bas);
     this.izle(git);
@@ -231,21 +250,27 @@ export class HayatHaritasi {
     }
     c.setTransform(olcek, 0, 0, olcek, 0, 0);
     c.imageSmoothingQuality = 'high';
-    c.fillStyle = '#040916';
+    c.fillStyle = '#060d1e';
     c.fillRect(0, 0, EN, BOY);
     const kayma = (x: number) => ((-x * b.z * 0.3) % 600) - 600;
     for (let x = kayma(b.x); x < EN; x += 600) for (let y = kayma(b.y); y < BOY; y += 600) c.drawImage(this.yildiz, x, y);
 
     const X = (x: number) => MERKEZ.x + (x - b.x) * b.z;
     const Y = (y: number) => MERKEZ.y + (y - b.y) * b.z;
-    this.isikCiz('#1c5fb0', X(0), Y(0), 900 * b.z, 0.55);
-    DALLAR.forEach((d, dal) => {
-      const orta = DAL_DUGUMLERI[dal * 30 + 14]!; // 3. halkanın büyük düğümü
-      this.isikCiz(d.renk, X(orta.x), Y(orta.y), 950 * b.z, 0.16);
+    // Her dalın dilimi hafifçe kendi rengindedir, sınırda yumuşakça ötekine döner.
+    const dilim = c.createConicGradient(-Math.PI / 2 - Math.PI / 6, X(0), Y(0));
+    DALLAR.forEach((d, i) => {
+      dilim.addColorStop((i + 0.18) / 6, `${d.renk}2b`);
+      dilim.addColorStop((i + 0.82) / 6, `${d.renk}2b`);
     });
+    const [ilk, son] = [DALLAR[0]!, DALLAR.at(-1)!];
+    for (const uc of [0, 1]) dilim.addColorStop(uc, karistir(ilk.renk, 0.5, son.renk).replace(')', ',.17)').replace('rgb', 'rgba'));
+    c.fillStyle = dilim;
+    c.fillRect(0, 0, EN, BOY);
+    this.isikCiz('#2c8cff', X(0), Y(0), 300 * b.z, 0.9);
 
     c.lineWidth = Math.max(0.6, 1.5 * b.z);
-    c.strokeStyle = '#2a5a8c70';
+    c.strokeStyle = '#2a5a8c38';
     for (let h = 0; h <= HALKA_SAYISI; h++) {
       c.beginPath();
       c.arc(X(0), Y(0), (h === HALKA_SAYISI ? DIS_CEMBER : 465 + h * 330) * b.z, 0, 2 * Math.PI);
@@ -255,8 +280,8 @@ export class HayatHaritasi {
     for (const [bas, son] of BAGLANTILAR) {
       const alindi = seviyesi(durum, son.id) > 0;
       const acik = kosulEngeli(durum, son.id) === null;
-      c.strokeStyle = alindi ? renkBul(son) : acik ? `${renkBul(son)}90` : '#2f486e';
-      c.lineWidth = Math.max(0.8, (alindi ? 6 : 3) * b.z);
+      c.strokeStyle = karistir(renkBul(son), alindi ? 1 : acik ? 0.6 : 0.34);
+      c.lineWidth = Math.max(0.7, (alindi ? 7.8 : acik ? 4.4 : 3.4) * b.z);
       c.beginPath();
       c.moveTo(X(bas.x), Y(bas.y));
       c.lineTo(X(son.x), Y(son.y));
@@ -270,27 +295,29 @@ export class HayatHaritasi {
 
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    if (b.z < 0.3) {
-      c.font = `700 13px ${YAZI}`;
+    if (b.z < 0.16) {
+      c.font = `700 11px ${YAZI}`;
       DALLAR.forEach((d, dal) => {
         const son = DAL_DUGUMLERI[dal * 30 + 29]!;
         const uzak = Math.hypot(son.x, son.y);
-        const k = 1 + 30 / b.z / uzak;
-        this.yazi(this.dalAdi(dal), X(son.x * k), Y(son.y * k), d.renk);
+        const k = 1 + 16 / b.z / uzak;
+        const ad = this.dalAdi(dal);
+        const yari = c.measureText(ad).width / 2 + 6;
+        this.yazi(ad, sinirla(X(son.x * k), yari, EN - yari), sinirla(Y(son.y * k), 12, BOY - 12), d.renk);
       });
-      this.yazi(this.adi(TAC), X(TAC.x), Y(TAC.y) + YARICAP.tac * b.z + 14, renkBul(TAC));
+      this.yazi(this.adi(TAC), X(TAC.x), Y(TAC.y) + YARICAP.tac * b.z + 10, renkBul(TAC));
     }
     if (this.ustundeki) {
       const u = this.ustundeki;
-      c.font = `600 13px ${YAZI}`;
+      c.font = `600 11px ${YAZI}`;
       const metin = this.adi(u);
-      const g = c.measureText(metin).width + 20;
-      const [x, y] = [X(u.x), Y(u.y) - YARICAP[u.tur] * b.z - 20];
+      const g = c.measureText(metin).width + 16;
+      const [x, y] = [sinirla(X(u.x), g / 2 + 4, EN - g / 2 - 4), Math.max(15, Y(u.y) - YARICAP[u.tur] * b.z - 16)];
       c.fillStyle = '#071025ee';
       c.strokeStyle = renkBul(u);
       c.lineWidth = 1.2;
       c.beginPath();
-      c.rect(x - g / 2, y - 13, g, 26);
+      c.rect(x - g / 2, y - 11, g, 22);
       c.fill();
       c.stroke();
       c.fillStyle = '#dff3ff';
@@ -309,82 +336,96 @@ export class HayatHaritasi {
   private dugumCiz(d: Dugum, x: number, y: number, r: number): void {
     const { c, durum } = this;
     const seviye = seviyesi(durum, d.id);
-    const dolu = doluMu(durum, d);
-    const acik = seviye > 0 || kosulEngeli(durum, d.id) === null;
+    const hal = doluMu(durum, d) ? 'tam' : seviye > 0 ? 'var' : kosulEngeli(durum, d.id) === null ? 'acik' : 'kilit';
     const renk = renkBul(d);
-    if (seviye > 0) this.isikCiz(renk, x, y, r * 2.1, dolu ? 1 : 0.6);
+    const kok = d.tur === 'kok';
+    if (hal !== 'kilit') this.isikCiz(hal === 'tam' ? '#ffd278' : renk, x, y, r * 1.9, hal === 'acik' ? 0.3 : hal === 'var' ? 0.5 : 0.45);
     if (this.parlayan?.id === d.id) {
       const k = (performance.now() - this.parlayan.bas) / 700;
       this.isikCiz('#ffffff', x, y, r * (1.5 + 2.5 * k), Math.max(0, 1 - k));
     }
-    if (r < 5) { // Uzaktan bakınca nokta yeter
-      c.fillStyle = seviye > 0 ? renk : acik ? `${renk}a0` : '#3a5278';
+    if (r < 6) { // Uzaktan bakınca nokta yeter
+      c.fillStyle = hal === 'tam' ? ALTIN : hal === 'var' ? renk : karistir(renk, hal === 'acik' ? 0.7 : 0.4);
       c.beginPath();
-      c.arc(x, y, Math.max(1.8, r * (dolu ? 1 : 0.8)), 0, 2 * Math.PI);
+      c.arc(x, y, Math.max(1.8, r * 0.8), 0, 2 * Math.PI);
       c.fill();
     } else {
-      const agac = d.tur === 'kok';
-      if (!agac) {
+      const kalin = r / 15.5;
+      if (kok) {
+        c.beginPath();
+        c.arc(x, y, r, 0, 2 * Math.PI);
+        c.fillStyle = '#08224e';
+        c.strokeStyle = '#beeaff';
+        c.lineWidth = Math.max(1, 2.6 * (r / 43));
+      } else {
         altigen(c, x, y, r);
-        c.fillStyle = acik ? '#0b1a38' : '#0a1428';
-        c.fill();
-        c.lineWidth = Math.max(1, r * 0.09);
-        c.strokeStyle = acik ? (seviye > 0 ? renk : `${renk}b0`) : KILITLI;
-        c.stroke();
+        c.fillStyle = hal === 'tam' ? karistir(renk, 0.42) : hal === 'var' ? karistir(renk, 0.24) : hal === 'acik' ? '#0a1830' : '#091328';
+        c.strokeStyle = hal === 'tam' ? ALTIN : karistir(renk, hal === 'var' ? 1 : hal === 'acik' ? 0.85 : 0.42);
+        c.lineWidth = Math.max(0.8, Math.min(2.8, (hal === 'tam' ? 2.6 : hal === 'kilit' ? 1.3 : 2) * kalin));
       }
+      c.fill();
+      c.stroke();
       const yol = d.tur === 'kucuk' ? DALLAR[d.dal]!.kucuk[Number(d.id.at(-1))]!.ikon
         : `hayat_agaci/${d.dal < 0 ? d.id : DALLAR[d.dal]!.ad}.png`;
-      const resim = this.resimler.get(yol);
+      const resim = (hal === 'kilit' ? this.soluklar : this.resimler).get(yol);
       if (resim) {
-        const boy = r * (agac ? 2.1 : 1.2);
+        const boy = r * (kok ? 1.72 : 1.32);
         const oran = resim.width / resim.height;
         const [en, yuk] = oran > 1 ? [boy, boy / oran] : [boy * oran, boy];
-        c.globalAlpha = seviye > 0 ? 1 : acik ? 0.75 : 0.28;
+        c.globalAlpha = hal === 'kilit' ? 0.6 : 1;
         c.drawImage(resim, x - en / 2, y - yuk / 2, en, yuk);
         c.globalAlpha = 1;
       }
-      const kilit = this.resimler.get('menu/kilit.png');
-      if (!acik && kilit && r > 9) c.drawImage(kilit, x + r * 0.25, y + r * 0.25, r * 0.7, r * 0.7);
-      if (d.tur === 'kucuk' && acik && r > 11) {
+      if (d.tur === 'kucuk' && hal !== 'kilit') {
         // 5 seviyenin kaçı alındı?
-        const g = r * 0.3;
+        const [ara, b] = [r * 0.371, r * 0.168];
         for (let i = 0; i < d.enCok; i++) {
-          c.fillStyle = i < seviye ? renk : '#2f486e';
-          c.fillRect(x + (i - d.enCok / 2) * g + g * 0.12, y + r * 1.12, g * 0.76, r * 0.16);
+          const ex = x + (i - (d.enCok - 1) / 2) * ara;
+          const ey = y + r * 1.39;
+          c.fillStyle = i < seviye ? '#ffe682' : '#2c3e5c';
+          c.beginPath();
+          c.moveTo(ex, ey - b);
+          c.lineTo(ex + b, ey);
+          c.lineTo(ex, ey + b);
+          c.lineTo(ex - b, ey);
+          c.fill();
         }
       }
     }
     if (d.id === this.secili) {
-      c.lineWidth = 2;
-      c.strokeStyle = '#ffffff';
-      if (d.tur === 'kok') {
+      c.lineWidth = 2.4;
+      c.strokeStyle = '#ffde5c';
+      if (kok) {
         c.beginPath();
-        c.arc(x, y, r * 1.12, 0, 2 * Math.PI);
-      } else altigen(c, x, y, Math.max(r * 1.22, 6));
+        c.arc(x, y, r + 4.5, 0, 2 * Math.PI);
+      } else altigen(c, x, y, r + Math.max(3, Math.min(4.5, r * 0.3)));
       c.stroke();
     }
   }
 
   private kucukCiz(): void {
     const { kc: c, kucuk, bakis: b, durum } = this;
-    const olcek = (kucuk.getBoundingClientRect().width / KUCUK_HARITA) * devicePixelRatio;
+    const olcek = (kucuk.getBoundingClientRect().width / KUCUK.en) * devicePixelRatio;
     if (!olcek) return;
-    const en = Math.round(KUCUK_HARITA * olcek);
-    if (kucuk.width !== en) kucuk.width = kucuk.height = en;
-    const k = KUCUK_HARITA / (2 * DIS_CEMBER * 1.06);
-    c.setTransform(olcek, 0, 0, olcek, (KUCUK_HARITA / 2) * olcek, (KUCUK_HARITA / 2) * olcek);
-    c.clearRect(-KUCUK_HARITA, -KUCUK_HARITA, 2 * KUCUK_HARITA, 2 * KUCUK_HARITA);
+    const en = Math.round(KUCUK.en * olcek);
+    if (kucuk.width !== en) {
+      kucuk.width = en;
+      kucuk.height = Math.round(KUCUK.boy * olcek);
+    }
+    const k = KUCUK.uzak / DIS_CEMBER;
+    c.setTransform(olcek, 0, 0, olcek, (KUCUK.en / 2) * olcek, (KUCUK.boy / 2) * olcek);
+    c.clearRect(-KUCUK.en, -KUCUK.boy, 2 * KUCUK.en, 2 * KUCUK.boy);
     for (const d of DUGUMLER) {
-      c.fillStyle = seviyesi(durum, d.id) > 0 ? renkBul(d) : '#35507a';
-      const r = d.tur === 'kok' ? 4 : d.tur === 'tac' ? 3 : d.tur === 'buyuk' ? 1.8 : 1.1;
+      const alindi = seviyesi(durum, d.id) > 0;
+      c.fillStyle = d.tur === 'kok' ? '#beeaff' : karistir(renkBul(d), alindi ? 1 : 0.45);
+      const r = d.tur === 'kok' ? 2.4 : d.tur === 'tac' ? 2.6 : d.tur === 'buyuk' ? 1.9 : 1.2;
       c.beginPath();
       c.arc(d.x * k, d.y * k, r, 0, 2 * Math.PI);
       c.fill();
     }
     c.strokeStyle = '#dff3ff';
-    c.lineWidth = 1.2;
-    // Yan panellerin arasında görünen alan
-    const [w, h] = [(660 / b.z) * k, (520 / b.z) * k];
+    c.lineWidth = 1;
+    const [w, h] = [(EN / b.z) * k, (BOY / b.z) * k];
     c.strokeRect(b.x * k - w / 2, b.y * k - h / 2, w, h);
   }
 }

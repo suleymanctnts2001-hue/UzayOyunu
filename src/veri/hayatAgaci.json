@@ -14,62 +14,62 @@
   "bossBaslangicSuresi": 10,
   "dallar": [
     {
-      "ad": "zenginlik", "renk": "#ffc23d",
+      "ad": "zenginlik", "renk": "#ffc84a",
       "kucuk": [
-        { "bonus": "altin", "deger": 0.02, "ikon": "materyal/altin.png" },
-        { "bonus": "materyal", "deger": 0.02, "ikon": "materyal/cevher_1_hurda.png" },
-        { "bonus": "parcalaAltin", "deger": 0.02, "ikon": "menu/reset.png" },
-        { "bonus": "bossAltin", "deger": 0.02, "ikon": "yetenek_ikonlari/pasif/boss_hasari.png" }
+        { "bonus": "altin", "deger": 0.02, "ikon": "hayat_agaci/dugum/altin.png" },
+        { "bonus": "materyal", "deger": 0.02, "ikon": "hayat_agaci/dugum/materyal.png" },
+        { "bonus": "parcalaAltin", "deger": 0.02, "ikon": "hayat_agaci/dugum/parcalama_altini.png" },
+        { "bonus": "bossAltin", "deger": 0.02, "ikon": "hayat_agaci/dugum/boss_altini.png" }
       ],
       "buyuk": [{ "cantaYeri": 20 }, { "ciftAltin": 0.05 }, { "cantaYeri": 20 }, { "bossMateryal": 0.5 }, { "cantaYeri": 40 }, { "ustalik": 1 }]
     },
     {
-      "ad": "savas", "renk": "#ff5a4d",
+      "ad": "savas", "renk": "#ff5854",
       "kucuk": [
-        { "bonus": "saldiriOrani", "deger": 0.006, "ikon": "yetenek_ikonlari/pasif/saldiri.png" },
-        { "bonus": "hizOrani", "deger": 0.004, "ikon": "yetenek_ikonlari/pasif/saldiri_hizi.png" },
-        { "bonus": "kritikHasari", "deger": 0.01, "ikon": "yetenek_ikonlari/pasif/kritik_hasari.png" },
-        { "bonus": "bossHasari", "deger": 0.01, "ikon": "yetenek_ikonlari/pasif/boss_hasari.png" }
+        { "bonus": "saldiriOrani", "deger": 0.006, "ikon": "hayat_agaci/dugum/saldiri.png" },
+        { "bonus": "hizOrani", "deger": 0.004, "ikon": "hayat_agaci/dugum/saldiri_hizi.png" },
+        { "bonus": "kritikHasari", "deger": 0.01, "ikon": "hayat_agaci/dugum/kritik_hasari.png" },
+        { "bonus": "bossHasari", "deger": 0.01, "ikon": "hayat_agaci/dugum/boss_hasari.png" }
       ],
       "buyuk": [{ "ilkAtisKritik": 1 }, { "zayifHasar": 0.15 }, { "yetenekHasari": 0.1 }, { "bossBaslangic": 0.2 }, { "beklemeAzaltma": 0.1 }, { "ustalik": 1 }]
     },
     {
-      "ad": "dayaniklilik", "renk": "#4ade80",
+      "ad": "dayaniklilik", "renk": "#54e078",
       "kucuk": [
-        { "bonus": "canOrani", "deger": 0.01, "ikon": "yetenek_ikonlari/pasif/can.png" },
-        { "bonus": "savunmaOrani", "deger": 0.006, "ikon": "yetenek_ikonlari/pasif/savunma.png" },
-        { "bonus": "canYenilemeOrani", "deger": 0.01, "ikon": "yetenek_ikonlari/pasif/can_yenileme.png" },
-        { "bonus": "bossAlinan", "deger": 0.004, "ikon": "yetenek_ikonlari/pasif/yansitma.png" }
+        { "bonus": "canOrani", "deger": 0.01, "ikon": "hayat_agaci/dugum/can.png" },
+        { "bonus": "savunmaOrani", "deger": 0.006, "ikon": "hayat_agaci/dugum/savunma.png" },
+        { "bonus": "canYenilemeOrani", "deger": 0.01, "ikon": "hayat_agaci/dugum/can_yenileme.png" },
+        { "bonus": "bossAlinan", "deger": 0.004, "ikon": "hayat_agaci/dugum/boss_direnci.png" }
       ],
       "buyuk": [{ "dalgaKalkani": 0.05 }, { "dalgaSifasi": 0.05 }, { "dalgaKalkani": 0.05 }, { "yenilgiGeri": 1 }, { "dayanma": 2 }, { "ustalik": 1 }]
     },
     {
-      "ad": "kesif", "renk": "#38c6ff",
+      "ad": "kesif", "renk": "#4ac4ff",
       "kucuk": [
-        { "bonus": "tecrube", "deger": 0.02, "ikon": "menu/yetenek.png" },
-        { "bonus": "nadirMateryal", "deger": 0.01, "ikon": "materyal/kristal_mavi.png" },
-        { "bonus": "veriKarti", "deger": 0.01, "ikon": "materyal/veri_karti.png" },
-        { "bonus": "dalgaHizi", "deger": 0.004, "ikon": "yetenek_ikonlari/pasif/kacinma.png" }
+        { "bonus": "tecrube", "deger": 0.02, "ikon": "hayat_agaci/dugum/tecrube.png" },
+        { "bonus": "nadirMateryal", "deger": 0.01, "ikon": "hayat_agaci/dugum/kristal.png" },
+        { "bonus": "veriKarti", "deger": 0.01, "ikon": "hayat_agaci/dugum/veri_karti.png" },
+        { "bonus": "dalgaHizi", "deger": 0.004, "ikon": "hayat_agaci/dugum/dalga_hizi.png" }
       ],
       "buyuk": [{ "kapaliSaat": 1 }, { "kapaliSaat": 1 }, { "kapaliSaat": 1 }, { "kapaliSaat": 1 }, { "kapaliSaat": 1 }, { "ustalik": 1 }]
     },
     {
-      "ad": "filo", "renk": "#b98cff",
+      "ad": "filo", "renk": "#b278ff",
       "kucuk": [
-        { "bonus": "destekEtkisi", "deger": 0.01, "ikon": "menu/destek.png" },
-        { "bonus": "destekCani", "deger": 0.01, "ikon": "yetenek_ikonlari/pasif/can.png" },
-        { "bonus": "destekCezasi", "deger": 0.01, "ikon": "yetenek_ikonlari/pasif/can_yenileme.png" },
-        { "bonus": "destekMaliyeti", "deger": 0.01, "ikon": "materyal/disli.png" }
+        { "bonus": "destekEtkisi", "deger": 0.01, "ikon": "hayat_agaci/dugum/sifaci.png" },
+        { "bonus": "destekCani", "deger": 0.01, "ikon": "hayat_agaci/dugum/tank.png" },
+        { "bonus": "destekCezasi", "deger": 0.01, "ikon": "hayat_agaci/dugum/guclendirici.png" },
+        { "bonus": "destekMaliyeti", "deger": 0.01, "ikon": "hayat_agaci/dugum/destek_maliyeti.png" }
       ],
       "buyuk": [{ "destekBaslangic": 5 }, { "destekBaslangic": 5 }, { "destekBaslangic": 5 }, { "destekBaslangic": 5 }, { "destekBaslangic": 5 }, { "ustalik": 1 }]
     },
     {
-      "ad": "atolye", "renk": "#ff9a3d",
+      "ad": "atolye", "renk": "#ff9640",
       "kucuk": [
-        { "bonus": "parcaSecme", "deger": 0.01, "ikon": "menu/uretim.png" },
-        { "bonus": "islemeMaliyeti", "deger": 0.01, "ikon": "materyal/veri_karti.png" },
-        { "bonus": "parcalaMateryal", "deger": 0.01, "ikon": "materyal/disli.png" },
-        { "bonus": "iadeUcreti", "deger": 0.02, "ikon": "menu/reset.png" }
+        { "bonus": "parcaSecme", "deger": 0.01, "ikon": "hayat_agaci/dugum/parca_secme.png" },
+        { "bonus": "islemeMaliyeti", "deger": 0.01, "ikon": "hayat_agaci/dugum/yeniden_isle.png" },
+        { "bonus": "parcalaMateryal", "deger": 0.01, "ikon": "hayat_agaci/dugum/parcalama_materyali.png" },
+        { "bonus": "iadeUcreti", "deger": 0.02, "ikon": "hayat_agaci/dugum/puan_iade.png" }
       ],
       "buyuk": [{ "normalStok": 2 }, { "otomatikKisalma": 180 }, { "bossStok": 1 }, { "baslangicSeviyesi": 5 }, { "otomatikKisalma": 120 }, { "ustalik": 1 }]
     }

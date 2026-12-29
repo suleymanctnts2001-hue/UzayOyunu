@@ -12,7 +12,7 @@ import { KANAL, PENCERE_SESLERI, SEKMELER, type PencereDurumu, type PencereSesi,
 
 /** Bütün ekranların tasarım boyutu. */
 const BOYUT = { width: 944, height: 532 };
-/** GEÇİCİ: Yetenek ve Sıralama ekranları yenilenene kadar 1536×1024'lük görsellerinin oranındadır. */
+/** GEÇİCİ: Sıralama ekranı yenilenene kadar 1536×1024'lük görselinin oranındadır. */
 const BUYUK_BOYUT = { width: 944, height: 630 };
 
 /** Şeride bitişik açılan ana pencere: envanter, yetenekler, düzen. */
@@ -82,7 +82,7 @@ export class EnvanterPenceresi {
   yerles(): void {
     if (!this.p) return;
     const serit = this.serit.getBounds();
-    this.p.setBounds(bitisikYer(serit, screen.getDisplayMatching(serit).workArea, buyut(['yetenek', 'siralama'].includes(this.sekme) ? BUYUK_BOYUT : BOYUT, this.ayarlar().ayarlar.pencereBoyutu)));
+    this.p.setBounds(bitisikYer(serit, screen.getDisplayMatching(serit).workArea, buyut(this.sekme === 'siralama' ? BUYUK_BOYUT : BOYUT, this.ayarlar().ayarlar.pencereBoyutu)));
   }
 
   sekmeyiBildir(): void {

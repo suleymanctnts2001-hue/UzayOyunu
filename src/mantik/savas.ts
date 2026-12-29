@@ -25,7 +25,7 @@ export const BOZUCU = -4;
 export const YAGMACI = -5;
 /** Destek gemilerinin savaştaki kimliği. */
 export const DESTEK_KIMLIGI: Record<Destek, number> = { tank: TANK, sifaci: SIFACI, guclendirici: GUCLENDIRICI, bozucu: BOZUCU, yagmaci: YAGMACI };
-const BOSS_YUVASI = 4;
+export const BOSS_YUVASI = 4;
 /** Yuvanın çıkardıkları 5-7, bossun çağırdıkları 8-11. */
 const CIKIS_YUVALARI = [5, 6, 7];
 const CAGRI_YUVALARI = [8, 9, 10, 11];
