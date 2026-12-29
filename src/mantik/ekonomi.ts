@@ -6,8 +6,10 @@ import { beklenenBolum } from './gelisimProfili';
 import type { HayatBonusu } from './hayat';
 import type { Rastgele } from './rastgele';
 
-export type Materyal =
-  | 'disli' | 'kristalMavi' | 'kristalMor' | 'veriKarti';
+export const MATERYALLER = ['disli', 'kristalMavi', 'kristalMor', 'veriKarti'] as const;
+export type Materyal = (typeof MATERYALLER)[number];
+/** Çantada taşırken materyalin kimliği, eşya kimlikleriyle karışmaz. */
+export const materyalKimligi = (ad: Materyal) => `m:${ad}`;
 export type Materyaller = Partial<Record<Materyal, number>>;
 
 export interface Kazanc {

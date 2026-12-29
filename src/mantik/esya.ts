@@ -49,9 +49,8 @@ export interface Esya {
 }
 /** Steam'deki eşya çantada göz tutmaz, yalnızca Steam'e Çek ekranında görünür. */
 export const cantadakiler = (canta: readonly Esya[]) => canta.filter((e) => !e.zincir);
-/** Gözü olmayan, dışarıda kalan ya da başkasıyla çakışan eşyayı ilk boş göze koyar. */
-export function gozleriDuzelt(canta: Esya[], yer: number): void {
-  const dolu = new Set<number>();
+/** Gözü olmayan, dışarıda kalan ya da başkasıyla çakışan eşyayı ilk boş göze koyar. `dolu`: materyallerin gözleri. */
+export function gozleriDuzelt(canta: Esya[], yer: number, dolu = new Set<number>()): void {
   const yersiz = canta.filter((e) => {
     if (e.zincir) {
       delete e.goz;

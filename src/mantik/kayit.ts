@@ -3,7 +3,7 @@ import { BOLUM_SAYISI } from './bolum';
 import {
   DESTEK_EN_YUKSEK, DESTEKLER, destekSecimiCoz, ilkDestekSeviyeleri, type DestekSecimi, type DestekSeviyeleri,
 } from './destek';
-import { eskiTecrubeyiCevir, seviyeBul, type Materyaller } from './ekonomi';
+import { eskiTecrubeyiCevir, MATERYALLER, seviyeBul, type Materyaller } from './ekonomi';
 import { beklenenBolum } from './gelisimProfili';
 import esyaVerisi from '../veri/esyalar.json';
 import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type SandikTuru } from './esya';
@@ -27,6 +27,8 @@ export interface OyunDurumu {
   altin: number;
   yasamOzu: number;
   materyal: Materyaller;
+  /** Materyallerin çantadaki gözleri. */
+  materyalGoz: Materyaller;
   n: number;
   /** Öteki sınıfların bırakıldığı bölüm. */
   sinifBolumu: Partial<Record<Sinif, number>>;
@@ -79,6 +81,7 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   altin: 0,
   yasamOzu: 0,
   materyal: {},
+  materyalGoz: {},
   n: 0,
   sinifBolumu: {},
   enYuksek: 0,
@@ -290,6 +293,7 @@ export function kayitCoz(metin: string): OyunDurumu {
     altin: sayi(k['altin'], 'altin'),
     yasamOzu: sayi(k['yasamOzu'], 'yasamOzu'),
     materyal: cevherleriCevir(sayilar(k['materyal'], 'materyal')),
+    materyalGoz: Object.fromEntries(MATERYALLER.flatMap((ad) => { const goz = (k['materyalGoz'] as Materyaller | undefined)?.[ad]; return Number.isInteger(goz) ? [[ad, goz]] : []; })),
     n: sinif === kayitli ? n : (sinifBolumu.avci ?? 0),
     sinifBolumu,
     // Son bölümü geçmiş eski kayıtta, sonradan eklenen sektör hemen açılır.

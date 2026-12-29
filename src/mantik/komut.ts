@@ -76,6 +76,7 @@ export interface EnvanterGoruntusu {
   canta: Esya[];
   kusanilan: Kusanilan;
   materyal: Materyaller;
+  materyalGoz: Materyaller;
   sandiklar: Record<SandikTuru, number>;
   otomatikAcma: boolean;
   destekler: DestekSecimi;
@@ -107,6 +108,7 @@ export interface EnvanterGoruntusu {
 
 export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
   const { durum } = oyun;
+  oyun.depo.duzelt(); // Savaşta ilk kez düşen materyale de göz verilir
   return {
     sinif: durum.sinif,
     seviye: oyun.seviye,
@@ -118,6 +120,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     canta: durum.canta,
     kusanilan: durum.kusanilan[durum.sinif] ?? {},
     materyal: durum.materyal,
+    materyalGoz: durum.materyalGoz,
     sandiklar: { normal: durum.sandiklar.normal.length, boss: durum.sandiklar.boss.length },
     otomatikAcma: durum.otomatikAcma,
     destekler: durum.destekler,

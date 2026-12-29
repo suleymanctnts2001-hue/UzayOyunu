@@ -674,7 +674,7 @@ Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
 - Normal sandık: %70 bölümün seviyesi, %30 bir alt seviye (Sv 1'de hep Sv 1). Boss sandığı her zaman bölümün seviyesini düşürür.
 - **Elle açma** her an yapılabilir. **Otomatik açma** açılıp kapatılır, 15 dakikada 1 sandık açar, boss sandığına öncelik verir.
 - Stok doluyken yeni sandık düşmez.
-- Çanta 120 yer, hayat ağacıyla 200. Sayfa yoktur, tek liste aşağı kayar. **Düzenle** sırayı bozmadan boşlukları kapatır. Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer.
+- Çanta 120 yer, hayat ağacıyla 200. Sayfa yoktur, tek liste aşağı kayar. **Düzenle** sırayı bozmadan boşlukları kapatır. Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer. Materyaller de "Tümü"nde görünür ve taşınır, ama 120 yerden saymaz: eldeki her çeşit için bir göz eklenir. **Sırala** onları eşyaların arkasına koyar.
 - Bütün eşyalar oyun içinde üretilir. Steam yalnızca oyuncunun kendi seçtiği eşyayı alır (13. bölüm).
 - Steam'e çekilen (zincirli) eşya çantada görünmez ve yer tutmaz, yalnızca Steam'e Çek ekranındaki "Steam'deki eşyaların" bölümünde durur. Geri çekmek için çantada boş yer gerekir.
 - Sandık ve anahtar **gerçek parayla satılmaz**.

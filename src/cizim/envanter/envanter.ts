@@ -1,6 +1,6 @@
 import { cevirici, dilSec, sayiYaz, yuzdeYaz, type Anahtar } from '../../dil';
 import { destekBedeli, DESTEKLER, type DestekSecimi } from '../../mantik/destek';
-import type { Materyal, Materyaller } from '../../mantik/ekonomi';
+import { MATERYALLER, materyalKimligi, type Materyal, type Materyaller } from '../../mantik/ekonomi';
 import { cantadakiler, esyaGucu, esyaSerisi, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
 // #yonetici
 import { adminPaneli } from './admin';
@@ -253,14 +253,15 @@ function izgara(kartAcik: boolean): HTMLElement {
   const silahMi = (e: Esya) => e.yuva.endsWith('Silah');
   const esyalar = cantadakiler(d!.canta).filter((e) => hepsiMi || (suzgec === 'takilir' ? takabilir(e) : suzgec === 'silah' ? silahMi(e) : suzgec === 'modul' && !silahMi(e)));
   const bosHucre = () => el('div', { className: 'hucre kutu ekutu bos' });
-  const hepsi: HTMLElement[] = suzgec === 'materyal'
-    ? (Object.entries(d!.materyal) as [Materyal, number][]).filter(([, n]) => n > 0).map(([ad, n]) => el('div', { className: 'hucre kutu ekutu', title: t(`materyal.${ad}`) },
-        resim(materyalGorseli(ad)), el('span', { className: 'adet' }, sayiYaz(n, dil))))
-    : esyalar.map(esyaHucresi);
+  const materyaller = MATERYALLER.filter((ad) => (d!.materyal[ad] ?? 0) > 0);
+  const materyalHucresi = (ad: Materyal) => el('div', { ...(hepsiMi && { esya: materyalKimligi(ad) }), className: 'hucre kutu ekutu', title: t(`materyal.${ad}`) },
+    resim(materyalGorseli(ad)), el('span', { className: 'adet' }, sayiYaz(d!.materyal[ad]!, dil)));
+  const hepsi: HTMLElement[] = suzgec === 'materyal' ? materyaller.map(materyalHucresi) : esyalar.map(esyaHucresi);
   // Süzgeç açıkken eşyalar baştan dizilir, gerçek gözler yalnızca bütün çantada görünür ve değiştirilir.
-  const gozler = hepsiMi ? Array.from({ length: Math.max(d!.cantaYeri, ...esyalar.map((e) => e.goz! + 1)) }, bosHucre) : hepsi;
+  const gozler = hepsiMi ? Array.from({ length: Math.max(d!.cantaYeri + materyaller.length, ...esyalar.map((e) => e.goz! + 1)) }, bosHucre) : hepsi;
   if (hepsiMi) {
     esyalar.forEach((e, i) => (gozler[e.goz!] = hepsi[i]!));
+    for (const ad of materyaller) gozler[d!.materyalGoz[ad]!] = materyalHucresi(ad);
     gozler.forEach((h, i) => (h.dataset['goz'] = String(i)));
   }
   while (gozler.length < EN_AZ_GOZ || gozler.length % SUTUN) gozler.push(bosHucre());
@@ -590,6 +591,7 @@ surukleKur({
     }
     const s = esyaBul(id);
     const goz = hedef?.closest<HTMLElement>('[data-goz]')?.dataset['goz'];
+    if (!s && goz) return void gonder({ tur: 'tasi', id, goz: Number(goz) }); // Materyal
     if (s?.depoda) {
       if (hedef?.closest('.izgaraKutusu')) void gonder({ tur: 'depodanAl', id, ...(goz && { goz: Number(goz) }) });
       else ciz();

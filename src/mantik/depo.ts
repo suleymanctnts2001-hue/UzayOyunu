@@ -1,7 +1,7 @@
 import type { Anahtar } from '../dil';
 import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
-import { materyalEkle, seviyeBul, type Materyal, type Materyaller } from './ekonomi';
+import { MATERYALLER, materyalEkle, materyalKimligi, seviyeBul, type Materyal, type Materyaller } from './ekonomi';
 import { bedelEngeli, birlestirmeEngeli, birlestirmeSansi, ekYuvaSayisi, islemeBedeli, islemeEngeli, kristalBedeli, parcaUcreti, type Bedel } from './uretim';
 import { cantadakiler, ekUret, esyaGucu, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type SinifSilahi, type Yuva } from './esya';
 import { sandikSeviyesi } from './esyaSeviyesi';
@@ -41,7 +41,31 @@ export class Depo {
 
   /** Çantaya dışarıdan eşya konunca çağrılır. */
   duzelt(): void {
-    gozleriDuzelt(this.durum.canta, this.cantaYeri);
+    const { canta, materyalGoz } = this.durum;
+    const eldeki = this.eldekiMateryaller;
+    const yer = this.gozSayisi;
+    const dolu = new Set<number>();
+    for (const ad of MATERYALLER) {
+      const goz = materyalGoz[ad];
+      if (goz === undefined) continue;
+      if (!eldeki.includes(ad) || !Number.isInteger(goz) || goz < 0 || goz >= yer || dolu.has(goz)) delete materyalGoz[ad];
+      else dolu.add(goz);
+    }
+    gozleriDuzelt(canta, yer, dolu);
+    for (const e of canta) if (e.goz !== undefined) dolu.add(e.goz);
+    let bos = 0;
+    for (const ad of eldeki) {
+      if (materyalGoz[ad] !== undefined) continue;
+      while (dolu.has(bos)) bos++;
+      dolu.add((materyalGoz[ad] = bos));
+    }
+  }
+  private get eldekiMateryaller(): Materyal[] {
+    return MATERYALLER.filter((ad) => (this.durum.materyal[ad] ?? 0) > 0);
+  }
+  /** Materyaller çantanın yerinden yemez: eldeki her çeşit için bir göz eklenir. */
+  private get gozSayisi(): number {
+    return this.cantaYeri + this.eldekiMateryaller.length;
   }
 
   /** Oynanan sınıfın seviyesi: eşyanın seviyesi bunu geçemez. */
@@ -150,13 +174,18 @@ export class Depo {
   /** Sırayı bozmadan aradaki boş gözleri kapatır. */
   duzenle(): Sonuc {
     if (this.islem) return hata('hata.bekle');
-    this.durum.canta.sort((a, b) => (a.goz ?? 0) - (b.goz ?? 0));
-    this.diz();
+    const { canta, materyalGoz } = this.durum;
+    this.duzelt();
+    canta.sort((a, b) => (a.goz ?? 0) - (b.goz ?? 0));
+    const sira = [...cantadakiler(canta).map((e) => e.goz!), ...Object.values(materyalGoz)].sort((a, b) => a - b);
+    for (const e of cantadakiler(canta)) e.goz = sira.indexOf(e.goz!);
+    for (const ad of this.eldekiMateryaller) materyalGoz[ad] = sira.indexOf(materyalGoz[ad]!);
     return { tamam: true };
   }
 
-  /** Eşyaları listedeki sırayla gözlere koyar. */
+  /** Eşyaları listedeki sırayla gözlere koyar, materyaller arkalarına gelir. */
   private diz(): void {
+    this.durum.materyalGoz = {};
     cantadakiler(this.durum.canta).forEach((e, i) => (e.goz = i));
     this.duzelt();
   }
@@ -172,17 +201,23 @@ export class Depo {
     return { tamam: true };
   }
 
-  /** Eşyayı çantada `goz`e koyar. Göz doluysa ikisi yer değiştirir. */
+  /** Eşyayı ya da materyali (`m:disli`) çantada `goz`e koyar. Göz doluysa ikisi yer değiştirir. */
   tasi(id: string, goz: number): Sonuc {
-    const { canta } = this.durum;
+    const { canta, materyalGoz } = this.durum;
     if (this.islem) return hata('hata.bekle');
+    this.duzelt();
+    const materyal = this.eldekiMateryaller.find((ad) => materyalKimligi(ad) === id);
     const esya = canta.find((e) => e.id === id);
-    if (!esya) return hata('hata.esyaYok');
-    if (!Number.isInteger(goz) || goz < 0 || goz >= this.cantaYeri) return hata('hata.islemOlmadi');
-    const oradaki = canta.find((e) => e.goz === goz);
-    if (esya.zincir) return hata('hata.zincirli');
-    if (oradaki) oradaki.goz = esya.goz!;
-    esya.goz = goz;
+    if (!esya && !materyal) return hata('hata.esyaYok');
+    if (!Number.isInteger(goz) || goz < 0 || goz >= this.gozSayisi) return hata('hata.islemOlmadi');
+    if (esya?.zincir) return hata('hata.zincirli');
+    const eski = materyal ? materyalGoz[materyal]! : esya!.goz!;
+    const oradakiEsya = canta.find((e) => e.goz === goz);
+    const oradakiMateryal = this.eldekiMateryaller.find((ad) => materyalGoz[ad] === goz);
+    if (oradakiEsya) oradakiEsya.goz = eski;
+    if (oradakiMateryal) materyalGoz[oradakiMateryal] = eski;
+    if (materyal) materyalGoz[materyal] = goz;
+    else esya!.goz = goz;
     return { tamam: true };
   }
 
