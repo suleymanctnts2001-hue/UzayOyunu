@@ -572,8 +572,11 @@ export class Savas {
     this.olaylar.push({ tur: 'vurus', hedef, hasar, kritik: false });
     if (this.yasiyor(d)) return;
     this.olaylar.push({ tur: 'olum', hedef });
-    this.donus[d] = veri.destekDonusu * (1 - this.hayat.destekCezasi);
+    this.donus[d] = this.destekDonusSuresi;
     if (d === 'guclendirici') this.gucKalan = 0;
+  }
+  get destekDonusSuresi(): number {
+    return veri.destekDonusu * (1 - this.hayat.destekCezasi);
   }
   /** Dönmesine kalan saniye, yaşıyorsa 0. */
   destekDonusu(d: Destek): number {

@@ -38,3 +38,5 @@ Bütün ışıklar çıkan eşyanın nadirlik rengindedir; oyunun mevcut nadirli
 - Ayarlarda sarsıntı kapalıysa titreme ve ekran sarsıntısı olmaz; hareketi azalt açıksa beyaz parlama da olmaz. Parlama saniyede 3'ü geçmez, şimşekler tam ekran parlatmaz.
 - Envanter altındaki iki düğme, savaş şeridi ve bütün eski sandık simgeleri yeni resimlerle değişir. 64 pikselden küçük yerde `_64` kullanılır.
 - Sesler: mevcut sandık sesleri yeni sürelere hizalanır (açılış 0,85 ve 1,45 sn).
+
+> Güncelleme: küçük simgelerde `_64` yerine `normal_kucuk_*` ve `boss_kucuk_*` kullanılır (`dokuman/TAMIR.md`).

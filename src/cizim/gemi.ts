@@ -65,6 +65,8 @@ export class Gemi {
   /** Geminin çevresindeki ince mavi ışık, bir kez hazırlanır. */
   private readonly isik: HTMLCanvasElement;
   private kopya: HTMLCanvasElement | null = null;
+  /** Griye yakın koyu mavi hali, ilk vurulmada bir kez üretilir. */
+  private karanlik: HTMLCanvasElement | null = null;
 
   private constructor(
     private readonly resim: HTMLCanvasElement,
@@ -102,6 +104,35 @@ export class Gemi {
   burun(saniye: number): { x: number; y: number } {
     const { x, y } = this.merkez(saniye);
     return { x: x + this.resim.width * this.namlu.x * (this.ters ? -1 : 1), y: y + this.resim.height * this.namlu.y };
+  }
+
+  get boyut(): { en: number; boy: number } {
+    return { en: this.resim.width, boy: this.resim.height };
+  }
+
+  /** Kararmış enkaz. Soldan `oran` kadarı yeniden renklidir. */
+  enkazCiz(c: CanvasRenderingContext2D, saniye: number, oran: number, alfa: number): void {
+    const { resim } = this;
+    if (!this.karanlik) {
+      const [tuval, k] = tuvalAc(resim.width, resim.height);
+      k.drawImage(resim, 0, 0);
+      for (const [islem, renk] of [['saturation', '#808080'], ['multiply', '#8fa3cc']] as const) {
+        k.globalCompositeOperation = islem;
+        k.fillStyle = renk;
+        k.fillRect(0, 0, tuval.width, tuval.height);
+      }
+      k.globalCompositeOperation = 'destination-in';
+      k.drawImage(resim, 0, 0);
+      this.karanlik = tuval;
+    }
+    const m = this.merkez(saniye);
+    const [sol, ust] = [Math.round(m.x - resim.width / 2), Math.round(m.y - resim.height / 2)];
+    const dolu = Math.round(resim.width * oran);
+    c.globalAlpha = alfa * 0.92;
+    c.drawImage(this.karanlik, sol, ust);
+    c.globalAlpha = alfa;
+    if (dolu > 0) c.drawImage(resim, 0, 0, dolu, resim.height, sol, ust, dolu, resim.height);
+    c.globalAlpha = 1;
   }
 
   /** Geminin saydam mavi ikizi. */

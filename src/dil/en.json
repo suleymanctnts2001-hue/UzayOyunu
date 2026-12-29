@@ -90,7 +90,7 @@
   "kart.bos": "Your bag is empty. Items come from chests.",
   "kart.set": "{set} set",
   "duzen.baslik": "Support ships",
-  "duzen.aciklama": "Changing the pair restarts the stage. A destroyed ship retreats and returns at full health after {sn} seconds.",
+  "duzen.aciklama": "Changing the pair restarts the stage. A downed ship is repaired in place and returns at full health after {sn} seconds.",
   "duzen.eksik": "Pick a ship for the empty place.",
   "sandik.normal": "Chest",
   "sandik.boss": "Boss chest",
@@ -1166,5 +1166,8 @@
   "serit.cik": "Quit the game",
   "serit.gizlendi": "The strip is hidden, the battle goes on. Click the Starbelt icon next to the clock to bring it back.",
   "sandik.tekrarAc": "Open another",
-  "sandik.tiklaAc": "Click to open"
+  "sandik.tiklaAc": "Click to open",
+  "serit.tamir": "Repair",
+  "serit.geriDondu": "BACK IN ACTION",
+  "serit.tamirIpucu": "{ad} is being repaired, back in {sn}s."
 }

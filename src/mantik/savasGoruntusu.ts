@@ -10,6 +10,7 @@ export function savasGoruntusu(s: Savas, destekler: readonly Destek[]) {
     destekler,
     destekCanlari: destekler.map((d) => s.destekOrani(d)),
     destekDonusleri: destekler.map((d) => s.destekDonusu(d)),
+    destekDonusSuresi: s.destekDonusSuresi,
     can: s.can,
     enCokCan: s.oyuncu.can,
     kalkan: s.kalkan,

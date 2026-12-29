@@ -90,7 +90,7 @@
   "kart.bos": "Çantan boş. Eşyalar sandıklardan çıkar.",
   "kart.set": "{set} seti",
   "duzen.baslik": "Destek gemileri",
-  "duzen.aciklama": "Seçim değişince bölüm baştan başlar. Canı biten geri çekilir, {sn} saniye sonra dolu canla döner.",
+  "duzen.aciklama": "Seçim değişince bölüm baştan başlar. Canı biten yerinde tamir edilir, {sn} saniye sonra dolu canla döner.",
   "duzen.eksik": "Yerine bir gemi seç.",
   "sandik.normal": "Normal sandık",
   "sandik.boss": "Boss sandığı",
@@ -1166,5 +1166,8 @@
   "serit.cik": "Oyunu kapat",
   "serit.gizlendi": "Şerit gizlendi, savaş sürüyor. Geri getirmek için saatin yanındaki Starbelt simgesine tıkla.",
   "sandik.tekrarAc": "Tekrar aç",
-  "sandik.tiklaAc": "Açmak için tıkla"
+  "sandik.tiklaAc": "Açmak için tıkla",
+  "serit.tamir": "Tamir",
+  "serit.geriDondu": "GERİ DÖNDÜ",
+  "serit.tamirIpucu": "{ad} tamir ediliyor, {sn} sn sonra dönecek."
 }

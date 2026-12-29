@@ -473,7 +473,7 @@ Savaş başlayınca **Tank ana geminin önüne geçer**, öteki destekler arkada
 - Düşmanların ayrı bir savunma sayısı yoktur, "savunma -%10" aldıkları hasarın %10 artmasıdır.
 - Yağmacı sandığın sıklığını ve içeriğini, tecrübeyi, özü ve Veri Kartı'nı değiştirmez. Seçiliyken kapalı kazanca da işler. Ateş hızı ana geminin hızıdır.
 
-**Desteklerin canı vardır ve ölebilirler.** Canı biten destek patlar ve etkisi tamamen durur. **30 saniye** (DENEME, `savas.json`) sonra dolu canla savaşa döner, yerinde geri sayım görünür. Yeni bölüme herkes dolu canla başlar. Savaşı yalnızca ana geminin ölümü kaybettirir. Değerler ana geminin o anki özelliklerine göredir (DENEME):
+**Desteklerin canı vardır ve ölebilirler.** Canı biten destek patlar ve etkisi tamamen durur. **30 saniye** (DENEME, `savas.json`) sonra dolu canla savaşa döner, bu sürede yerinde tamir edilir (`dokuman/TAMIR.md`). Yeni bölüme herkes dolu canla başlar. Savaşı yalnızca ana geminin ölümü kaybettirir. Değerler ana geminin o anki özelliklerine göredir (DENEME):
 
 | Gemi | Can | Savunma | Atışlardan payı |
 |---|---|---|---|

@@ -75,6 +75,11 @@ const SANDIK_TURU = { sandikNormal: 'normal', sandikBoss: 'boss' } as const;
 function ipucuYazisi(parca: PanelParcasi, g: Goruntu): string[] {
   if (parca === 'tecrube') return [t('serit.tecrube', { oran: yuzdeYaz(g.seviyeYolu, dil) })];
   if (parca === 'terfi') return [t('reset.acikIpucu')];
+  if (parca === 'tamir0' || parca === 'tamir1') {
+    const i = parca === 'tamir0' ? 0 : 1;
+    const kalan = g.destekDonusleri[i] ?? 0;
+    return kalan > 0 ? [t('serit.tamirIpucu', { ad: t(`destek.${g.destekler[i]!}`), sn: Math.ceil(kalan) })] : [];
+  }
   if (parca === 'sandikNormal' || parca === 'sandikBoss') {
     const tur = SANDIK_TURU[parca];
     return [t(`sandik.${tur}`), t(g.sandiklar[tur] === 0 ? 'hata.sandikYok' : g.cantaDolu ? 'hata.cantaDolu' : 'sandik.tiklaAc')];
@@ -216,7 +221,7 @@ async function basla(): Promise<void> {
     const eski = ustunde;
     ustunde = parcaBul(olay);
     if (ustunde !== eski && ustunde?.startsWith('sandik')) window.serit.sandikHazirla();
-    const basilir = !!ustunde && ustunde !== 'tecrube';
+    const basilir = !!ustunde && ustunde !== 'tecrube' && !ustunde.startsWith('tamir');
     tuval.style.cursor = basilir ? 'pointer' : '';
     tuval.classList.toggle('parlakFare', basilir);
     ipucunuYenile();

@@ -23,8 +23,6 @@ export class Filo {
   /** Oynanan sınıf, ana gemiyi belirler. */
   sinif: Sinif = 'avci';
   private girisAni = 0;
-  /** Savaşa dönen desteğin sahneye girdiği an. */
-  private donusAni: Partial<Record<Destek, number>> = {};
   private cikis: { an: number; sonuc: SavasSonucu } | null = null;
 
   private constructor(readonly gemiler: Record<Destek | Sinif, Gemi>, private readonly yerlesim: Yerlesim) {}
@@ -60,18 +58,13 @@ export class Filo {
   gir(saniye: number): void {
     this.girisAni = saniye;
     this.cikis = null;
-    this.donusAni = {};
-  }
-
-  don(d: Destek, saniye: number): void {
-    this.donusAni[d] = saniye;
   }
 
   cik(saniye: number, sonuc: SavasSonucu): void {
     this.cikis = { an: saniye, sonuc };
   }
 
-  ciz(c: CanvasRenderingContext2D, saniye: number, secim: readonly Destek[], canlar: readonly number[], anaGemi: boolean): void {
+  ciz(c: CanvasRenderingContext2D, saniye: number, secim: readonly Destek[], canlar: readonly number[], anaGemi: boolean, enkaz: (d: Destek) => void): void {
     const gecen = saniye - this.girisAni;
     let kayma = -GERI * (1 - yumusak(sinirla(gecen / GIRIS)));
     let one = yumusak(sinirla((gecen - GIRIS * 0.7) / 0.7)); // Tankın öne geçişi
@@ -86,19 +79,19 @@ export class Filo {
     const [ilk, ikinci] = this.yerlesim.destekler;
     secim.forEach((d, i) => {
       const yer = i === 0 ? ilk! : ikinci!;
-      const donen = saniye - (this.donusAni[d] ?? -Infinity);
-      const onde = d === 'tank' ? one * yumusak(sinirla((donen - GIRIS * 0.7) / 0.7)) : 0;
+      const onde = d === 'tank' ? one : 0;
       const { tankOnde } = this.yerlesim;
       this.gemiler[d].kayma = {
-        x: yer.x - ilk!.x + kayma - GERI * (1 - yumusak(sinirla(donen / GIRIS))) + (tankOnde.x - yer.x) * onde,
+        x: yer.x - ilk!.x + kayma + (tankOnde.x - yer.x) * onde,
         y: yer.y - ilk!.y + (tankOnde.y - yer.y) * onde,
       };
     });
     this.kayma = kayma + this.cekilme * 0.45 - this.geri;
     this.ana.kayma = { x: this.kayma + this.isin.x, y: this.isin.y };
-    const yasiyor = (d: Destek) => (canlar[secim.indexOf(d)] ?? 0) > 0; // Ölen destek süresi dolunca döner
-    for (const d of secim) if (d !== 'tank' && yasiyor(d)) this.gemiler[d].ciz(c, saniye);
+    // Canı biten destek yerinde enkaz olarak kalır, süresi dolunca döner
+    const destekCiz = (d: Destek) => (canlar[secim.indexOf(d)]! > 0 ? this.gemiler[d].ciz(c, saniye) : enkaz(d));
+    for (const d of secim) if (d !== 'tank') destekCiz(d);
     if (anaGemi) this.ana.ciz(c, saniye);
-    if (yasiyor('tank')) this.gemiler.tank.ciz(c, saniye);
+    if (secim.includes('tank')) destekCiz('tank');
   }
 }

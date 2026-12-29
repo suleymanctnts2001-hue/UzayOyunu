@@ -49,7 +49,7 @@ const t = cevirici(dil);
 const kok = document.querySelector<HTMLElement>('#kok')!;
 document.documentElement.lang = dil;
 
-const SANDIK: Record<SandikTuru, string> = { normal: 'sandiklar/normal_kapali_64.png', boss: 'sandiklar/boss_kapali_64.png' };
+const SANDIK: Record<SandikTuru, string> = { normal: 'sandiklar/normal_kucuk_64.png', boss: 'sandiklar/boss_kucuk_64.png' };
 const SUZGECLER = ['tumu', 'takilir', 'silah', 'modul', 'materyal', 'depo'] as const;
 const ORAN_MI: ReadonlySet<EsyaOzelligi> = new Set([
   'kritikHasari', 'yetenekHasari', 'saldiriOrani', 'beklemeAzaltma', 'kritikSansi', 'hizOrani', 'canOrani', 'savunmaOrani', 'bossHasari',
@@ -448,6 +448,7 @@ function altBar(): HTMLElement {
   oto.setAttribute('aria-checked', String(acik));
   return el('footer', {},
     el('div', { className: 'kese kutu' }, resim('materyal/altin.png'), keseYazisi()),
+    sekme === 'duzen' && el('div', { className: 'kese parca kutu', title: t('materyal.disli') }, resim(materyalGorseli('disli')), sayiYaz(d!.materyal.disli ?? 0, dil)),
     bildirimYazisi(), oto, sandikDugmesi('normal'), sandikDugmesi('boss'));
 }
 

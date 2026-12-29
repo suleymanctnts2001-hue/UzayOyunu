@@ -3,7 +3,7 @@ const adresler = import.meta.glob<string>(
     '../../gorseller/{gemiler,haritalar,efektler,durum,materyal,menu,harita_ekrani,hayat_agaci,hayat_agaci/dugum,bar,panel,sandiklar,sembol,rutbe,skill_efektleri,siralama_ekrani,dronlar,zorluk,zincir}/*.png',
     '../../gorseller/siralama_ekrani/ikonlar/*.png',
     '../../gorseller/sandiklar/efekt/*.png',
-    '!../../gorseller/sandiklar/*_kapali.png', // Büyük boy, oyunda küçükleri kullanılır
+    '!../../gorseller/sandiklar/*_kapali.png', // Büyük boy, oyunda `_kucuk` olanlar kullanılır
     '../../gorseller/logo/starbelt_logo_isikli.png',
     '../../gorseller/efektler/mermi/*.png',
     '../../gorseller/uretim/{,nadirlik/}*.png',

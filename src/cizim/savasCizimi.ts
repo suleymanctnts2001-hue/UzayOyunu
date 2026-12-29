@@ -17,6 +17,7 @@ import type { Filo, Yerlesim } from './filo';
 import { onYuz, boyutlandir, gorselYukle, renkCevir, siluet, tuvalAc } from './gorseller';
 import { Bar } from './barlar';
 import { BolumGostergesi } from './bolumGostergesi';
+import { TamirCizimi } from './tamirCizimi';
 import { OyuncuPaneli, type PanelParcasi, type Yaz } from './oyuncuPaneli';
 import type { BossKati } from './bossSkilleri';
 import { BossCizimi } from './bossCizimi';
@@ -126,8 +127,8 @@ async function resimleriYukle(olcek: number) {
       kucuk('efektler/kalkan.png', 92),
       kucuk('materyal/altin.png', 17),
       kucuk('efektler/guc.png', 110),
-      kucuk('sandiklar/normal_kapali_64.png', 30),
-      kucuk('sandiklar/boss_kapali_64.png', 28),
+      kucuk('sandiklar/normal_kucuk_64.png', 28),
+      kucuk('sandiklar/boss_kucuk_64.png', 27),
       gorselYukle('efektler/patlama_8kare.png'),
     ]);
   const bossVurusu = await Promise.all(['kritik', 'buz', 'zehir', 'ates', 'bosluk'].map((ad) => kucuk(`efektler/${ad}.png`, 140)));
@@ -221,6 +222,7 @@ export class SavasCizimi {
     private readonly dronlar: Dronlar,
     private readonly panel: OyuncuPaneli | null,
     private readonly bolum: BolumGostergesi | null,
+    private readonly tamir: TamirCizimi,
     private readonly olcek: number,
     private readonly t: Cevir,
     private readonly dil: Dil,
@@ -233,14 +235,14 @@ export class SavasCizimi {
   }
 
   ayarla({ efektAzalt, sarsinti }: { efektAzalt: boolean; sarsinti: boolean }): void {
-    this.azalt = efektAzalt;
+    this.azalt = this.tamir.azalt = efektAzalt;
     this.sarsintiAcik = sarsinti;
   }
 
   static async yukle(filo: Filo, olcek: number, t: Cevir, dil: Dil, sahne = SERIT): Promise<SavasCizimi> {
-    const [r, dronlar, panel, bolum] = await Promise.all([resimleriYukle(olcek), Dronlar.yukle(olcek),
-      sahne.yalin ? null : OyuncuPaneli.yukle(olcek, YETENEK_IKONLARI, t, dil), sahne.yalin ? null : BolumGostergesi.yukle(olcek, t)]);
-    return new SavasCizimi(r, filo, dronlar, panel, bolum, olcek, t, dil, sahne);
+    const [r, dronlar, panel, bolum, tamir] = await Promise.all([resimleriYukle(olcek), Dronlar.yukle(olcek),
+      sahne.yalin ? null : OyuncuPaneli.yukle(olcek, YETENEK_IKONLARI, t, dil), sahne.yalin ? null : BolumGostergesi.yukle(olcek, t), TamirCizimi.yukle(olcek, t)]);
+    return new SavasCizimi(r, filo, dronlar, panel, bolum, tamir, olcek, t, dil, sahne);
   }
 
   /** Yeni sektörün görselleri gelene kadar eskisi çizilir. */
@@ -258,7 +260,15 @@ export class SavasCizimi {
     for (const tur of ['normal', 'boss'] as const) {
       if (this.panel && Math.abs(x / this.olcek - SANDIK_X[tur] - 5) < 24 && Math.abs(y / this.olcek - 201) < 15) return tur === 'normal' ? 'sandikNormal' : 'sandikBoss';
     }
-    return this.g && this.bolum?.terfide(this.g, x, y) ? 'terfi' : (this.panel?.parca(x, y) ?? null);
+    if (this.g && this.bolum?.terfide(this.g, x, y)) return 'terfi';
+    const parca = this.panel?.parca(x, y);
+    if (parca || !this.g || this.g.sonuc !== 'suruyor') return parca ?? null;
+    const sira = this.g.destekler.findIndex((d, i) => {
+      const { en, boy } = this.filo.gemiler[d].boyut;
+      const m = this.filo.gemiler[d].merkez(performance.now() / 1000);
+      return this.g!.destekCanlari[i]! <= 0 && Math.abs(x - m.x) < en / 2 && Math.abs(y - m.y) < boy / 2 + 8 * this.olcek;
+    });
+    return sira < 0 ? null : sira === 0 ? 'tamir0' : 'tamir1';
   }
   get goruntu(): Goruntu | null {
     return this.g;
@@ -288,6 +298,7 @@ export class SavasCizimi {
     for (const tur of ['normal', 'boss'] as const) { // Açılan sandığın simgesi parlar, otomatik açma ekranı bölmez
       if (this.g && goruntu.sandiklar[tur] < this.g.sandiklar[tur]) this.efektEkle(this.r.isilti, { x: SANDIK_X[tur] * this.olcek, y: SAYAC_Y * this.olcek }, 0.7);
     }
+    this.tamir.al(this.g, goruntu, saniye);
     this.g = goruntu;
     const oda = bolumBul(goruntu.n);
     this.sektoruHazirla(oda);
@@ -432,9 +443,6 @@ export class SavasCizimi {
         case 'guc':
           this.yaziEkle(this.t('serit.guc', { oran: yuzdeYaz(olay.oran, this.dil) }), GUC_RENGI, 12, { x: yer.x, y: yer.y - 30 * this.olcek });
           break;
-        case 'donus':
-          if (this.destekBul(kimlik)) this.filo.don(this.destekBul(kimlik)!, saniye);
-          break;
         case 'setPatlamasi':
           this.efektler.push({ resim: this.r.patlama, kare: 8, boy: 90 * this.olcek, ...yer, gecen: 0, sure: 0.4 });
           break;
@@ -479,7 +487,8 @@ export class SavasCizimi {
             this.sarsinti = { bas: saniye, guc: 7, sure: 0.8 };
             break;
           }
-          const genislik = tip ? dusmanVerisi.tipler[tip].genislik : kimlik === OYUNCU ? 130 : 80;
+          if (this.destekBul(kimlik)) break; // Patlamasını tamir görüntüsü çizer
+          const genislik = tip ? dusmanVerisi.tipler[tip].genislik : 130;
           this.efektler.push({ resim: this.r.patlama, kare: 8, boy: genislik * 1.35 * this.olcek, ...yer, gecen: 0, sure: 0.55 });
           break;
         }
@@ -548,7 +557,8 @@ export class SavasCizimi {
     const dronCiz = (sira: 0 | 1 | 2) => this.dronlar.ciz(c, sira, saniye, this.filo.ana.merkez(saniye), this.filo.kayma + this.fark.x, ozel('emir') !== undefined);
     dronCiz(0);
     if (ozel('kopya')) this.filo.ana.kopyaCiz(c, saniye, KOPYA_YERI); // İkiz, geminin arkasında uçar
-    this.filo.ciz(c, saniye, g.destekler, g.destekCanlari, g.sonuc !== 'yenildi');
+    this.filo.ciz(c, saniye, g.destekler, g.destekCanlari, g.sonuc !== 'yenildi', (d) => this.tamir.enkaz(c, this.filo, d, saniye, g));
+    this.tamir.ust(c, this.filo, saniye, g);
     dronCiz(1);
     dronCiz(2);
 
@@ -574,11 +584,11 @@ export class SavasCizimi {
     g.destekler.forEach((d, i) => {
       const oran = g.destekCanlari[i]!;
       const { x, y } = this.filo.gemiler[d].merkez(saniye);
-      if (oran <= 0) {
-        if (g.sonuc === 'suruyor') this.yaz(c, this.t('serit.donus', { sn: Math.ceil(g.destekDonusleri[i]!) }), x, y, 12, '#a9c6ea');
-        return;
-      }
-      this.inceBar(c, x, y - DESTEK_BAR_YERI * olcek, DESTEK_BARI.en, DESTEK_BARI, oran);
+      const yaz: Yaz = (...a) => this.yaz(c, ...a);
+      if (oran > 0) {
+        this.inceBar(c, x, y - DESTEK_BAR_YERI * olcek, DESTEK_BARI.en, DESTEK_BARI, this.tamir.bar(d, saniye, oran));
+        if (this.tamir.yeniDondu(d, saniye)) yaz(this.t('serit.geriDondu'), x + 4 * olcek, Math.max(8 * olcek, y - (DESTEK_BAR_YERI + 9) * olcek), 12, '#9ff0ff');
+      } else if (g.sonuc === 'suruyor') this.tamir.etiket(c, this.filo, d, saniye, g, yaz, i === 0 && d !== 'tank');
     });
     for (const y of this.yazilar) {
       c.globalAlpha = Math.min(1, (1 - y.gecen / y.sure) * 2);

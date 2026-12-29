@@ -76,6 +76,7 @@ footer > * { position: absolute !important; top: 480px; height: 38px; }
 footer .kutu { --k: 7px; --z: #091830; }
 footer .kese { left: 12px; min-width: 135px; padding: 0 14px 0 9px; display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: #ffde8c; font-variant-numeric: tabular-nums; } footer .kese img { width: 26px; }
 footer .bildirim { left: 190px; width: 364px; display: grid; place-items: center; text-align: center; font-size: 12px; line-height: 1.25; font-weight: 600; }
+footer .parca { left: 176px; min-width: 100px; color: var(--acik); } footer .parca ~ .bildirim { left: 284px; width: 272px; }
 .oto { left: 562px; width: 170px; padding-left: 14px; display: flex; align-items: center; gap: 10px; text-align: left; --c: #2c4a6e; } footer .oto { --z: #091428; } .oto.acik { --c: var(--neon) !important; --z: #0a1e3a !important; } .oto:hover { filter: brightness(1.2); }
 .oto span { display: grid; line-height: 1.22; white-space: nowrap; color: #96acca; } .oto b { font-size: 11.5px; font-weight: 600; } .oto small { font-size: 10px; font-weight: 500; color: #768aa8; font-variant-numeric: tabular-nums; } .oto.acik span { color: var(--acik); } .oto.acik small { color: #78cdff; }
 /* Ortak anahtar */

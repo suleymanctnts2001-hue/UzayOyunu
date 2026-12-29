@@ -45,6 +45,8 @@ export interface Goruntu {
   destekCanlari: number[];
   /** Canı bitenin dönmesine kalan saniye, yaşayanda 0. */
   destekDonusleri: number[];
+  /** Dönüşün toplam süresi. */
+  destekDonusSuresi: number;
   can: number;
   enCokCan: number;
   kalkan: number;

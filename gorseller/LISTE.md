@@ -456,23 +456,23 @@ Baştaki sayı gereken reset sayısıdır.
 
 ## sandiklar
 
-- `yerlesim.json` kapak ve gövde ölçüleri. Açılış `dokuman/SANDIK.md`'dedir
+- `yerlesim.json` kapak ve gövde ölçüleri. Açılış `dokuman/SANDIK.md`'dedir. Simgelerde `_kucuk` olanlar kullanılır
 - `boss_govde.png` 724×317
 - `boss_govde_isik.png` 724×317
 - `boss_kapak.png` 724×312
 - `boss_kapak_isik.png` 724×312
 - `boss_kapali.png` 724×618
-- `boss_kapali_128.png` 128×109
-- `boss_kapali_256.png` 256×219
-- `boss_kapali_64.png` 64×55
+- `boss_kucuk_28.png` 28×24
+- `boss_kucuk_40.png` 40×35
+- `boss_kucuk_64.png` 64×55
 - `normal_govde.png` 651×299
 - `normal_govde_isik.png` 651×299
 - `normal_kapak.png` 651×176
 - `normal_kapak_isik.png` 651×176
 - `normal_kapali.png` 651×465
-- `normal_kapali_128.png` 128×91
-- `normal_kapali_256.png` 256×183
-- `normal_kapali_64.png` 64×46
+- `normal_kucuk_28.png` 28×21
+- `normal_kucuk_40.png` 40×30
+- `normal_kucuk_64.png` 64×47
 
 ### sandiklar/efekt
 
