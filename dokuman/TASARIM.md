@@ -137,7 +137,7 @@ Her zorluğun 10. bölümünde kendi bossu çıkar, toplam 15 boss. Görseller `
 - Skil önceden belli olur: NORMAL 1 sn, ÖZEL ve RAGE 2 sn. Bu sürede boss sektör renginde dolar, can barının altında skilin adı (beyaz / turuncu / kırmızı) ve hazırlık çizgisi görünür. EMP hazırlığı dondurur, bar kırılması keser.
 - Bar kırılınca ekranda "ÖZEL FAZ" ya da "RAGE!" yazar.
 - NORMAL mermiler destek gemilerine de gider, ÖZEL ana gemiye, RAGE herkese vurur.
-- Görseller `gorseller/boss_efektleri/`, tipleri `efektler.json`. Boyları savaş alanının %55 / %65 / %92'sidir. Vuruşta gemi en çok 0,6 sn kapanır. Hasar sayısı efektin üstünde sarı, kalın siyah kenarlıdır.
+- Görseller `gorseller/boss_efektleri/`, tipleri `efektler.json`. Boyları savaş alanının %55 / %65 / %92'sidir. Işın geminin arkasından geçer, hedefte açılan ve şeridi kaplayan gemiyi sarar, gemi görünür kalır. Hasar sayısı efektin üstünde sarı, kalın siyah kenarlıdır.
 - Hareket: **mermi** sola uçar, çarpınca sektörün vuruş efekti patlar, RAGE'de uçarken büyür. **coklu** 3 farklı yükseklik ve boyda art arda gider, hasar bölünür. **isin** ağızdan gemiye uzar, titreşir, solar. **hedefte** geminin üstünde büyür, tam boyda vurur. **ekran** şeridi kaplayıp sola akar, Korku Bakışı ortada açılıp solar. **kalkan** bossun üstünde %60 saydam durur, bitince parçalanır. **cagir** çağrılan her düşman için bir kapı açar.
 - Bütün görseller bölümün başında hazırlanır, savaşta yüklenmez.
 - Skil adları, vuruş sayıları ve hasarları DENEME değeridir (kat = bossun saldırısı).
@@ -440,7 +440,11 @@ Uygulama kararları (DENEME):
 
 ### Skill efektleri
 Örnek `referans/skill_onizleme.gif`. Eşleşmeler `src/veri/skillEfektleri.json`, yeni görseller `gorseller/skill_efektleri/`.
-- Efektler gemilerin üstünde, barların ve panelin altında çizilir, şeridin dışına taşan kısım kırpılır. Hasarı oyun mantığı verir.
+- Efektler barların ve panelin altında çizilir, şeridin dışına taşan kısım kırpılır. Hasarı oyun mantığı verir.
+- **Derinlik** (29.12.2026), arkadan öne: şeridi kaplayan boss skili → boss → alan efektleri ve Kara Delik → küçük düşmanlar → filonun attıkları ve boss ışını → destekler ve gemi → öndeki efektler. Yukarıdaki düşman uzakta, aşağıdaki yakındadır, yakındaki uzaktakini örter.
+- Gemiyi ya da düşmanı saran efektin bütünü arkada, alt yarısı soluk olarak önde çizilir: içindeki gemi hep seçilir. Vuruş efekti vurduğu düşmanla aynı derinliktedir.
+- Aynı düşmanda art arda patlayanlar yan yana dağılır, sonrakiler küçüktür. Küçük düşmanda 3, bossta 5'ten fazlası çizilmez. Hasar sayıları da üst üste yazılmaz.
+- Üstten dolanan füze küçülüp düşmanların arkasından, alttan dolanan büyüyüp önünden geçer. Kara Delik'in ve Manyetik Çekim'in çektiği düşman küçülür.
 - Gemiyi etkileyen güçlendirmeler görsel değil, geminin kenarını saran ince renkli çizgidir (Bölüm 15).
 - Aynı anda en fazla 12 efekt olur. Ayarlardaki **Efektleri azalt** bunu 5'e indirir ve efektleri soldurur, **Ekran sarsıntısı** kapatılabilir. Sarsıntı yalnızca gemileri ve efektleri oynatır.
 - Kara Delik: 1-3. kareler açılış, 4-6 dönüş, 7 kapanış, 8 parlama. Normal düşmanlar merkeze çekilir, ölenler küçülerek içine girer. Boss çekilmez, yalnızca titrer. Boss örtülmesin diye delik onun önünde açılır.

@@ -11,7 +11,7 @@ interface Tek {
   resim: EfektResmi;
   sure: number;
 }
-/** Derinlik: gemilerin arkası, önü ya da ikisini birden saran (üst yarısı arkada, alt yarısı önde). */
+/** Derinlik: gemilerin arkası, önü ya da ikisini birden saran (bütünü arkada, alt yarısı önde). */
 export type Katman = 'arka' | 'on' | 'sarar';
 /** Süresince geminin, düşmanların ortasının ya da her düşmanın üstünde duran görsel. */
 interface Duran {
@@ -44,6 +44,14 @@ export interface SkillEfekti {
 }
 export const skillEfekti = (id: Aktif) => veri.skiller[id] as SkillEfekti;
 export const efektSiniri = (azalt: boolean) => (azalt ? veri.azaltilmisEfekt : veri.enCokEfekt);
+
+/** Yayılma sırası: ilki ortada, sonrakiler çevresinde ve daha küçük. */
+const DAGILIM = { dusman: [[0, 0, 1], [-20, -13, 0.72], [18, 12, 0.72]], boss: [[0, 0, 1], [44, -34, 0.8], [30, 36, 0.8], [78, 6, 0.65], [-14, 22, 0.65]] } as const;
+/** Aynı hedefte `sira` efekt daha dururken yenisinin yeri ve boyu. Yer kalmadıysa null. */
+export function vurusDagilimi(sira: number, hedef: keyof typeof DAGILIM): (Nokta & { oran: number }) | null {
+  const yer = DAGILIM[hedef][sira];
+  return yer ? { x: yer[0], y: yer[1], oran: yer[2] } : null;
+}
 
 export interface EfektKaynagi {
   resim: HTMLCanvasElement;

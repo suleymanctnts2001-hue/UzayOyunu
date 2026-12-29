@@ -60,6 +60,23 @@ export function siluet(resim: HTMLCanvasElement, renk: string): HTMLCanvasElemen
   return tuval;
 }
 
+const onYuzler = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+/** Saran görselin yakın yüzü: üstü saydamlaşır, alt yarısı kalır. Bütünü geminin arkasına, bu yüzü önüne çizilir. */
+export function onYuz(resim: HTMLCanvasElement): HTMLCanvasElement {
+  let yuz = onYuzler.get(resim);
+  if (yuz) return yuz;
+  const [tuval, c] = tuvalAc(resim.width, resim.height);
+  c.drawImage(resim, 0, 0);
+  const g = c.createLinearGradient(0, resim.height * 0.5, 0, resim.height * 0.72);
+  g.addColorStop(0, '#0000');
+  g.addColorStop(1, '#000');
+  c.globalCompositeOperation = 'destination-in';
+  c.fillStyle = g;
+  c.fillRect(0, 0, resim.width, resim.height);
+  onYuzler.set(resim, (yuz = tuval));
+  return yuz;
+}
+
 /** Koyu düşmanların uzayda seçilmesi için çevresine ince açık çizgi ekler. */
 export function disCizgi(resim: HTMLCanvasElement, kalinlik: number, renk: string): HTMLCanvasElement {
   const k = Math.max(1, Math.round(kalinlik));

@@ -1,7 +1,7 @@
 import type { Anahtar, Cevir } from '../dil';
 import type { Bolum } from '../mantik/bolum';
 import { bossKunyesi, type BossKunyesi, type BossOlayi } from '../mantik/bossSavasi';
-import { ALAN, BossSkilleri, ofkeKenari } from './bossSkilleri';
+import { ALAN, BossSkilleri, ofkeKenari, type BossKati } from './bossSkilleri';
 import { salinim } from '../mantik/hareket';
 import type { Goruntu } from '../mantik/oyun';
 import veri from '../veri/bosslar.json';
@@ -134,10 +134,11 @@ export class BossCizimi {
     r.skiller.kapilariCiz(c, saniye);
   }
 
-  /** Skillerin görselleri ve RAGE'de kızaran kenarlar. Gemilerin üstünde, yazıların altında kalır. */
-  skilleriCiz(c: C, agiz: Nokta, g: Goruntu, gemi: (kimlik: number | null) => Nokta, saniye: number, dt: number, azalt: boolean): void {
+  /** Skillerin görselleri ve RAGE'de kızaran kenarlar. `dip` bossun, `arka` gemilerin gerisinde kalır. */
+  skilleriCiz(c: C, agiz: Nokta, g: Goruntu, gemi: (kimlik: number | null) => Nokta, saniye: number, dt: number, azalt: boolean, kat: BossKati): void {
     const { r } = this;
     if (!r || !g.boss) return;
+    if (kat !== 'on') return r.skiller.ciz(c, agiz, gemi, r.ana.width, g, saniye, azalt, kat);
     const { skil, ofkeli } = g.boss;
     this.cekim += ((skil?.ceker ? (skil.hazirlik < 1 ? skil.hazirlik * 0.6 : 1) : 0) - this.cekim) * Math.min(1, dt * 4);
     if (ofkeli) {
@@ -145,7 +146,7 @@ export class BossCizimi {
       c.drawImage(this.kenar, 0, 0);
       c.globalAlpha = 1;
     }
-    r.skiller.ciz(c, agiz, gemi, r.ana.width, g, saniye, azalt);
+    r.skiller.ciz(c, agiz, gemi, r.ana.width, g, saniye, azalt, kat);
   }
 
   /** Üstte çerçeveli bar, altında ad, sağında kalan bar sayısı. Bar bossun solunda biter. */

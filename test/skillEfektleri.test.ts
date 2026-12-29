@@ -7,7 +7,7 @@ import { yeniDurum } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { agac, agacAktifleri, aktifTanimi, type Aktif } from '../src/mantik/yetenek';
-import { karaDelikKaresi, kavisliYol, sarsintiKaymasi, skillEfekti } from '../src/cizim/skillEfektleri';
+import { vurusDagilimi, karaDelikKaresi, kavisliYol, sarsintiKaymasi, skillEfekti } from '../src/cizim/skillEfektleri';
 import veri from '../src/veri/skillEfektleri.json';
 import yetenekler from '../src/veri/yetenekler.json';
 
@@ -63,5 +63,16 @@ describe('skill deneme düğmesi', () => {
     expect([kullanim, yuva]).toEqual([1, 0]);
     if (sureli && !etki['kesinKritik']) expect(etkin).toBeGreaterThan(etki['sure']! - 0.2);
     expect(etkin).toBeLessThan((etki['sure'] ?? 0) + gecikme + 0.2);
+  });
+});
+
+describe('derinlik', () => {
+  it('aynı düşmanda art arda patlayanlar ayrı yerde durur, yer kalmayınca çizilmez', () => {
+    for (const [hedef, adet] of [['dusman', 3], ['boss', 5]] as const) {
+      const yerler = Array.from({ length: adet }, (_, i) => vurusDagilimi(i, hedef)!);
+      expect(new Set(yerler.map((y) => `${y.x},${y.y}`)).size).toBe(adet);
+      expect(yerler.slice(1).every((y) => y.oran < yerler[0]!.oran)).toBe(true);
+      expect(vurusDagilimi(adet, hedef)).toBeNull();
+    }
   });
 });
