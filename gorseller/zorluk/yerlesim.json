@@ -1,0 +1,19 @@
+{
+ "cerceve_boyut": [
+  1130,
+  254
+ ],
+ "simge_merkez": [
+  165,
+  130
+ ],
+ "simge_boyut": 190,
+ "yazi_x": 296,
+ "sag_isaret_x": 1010,
+ "dokuzlu_dilim": {
+  "sol": 250,
+  "sag": 160,
+  "ust": 60,
+  "alt": 60
+ }
+}

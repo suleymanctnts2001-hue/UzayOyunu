@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { adminUygula } from '../src/mantik/admin';
-import { BOLUM_SAYISI, bolumBul } from '../src/mantik/bolum';
+import { zorlukDurumlari, BOLUM_SAYISI, bolumBul } from '../src/mantik/bolum';
 import { seviyeEsigi } from '../src/mantik/ekonomi';
 import { esyaGucu, esyaSerisi, type Esya } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
@@ -166,5 +166,13 @@ describe('eski kayıt', () => {
     } finally {
       rmSync(klasor, { recursive: true });
     }
+  });
+});
+
+describe('zorluk listesi', () => {
+  it('açık, biten ve seçili zorlukları gösterir', () => {
+    const s = zorlukDurumlari({ enYuksek: 70, yenilenBosslar: [] }, 2);
+    expect(s.map((x) => [x.acik, x.gecilen, x.bitti, x.secili])).toEqual([[true, 50, true, false], [true, 20, false, true], [false, 0, false, false]]);
+    expect(zorlukDurumlari({ enYuksek: 149, yenilenBosslar: [149] }, 3)[2]).toMatchObject({ gecilen: 50, bitti: true });
   });
 });

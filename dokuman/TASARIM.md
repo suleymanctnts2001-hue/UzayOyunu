@@ -878,7 +878,7 @@ Butonlar, çerçeveler, barlar ve kartlar **kodla** çizilir. Görünüş `refer
 - Eski kayıttan dönen eşya çantaya sığmazsa fazladan gözlerde durur, bunlar boşalana kadar yeni eşya girmez.
 
 ### Harita ekranı
-- Üstte **Kolay, Normal, Zor** düğmeleri vardır. Kilitli olan soluktur ve açılma şartı yazar. Sektör panelinde o zorluğun bossu, bölümde "Eşya: Sv 35" görünür.
+- Zorluk tek bir açılır düğmeden seçilir (`gorseller/zorluk/`, örnek `referans/zorluk_butonu.png`): simge, ad, "20 / 50 bölüm". Liste haritanın üstünde açılır. Bitende yeşil tik, seçilide sarı nokta, kilitlide kilit ve açılma şartı vardır. Yeni açılan zorluğun kilidi listede kırılır. Ok tuşları, Enter ve Esc çalışır. Simgeler şeritte bölüm yazısının yanında ve bölüm sıralamasında da görünür. Sektör panelinde o zorluğun bossu, bölümde "Eşya: Sv 35" görünür.
 - Sektörler **galaksilere** ayrılır (`galaksiler.json`). İlk 5 sektör Samanyolu'dur. Üstteki oklarla galaksi değişir, 2. Galaksi şimdilik "Yakında" yazar. Yeni galaksi oyunu büyütmek için eklenecek.
 
 Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritasi.png` ve `referans/sektor_haritasi.png` yalnızca görünüş örneğidir.

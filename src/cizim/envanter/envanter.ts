@@ -8,6 +8,7 @@ import { adminPaneli } from './admin';
 import { ayarPaneli } from './ayarlar';
 import { hayatAlinabilir, hayatPaneli, type HayatArayuzu } from './hayat';
 import { haritaPaneli, yeniHaritaArayuzu } from './harita';
+import { zorlukMenusunuKapat } from './zorlukMenusu';
 import { yetenekPaneli, yeniYetenekArayuzu } from './yetenekler';
 import { el, materyalGorseli, resim } from './el';
 import { ekYaz, islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
@@ -510,6 +511,7 @@ window.envanter.sekmeGelince((yeni) => {
   duzenArayuzu.secim = null;
   buyukEkran = null;
   haritaArayuzu = yeniHaritaArayuzu();
+  zorlukMenusunuKapat();
   resetOnayiniTemizle();
   yetenekArayuzu.sifirlaOnayi = yetenekArayuzu.yuvaSecimi = false;
   islemeArayuzu.id = null;

@@ -767,3 +767,13 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 - `tam_filo.png` 256×256
 - `tamir_filosu.png` 256×256
 - `taret_kur.png` 256×256
+
+## zorluk
+
+- `cerceve_kolay.png` 1130×254
+- `cerceve_normal.png` 1130×254
+- `cerceve_zor.png` 1130×253
+- `simge_kolay.png` 256×256
+- `simge_normal.png` 256×256
+- `simge_zor.png` 256×256
+- `yerlesim.json` simge, yazı ve işaret yerleri

@@ -41,6 +41,20 @@ export const gecilenSayisi = (i: Ilerleme, bas: number, adet: number) =>
 /** Sektörün bu zorluktaki ilk bölümü. */
 export const sektorBasi = (zorluk: number, sektor: number) => (zorluk - 1) * ZORLUK_BOLUMU + (sektor - 1) * SEKTOR_BOLUMU;
 
+export interface ZorlukDurumu {
+  z: number; // 1-3
+  acik: boolean;
+  gecilen: number;
+  bitti: boolean;
+  secili: boolean;
+}
+/** Zorluk listesinin satırları. */
+export const zorlukDurumlari = (i: Ilerleme, secili: number): ZorlukDurumu[] =>
+  Array.from({ length: ZORLUK_SAYISI }, (_, k) => {
+    const gecilen = gecilenSayisi(i, k * ZORLUK_BOLUMU, ZORLUK_BOLUMU);
+    return { z: k + 1, acik: k * ZORLUK_BOLUMU <= i.enYuksek, gecilen, bitti: gecilen === ZORLUK_BOLUMU, secili: k + 1 === secili };
+  });
+
 /** Dar yerlerdeki yazı, örneğin `K1-7`: zorluğun harfi, sektör, bölüm. */
 export function bolumYazisi(n: number, t: Cevir): string {
   const b = bolumBul(n);

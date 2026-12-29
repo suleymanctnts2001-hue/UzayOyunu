@@ -13,6 +13,7 @@ import { gorselAdresi } from '../gorseller';
 import { anahtar } from './ayarlar';
 import { el, materyalGorseli, resim } from './el';
 import type { PanelOrtak } from './yetenekler';
+import { zorlukMenusu } from './zorlukMenusu';
 
 const DUGUM = 'harita_ekrani/dugum_';
 
@@ -54,19 +55,6 @@ function yol(noktalar: readonly { x: number; y: number }[], gecilen: number): SV
 
 const arkaPlan = (gorsel: string, ...cocuklar: (Node | false)[]) =>
   el('section', { className: 'harita', stil: `background-image:url("${gorselAdresi(gorsel)}")` }, ...cocuklar);
-
-/** Kolay, Normal, Zor. Kilitli olan soluktur, açılma şartı üstüne gelince ve `sart` ise yanında yazar. */
-function zorlukDugmeleri({ d, t }: PanelOrtak, secili: number, bas: (zorluk: number) => number, sec: (zorluk: number) => void, sart = false): (HTMLElement | false)[] {
-  const kilitli = (z: number) => sektorBasi(z, 1) > d.enYuksek;
-  const kosul = (z: number) => t('harita.zorlukSarti', { zorluk: zorlukAdi(z - 1, t) });
-  const ilkKilitli = Array.from({ length: ZORLUK_SAYISI }, (_, i) => i + 1).find(kilitli);
-  return [...Array.from({ length: ZORLUK_SAYISI }, (_, i) => {
-    const z = i + 1;
-    const kapali = sart ? kilitli(z) : bas(z) > d.enYuksek;
-    return el('button', { className: `dugme kutu${z === secili ? ' secili' : ''}${kapali ? ' kilitli' : ''}`, disabled: kapali, title: kilitli(z) ? kosul(z) : '', onclick: () => sec(z) },
-      zorlukAdi(z, t), kapali && resim(`${DUGUM}kilitli.png`));
-  }), sart && ilkKilitli !== undefined && el('span', { className: 'sart' }, kosul(ilkKilitli))];
-}
 
 /** Sektörün galaksisi, 0'dan başlar. */
 const galaksisi = (sektor: number) => galaksiler.findIndex((g) => (g.sektorler as number[]).includes(sektor));
@@ -137,7 +125,7 @@ function galaksiEkrani(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
         el('span', { className: 'isaretler' }, ...Array.from({ length: ZORLUK_SAYISI }, (_, z) => el('i', { className: bitenZorluk(no, z + 1) ? 'yanik' : '', title: zorlukAdi(z + 1, t) }))));
     }),
     baslik,
-    el('div', { className: 'hzorluk' }, ...zorlukDugmeleri(o, zorluk, (z) => sektorBasi(z, 1), (z) => { a.zorluk = z; a.sektor = secili; ciz(); }, true)),
+    zorlukMenusu(o, zorluk, (z) => { a.zorluk = z; a.sektor = secili; ciz(); }),
     panel);
 }
 
@@ -178,8 +166,6 @@ function sektorEkrani(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
   // Pencere yeniden çizilince süzülme baştan başlamasın
   if (isaretci) isaretci.style.cssText = `left:${yer!.x}%;top:${yer!.y}%;animation-delay:-${Math.round(performance.now() % 2600)}ms`;
 
-  const zorluklar = zorlukDugmeleri(o, zorluk, (z) => sektorBasi(z, sektor), (z) => { a.zorluk = z; a.n = null; ciz(); });
-
   const dalgalar = bolumDalgalari(secili);
   // Mini boss elitin, orta boss ağırın büyüğüdür: aynı resim iki kez gösterilmez.
   const dusmanlar = new Set(dalgalar.flat().map((tip) => (tip === 'boss' ? `bosslar/${bossKunyesi(bolumBul(secili)).gorsel}` : `${h.dusmanKlasoru}/${dusmanVerisi.tipler[tip].gorsel}`)));
@@ -203,6 +189,6 @@ function sektorEkrani(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
     yol(YERLER, Math.min(d.enYuksek - bas, 9)), ...bolumler, isaretci,
     el('div', { className: 'hust' },
       el('button', { className: 'dugme kutu', onclick: () => { Object.assign(a, yeniHaritaArayuzu(), { sektor, zorluk }); ciz(); } }, `‹ ${t('harita.geri')}`),
-      el('h2', {}, t(`sektor.${h.ad}` as Anahtar)), ...zorluklar),
+      el('h2', {}, t(`sektor.${h.ad}` as Anahtar)), zorlukMenusu(o, zorluk, (z) => { a.zorluk = z; a.n = null; ciz(); })),
     alt);
 }
