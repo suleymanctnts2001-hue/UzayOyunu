@@ -28,6 +28,8 @@ export interface SteamBaglantisi {
   belgeIste(tanim: number): Promise<SteamKalemi | null>;
   /** ExchangeItems: malzemeyi tüketir, hedefi verir. */
   takas(hedef: number, malzeme: readonly string[]): Promise<SteamKalemi[] | null>;
+  /** GetServerRealTime, ms. Süreler bilgisayar saatine bağlı değildir. */
+  simdi(): number;
   /** ConsumeItem */
   tuket(no: string): Promise<boolean>;
 }
@@ -37,12 +39,16 @@ export interface SteamBaglantisi {
  * oyun nerede kapanırsa kapansın kaldığı yer bilinir, eski kayda dönülse de eşya çoğalmaz.
  */
 type Asama =
-  | { asama: 'cekiliyor'; esya: Esya; an: number; bilinen: string[]; hak?: string }
-  | { asama: 'steamde'; esya: Esya; an: number; no: string }
-  | { asama: 'aliniyor'; esya: Esya; an: number; no: string }
-  /** Steam tüketti, oyundaki eşya henüz verilmedi. */
-  | { asama: 'verilecek'; esya: Esya; an: number }
-  | { asama: 'geri' | 'gitti'; an: number };
+  | { asama: 'cekiliyor'; esya: Esya; an: number; bilinen: string[]; /** Harcanan hak, '' ise bilinmiyor. */ hak?: string }
+  /** `an`: Steam'e çekildiği an, geri alma süresi bundan sayılır. */
+  | { asama: 'steamde'; esya: Esya; an: number; no: string; /** Listede ilk görülmediği an. */ gorunmez?: number; /** Olmadı sayılan geri çekmenin fişi geç görünürse diye. */ fisler?: string[] }
+  /** Steam eşyayı silip yerine fiş verecek. `fisler`: istekten önce eldeki fişler, yenisi bizimkidir. */
+  | { asama: 'aliniyor'; esya: Esya; an: number; no: string; fisler: string[]; cekim?: number }
+  /** Fiş geldi, oyundaki eşya henüz verilmedi. */
+  | { asama: 'verilecek'; esya: Esya; an: number; fis: string }
+  /** Steam'den çıktı. İlan iptal edilirse aynı numarayla dönebilir, süresi `cekim`den sürer. */
+  | { asama: 'gitti'; an: number; no?: string; cekim?: number }
+  | { asama: 'geri'; an: number };
 
 export interface CekmeYuvasi {
   tanim: number;
@@ -55,14 +61,16 @@ export interface SteamDefteri {
   yuvalar: (CekmeYuvasi | null)[];
   /** Steam hakkı gelince çekilecek eşyalar. */
   sira: string[];
+  /** Eşyası verilmiş fişler, bir daha kullanılmaz. */
+  fisler: string[];
 }
 export const YUVA_SAYISI = steam.cekme.yuva + steam.cekme.dlcYuva;
 const GUN = 24 * 60 * 60 * 1000;
-export const yeniDefter = (): SteamDefteri => ({ surum: 1, esyalar: {}, yuvalar: Array.from({ length: YUVA_SAYISI }, () => null), sira: [] });
+export const yeniDefter = (): SteamDefteri => ({ surum: 1, esyalar: {}, yuvalar: Array.from({ length: YUVA_SAYISI }, () => null), sira: [], fisler: [] });
 export function defterCoz(ham: unknown): SteamDefteri {
   const d = ham as SteamDefteri | null;
   if (d?.surum !== 1 || typeof d.esyalar !== 'object' || !Array.isArray(d.yuvalar) || !Array.isArray(d.sira)) return yeniDefter();
-  return { ...d, yuvalar: yeniDefter().yuvalar.map((_, i) => d.yuvalar[i] ?? null) };
+  return { ...d, fisler: Array.isArray(d.fisler) ? d.fisler : [], yuvalar: yeniDefter().yuvalar.map((_, i) => d.yuvalar[i] ?? null) };
 }
 
 export interface SteamHaberi {
@@ -80,7 +88,7 @@ export interface SteamGoruntusu {
   /** Bir önceki denemede eşyaların neden çekilemediği. */
   hatalar: Record<string, Anahtar>;
   /** Steam'deki eşyalar. `id`: çantadaki zincirli kopya, pazardan alındıysa null. */
-  esyalar: { no: string; cesit: SteamCesidi; id: string | null }[];
+  esyalar: { no: string; cesit: SteamCesidi; id: string | null; /** Oyuna alınabileceği an (ms), 0 ise hemen. */ acilis: number; /** Listede artık yok: ilanda, satılmış ya da takas edilmiş olabilir. */ gorunmez?: true }[];
   haber: SteamHaberi | null;
   /** Yuva sürelerinin saati ile bilgisayar saati arasındaki fark (ms), yalnız denemede sıfırdan farklı. */
   saatFarki: number;
@@ -113,20 +121,35 @@ export class SteamCekme {
     /** Defteri diske yazar. Yazılamazsa false, o zaman Steam'e gidilmez. */
     private readonly defterYaz: (d: SteamDefteri) => boolean,
     private readonly kaydet: () => void,
-    private readonly simdi: () => number = Date.now,
     private readonly gucuYenile: () => void = () => {},
   ) {}
+
+  private readonly simdi = () => this.baglanti.simdi();
 
   goruntu(): SteamGoruntusu {
     const zincirli = new Map(this.durum.canta.filter((e) => e.zincir).map((e) => [e.zincir!.no, e.id]));
     return {
       bagli: this.baglanti.bagli(), yuvalar: this.defter.yuvalar, dlc: this.depo.ozelDepoAcik, sira: this.defter.sira, hatalar: this.hatalar, haber: this.haber,
       saatFarki: Math.round((this.simdi() - Date.now()) / 60_000) * 60_000,
-      esyalar: this.sonListe.flatMap(({ no, tanim }) => {
-        const cesit = cesitBul(tanim);
-        return cesit ? [{ no, cesit, id: zincirli.get(no) ?? null }] : [];
-      }).sort((a, b) => Number(!a.id) - Number(!b.id)),
+      esyalar: [
+        ...this.sonListe.flatMap(({ no, tanim }) => {
+          const cesit = cesitBul(tanim);
+          return cesit ? [{ no, cesit, id: zincirli.get(no) ?? null, acilis: this.geriAlmaAni(no) }] : [];
+        }),
+        ...Object.entries(this.defter.esyalar).flatMap(([id, k]) => (k.asama === 'steamde' && k.gorunmez !== undefined
+          ? [{ no: k.no, cesit: cesitBul(steamNo(k.esya)!)!, id, acilis: this.geriAlmaAni(k.no), gorunmez: true as const }] : [])),
+      ].sort((a, b) => Number(!a.id) - Number(!b.id)),
     };
+  }
+
+  /** Oyundan çekilen eşya `geriAlmaGun` gün geri alınamaz. Pazardan alınanda bekleme yoktur, 0 döner. */
+  private geriAlmaAni(no: string): number {
+    for (const k of Object.values(this.defter.esyalar)) {
+      if (!('no' in k) || k.no !== no) continue;
+      const cekim = k.asama === 'steamde' ? k.an : k.cekim;
+      return cekim === undefined ? 0 : cekim + steam.cekme.geriAlmaGun * GUN;
+    }
+    return 0; // Pazardan alınanda bekleme yok (DENEME)
   }
 
   /** Boş ve açık yuvalar, önce herkese açık olanlar. */
@@ -193,7 +216,9 @@ export class SteamCekme {
       return hata('hata.steamDefter');
     }
     try {
-      const hak = await this.hakBul(hakBasamagi(esya.seviye), yuva >= steam.cekme.yuva, liste);
+      // Sonucu belirsiz bir çekmenin hakkı ona ayrılır: başkası harcarsa o eşya satılmış sanılıp silinirdi
+      const ayrilan = new Set(Object.values(defter.esyalar).flatMap((k) => (k.asama === 'cekiliyor' && k.hak ? [k.hak] : [])));
+      const hak = await this.hakBul(hakBasamagi(esya.seviye), yuva >= steam.cekme.yuva, liste.filter((x) => !ayrilan.has(x.no)));
       kayit.hak = hak.no;
       esya.zincir = { no: '' }; // Cevap belirsiz kalırsa eşya kullanılamasın
       if (!this.defterYaz(defter)) throw new Ret('hata.steamDefter');
@@ -250,20 +275,29 @@ export class SteamCekme {
     return belge ? cevir(ozel.surePaketleri[basamak - 1]!, [hak, belge], ozel.haklar[basamak]!) : hak;
   }
 
-  /** Önce Steam tüketir, sonra zincir kırılır ya da pazardan alınan eşya çantaya girer. */
+  /**
+   * Steam eşyayı silip yerine satılamayan bir fiş verir (tek takas: ya ikisi olur ya hiçbiri). Eşya ancak fiş görülünce oyunda açılır,
+   * sonra fiş tüketilir. Yalnızca "eşya Steam'de yok" bilgisi yetmez: oyuncu o arada satmış olabilir.
+   */
   oyunaAl(no: string): Promise<Sonuc<{ esya: Esya }>> {
     return this.depo.sirayla(async () => {
       const { defter, durum } = this;
-      const kalem = (await this.oku())?.find((x) => x.no === no);
+      const liste = await this.oku();
+      if (liste && this.belirsizGeri) this.uydur(liste); // Aynı anda tek geri çekme yürür
+      if (this.belirsizGeri) return hata('hata.steamBelirsiz');
+      const kalem = liste?.find((x) => x.no === no);
+      for (const k of Object.values(defter.esyalar)) if (k.asama === 'steamde') delete k.fisler;
       if (!kalem) return hata(this.baglanti.bagli() ? 'hata.steamEsyaYok' : 'hata.steamYok');
       const cesit = cesitBul(kalem.tanim);
       if (!cesit) return hata('hata.steamEsyaYok');
+      const acilis = this.geriAlmaAni(no);
+      if (acilis > this.simdi()) return hata('hata.steamErken');
       const zincirli = durum.canta.find((e) => e.zincir?.no === no);
       if (!zincirli && durum.canta.length >= this.depo.cantaYeri) return hata('hata.cantaDolu');
       const id = zincirli?.id ?? `s${no}`; // Aynı Steam eşyası iki kez verilemez
       const onceki = defter.esyalar[id];
       const esya = onceki && 'esya' in onceki ? onceki.esya : cesittenEsya(id, cesit);
-      defter.esyalar[id] = { asama: 'aliniyor', esya, an: this.simdi(), no };
+      defter.esyalar[id] = { asama: 'aliniyor', esya, an: this.simdi(), no, fisler: this.fisNolari(liste!), ...(acilis > 0 && { cekim: acilis - steam.cekme.geriAlmaGun * GUN }) };
       const geriKoy = () => {
         if (onceki) defter.esyalar[id] = onceki;
         else delete defter.esyalar[id];
@@ -273,25 +307,38 @@ export class SteamCekme {
         geriKoy();
         return hata('hata.steamDefter');
       }
-      let tamam: boolean;
+      let fis: SteamKalemi | undefined;
       try {
-        tamam = await this.baglanti.tuket(no);
+        fis = (await this.baglanti.takas(steam.ozel.geriFisi, [no]))?.find((x) => x.tanim === steam.ozel.geriFisi);
       } catch {
         return hata('hata.steamBelirsiz');
       }
-      if (!tamam) {
+      if (!fis) {
         geriKoy();
         return hata('hata.steamRet');
       }
       this.sonListe = this.sonListe.filter((x) => x.no !== no);
-      return { tamam: true, esya: this.ver(id, esya) };
+      const verilen = this.ver(id, esya, fis.no);
+      await this.fisleriTuket([fis]);
+      return { tamam: true, esya: verilen };
     });
   }
 
-  /** Tüketimi onaylanmış eşyayı oyunda açar. Yarıda kalırsa yinelenebilir. */
-  private ver(id: string, esya: Esya): Esya {
+  private readonly fisNolari = (liste: readonly SteamKalemi[]) => liste.filter((x) => x.tanim === steam.ozel.geriFisi).map((x) => x.no);
+  /** Sonucu bilinmeyen geri çekme var mı? */
+  private get belirsizGeri(): boolean {
+    return Object.values(this.defter.esyalar).some((k) => k.asama === 'aliniyor' || k.asama === 'verilecek');
+  }
+
+  /** Eşyası verilmiş fişleri siler. Olmazsa fiş Steam'de zararsız durur, sonraki okumada yine denenir. */
+  private async fisleriTuket(liste: readonly SteamKalemi[]): Promise<void> {
+    for (const no of this.fisNolari(liste)) if (this.defter.fisler.includes(no)) await this.baglanti.tuket(no).catch(() => false);
+  }
+
+  /** Fişi gelmiş eşyayı oyunda açar. Yarıda kalırsa yinelenebilir. */
+  private ver(id: string, esya: Esya, fis: string): Esya {
     const { defter, durum } = this;
-    defter.esyalar[id] = { asama: 'verilecek', esya, an: this.simdi() };
+    defter.esyalar[id] = { asama: 'verilecek', esya, an: this.simdi(), fis };
     this.defterYaz(defter);
     let verilen = durum.canta.find((e) => e.id === id);
     if (verilen) delete verilen.zincir;
@@ -303,6 +350,7 @@ export class SteamCekme {
     }
     this.kaydet();
     defter.esyalar[id] = { asama: 'geri', an: this.simdi() };
+    defter.fisler = [...defter.fisler.filter((x) => x !== fis), fis].slice(-200);
     this.defterYaz(defter);
     return verilen;
   }
@@ -346,7 +394,10 @@ export class SteamCekme {
   async esitle(): Promise<void> {
     await this.depo.sirayla(async () => {
       const liste = await this.oku();
-      if (liste) this.uydur(liste);
+      if (liste) {
+        this.uydur(liste);
+        await this.fisleriTuket(liste);
+      }
       return { tamam: true };
     });
   }
@@ -354,6 +405,7 @@ export class SteamCekme {
   private uydur(liste: SteamKalemi[]): void {
     const { defter, durum } = this;
     const steamde = new Set(liste.map((x) => x.no));
+    const yeniFis = (eskiler: readonly string[]) => this.fisNolari(liste).find((no) => !eskiler.includes(no) && !defter.fisler.includes(no));
     const eskiMi = (an: number) => this.simdi() - an >= this.baglanti.onbellek; // Steam eski listeyi göstermiş olabilir
     // Defter kaybolduysa zincirler kayıttan okunur
     for (const e of durum.canta) {
@@ -365,13 +417,15 @@ export class SteamCekme {
       const { goz: _, zincir, ...esya } = e;
       defter.esyalar[e.id] = zincir.no
         ? { asama: 'steamde', esya, an: this.simdi(), no: zincir.no }
-        : { asama: 'cekiliyor', esya, an: this.simdi(), bilinen: [] };
+        : { asama: 'cekiliyor', esya, an: this.simdi(), bilinen: [], hak: '' };
     }
     const sahipli = new Set(Object.values(defter.esyalar).flatMap((k) => ('no' in k ? [k.no] : [])));
     for (const [id, k] of Object.entries(defter.esyalar)) {
       switch (k.asama) {
         case 'cekiliyor': {
-          const gelen = liste.find((x) => x.tanim === steamNo(k.esya) && !k.bilinen.includes(x.no) && !sahipli.has(x.no));
+          // Hak yazılmadıysa ya da duruyorsa takas olmamıştır, gelen aynı çeşit eşya başka bir çekmenindir
+          const olabilir = k.hak !== undefined && !steamde.has(k.hak);
+          const gelen = olabilir && liste.find((x) => x.tanim === steamNo(k.esya) && !k.bilinen.includes(x.no) && !sahipli.has(x.no));
           if (gelen) {
             sahipli.add(gelen.no);
             this.zincirle(id, k.esya, gelen.no);
@@ -386,30 +440,38 @@ export class SteamCekme {
           }
           break;
         }
-        case 'aliniyor':
-          if (!steamde.has(k.no)) this.ver(id, k.esya);
-          else if (eskiMi(k.an)) {
-            if (durum.canta.some((e) => e.id === id && e.zincir)) defter.esyalar[id] = { ...k, asama: 'steamde' };
+        case 'aliniyor': {
+          const fis = yeniFis(k.fisler);
+          if (fis) this.ver(id, k.esya, fis);
+          else if (eskiMi(k.an)) { // Fiş yok: takas olmamış. Eşya da yoksa satılmıştır, bir sonraki okuma ona göre davranır
+            if (!steamde.has(k.no) || durum.canta.some((e) => e.id === id && e.zincir)) defter.esyalar[id] = { asama: 'steamde', esya: k.esya, no: k.no, an: k.cekim ?? k.an, fisler: k.fisler };
             else delete defter.esyalar[id];
           }
           break;
+        }
         case 'verilecek':
-          this.ver(id, k.esya);
+          this.ver(id, k.esya, k.fis);
           break;
-        case 'steamde':
-          if (steamde.has(k.no)) {
+        case 'steamde': {
+          const gec = !steamde.has(k.no) && k.fisler && yeniFis(k.fisler);
+          if (gec) this.ver(id, k.esya, gec);
+          else if (steamde.has(k.no)) {
             this.yok.delete(id);
+            delete k.gorunmez;
             this.zincirle(id, k.esya, k.no);
           } else if (eskiMi(k.an)) {
-            // Tek okumaya güvenilmez, ikincisinde de yoksa satılmış ya da ilana konmuştur
+            // Tek okumaya güvenilmez. Steam satılanla ilandakini ayırmadığı için bir süre "Steam'de görünmüyor" diye bekler
             const kez = (this.yok.get(id) ?? 0) + 1;
             this.yok.set(id, kez);
             if (kez < 2) break;
+            k.gorunmez ??= this.simdi();
+            if (this.simdi() - k.gorunmez < steam.cekme.gorunmezBeklemeGun * GUN) break;
             this.sil(id);
-            defter.esyalar[id] = { asama: 'gitti', an: this.simdi() };
+            defter.esyalar[id] = { asama: 'gitti', an: this.simdi(), no: k.no, cekim: k.an };
             this.haber = { an: this.simdi(), cesit: cesitBul(steamNo(k.esya)!)! };
           }
           break;
+        }
         case 'gitti':
           this.sil(id);
           break;

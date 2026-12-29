@@ -103,7 +103,7 @@ const ustDerece = [0, 0]; // Kadim ve Kozmik
 const zaman = {
   saat: 0, seviye: {} as Record<number, number>, bolum: {} as Record<number, number>, ilkDerece: {} as Record<number, number>,
   sandik: { normal: 0, boss: 0 }, sandiktan: [0, 0, 0, 0, 0, 0, 0], /** Düşen eşya hemen takılabiliyor mu: evet, hayır */ takilir: [0, 0], deneme: {} as Record<number, number>, tutan: {} as Record<number, number>,
-  yenilgi: {} as Record<number, number>, saatlik: [] as { s: number; seviye: number; n: number; saldiri: number; can: number; altin: number; derece: number[] }[],
+  yenilgi: {} as Record<number, number>, saatlik: [] as { s: number; seviye: number; n: number; saldiri: number; can: number; altin: number; kazanilan: number; derece: number[] }[],
 };
 const dereceGoruldu = (nadirlik: number) => { zaman.ilkDerece[nadirlik] ??= zaman.saat; };
 
@@ -168,7 +168,7 @@ async function oyna(tohum: number) {
     zaman.seviye[oyun.seviye] ??= zaman.saat;
     if (zaman.saat >= zaman.saatlik.length) {
       const { saldiri, can } = oyun.savas.oyuncu;
-      zaman.saatlik.push({ s: zaman.saatlik.length, seviye: oyun.seviye, n: oyun.durum.enYuksek, saldiri, can, altin: oyun.durum.altin, derece: Object.values(oyun.durum.kusanilan[SINIF] ?? {}).map((e) => e.nadirlik) });
+      zaman.saatlik.push({ s: zaman.saatlik.length, seviye: oyun.seviye, n: oyun.durum.enYuksek, saldiri, can, altin: oyun.durum.altin, kazanilan: oyun.durum.istatistik.tum.altin, derece: Object.values(oyun.durum.kusanilan[SINIF] ?? {}).map((e) => e.nadirlik) });
     }
     if (oyun.depo.islem) {
       await oyun.depo.islem;

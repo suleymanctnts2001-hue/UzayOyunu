@@ -9,6 +9,8 @@
     "yuva": 4,
     "dlcYuva": 2,
     "gun": 7,
+    "geriAlmaGun": 7,
+    "gorunmezBeklemeGun": 3,
     "dusmeAraligi": 1,
     "belgeler": [{ "seviye": 35, "saat": 30 }, { "seviye": 65, "saat": 120 }]
   },
@@ -16,6 +18,7 @@
     "hakUreteci": 1, "dlcUreteci": 2,
     "haklar": [11, 13, 14], "dlcHakki": 12,
     "dlcBelgesi": 21, "sureBelgeleri": [22, 23],
+    "geriFisi": 24,
     "dlcPaketi": 31, "surePaketleri": [32, 33]
   }
 }

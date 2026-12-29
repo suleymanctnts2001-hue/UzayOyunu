@@ -60,9 +60,17 @@ export function kristalBedeli(nadirlik: number, adet: number): Materyaller | nul
   return ad && eksik > 0 && eksik <= enCokYer ? { [ad]: eksik * yerBasina } : null;
 }
 
-/** Parça seçmenin altını, çıkabilecek en yüksek seviyeden hesaplanır. */
-export const parcaUcreti = (esyalar: readonly Esya[], b?: HayatBonusu) =>
-  indir(veri.parcaSecmeAltini * Math.max(1, ...esyalar.map((e) => e.seviye)), b?.parcaSecme ?? 0);
+/** İki anlamlı basamak: 431.257 → 430.000 */
+const yuvarla = (x: number) => {
+  const birim = 10 ** Math.max(0, Math.floor(Math.log10(x)) - 1);
+  return Math.round(x / birim) * birim;
+};
+/** Parça seçmenin altını: çıkacak nadirliğe göre birkaç saatlik altın kazancı, gruptaki en yüksek seviyeden. Hangi parça olduğu değiştirmez. */
+export function parcaUcreti(esyalar: readonly Pick<Esya, 'seviye' | 'nadirlik'>[], b?: HayatBonusu): number {
+  const { taban, artis, saat, enCokIndirim } = veri.parcaSecme;
+  const sv = Math.max(1, ...esyalar.map((e) => e.seviye));
+  return yuvarla(taban * artis ** sv * (saat[esyalar[0]?.nadirlik ?? 0] ?? 0) * (1 - Math.min(enCokIndirim, b?.parcaSecme ?? 0)));
+}
 
 /** Çıkacak seviyelerin olasılığı: konan eşyaların oranı, kristal katılmaz. */
 export function seviyeOlasiliklari(esyalar: readonly Esya[]): { seviye: number; oran: number }[] {

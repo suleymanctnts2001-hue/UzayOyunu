@@ -352,5 +352,5 @@
   "birlestirmeSansi": [1, 1, 1, 1, 0.5, 0.5],
   "basarisizlikta_iade": 0,
   "birlestirmeKristali": { "enCokYer": 4, "yerBasina": 5, "tur": ["kristalMavi", "kristalMavi", "kristalMavi", "kristalMor"] },
-  "parcaSecmeAltini": 500
+  "parcaSecme": { "taban": 9000, "artis": 1.047, "saat": [2, 6, 24, 72, 240, 720], "enCokIndirim": 0.3 }
 }

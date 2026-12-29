@@ -380,6 +380,13 @@ Klasöre göre dosyalar ve boyutları (piksel).
 - `tac.png` 128×128
 - `zenginlik.png` 128×128
 
+## logo
+
+- `starbelt_logo.png` 1329×527
+- `starbelt_amblem.png` 428×428
+- `starbelt.ico` exe simgesi, 16-256
+- `tepsi.png` 64×64
+
 ## materyal
 
 - `altin.png` 128×128

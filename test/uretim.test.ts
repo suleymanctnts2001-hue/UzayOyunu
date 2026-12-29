@@ -222,8 +222,9 @@ describe('birleştirme', () => {
     const oyun = kur();
     sansli(oyun, 0.99);
     oyun.durum.canta = dokuz(() => ({ nadirlik: 5 }));
+    oyun.durum.altin = 1e8;
     expect(await oyun.depo.birlestir(idler, 'motor')).toEqual({ tamam: true });
-    expect(oyun.durum.altin).toBe(1e6); // Parça seçme altını alınmaz
+    expect(oyun.durum.altin).toBe(1e8); // Parça seçme altını alınmaz
     expect(kayitCoz(JSON.stringify(oyun.durum)).canta).toEqual([]);
   });
   it('eksik yer kristalle dolar: yer başına 5, en fazla 4 yer; Efsanevi ve Kadim\'de olmaz', async () => {
@@ -248,10 +249,14 @@ describe('birleştirme', () => {
     const oyun = kur();
     oyun.durum.canta = dokuz((i) => ({ seviye: i ? 10 : 15 }));
     expect(await oyun.depo.birlestir(idler, 'motor')).toMatchObject({ esya: { yuva: 'motor' } });
-    expect(oyun.durum.altin).toBe(1e6 - 7500);
-    expect(parcaUcreti([esya({ seviye: 10 })], { ...genelBonus({}, {}), parcaSecme: 0.2 })).toBe(4000);
+    expect(oyun.durum.altin).toBe(1e6 - 430_000);
+    const ucret = (seviye: number, nadirlik: number, parcaSecme = 0) => parcaUcreti([esya({ seviye, nadirlik })], { ...genelBonus({}, {}), parcaSecme });
+    // STARBELT.md 5. bölümdeki tablo
+    expect([5, 15, 30, 50, 75, 95].map((sv) => ucret(sv, 0))).toEqual([23_000, 36_000, 71_000, 180_000, 560_000, 1_400_000]);
+    expect([0, 1, 2, 3, 4, 5].map((n) => ucret(95, n))).toEqual([1.4e6, 4.2e6, 17e6, 51e6, 170e6, 510e6]);
+    expect([ucret(95, 5, 0.1), ucret(95, 5, 0.3), ucret(95, 5, 0.9)]).toEqual([460e6, 360e6, 360e6]); // İndirim en çok %30
     oyun.durum.canta = dokuz();
-    oyun.durum.altin = 4999;
+    oyun.durum.altin = 339_999;
     expect(await oyun.depo.birlestir(idler, 'motor')).toMatchObject({ hata: 'hata.altinYetmez' });
     expect(oyun.durum.canta).toHaveLength(9);
     expect((await oyun.depo.birlestir(idler)).tamam).toBe(true); // Rastgele parça ücretsiz

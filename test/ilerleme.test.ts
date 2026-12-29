@@ -114,8 +114,8 @@ describe('eşya seviyeleri', () => {
 describe('Steam tanımları', () => {
   it('3.680 çeşidin numarası ayrıdır ve 1.000.000 altındadır, adı seviyeyi içerir', () => {
     const { items } = steamTanimlari(0, 0, cevirici('tr'), cevirici('en'));
-    expect(items).toHaveLength(3680 + 12);
-    expect(new Set(items.map((x) => x.itemdefid)).size).toBe(3680 + 12);
+    expect(items).toHaveLength(3680 + 13);
+    expect(new Set(items.map((x) => x.itemdefid)).size).toBe(3680 + 13);
     expect(Math.max(...items.map((x) => x.itemdefid))).toBeLessThan(1_000_000);
     expect(items.find((x) => x.itemdefid === steamNo({ model: 'plazma_topu', seviye: 90, nadirlik: 4, set: null }))).toMatchObject({ name_turkish: 'Boşluk Plazma Topu (Sv 90)', marketable: true });
   });

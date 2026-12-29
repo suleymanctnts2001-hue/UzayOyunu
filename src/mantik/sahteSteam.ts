@@ -7,7 +7,7 @@ import veri from '../veri/steamEsya.json';
 import type { SteamBaglantisi, SteamKalemi } from './steamCekme';
 import { steamCesitleri, steamNo, steamTanimlari } from './steamTanim';
 
-interface Tanim {
+interface Tanim { tags?: string;
   itemdefid: number; type: string; marketable: boolean; bundle?: string; exchange?: string; promo?: string;
   drop_interval?: number; drop_window?: number; drop_max_per_window?: number;
 }
@@ -89,9 +89,12 @@ export class SahteSteam implements SteamBaglantisi {
     return this.ekle(tanim)[0]!;
   });
   takas = (hedef: number, malzeme: readonly string[]) => this.cevap<SteamKalemi[] | null>(null, () => {
-    const verilen = malzeme.map((no) => this.d.kalemler.find((x) => x.no === no)?.tanim).sort().join();
-    const tarifler = this.tanimlar.get(hedef)?.exchange?.split(';').map((x) => x.split(',').map(Number).sort().join()) ?? [];
-    if (!tarifler.includes(verilen)) return null;
+    const tanimlar = malzeme.map((no) => this.d.kalemler.find((x) => x.no === no)?.tanim);
+    const verilen = tanimlar.join();
+    const sirali = [...tanimlar].sort().join();
+    const etiketli = (etiket: string) => malzeme.length === 1 && !!this.tanimlar.get(Number(verilen))?.tags?.split(';').includes(etiket);
+    const olur = this.tanimlar.get(hedef)?.exchange?.split(';').some((x) => (x.includes(':') ? etiketli(x) : x.split(',').map(Number).sort().join() === sirali));
+    if (!olur) return null;
     this.d.kalemler = this.d.kalemler.filter((x) => !malzeme.includes(x.no));
     return this.ekle(hedef);
   });

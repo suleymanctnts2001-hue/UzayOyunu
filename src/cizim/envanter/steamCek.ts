@@ -132,13 +132,14 @@ export function steamPaneli(o: EsyaOrtak & { bildir: (metin: string, kotu?: bool
     ciz();
   };
 
-  const kartlar = s.esyalar.map(({ no, cesit, id }) => {
+  const kartlar = s.esyalar.map(({ no, cesit, id, acilis }) => {
+    const kalan = acilis - simdi;
     const e = d.canta.find((x) => x.id === id) ?? cesittenEsya('', cesit);
     return el('div', { className: 'skart kutu', stil: `--c:color-mix(in srgb, ${renk(e)} 60%, #000)` },
       el('div', { className: 'hucre kutu ekutu', stil: esyaStili(e) }, ...esyaIci(e)),
       el('div', {}, el('b', { stil: `color:${renk(e)}` }, sadeAd(e)), el('span', {}, `${nadirlik(e)} · ${t('esya.seviye', { seviye: e.seviye })}`)),
-      el('p', {}, t(id ? 'steamCek.cantandaZincirli' : 'steamCek.pazardanKisa')),
-      el('button', { className: 'dugme kutu', disabled: !s.bagli || a.isleniyor, title: id ? '' : t('steamCek.pazardan'), onclick: () => void al(no) }, t('steamCek.oyunaAl')));
+      el('p', {}, kalan > 0 ? t('steamCek.geriAlma', { sure: sureYaz(kalan) }) : t(id ? 'steamCek.cantandaZincirli' : 'steamCek.pazardanKisa')),
+      el('button', { className: 'dugme kutu', disabled: !s.bagli || a.isleniyor || kalan > 0, title: kalan > 0 ? t('hata.steamErken') : id ? '' : t('steamCek.pazardan'), onclick: () => void al(no) }, t('steamCek.oyunaAl')));
   });
 
   const sonraki = Math.min(...s.yuvalar.slice(0, herkese).flatMap((y) => (y && y.bitis > simdi ? [y.bitis] : [])));

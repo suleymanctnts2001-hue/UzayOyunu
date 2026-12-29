@@ -67,7 +67,7 @@ Kural: aynı nadirlikten 9 eşya, bir üst nadirlikten 1 eşya verir. Bütün ba
 - Sarsıntı yalnızca makineye uygulanır, yazı ve düğmeler sabit kalır. "Ekran sarsıntısı" ayarı kapalıysa sarsıntı olmaz. Basınca atlanır. Eşya yokken Birleştir düğmesi soluktur.
 - Kadim ve Kozmik YALNIZCA birleştirmeden çıkar, sandıktan çıkmaz. Bilerek çok zordur, kolaylaştırma. Güç çarpanları ve ek özellik yuvaları oyundaki şimdiki hâliyle kalır, bana tablo olarak yaz.
 - Seviye grupları: 1-5, 10-15, 20-25, 30-35, 40-45, 50-55, 60-65, 70-75, 80-85, 90-95. Yalnızca aynı gruptaki eşyalar birlikte konur. Çıkan seviye gruptaki iki seviyeden biridir, olasılık konan EŞYALARIN oranıdır: 5 tane Sv 10 ve 4 tane Sv 15 ise %56 ve %44. Kristal orana katılmaz. Oran ekranda yazar.
-- Parça rastgele. Altın verip parça seçilebilir (DENEME: 500 × seviye). Silah yalnızca sahip olunan sınıflardan çıkar.
+- Parça rastgele. Altın verip parça seçilebilir (ücret: STARBELT.md 5. bölüm). Silah yalnızca sahip olunan sınıflardan çıkar.
 - Eksik yer kristalle dolar, yer başına 5, en fazla 4 yer. Sıradan, Sıra dışı, Nadir için mavi, Epik için mor kristal. Efsanevi ve Kadim'de kristal kullanılamaz.
 - Takılı, kilitli, zincirli, depodaki eşya listede görünmez. Kart basılmış eşya konursa ek özelliklerin kaybolacağı sorulur.
 - "Otomatik doldur" seçili grupta en zayıf eşyadan başlar. Ekran açılınca en yüksek uygun grup seçili gelir.
@@ -88,7 +88,7 @@ Animasyon yaklaşık 3 sn: eşyalar borulardan reaktöre akar, `birlesme_8kare.p
 - Soldan dala basınca harita o dala kayar. Merkez, + ve − düğmeleri.
 
 ## 8. Steam'e Çek (steam_cek.png)
-- Önceki Steam metninin kuralları geçerli: günde 4 hak, Özel Depo DLC'siyle 6, zincirleme, Oyuna al.
+- Önceki Steam metninin kuralları geçerli: günde 4 hak, Özel Depo DLC'siyle 6, zincirleme. Geri çekme 7 gün sonra: STARBELT.md 4. bölüm.
 - DEĞİŞENLER: Epik, Efsanevi, Kadim ve Kozmik çekilebilir. Birleştirmeden çıkan Epik ve üstü de çekilebilir, "üretilen eşya çekilemez" kuralı İPTAL. Kart basılmış eşya yine çekilemez. Steam tanımı sayısı yaklaşık 3.700 olur, sınırı belgeden doğrula.
 - Görünüm yeni örnekteki gibi, eski steam_ekrani penceresi kullanılmaz.
 - Pazarda ilandaki eşyada düğme "Önce satışı kaldır" olur, bunun Steam'den okunup okunamadığını doğrula. Okunamıyorsa bana söyle.

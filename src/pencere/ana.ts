@@ -227,9 +227,9 @@ function baslat(): void {
   });
 
   const simgeYolu = app.isPackaged
-    ? join(process.resourcesPath, 'tepsi.png')
-    : join(app.getAppPath(), 'gorseller/sembol/sinif_avci.png');
-  const simge = nativeImage.createFromPath(simgeYolu).resize({ width: 32, height: 32, quality: 'best' });
+    ? join(process.resourcesPath, 'simge.png')
+    : join(app.getAppPath(), 'gorseller/logo/simge_32.png');
+  const simge = nativeImage.createFromPath(simgeYolu);
   const ts = new Tray(simge);
   tepsi = ts;
   ts.setToolTip(t('oyun.ad'));
@@ -309,6 +309,9 @@ function baslat(): void {
 }
 
 app.commandLine.appendSwitch('disable-component-update'); // Oyun kendi başına internete çıkmaz
+
+// Kayıt klasörünün adı oyunun ilk adıdır ve değişmez (`dokuman/STARBELT.md` 1), yoksa eski kayıtlar bulunmaz.
+if (app.isPackaged) app.setPath('userData', join(app.getPath('appData'), 'Yildiz Seridi'));
 
 if (app.requestSingleInstanceLock()) {
   app.on('second-instance', () => pencereyiGoster());

@@ -1,6 +1,6 @@
-# appId ve productName geçicidir: oyunun adı henüz seçilmedi.
+# appId geçicidir. Kayıt klasörünün adı buna bağlı değildir, src/pencere/ana.ts belirler.
 appId: com.uzayoyunu.gelistirme
-productName: Yildiz Seridi
+productName: Starbelt
 directories:
   output: dist
 files:
@@ -11,8 +11,8 @@ files:
   - '!node_modules/steamworks-ffi-node/{docs,prebuilds,scripts,node_modules,*.js,README.md}'
   - '!node_modules/steamworks-ffi-node/dist/**/*.{map,d.ts}'
 extraResources:
-  - from: gorseller/sembol/sinif_avci.png
-    to: tepsi.png
+  - from: gorseller/logo/simge_32.png
+    to: simge.png
   # Tam ekran algılamanın Windows dosyası, arac/koffiWin.mjs hazırlar.
   - from: dist/koffi-win/koffi.node
     to: koffi/win32_x64/koffi.node
@@ -21,6 +21,8 @@ extraResources:
     to: steamworks_sdk/redistributable_bin/win64
     filter: ['steam_api64.dll']
 electronLanguages: [en-US, tr]
+# exe'nin simgesini ve adını bu yazar
+afterPack: arac/exeSimgesi.mjs
 win:
-  # Linux'ta paketlenebilsin diye exe'ye simge basma ve imzalama kapalı.
+  # Linux'ta paketlenebilsin diye electron-builder'ın kendi simge ve imza adımı kapalı.
   signAndEditExecutable: false

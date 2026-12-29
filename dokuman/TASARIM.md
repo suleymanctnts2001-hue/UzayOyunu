@@ -1,6 +1,6 @@
 # Uzay temalı görev çubuğu oyunu: tasarım dokümanı
 
-**Çalışma adı:** Yıldız Şeridi (geçici, oyunun adı henüz seçilmedi)
+**Adı:** Starbelt. Logo ve amblem `gorseller/logo/` içindedir. Amblem tepsi ve exe simgesidir.
 **Tür:** Tam otomatik (idle) yatay 2D uzay RPG'si
 **Platform:** Windows, Steam. Görev çubuğunun üstünde duran ince şerit.
 **Diller:** Türkçe ve İngilizce. Hiçbir yazı koda veya görsele gömülmez.
@@ -808,14 +808,15 @@ Uygulama (DENEME):
 ### Steam'e Çek
 - Bütün eşyalar oyunda üretilir. Oyuncu **Epik, Efsanevi, Kadim ve Kozmik** eşyasını Steam envanterine çekip pazarda satabilir. Nadirlik başına ayrı sınır yoktur, isteyen 4 Kozmik çeker.
 - Çekilemeyenler: kart basılmış, kuşanılı, Özel Depo'daki, kilitli ve zincirli eşya. Üretilen ve birleştirilen eşya çekilir (29.12.2026).
-- **4 yuva herkese, 2 yuva Özel Depo DLC'sine.** Eşya çekilince yuva **7 gün** kilitlenir. Satılsa, ilana konsa ya da geri alınsa da süre bitmeden açılmaz, bitince eşya satılmamış olsa da açılır.
+- **4 yuva herkese, 2 yuva Özel Depo DLC'sine.** Eşya çekilince yuva **7 gün** kilitlenir. Satılsa ya da ilana konsa da süre bitmeden açılmaz, bitince eşya satılmamış olsa da açılır.
 - Ekran Envanter'in sağ üstündeki "Steam'e Çek" düğmesiyle açılır (örnek `referans/arayuz/steam_cek.png`). Üstte boş yuva sayısı ve sıradaki yuvanın açılışına kalan süre yazar. Eşyaya basınca ya da sürükleyince yuvaya girer, düğmeye basıp onaylayana kadar hiçbir şey değişmez.
 - Eşyalar sırayla işlenir, biri başarısız olursa ötekiler etkilenmez. Steam'in hakkı gelmediyse eşya "Sırada" bekler ve kendiliğinden gider.
 
 ### Zincir
 - Çekilen eşya çantada aynı gözde zincirlenir: takılamaz, taşınamaz, parçalanamaz, kart basılamaz, birleştirilemez, depoya konamaz. Toplu işlemler ve terfi atlar.
 - Görsel gelene kadar (`gorseller/zincir/zincir_8kare.png`) kodla çizilir.
-- **Oyuna Al:** önce Steam eşyayı tüketir, sonra zincir kırılır. Pazardan alınan eşya için boş göz gerekir, seviye kuralı aynen geçerlidir. Kart basılmamış eşyanın değerleri çeşidinden gelir, bu yüzden pazardan dönen eşya ilk hâliyle birebir aynıdır.
+- **7 gün geri alınamaz (29.12.2026):** Çekilen eşya Steam envanterine gider, 7 gün dolmadan oyuna alınamaz (`geriAlmaGun`). Kalan süre eşyanın altında yazar. İlana konup iptal edilen eşyada da süre ilk çekildiği andan sayılır. Pazardan alınan eşyada bekleme yoktur.
+- **Oyuna Al:** 7 gün dolunca açılır. Önce Steam eşyayı kendi envanterinden siler, bu onaylanmadan oyuna hiçbir şey gelmez, sonra zincir kırılır. Pazardan alınan eşya için boş göz gerekir, seviye kuralı aynen geçerlidir. Kart basılmamış eşyanın değerleri çeşidinden gelir, bu yüzden pazardan dönen eşya ilk hâliyle birebir aynıdır.
 - **Satış:** eşya iki tam okumada Steam envanterinde yoksa zincirli kopya silinir ve bildirim çıkar. Bağlantı yoksa ya da liste eksikse asla silinmez. Steam satışla ilanı ayırmaz; iptal edilen ilanın eşyası "Steam'deki eşyaların" listesinden geri alınır.
 
 ### Sınırları Steam uygular
@@ -975,7 +976,6 @@ Uygulama (12. adım, DENEME):
 ## 19. Açık konular
 
 - Yeni boss düzeninde ödüller (şimdilik uygulanan): turda ilk yenilişte orta boss 1 öz, ana boss 2 öz ve 1 Veri Kartı; tekrarlarda ikisi de %25 kart. Toplam öz aynı kalır (15×1 + 15×2 = 45). 11. bölümdeki "mini boss 2, ana boss 5" bunun yerine geçmeli mi, onay bekliyor
-- Oyunun adı ve logosu
 - Seri dirençlerinin son hâli
 - Özel Depo'dan 1 yuvanın herkese ücretsiz verilmesi (öneri)
 - Fiyat ve DLC paketleri

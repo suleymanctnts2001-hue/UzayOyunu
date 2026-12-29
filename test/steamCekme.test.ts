@@ -25,8 +25,12 @@ class Dunya {
     this.oyun = new Oyun(kayitCoz(kayit), rastgeleKur(1), new YerelKaynak(rastgeleKur(2), () => 'x'));
     this.oyun.depo.ozelDepoAcik = this.dlc;
     this.cek = this.oyun.steam = new SteamCekme(this.oyun.durum, this.oyun.depo, this.steam, defterCoz(JSON.parse(this.defter)),
-      (d) => { if (this.defterBozuk) return false; this.defter = JSON.stringify(d); return true; }, () => this.kaydet(), () => this.an);
+      (d) => { if (this.defterBozuk) return false; this.defter = JSON.stringify(d); return true; }, () => this.kaydet());
   }
+  /** Geri alma süresi dolar. */
+  haftaGecsin() { this.an += 7 * 24 * SAAT; }
+  /** Steam'de görünmeyen eşyanın bekleme süresi dolar. */
+  async gitsin() { for (let i = 0; i < 3; i++) { await this.cek.esitle(); if (i === 1) this.an += 3 * 24 * SAAT; } }
   kaydet() { this.kayit = JSON.stringify(this.oyun.durum); }
   koy(...e: Esya[]) { this.oyun.durum.canta.push(...e); this.oyun.depo.duzelt(); this.kaydet(); }
   get canta() { return this.oyun.durum.canta; }
@@ -70,11 +74,36 @@ describe('çekme', () => {
     await w.hepsi('e');
     expect(w.steamde.length).toBe(5);
   });
-  it('yuva, eşya geri alınsa da satılsa da 7 gün kilitli kalır', async () => {
-    w.koy(...['a', 'b', 'c', 'd'].map((id) => esya(id)));
+  it('yuva, eşya satılsa da 7 gün kilitli kalır', async () => {
+    w.koy(...['a', 'b', 'c', 'd', 'e'].map((id) => esya(id)));
     await w.hepsi('a', 'b', 'c', 'd');
-    expect(await w.cek.oyunaAl(w.bul('a')!.zincir!.no)).toMatchObject({ tamam: true, esya: { id: 'a' } });
-    expect(await w.cek.cek(['a'])).toMatchObject({ hata: 'hata.steamYuva' });
+    w.steam.dene('sat');
+    await w.gitsin();
+    expect(w.canta.length).toBe(4);
+    expect(await w.cek.cek(['e'])).toMatchObject({ hata: 'hata.steamYuva' });
+  });
+  it('çekilen eşya 7 gün geri alınamaz; önce Steam siler, sonra oyuna gelir', async () => {
+    w.koy(esya('a'));
+    await w.hepsi('a');
+    const { no } = w.bul('a')!.zincir!;
+    const acilis = w.an + 7 * 24 * SAAT;
+    expect(w.cek.goruntu().esyalar).toMatchObject([{ no, acilis }]);
+    w.an = acilis - 1;
+    w.ac(); // Yeniden açmak süreyi değiştirmez
+    await w.cek.esitle();
+    expect(await w.cek.oyunaAl(no)).toEqual({ tamam: false, hata: 'hata.steamErken' });
+    expect([w.steamde.length, w.bul('a')!.zincir?.no]).toEqual([1, no]);
+    w.an = acilis;
+    const { takas } = w.steam;
+    w.steam.takas = async () => null; // Steam silmezse oyuna gelmez
+    expect(await w.cek.oyunaAl(no)).toMatchObject({ hata: 'hata.steamRet' });
+    expect([w.steamde.length, w.bul('a')!.zincir?.no]).toEqual([1, no]);
+    w.steam.takas = takas;
+    w.steam.aksilik = 'once'; // Kopma süreyi baştan başlatmaz
+    await w.cek.oyunaAl(no);
+    await w.cek.esitle();
+    expect(await w.cek.oyunaAl(no)).toMatchObject({ tamam: true, esya: { id: 'a' } });
+    expect([w.steamde.length, w.bul('a')!.zincir, w.toplam]).toEqual([0, undefined, 1]);
   });
   it('oyun kurcalanıp yuvalar boşaltılsa da Steam haftada 4 verir', async () => {
     w.koy(...['a', 'b', 'c', 'd', 'e'].map((id) => esya(id)));
@@ -172,6 +201,7 @@ describe('aksilikler: eşya ne kaybolur ne çoğalır', () => {
       w.koy(esya('a'));
       await w.hepsi('a');
       const { no } = w.bul('a')!.zincir!;
+      w.haftaGecsin();
       w.steam.aksilik = ne;
       expect(await w.cek.oyunaAl(no)).toMatchObject({ hata: 'hata.steamBelirsiz' });
       w.ac();
@@ -181,7 +211,8 @@ describe('aksilikler: eşya ne kaybolur ne çoğalır', () => {
     it(`pazardan alınanı oyuna alırken kopma (${ne})`, async () => {
       w.steam.dene('pazardan');
       await w.cek.esitle();
-      const { no } = w.cek.goruntu().esyalar[0]!;
+      const { no, acilis } = w.cek.goruntu().esyalar[0]!;
+      expect(acilis).toBe(0); // Pazardan alınanda bekleme yok
       w.steam.aksilik = ne;
       await w.cek.oyunaAl(no);
       w.ac();
@@ -203,9 +234,10 @@ describe('aksilikler: eşya ne kaybolur ne çoğalır', () => {
     w.steam.tuket = async (...x) => { al(); const s = await tuket(...x); al(); return s; };
     await w.hepsi('a');
     al();
+    w.haftaGecsin();
     await w.cek.oyunaAl(w.bul('a')!.zincir!.no);
     al();
-    expect(anlar.length).toBe(8);
+    expect(anlar.length).toBe(10);
     for (const an of anlar) {
       const v = new Dunya();
       Object.assign(v, { kayit: an.kayit, defter: an.defter, an: w.an, dakika: w.dakika });
@@ -215,6 +247,35 @@ describe('aksilikler: eşya ne kaybolur ne çoğalır', () => {
       expect([v.toplam, v.canta.length, v.cek.belirsiz]).toEqual([1, 1, false]);
     }
   });
+  it('geri çekme yarıda kalmışken eşya satılırsa oyunda ikincisi çıkmaz', async () => {
+    w.koy(esya('a'));
+    await w.hepsi('a');
+    w.haftaGecsin();
+    w.steam.aksilik = 'once';
+    await w.cek.oyunaAl(w.bul('a')!.zincir!.no);
+    w.steam.dene('sat'); // Oyun kapalıyken sattı: eşya Steam'de yok, ama fiş de yok
+    w.ac();
+    await w.gitsin();
+    await w.gitsin();
+    expect([w.canta.length, w.steam.d.kalemler.length]).toEqual([0, 0]);
+  });
+  it('fiş bir kez kullanılır ve tüketilir; tüketilemezse zararsızdır', async () => {
+    w.koy(esya('a'), esya('b'));
+    await w.hepsi('a', 'b');
+    w.haftaGecsin();
+    const { tuket } = w.steam;
+    w.steam.tuket = async () => { throw new Error('koptu'); };
+    await w.cek.oyunaAl(w.bul('a')!.zincir!.no);
+    expect([w.bul('a')!.zincir, w.steam.d.kalemler.filter((x) => x.tanim === 24).length]).toEqual([undefined, 1]);
+    w.steam.aksilik = 'once';
+    await w.cek.oyunaAl(w.bul('b')!.zincir!.no); // Eski fiş bunun sayılmaz
+    w.ac();
+    await w.cek.esitle();
+    expect([!!w.bul('b')!.zincir, w.toplam]).toEqual([true, 2]);
+    w.steam.tuket = tuket;
+    await w.cek.esitle();
+    expect(w.steam.d.kalemler.filter((x) => x.tanim === 24)).toEqual([]);
+  });
   it('eski kayda dönülünce çekilmiş eşya geri kazanılmaz, geri alınmış eşya silinmez', async () => {
     w.koy(esya('a'), esya('b'), esya('c'));
     const once = w.kayit;
@@ -223,14 +284,14 @@ describe('aksilikler: eşya ne kaybolur ne çoğalır', () => {
     w.ac(once);
     await w.cek.esitle();
     expect([!!w.bul('a')!.zincir, !!w.bul('b')!.zincir, w.toplam]).toEqual([true, true, 3]);
+    w.haftaGecsin();
     await w.cek.oyunaAl(w.bul('a')!.zincir!.no);
     w.ac(zincirli);
     await w.cek.esitle();
     await w.cek.esitle();
     expect([w.bul('a')!.zincir, w.toplam]).toEqual([undefined, 3]);
     w.steam.dene('sat');
-    await w.cek.esitle();
-    await w.cek.esitle();
+    await w.gitsin();
     w.ac(once); // Satılmış eşya eski kayıttan dönmez
     await w.cek.esitle();
     expect([w.bul('b'), w.canta.length]).toEqual([undefined, 2]);
@@ -257,18 +318,25 @@ describe('satış ve pazar', () => {
     await w.cek.esitle();
     expect(w.canta.length).toBe(1);
     await w.cek.esitle();
-    expect([w.canta.length, w.cek.goruntu().haber?.cesit.model]).toEqual([0, 'motor']);
+    expect(w.cek.goruntu().esyalar).toMatchObject([{ id: 'a', gorunmez: true }]); // İlanda olabilir, bekler
+    w.an += 3 * 24 * SAAT - 1;
+    await w.cek.esitle();
+    expect(w.canta.length).toBe(1);
+    w.an++;
+    await w.cek.esitle();
+    expect([w.canta.length, w.cek.goruntu().haber?.cesit.model, w.cek.goruntu().esyalar.length]).toEqual([0, 'motor', 0]);
   });
   it('ilandan dönen eşya aynı değerlerle geri alınır', async () => {
     w.koy(esya('a', { set: 'titan', nadirlik: 5 }));
     await w.hepsi('a');
     const [ilan] = w.steamde;
     w.steam.dene('sat');
-    await w.cek.esitle();
-    await w.cek.esitle();
+    await w.gitsin();
     w.steam.d.kalemler.push(ilan!);
     await w.cek.esitle();
     expect(w.cek.goruntu().esyalar).toMatchObject([{ no: ilan!.no, id: null }]);
+    expect(await w.cek.oyunaAl(ilan!.no)).toMatchObject({ hata: 'hata.steamErken' }); // İlan verip iptal etmek süreyi atlatmaz
+    w.haftaGecsin();
     await w.cek.oyunaAl(ilan!.no);
     expect(w.canta).toMatchObject([{ model: 'motor', seviye: 10, nadirlik: 5, set: 'titan', satilabilir: true }]);
     await w.cek.esitle();

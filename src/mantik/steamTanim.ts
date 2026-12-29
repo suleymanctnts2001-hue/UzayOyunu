@@ -45,6 +45,9 @@ export const cesitAdi = (c: SteamCesidi, t: Cevir): string => t('esya.seviyeliAd
   ad: t('esya.ad', { seri: t(`seri.${veri.seriler[seviyeSerisi(c.seviye) - 1]}` as Anahtar), parca: t(`parca.${c.model}` as Anahtar) }), seviye: c.seviye,
 });
 
+/** Bütün oyun eşyalarında bulunur: geri dönüş fişi tek tarifle hepsini kabul eder. */
+const ESYA_ETIKETI = 'kind:gear';
+
 /** Steamworks'e yüklenecek tanım dosyası. */
 export function steamTanimlari(appid: number, dlcAppid: number, tr: Cevir, en: Cevir) {
   const items = steamCesitleri().map((c) => {
@@ -56,7 +59,7 @@ export function steamTanimlari(appid: number, dlcAppid: number, tr: Cevir, en: C
       description: aciklama(en), description_english: aciklama(en), description_turkish: aciklama(tr),
       name_color: renk.slice(1), tradable: steam.pazarAcik, marketable: steam.pazarAcik,
       exchange: steam.ozel.haklar.slice(hakBasamagi(c.seviye)).join(';'),
-      tags: [`rarity:${ad}`, `level:${c.seviye}`, `part:${c.model}`, ...(c.set ? [`set:${c.set}`] : [])].join(';'),
+      tags: [ESYA_ETIKETI, `rarity:${ad}`, `level:${c.seviye}`, `part:${c.model}`, ...(c.set ? [`set:${c.set}`] : [])].join(';'),
     };
   });
   return { appid, items: [...ozelTanimlar(appid, dlcAppid, tr, en), ...items] };
@@ -78,6 +81,7 @@ function ozelTanimlar(appid: number, dlcAppid: number, tr: Cevir, en: Cevir) {
     uretec(ozel.hakUreteci, ozel.haklar[0]!, cekme.yuva),
     uretec(ozel.dlcUreteci, ozel.dlcHakki, cekme.dlcYuva),
     ...[...ozel.haklar, ozel.dlcHakki].map((no) => tanim(no, 'item', 'steamTanim.hak', {})),
+    tanim(ozel.geriFisi, 'item', 'steamTanim.geriFisi', { exchange: ESYA_ETIKETI }),
     tanim(ozel.dlcBelgesi, 'item', 'steamTanim.dlcBelgesi', { promo: `owns:${dlcAppid}` }),
     tanim(ozel.dlcPaketi, 'bundle', 'steamTanim.hak', { bundle: `${ozel.haklar[0]}x1;${ozel.dlcBelgesi}x1`, exchange: `${ozel.dlcHakki},${ozel.dlcBelgesi}` }),
     ...cekme.belgeler.flatMap(({ saat }, i) => [
