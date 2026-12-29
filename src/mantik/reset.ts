@@ -46,7 +46,8 @@ const atlananOz = (d: OyunDurumu, b: HayatBonusu) =>
 
 export function resetBilgisi(d: OyunDurumu, b: HayatBonusu): ResetBilgisi {
   const takili = kusanilanlar(d);
-  const canta = { adet: d.canta.length, altin: topla(d.canta, esyaAltini) };
+  const cantadaki = d.canta.filter((e) => !e.zincir);
+  const canta = { adet: cantadaki.length, altin: topla(cantadaki, esyaAltini) };
   const kusanilan = { adet: takili.length, altin: topla(takili, esyaAltini) };
   const { normal, boss } = d.sandiklar;
   const sandik = {
@@ -56,13 +57,13 @@ export function resetBilgisi(d: OyunDurumu, b: HayatBonusu): ResetBilgisi {
   return {
     acik: resetAcik(d), sayi: d.reset, canta, kusanilan, sandik, altin: canta.altin + kusanilan.altin + sandik.altin,
     oz: ekonomi.resetOzu + atlananOz(d, b), baslangicSeviyesi: baslangicSeviyesi(b), destekSeviyesi: baslangicDestegi(b),
-    satilabilir: [...takili, ...d.canta].filter((e) => e.satilabilir),
+    satilabilir: [...takili, ...cantadaki].filter((e) => e.satilabilir),
   };
 }
 
 /**
  * Yeni tura başlatır. Eşyalar ve sandıklar daha önce altına çevrilmiş olmalıdır (`Depo.hepsiniBozdur`).
- * Hayat ağacı, öz, altın, Özel Depo, sınıf ve destek seçimi ile sayaçlar kalır.
+ * Hayat ağacı, öz, altın, Özel Depo, zincirli eşya, sınıf ve destek seçimi ile sayaçlar kalır.
  */
 export function yeniTur(d: OyunDurumu, b: HayatBonusu): void {
   d.yasamOzu += ekonomi.resetOzu + atlananOz(d, b);
@@ -72,7 +73,7 @@ export function yeniTur(d: OyunDurumu, b: HayatBonusu): void {
   d.yetenek = {};
   d.destekSeviye = Object.fromEntries(DESTEKLER.map((x) => [x, baslangicDestegi(b)])) as DestekSeviyeleri;
   d.materyal = {};
-  d.canta = [];
+  d.canta = d.canta.filter((e) => e.zincir); // Steam'dekiler kalır
   d.kusanilan = {};
   d.sandiklar = { normal: [], boss: [] };
   d.n = d.enYuksek = 0;

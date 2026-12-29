@@ -113,6 +113,7 @@ export class Depo {
     const i = durum.canta.findIndex((e) => e.id === id);
     const esya = durum.canta[i];
     if (!esya) return hata('hata.esyaYok');
+    if (esya.zincir) return hata('hata.zincirli');
     if (!takilabilir(esya, siniflar[durum.sinif])) return hata('hata.baskaSinif');
     if (esya.seviye > this.gemiSeviyesi) return hata('hata.esyaSeviyesi');
     const takili = (durum.kusanilan[durum.sinif] ??= {});
@@ -132,7 +133,14 @@ export class Depo {
     const olcutler = [olcut, ...SIRALAMA_OLCUTLERI.filter((x) => x !== olcut)].map((x) => SIRALAMA[x]);
     const { canta } = this.durum;
     canta.sort((a, b) => olcutler.reduce((f, deger) => f || deger(b) - deger(a), 0));
-    canta.forEach((e, i) => (e.goz = i));
+    // Zincirli eşya yerinde kalır, ötekiler çevresine dizilir
+    const dolu = new Set(canta.filter((e) => e.zincir).map((e) => e.goz));
+    let goz = 0;
+    for (const e of canta) {
+      if (e.zincir) continue;
+      while (dolu.has(goz)) goz++;
+      e.goz = goz++;
+    }
     return { tamam: true };
   }
 
@@ -144,6 +152,7 @@ export class Depo {
     if (!esya) return hata('hata.esyaYok');
     if (!Number.isInteger(goz) || goz < 0 || goz >= this.cantaYeri) return hata('hata.islemOlmadi');
     const oradaki = canta.find((e) => e.goz === goz);
+    if (esya.zincir || oradaki?.zincir) return hata('hata.zincirli');
     if (oradaki) oradaki.goz = esya.goz!;
     esya.goz = goz;
     return { tamam: true };
@@ -171,6 +180,7 @@ export class Depo {
     if (!this.ozelDepoAcik) return hata('hata.ozelDepoKilitli');
     const esya = durum.canta.find((e) => e.id === id);
     if (!esya) return hata('hata.esyaYok');
+    if (esya.zincir) return hata('hata.zincirli');
     const i = yer ?? durum.ozelDepo.indexOf(null);
     if (durum.ozelDepo[i] !== null) return hata('hata.ozelDepoDolu');
     const { goz: _, ...gozsuz } = esya;
@@ -193,7 +203,7 @@ export class Depo {
   }
 
   /**
-   * Resetin ilk adımı: Özel Depo dışındaki bütün eşya ve sandıkları altına çevirir, sonra `bitince` çalışır.
+   * Resetin ilk adımı: Özel Depo ve zincirliler dışındaki bütün eşya ve sandıkları altına çevirir, sonra `bitince` çalışır.
    * Her parça ancak tüketimi onaylanınca silinir ve altını verilir. Biri olmazsa durulur, kalanlar yerinde kalır.
    */
   async hepsiniBozdur(bitince: () => void): Promise<Sonuc<{ altin: number }>> {
@@ -205,7 +215,7 @@ export class Depo {
         durum.altin += miktar;
         ekle(durum.istatistik, 'altin', miktar);
       };
-      for (const esya of [...durum.canta]) {
+      for (const esya of durum.canta.filter((e) => !e.zincir)) {
         if (!(await kaynak.tuket(esya))) return hata('hata.resetYarim');
         durum.canta = durum.canta.filter((e) => e !== esya);
         ver(esyaAltini(esya));
@@ -233,6 +243,7 @@ export class Depo {
     return this.sirayla(async () => {
       const esya = durum.canta.find((e) => e.id === id);
       if (!esya) return hata('hata.esyaYok');
+      if (esya.zincir) return hata('hata.zincirli');
       if (!(await this.kaynak.tuket(esya))) return hata('hata.islemOlmadi'); // Önce tüketim, sonra ödül
       durum.canta = durum.canta.filter((e) => e !== esya);
       const kazanc = parcalamaKazanci(esya, this.rastgele, this.hayat);
@@ -263,6 +274,7 @@ export class Depo {
     return this.sirayla(async () => {
       const esya = this.bul(id);
       if (!esya) return hata('hata.esyaYok');
+      if (esya.zincir) return hata('hata.zincirli');
       if ((esya.ekler?.length ?? 0) >= ekYuvaSayisi(esya)) return hata('hata.ekYuvaYok');
       if ((durum.materyal.veriKarti ?? 0) < 1) return hata('hata.kartYok');
       if (esya.satilabilir) {
@@ -321,6 +333,7 @@ export class Depo {
     if (engel) return hata(engel);
     this.ode(bedel);
     const esya = this.yeniEsya('u', seviye, agirlikliSec(uretimOranlari(tarif, this.hayat), this.rastgele));
+    esya.uretildi = true;
     esyaGeldi(durum.istatistik, esya);
     return { tamam: true, esya };
   }
@@ -336,12 +349,14 @@ export class Depo {
       const { seviye, nadirlik } = esyalar[0]!;
       const oldu = this.rastgele() < birlestirmeSansi(nadirlik);
       const esya = this.yeniEsya('b', seviye, nadirlik + Number(oldu));
+      esya.satilabilir = esya.nadirlik >= veri.satisEnAzNadirlik; // Kadim ve Kozmik yalnızca buradan çıkar
       if (oldu) esyaGeldi(durum.istatistik, esya); // Şans tutmazsa kalan eşya yeni sayılmaz
       return { tamam: true, esya };
     });
   }
 
-  private async sirayla<T>(is: () => Promise<Sonuc<T>>): Promise<Sonuc<T>> {
+  /** Steam işlemleri de aynı sıradan geçer. */
+  async sirayla<T>(is: () => Promise<Sonuc<T>>): Promise<Sonuc<T>> {
     if (this.islem) return hata('hata.bekle');
     return this.yurut(is).catch((e: unknown) => {
       console.error('Eşya işlemi başarısız:', e);

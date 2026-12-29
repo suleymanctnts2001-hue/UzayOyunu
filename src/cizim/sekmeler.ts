@@ -9,6 +9,7 @@ export const SEKME_IKONU: Record<Sekme, string> = {
   harita: 'menu/harita.png',
   ayarlar: 'menu/ayarlar.png',
   siralama: 'menu/siralama.png',
+  steam: 'sembol/steam_damga.png',
   // #gelistirici
   admin: 'menu/reset.png',
   // #son

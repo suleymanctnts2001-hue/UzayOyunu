@@ -66,12 +66,12 @@ export const birlestirmeSansi = (nadirlik: number) => veri.birlestirmeSansi[nadi
 /** Çantada birleştirilebilecek eşyalar. En değersizi (kart basılmamış, satılamaz) başta gelir. */
 export function birlestirmeAdaylari(canta: readonly Esya[], seviye: number, nadirlik: number): Esya[] {
   const deger = (e: Esya) => (e.ekler?.length ?? 0) * 2 + Number(e.satilabilir);
-  return canta.filter((e) => e.seviye === seviye && e.nadirlik === nadirlik && !e.bekleyenEk).sort((a, b) => deger(a) - deger(b));
+  return canta.filter((e) => e.seviye === seviye && e.nadirlik === nadirlik && !e.bekleyenEk && !e.zincir).sort((a, b) => deger(a) - deger(b));
 }
 
 /** Farklı 9 eşya, aynı seviye ve nadirlik, en üst nadirlik değil. */
 export const birlestirilir = (esyalar: readonly Esya[]) => {
   const ilk = esyalar[0];
   return !!ilk && new Set(esyalar).size === BIRLESTIRME_ADEDI && ilk.nadirlik < veri.nadirlikler.length - 1 &&
-    esyalar.every((e) => e.seviye === ilk.seviye && e.nadirlik === ilk.nadirlik && !e.bekleyenEk);
+    esyalar.every((e) => e.seviye === ilk.seviye && e.nadirlik === ilk.nadirlik && !e.bekleyenEk && !e.zincir);
 };

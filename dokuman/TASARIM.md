@@ -618,7 +618,7 @@ Eşyanın kendiliğinden gelen özellikleri Efsanevi'den sonra artar: Sıradan-E
 - Eşyalar **ek özelliksiz** çıkar.
 - **Veri Kartı** bosslardan düşer: her bossun turdaki ilk yenilişinde kesin (mini 1, ana 2), sonrakilerde %25.
 - 1 kart, boş bir yuvaya 1 rastgele ek özellik basar.
-- Kart basılan eşya **artık Steam'de satılamaz**. Önce açık bir uyarı ve onay gösterilir.
+- Kart basılan eşya **artık Steam'e çekilemez**. Önce açık bir uyarı ve onay gösterilir.
 - **Yeniden İşle:** yalnızca Epik (1 yuva), Efsanevi (2 yuva), Kadim ve Kozmik (3 yuva). Değişecek yuva ilk seferde seçilir ve sabitlenir. Ücreti 1 Veri Kartı ve altın. Yeni sonuç beğenilmezse eskisi kalır, ücret iade edilmez.
 - Havuz: Saldırı, Can, Savunma, Kritik Şansı, Kritik Hasarı, Saldırı Hızı, Boss Hasarı, Yetenek Hasarı, Altın, Tecrübe.
 
@@ -641,7 +641,7 @@ Yalnızca 8 ortak parçada, Nadir ve üstünde. Set, eşya çıkarken rastgele b
 Nadirliğe göre altın ve 1 / 2 / 4 / 8 / 16 / 32 / 64 rastgele materyal. İyi eşyada kristal çıkma şansı yüksektir.
 
 ### Üretim
-Oyuncu yalnızca ulaştığı **seviyelerden** birini seçer. O seviyenin serisinin cevheri gerekir, miktarı seviyeyle artar. Parça, nadirlik ve set rastgele gelir. Üretim bilerek zordur. Üretilen eşya **satılamaz**.
+Oyuncu yalnızca ulaştığı **seviyelerden** birini seçer. O seviyenin serisinin cevheri gerekir, miktarı seviyeyle artar. Parça, nadirlik ve set rastgele gelir. Üretim bilerek zordur. Üretilen eşya **Steam'e çekilemez**, Epik ve üstünün kartında "Üretildi, Steam'e çekilemez" yazar.
 
 | Tarif | Maliyet (DENEME) | Sıradan | Sıra dışı | Nadir | Epik | Efsanevi |
 |---|---|---|---|---|---|---|
@@ -651,7 +651,7 @@ Oyuncu yalnızca ulaştığı **seviyelerden** birini seçer. O seviyenin serisi
 Uygulama kararları (8. adım, DENEME): altın Temel 1.500, Gelişmiş 10.000 (Sv 8), 20 seviyede 2,4 katına çıkar. Silahlar oynanan sınıfın silahıdır.
 
 ### Birleştirme
-Aynı **seviyeden** ve aynı nadirlikten **9 eşya**, aynı seviyenin bir üst nadirliğinden rastgele 1 eşya olur (ör. 9 Nadir Sv 35 → 1 Epik Sv 35). **9 Efsanevi %50 şansla 1 Kadim, 9 Kadim %25 şansla 1 Kozmik olur.** Şans tutmazsa 9 eşyadan 1'i aynı nadirlikte rastgele bir eşya olarak kalır (DENEME, Steam takası her zaman bir eşya verir). Kozmik birleşmez. Yalnızca çantadaki eşyalar kullanılır, sonuç satılamaz. En değersizler kendiliğinden seçilir, oyuncu seçimi değiştirebilir. Satılabilir eşya kullanılacaksa ekranda yazar. Steam'de 9 eşya tek takasta tüketilir.
+Aynı **seviyeden** ve aynı nadirlikten **9 eşya**, aynı seviyenin bir üst nadirliğinden rastgele 1 eşya olur (ör. 9 Nadir Sv 35 → 1 Epik Sv 35). **9 Efsanevi %50 şansla 1 Kadim, 9 Kadim %25 şansla 1 Kozmik olur.** Şans tutmazsa 9 eşyadan 1'i aynı nadirlikte rastgele bir eşya olarak kalır (DENEME, Steam takası her zaman bir eşya verir). Kozmik birleşmez. Yalnızca çantadaki eşyalar kullanılır. Sonuç Epik ve üstüyse Steam'e çekilebilir (29.12.2026). En değersizler kendiliğinden seçilir, oyuncu seçimi değiştirebilir. Steam'e çekilebilen eşya kullanılacaksa ekranda yazar. Zincirli eşya birleştirilemez.
 
 ## 9. Sandıklar (KURAL)
 
@@ -673,6 +673,8 @@ Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
 - **Elle açma** her an yapılabilir. **Otomatik açma** açılıp kapatılır, 15 dakikada 1 sandık açar, boss sandığına öncelik verir.
 - Stok doluyken yeni sandık düşmez.
 - Çanta 120 yer, hayat ağacıyla 200. Sayfa başına 40 göz vardır (120 yer 3 sayfa) ve sayfa aşağı kayar. Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer.
+- Bütün eşyalar oyun içinde üretilir. Steam yalnızca oyuncunun kendi seçtiği eşyayı alır (13. bölüm).
+- Zincirli eşya çantada yer tutar, sıralamada yerinde kalır.
 - Sandık ve anahtar **gerçek parayla satılmaz**.
 - Örnek envanter ekranında sayaçlar ters: normal sandık /10, boss sandığı /5 olmalı.
 
@@ -769,7 +771,8 @@ Zor'daki Boşluk Efendisi (Z5-10) yenilince isteğe bağlı açılır.
 
 - Çantadaki, gemilerdeki ve açılmamış sandıklardaki **bütün eşyalar altına çevrilir**. Altın hayat ağacında harcanır.
 - Altın karşılığı bilerek düşük tutulur, pazardan ucuz eşya toplayıp ağacı doldurmak kârlı olmamalı.
-- Reset ekranı Steam'de satılabilir eşyaları listeler, "Steam'de satmak için geri dön" seçeneği sunar ve **yazarak onay** ister.
+- **Zincirli eşya altına çevrilmez**, zincirli kalır.
+- Reset ekranı Steam'e çekilebilecek eşyaları listeler, "Steam'e Çek ekranına git" seçeneği sunar ve **yazarak onay** ister.
 - **Özel Depo (DLC, 4 yuva):** İçindekiler resette silinmez. Terfide sınıf seviyeleri sıfırlandığı için saklanan eşya, geminin seviyesi yetene kadar takılamaz.
 - Her resette düşman gücü ve altın/tecrübe ödülü +%5.
 
@@ -798,18 +801,36 @@ Uygulama (DENEME):
 - Destek ve sınıf seçimi kalır. Ağaçtan 5. seviyede başlanırsa atlanan seviyelerin özü resette verilir.
 - Özel Depo envanterde ayrı sekmedir. DLC yoksa içindekiler geri alınabilir ama yenisi konamaz. Geliştirmede Ayarlar'dan açılır.
 
-## 13. Steam
+## 13. Steam (KURAL, 29.12.2026)
 
-- Satılabilir eşya: sandıktan çıkan **Epik ve Efsanevi**, kart basılmamış eşya (28.12.2026, eskiden Nadir ve üstüydü). Simge: `sembol/steam_damga.png`.
-- Kendi sunucumuz yok. Steam Inventory Service kullanılır; düşme zamanını ve içeriğini Steam belirler, istemci belli bir eşya isteyemez.
-- Sandık açma, Steam tarafında bir takas tarifi olarak tasarlanır. Kart basma, parçalama ve resette Steam eşyası tüketilir; kart basılan eşya oyun içi eşyaya dönüşür.
-- **Önce Steam sonucu, sonra ödül:** Steam tüketimi onaylamadan altın, materyal veya yerel eşya verilmez.
-- Oyunda `EsyaKaynagi` arayüzü olur: `YerelKaynak` (geliştirme) ve `SteamKaynagi`. Oyunun kalanı farkı bilmez.
-- **Tanımlar:** parça + seviye + nadirlik + set. 14 silah × 20 seviye × 2 nadirlik = 560, 8 ortak parça × 20 × 2 × 4 set = 1.280, toplam **1.840**. `npm run steam:esya` dosyayı `dist/steam_esyalar.json` olarak üretir. Numara `src/mantik/steamTanim.ts` içinde hesaplanır ve hep 1.000.000'un altındadır. Ad seviyeyi içerir.
-- Pazar satışı ilk çıkışta **kapalı** tutulabilir. Benzer oyunda bot trafiği yüzünden ilanlar geçici olarak durdurulmuştu.
+### Steam'e Çek
+- Bütün eşyalar oyunda üretilir. Oyuncu **Epik, Efsanevi, Kadim ve Kozmik** eşyasını Steam envanterine çekip pazarda satabilir. Nadirlik başına ayrı sınır yoktur, isteyen 4 Kozmik çeker.
+- Çekilemeyenler: kart basılmış, kuşanılı, Özel Depo'daki, zincirli ve **üretimden çıkan** eşya. Birleştirmeden çıkan çekilir, çünkü Kadim ve Kozmik yalnızca oradan gelir.
+- **4 yuva herkese, 2 yuva Özel Depo DLC'sine.** Eşya çekilince yuva **7 gün** kilitlenir. Satılsa, ilana konsa ya da geri alınsa da süre bitmeden açılmaz, bitince eşya satılmamış olsa da açılır.
+- Ana menüde "Steam'e Çek" sekmesi (`gorseller/steam_ekrani/`, örnek `referans/steam_cek_onizleme.png`). Eşya yuvaya sürüklenir ya da çift tıklanır, düğmeye basıp onaylayana kadar hiçbir şey değişmez. Eşya kartında bu sekmeyi açan kısa yol vardır.
+- Eşyalar sırayla işlenir, biri başarısız olursa ötekiler etkilenmez. Steam'in hakkı gelmediyse eşya "Sırada" bekler ve kendiliğinden gider.
+
+### Zincir
+- Çekilen eşya çantada aynı gözde zincirlenir: takılamaz, taşınamaz, parçalanamaz, kart basılamaz, birleştirilemez, depoya konamaz. Toplu işlemler ve terfi atlar.
+- Görsel gelene kadar (`gorseller/zincir/zincir_8kare.png`) kodla çizilir.
+- **Oyuna Al:** önce Steam eşyayı tüketir, sonra zincir kırılır. Pazardan alınan eşya için boş göz gerekir, seviye kuralı aynen geçerlidir. Kart basılmamış eşyanın değerleri çeşidinden gelir, bu yüzden pazardan dönen eşya ilk hâliyle birebir aynıdır.
+- **Satış:** eşya iki tam okumada Steam envanterinde yoksa zincirli kopya silinir ve bildirim çıkar. Bağlantı yoksa ya da liste eksikse asla silinmez. Steam satışla ilanı ayırmaz; iptal edilen ilanın eşyası "Steam'deki eşyaların" listesinden geri alınır.
+
+### Sınırları Steam uygular
+Kendi sunucumuz yok. Steam, çekilen eşyanın oyunda gerçekten düştüğünü bilemez. Bu yüzden hileci durdurulmaz, sınırlanır. Oyunu kurcalamak şunları aşamaz:
+- İki ayrı `playtimegenerator`: 7 günde 4 hak ve 7 günde 2 hak. Hak satılamaz, takas edilemez; `ExchangeItems` ile seçilen eşyaya çevrilir. Alınıp kullanılmayan hak yanmaz.
+- DLC hakkı, yalnızca DLC sahibine verilen belgeyle kullanılır.
+- Sv 35 ve üstü 30 saat, Sv 65 ve üstü 120 saat oyun süresi belgesi ister (DENEME).
+- Pazar satışı açılışta **açıktır** (`pazarAcik`).
+- Sayılar `src/veri/steamEsya.json` içindedir.
+
+### Teknik
+- **Tanımlar:** parça + seviye + nadirlik + set. 14 silah × 20 seviye × 4 nadirlik = 1.120, 8 ortak parça × 20 × 4 × 4 set = 2.560, toplam **3.680** ve 12 hak/belge tanımı. `npm run steam:esya` dosyayı `dist/steam_esyalar.json` olarak üretir. Numara hep 1.000.000'un altındadır.
+- `src/mantik/steamCekme.ts` işlemi yürütür. Her adım Steam'e gitmeden önce ayrı bir **deftere** (`steam_defteri.json`) yazılır: oyun nerede kapanırsa kapansın eşya kaybolmaz, eski kayda dönülse de çoğalmaz. Cevap belirsizse eşya, Steam envanteri okunana kadar kilitli kalır.
+- AppID gelene kadar geliştirici sürümünde `SahteSteam` çalışır ve kuralları yüklenecek tanımlardan okur. Gerçek bağlantı `src/pencere/steamKur.ts` içinde kurulacak; o zamana kadar satış sürümünde sekme "Steam bağlı değil" der.
+- AppID gelince denenecekler: takas edilen eşyanın satılabilir gelmesi, `drop_interval` 1 dakika, belgenin takasta geri gelmesi, ilandaki eşyanın envanter listesindeki hâli, 7 günlük takas kilidinin olup olmadığı.
 - Mağaza sayfasında **yapay zekâ kullanımı beyan edilir**: görseller yapay zekâ ile üretildi.
 - DLC: 4 ek sınıf, Özel Depo.
-- Uygulamadan önce güncel Steamworks belgeleri okunmalı, buradaki Steam bilgileri ön araştırmadır.
 
 ## 14. Sıralama (KURAL, 28.12.2026)
 

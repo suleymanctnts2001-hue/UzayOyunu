@@ -204,7 +204,7 @@ describe('birleştirme', () => {
     oyun.durum.canta = [...dokuz(), esya({ id: 'kalan' })];
     const sonuc = await oyun.depo.birlestir(idler);
     if (!sonuc.tamam) throw new Error(sonuc.hata);
-    expect(sonuc.esya).toMatchObject({ seviye: 10, nadirlik: 3, satilabilir: false });
+    expect(sonuc.esya).toMatchObject({ seviye: 10, nadirlik: 3, satilabilir: true });
     expect(oyun.durum.canta.map((e) => e.id).sort()).toEqual([sonuc.esya.id, 'kalan'].sort());
   });
   it('Kadim ve Kozmik yalnızca birleştirmeyle çıkar', async () => {
@@ -213,7 +213,7 @@ describe('birleştirme', () => {
       const oyun = kur(esya());
       Object.assign(oyun.depo, { rastgele: () => 0 }); // Şans tutar
       oyun.durum.canta = dokuz(() => ({ nadirlik }));
-      expect(await oyun.depo.birlestir(oyun.durum.canta.map((e) => e.id))).toMatchObject({ tamam: true, esya: { nadirlik: nadirlik + 1, satilabilir: false } });
+      expect(await oyun.depo.birlestir(oyun.durum.canta.map((e) => e.id))).toMatchObject({ tamam: true, esya: { nadirlik: nadirlik + 1, satilabilir: true } });
       expect(kayitCoz(JSON.stringify(oyun.durum)).canta[0]!.nadirlik).toBe(nadirlik + 1);
     }
   });

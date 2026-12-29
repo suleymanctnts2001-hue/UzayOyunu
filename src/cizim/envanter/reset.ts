@@ -72,7 +72,7 @@ export function resetPaneli(o: EsyaOrtak, geri: () => void, bitti: (altin: numbe
               el('span', { className: 'hucre kutu', stil: `--c:${o.renk(e)}`, title: `${o.esyaAdi(e)} · ${sayiYaz(esyaAltini(e), dil)} ${t('materyal.altin')}` }, ...o.esyaIci(e))))
           : el('p', {}, t('reset.satilabilirYok')),
         satilabilir.length > 0 && el('p', {}, t('reset.satUyari')),
-        satilabilir.length > 0 && el('button', { className: 'dugme ana kutu', onclick: geri }, t('reset.satmayaDon')))),
+        satilabilir.length > 0 && el('button', { className: 'dugme ana kutu', onclick: () => window.envanter.sekmeAc('steam') }, t('reset.satmayaDon')))),
     el('div', { className: 'ronay' },
       el('p', {}, r.acik ? t('reset.yaz', { kelime }) : t('reset.kilitli')), kutu, sifirla));
 }

@@ -3,7 +3,7 @@ import { sayiYaz } from '../../dil';
 import type { EkOzellik, Esya } from '../../mantik/esya';
 import { bedelEngeli, ekYuvaSayisi, islemeBedeli, islemeEngeli, islemeHakki } from '../../mantik/uretim';
 import veri from '../../veri/esyalar.json';
-import { el, resim } from './el';
+import { el, resim, type Cocuk } from './el';
 import type { PanelOrtak } from './yetenekler';
 
 /** Eşya gösteren panellerin ortak yardımcıları. */
@@ -11,7 +11,7 @@ export interface EsyaOrtak extends PanelOrtak {
   renk(e: Esya): string;
   esyaResmi(e: Esya): HTMLElement;
   /** Küçük kutunun içi: görsel, seviye ve damga. */
-  esyaIci(e: Esya): (HTMLElement | false)[];
+  esyaIci(e: Esya): Cocuk[];
   esyaAdi(e: Esya): string;
 }
 export interface IslemeArayuzu {

@@ -6,7 +6,7 @@ import { oyuncuyaCevir } from './oyuncuSurumu';
 
 const YASAK = [
   /admin/i, /olumsuz\b/, /bossSkilli['"`]?\s*,\s*sektor/, /(ozelDepo|dlcSinif)Deneme['"`]?\s*:\s*!/, /ölümsüz|immortal/i, /skill dene/i,
-  /ornek-\$|OrnekSiralama|GeceAvcısı|Karadelik42/, /publisher.?key|partner\.steam-api\.com/i, /#gelistirici/,
+  /ornek-\$|OrnekSiralama|GeceAvcısı|Karadelik42/, /publisher.?key|partner\.steam-api\.com/i, /#gelistirici/, /SahteSteam|sahteSteam|Sahte Steam/,
 ];
 const dosyalar = (k: string): string[] => readdirSync(k, { withFileTypes: true, recursive: true }).filter((d) => d.isFile()).map((d) => join(d.parentPath, d.name));
 
@@ -27,6 +27,7 @@ rmSync(kopya, { recursive: true, force: true });
 mkdirSync(kopya, { recursive: true });
 cpSync('src', join(kopya, 'src'), { recursive: true });
 rmSync(join(kopya, 'src/mantik/admin.ts'));
+rmSync(join(kopya, 'src/mantik/sahteSteam.ts'));
 rmSync(join(kopya, 'src/mantik/ornekSiralama.ts'));
 rmSync(join(kopya, 'src/cizim/envanter/admin.ts'));
 for (const d of dosyalar(join(kopya, 'src'))) writeFileSync(d, oyuncuyaCevir(d, readFileSync(d, 'utf8')));

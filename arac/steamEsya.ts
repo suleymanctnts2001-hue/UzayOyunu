@@ -4,7 +4,7 @@ import { cevirici } from '../src/dil';
 import { steamTanimlari } from '../src/mantik/steamTanim';
 import steam from '../src/veri/steam.json';
 
-const dosya = steamTanimlari(steam.appId, cevirici('tr'), cevirici('en'));
+const dosya = steamTanimlari(steam.appId, steam.ozelDepoAppId, cevirici('tr'), cevirici('en'));
 mkdirSync('dist', { recursive: true });
 const metin = JSON.stringify(dosya, null, 1);
 writeFileSync('dist/steam_esyalar.json', metin);

@@ -9,6 +9,18 @@ export function oku<T>(dosya: string, coz: (ham: unknown) => T): T {
   }
 }
 
+/** Yazıldığından emin olur: elektrik kesilse de kalır. */
+export function saglamYaz(dosya: string, deger: unknown): boolean {
+  try {
+    writeFileSync(`${dosya}.gecici`, JSON.stringify(deger), { flush: true });
+    renameSync(`${dosya}.gecici`, dosya);
+    return true;
+  } catch (hata) {
+    console.error('Dosya kaydedilemedi:', dosya, hata);
+    return false;
+  }
+}
+
 export function yaz(dosya: string, deger: unknown): void {
   try {
     writeFileSync(`${dosya}.gecici`, JSON.stringify(deger));

@@ -6,6 +6,7 @@ import { YerelKaynak } from '../mantik/esyaKaynagi';
 import { OtoGizleme, tamEkranMi } from '../mantik/tamEkran';
 import { onPencereOkuyucu } from './onPencere';
 import { sahipOlunanlar } from './dlc';
+import { steamKur } from './steamKur';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
 import { buyut, hazirKonum, konumCoz, sigdir, varsayilanKonum, yapistir, yenidenBoyutla, type Nokta } from '../mantik/konum';
 import { yeniDurum } from '../mantik/kayit';
@@ -50,6 +51,7 @@ function baslat(): void {
   const kaydet = () => {
     if (!kayitDurdu()) kayit.yaz(oyun.durum);
   };
+  steamKur(oyun, kaydet, kayitDurdu, () => sahipOlunanlar(ayarlar).ozelDepo);
   const siralama = new SiralamaServisi(oyun, join(app.getPath('userData'), 'siralama.json'),
     join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'steamworks_sdk'));
   ipcMain.handle(KANAL.siralama, (_olay, istek: unknown) => siralama.getir(istek));

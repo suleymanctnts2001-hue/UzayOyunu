@@ -81,7 +81,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       // Her nadirlikten bir eşya, çantada yer kaldığı kadar
       for (let nadirlik = 0; nadirlik < veri.nadirlikler.length && durum.canta.length < oyun.depo.cantaYeri; nadirlik++) {
         const esya = esyaYap(`admin-${Date.now()}-${sayac++}`, sec(YUVALAR, Math.random), bolumSeviyesi(durum.n), nadirlik, siniflar[durum.sinif], Math.random);
-        durum.canta.unshift(esya);
+        durum.canta.unshift({ ...esya, satilabilir: nadirlik >= veri.satisEnAzNadirlik });
       }
       oyun.depo.duzelt();
       break;

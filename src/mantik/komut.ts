@@ -1,7 +1,9 @@
 import type { Anahtar } from '../dil';
 // #gelistirici
 import { adminUygula, type AdminDurumu, type AdminIslemi } from './admin';
+import type { SahteIslem } from './sahteSteam';
 // #son
+import { KAPALI_STEAM, type SteamGoruntusu } from './steamCekme';
 import { DESTEKLER, destekSecimiCoz, type Destek, type DestekSecimi } from './destek';
 import { SIRALAMA_OLCUTLERI, type SiralamaOlcutu } from './depo';
 import { seviyeBul, type Materyaller } from './ekonomi';
@@ -29,6 +31,13 @@ export type Komut =
   | { tur: 'birlestir'; idler: string[] }
   | { tur: 'depoyaKoy'; id: string; yer?: number }
   | { tur: 'depodanAl'; id: string }
+  | { tur: 'steamCek'; idler: string[] }
+  | { tur: 'steamIptal'; id: string }
+  | { tur: 'oyunaAl'; no: string }
+  | { tur: 'steamYenile' }
+  // #gelistirici
+  | { tur: 'sahteSteam'; is: SahteIslem }
+  // #son
   | { tur: 'reset'; onay: true }
   | { tur: 'otomatikAcma'; acik: boolean }
   | { tur: 'yetenekArtir'; id: Yetenek }
@@ -83,6 +92,7 @@ export interface EnvanterGoruntusu {
   destekSeviye: OyunDurumu['destekSeviye'];
   ozelDepo: { acik: boolean; esyalar: (Esya | null)[] };
   reset: ResetBilgisi;
+  steam: SteamGoruntusu;
   // #gelistirici
   admin: AdminDurumu;
   // #son
@@ -120,6 +130,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     destekSeviye: durum.destekSeviye,
     ozelDepo: { acik: oyun.depo.ozelDepoAcik, esyalar: durum.ozelDepo },
     reset: resetBilgisi(durum, oyun.hayat),
+    steam: oyun.steam?.goruntu() ?? KAPALI_STEAM,
     // #gelistirici
     admin: oyun.admin,
     // #son
@@ -143,6 +154,20 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       return depo.depoyaKoy(String(k.id), k.yer);
     case 'depodanAl':
       return depo.depodanAl(String(k.id));
+    case 'steamCek':
+      if (!Array.isArray(k.idler)) return gecersiz;
+      return oyun.steam ? oyun.steam.cek(k.idler.map(String)) : { tamam: false, hata: 'hata.steamYok' };
+    case 'steamIptal':
+      return oyun.steam?.siradanCikar(String(k.id)) ?? gecersiz;
+    case 'oyunaAl':
+      return oyun.steam ? oyun.steam.oyunaAl(String(k.no)) : { tamam: false, hata: 'hata.steamYok' };
+    // #gelistirici
+    case 'sahteSteam':
+      return oyun.sahteSteam?.dene(k.is) ? { tamam: true } : gecersiz;
+    // #son
+    case 'steamYenile':
+      await oyun.steam?.esitle();
+      return { tamam: true };
     case 'reset':
       return k.onay === true ? oyun.resetle() : gecersiz;
     case 'uret':

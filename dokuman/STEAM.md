@@ -15,3 +15,12 @@
 
 ## Skor sınırları
 Ayarlar `src/veri/siralama.json` içindedir. `hasarSiniri`, tek vuruşun gemi gücünün en çok kaç katı olabileceğidir. Skill ya da eşya güçlenirse `npx tsx arac/hasarOlc.ts` ile yeniden ölç (28.12.2026'da üç ücretsiz sınıfta en çok 0,74, DLC sınıflarında 1,68 çıktı, sınır 5).
+
+## Eşya tanımları (Steam'e Çek)
+
+1. `src/veri/steam.json` içine oyunun `appId` ve Özel Depo DLC'sinin `ozelDepoAppId` numarasını yaz.
+2. `npm run steam:esya` çalıştır. Çıkan `dist/steam_esyalar.json` dosyasını Steamworks'te Topluluk → Envanter Servisi sayfasına yükle.
+3. Yeni oyunun eşyalarının pazara açılması için gereken onayı çıkıştan önce Valve'a sor.
+4. Eşya resimleri herkese açık bir adresten verilmelidir (`icon_url`), bu alan henüz yazılmıyor.
+5. Gerçek bağlantı henüz yazılmadı: `SteamBaglantisi` arayüzünün altı işlevi `src/pencere/steamKur.ts` içinde bağlanacak.
+

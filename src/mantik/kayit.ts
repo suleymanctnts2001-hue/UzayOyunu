@@ -11,7 +11,7 @@ import { hayatCoz, type HayatDurumu } from './hayat';
 import { bosRekor, istatistikCoz, yeniIstatistik, type Istatistik } from './istatistik';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 11;
+export const KAYIT_SURUMU = 12;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 export const SINIFLAR = Object.keys(siniflar) as Sinif[];
@@ -148,6 +148,18 @@ const GOCLER: Gocler = {
       sandiklar: Object.fromEntries(Object.entries(sandiklar).map(([tur, liste]) => [tur, liste.map(eskiSektorSeviyesi)])),
     };
   },
+  // 12. sürüm: Steam'e Çek. Üretilen (u…) çekilemez, birleştirmeden çıkan (b…) Epik ve üstü çekilir.
+  11: (eski) => {
+    const cevir = (e: Esya | null) => {
+      if (/^u\d/.test(e?.id ?? '')) return { ...e, uretildi: true };
+      return e && /^b\d/.test(e.id) ? { ...e, satilabilir: e.nadirlik >= esyaVerisi.satisEnAzNadirlik && !e.ekler?.length } : e;
+    };
+    const { canta, kusanilan, ozelDepo } = eski as unknown as OyunDurumu;
+    return {
+      ...eski, canta: canta.map(cevir), ozelDepo: (ozelDepo ?? []).map(cevir),
+      kusanilan: Object.fromEntries(Object.entries(kusanilan ?? {}).map(([s, takili]) => [s, Object.fromEntries(Object.entries(takili).map(([y, e]) => [y, cevir(e)]))])),
+    };
+  },
 };
 
 export class YeniSurumHatasi extends Error {}
@@ -220,6 +232,8 @@ export function kayitCoz(metin: string): OyunDurumu {
       nadirlik: tamSayi(e.nadirlik, 0, esyaVerisi.nadirlikler.length - 1, 'esya'),
       set: e.set !== null && SETLER.includes(e.set) ? e.set : null,
       satilabilir: e.satilabilir === true,
+      ...(e.uretildi === true && { uretildi: true as const }),
+      ...(typeof e.zincir?.no === 'string' && { zincir: { no: e.zincir.no } }),
       ...(Number.isInteger(e.goz) && { goz: e.goz! }),
       ...ekleriCoz(e),
     };

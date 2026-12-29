@@ -112,18 +112,18 @@ describe('eşya seviyeleri', () => {
 });
 
 describe('Steam tanımları', () => {
-  it('1.840 çeşidin numarası ayrıdır ve 1.000.000 altındadır, adı seviyeyi içerir', () => {
-    const { items } = steamTanimlari(0, cevirici('tr'), cevirici('en'));
-    expect(items).toHaveLength(1840);
-    expect(new Set(items.map((x) => x.itemdefid)).size).toBe(1840);
+  it('3.680 çeşidin numarası ayrıdır ve 1.000.000 altındadır, adı seviyeyi içerir', () => {
+    const { items } = steamTanimlari(0, 0, cevirici('tr'), cevirici('en'));
+    expect(items).toHaveLength(3680 + 12);
+    expect(new Set(items.map((x) => x.itemdefid)).size).toBe(3680 + 12);
     expect(Math.max(...items.map((x) => x.itemdefid))).toBeLessThan(1_000_000);
-    expect(items.find((x) => x.itemdefid === steamNo({ model: 'plazma_topu', seviye: 90, nadirlik: 4, set: null }))).toMatchObject({ name_turkish: 'Boşluk Plazma Topu (Sv 90)', marketable: false });
+    expect(items.find((x) => x.itemdefid === steamNo({ model: 'plazma_topu', seviye: 90, nadirlik: 4, set: null }))).toMatchObject({ name_turkish: 'Boşluk Plazma Topu (Sv 90)', marketable: true });
   });
   it('her sınıfın silahı ve her ortak parça vardır, satılmayan çeşidin numarası yoktur', () => {
     const modeller = new Set(steamCesitleri().map((c) => c.model));
     for (const s of Object.values(siniflar)) for (const m of [s.anaSilah, s.yanSilah]) expect(modeller).toContain(m);
     for (const p of Object.values(esyaVerisi.parcalar)) if ('model' in p) expect(modeller).toContain(p.model);
-    expect([steamNo(esya('a', { nadirlik: 2 })), steamNo(esya('a', { nadirlik: 5 })), steamNo(esya('a', { nadirlik: 3, set: null }))]).toEqual([null, null, null]);
+    expect([steamNo(esya('a', { nadirlik: 2 })), steamNo(esya('a', { nadirlik: 7 })), steamNo(esya('a', { nadirlik: 3, set: null }))]).toEqual([null, null, null]);
   });
 });
 

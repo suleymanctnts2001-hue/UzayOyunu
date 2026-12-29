@@ -1,5 +1,6 @@
 import { ADMIN_HIZLARI, YENI_DUSMANLAR, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
 import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU, sektorBasi, zorlukAdi } from '../../mantik/bolum';
+import { SAHTE_ISLEMLER } from '../../mantik/sahteSteam';
 import { SETLER } from '../../mantik/esya';
 import { bossKunyesi, type Kademe } from '../../mantik/bossSavasi';
 import harita from '../../veri/harita.json';
@@ -52,6 +53,7 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
     el('div', { className: 'aikili' },
       grup(t('admin.savas'), ...(['dalgayiGec', 'bossaGit', 'bolumuGec', 'beklemeSifirla', 'turuBitir'] as const).map((is) => dugme(t(`admin.${is}`), { is }))),
       grup(t('admin.hiz'), ...ADMIN_HIZLARI.map((kat) => dugme(`${kat}×`, { is: 'hiz', kat }, admin.hiz === kat)))),
+    grup(t('admin.steam'), ...SAHTE_ISLEMLER.map((is) => el('button', { className: 'adugme kutu', onclick: () => void gonder({ tur: 'sahteSteam', is }) }, t(`admin.steam.${is}`)))),
     el('div', { className: 'agrup' }, el('h3', {}, t('admin.bosslar')), el('p', { className: 'anot' }, t('admin.bossAciklama'), ' ', dugme(t('admin.barKir'), { is: 'barKir' })), ...bosslar),
     el('div', { className: 'agrup' }, el('h3', {}, t('admin.dusmanlar')), ...dusmanlar),
     el('div', { className: 'agrup' }, el('h3', {}, t('admin.skill')), el('p', { className: 'anot' }, t('admin.skillAciklama')),

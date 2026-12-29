@@ -777,3 +777,8 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 - `simge_normal.png` 256×256
 - `simge_zor.png` 256×256
 - `yerlesim.json` simge, yazı ve işaret yerleri
+
+## steam_ekrani
+
+- `pencere.png` 1536×1024
+- `yerlesim.json` panel, yuva ve satır yerleri

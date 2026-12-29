@@ -8,6 +8,10 @@ import { ekle, gemiGucu, haftayiIsle, rekor, vurusIsle } from './istatistik';
 import { yeniAdmin, type AdminDurumu } from './admin';
 // #son
 import { Depo, type Sonuc } from './depo';
+import type { SteamCekme } from './steamCekme';
+// #gelistirici
+import type { SahteSteam } from './sahteSteam';
+// #son
 import type { BossGoruntusu } from './bossSavasi';
 import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
 import { ekipmanEtkisi, genelBonus, setBonuslari } from './ekipman';
@@ -87,6 +91,11 @@ export interface OzellikDokumu {
 export class Oyun {
   savas!: Savas;
   readonly depo: Depo;
+  /** Steam'e Çek. Bağlantı kurulana kadar null. */
+  steam: SteamCekme | null = null;
+  // #gelistirici
+  sahteSteam: SahteSteam | null = null;
+  // #son
   // #gelistirici
   readonly admin: AdminDurumu = yeniAdmin();
   // #son

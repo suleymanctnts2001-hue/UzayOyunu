@@ -25,7 +25,7 @@ export const KANAL = {
 
 /** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
 export const SEKMELER = [
-  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'ayarlar', 'siralama',
+  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'ayarlar', 'siralama', 'steam',
   // #gelistirici
   'admin',
   // #son
