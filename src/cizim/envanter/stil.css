@@ -428,7 +428,7 @@ img.ntas { display: inline-block; width: 16px; height: 16px; object-fit: contain
 
 /* Hayat Ağacı */
 .hayat { inset: 0; } .hayat > * { position: absolute; margin: 0; }
-.hoz { --k: 7px; --c: #50e0e2; --z: #082838; left: 752px; top: 14px; width: 138px; height: 30px; padding: 0 10px 1px 7px; display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #bee8ee; white-space: nowrap; } .hoz img { width: 22px; height: 22px; object-fit: contain; } .hoz b { margin-left: auto; font-size: 16px; color: #a0fff6; font-variant-numeric: tabular-nums; }
+.hoz { --k: 7px; --c: #50e0e2; --z: #082838; right: calc(100% - 890px); top: 14px; min-width: 138px; height: 30px; padding: 0 10px 1px 7px; display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #bee8ee; white-space: nowrap; } .hoz img { width: 22px; height: 22px; object-fit: contain; } .hoz b { margin-left: auto; font-size: 16px; color: #a0fff6; font-variant-numeric: tabular-nums; }
 .hdal { --k: 7px; --c: color-mix(in srgb, var(--r) 60%, #0a1428); --z: color-mix(in srgb, var(--r) 8%, #0a1428); left: 12px; width: 160px; height: 38px; text-align: left; } .hdal::after { inset: 1.1px; } .hdal > * { position: absolute; }
 .hdal img { left: 6px; top: 5px; width: 28px; height: 28px; object-fit: contain; } .hdal b { left: 39px; top: 5px; font-size: 12px; line-height: 16px; font-weight: 600; } .hdal span { right: 8px; top: 5px; font-size: 10.5px; line-height: 16px; color: #bed2ec; font-variant-numeric: tabular-nums; }
 .hdal > i { left: 39px; right: 8px; top: 25px; height: 5px; border-radius: 3px; background: #14233e; } .hdal > i > i { display: block; height: 100%; border-radius: 3px; background: var(--r); }

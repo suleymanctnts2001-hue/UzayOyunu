@@ -10,6 +10,7 @@ import { sahipOlunanlar } from './dlc';
 import { steamKur } from './steamKur';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
 import { buyut, hazirKonum, konumCoz, seritYeri, sigdir, varsayilanKonum, yapistir, yenidenBoyutla, type Nokta } from '../mantik/konum';
+import { SEKTOR_BOLUMU } from '../mantik/bolum';
 // #yonetici
 import { yetkiVer } from '../mantik/admin';
 // #son
@@ -20,6 +21,7 @@ import ayar from '../veri/serit.json';
 import steam from '../veri/steam.json';
 import { AcilisPenceresi } from './acilisPenceresi';
 import { WINDOWS_ILE } from './baslatmaEki';
+import { BellekTemizligi } from './bellek';
 import { EnvanterPenceresi } from './envanterPenceresi';
 import { Guncelleme } from './guncelleme';
 import { KANAL, type Kare, type Sekme, type SeritAyari } from './kanallar';
@@ -324,6 +326,7 @@ async function baslat(): Promise<void> {
 
   // Oyun burada yürür, pencere yalnızca çizer: şerit gizliyken de savaş sürer.
   const tik = ayar.tikSuresi / 1000;
+  const bellek = new BellekTemizligi(p.webContents);
   let son = performance.now();
   let birikmis = 0;
   // Kapalıyken kazanç, pencere hazır olunca gösterilsin diye bekletilir.
@@ -357,6 +360,7 @@ async function baslat(): Promise<void> {
         bekleyen = [];
       }
       p.webContents.send(KANAL.kare, { goruntu: oyun.goruntu(), olaylar } satisfies Kare);
+      bellek.sektorBildir(Math.floor(oyun.durum.n / SEKTOR_BOLUMU));
     }
   }, ayar.tikSuresi);
 
