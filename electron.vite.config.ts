@@ -12,7 +12,7 @@ export default defineConfig({
     plugins,
     build: {
       outDir: 'out/main',
-      rollupOptions: { input: { index: resolve(kok, 'src/pencere/ana.ts') } },
+      rollupOptions: { input: { index: resolve(kok, 'src/pencere/ana.ts') }, external: ['original-fs'] },
     },
   },
   preload: {

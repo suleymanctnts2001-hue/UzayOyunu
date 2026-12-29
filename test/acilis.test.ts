@@ -8,7 +8,7 @@ function oynat(oran: (t: number) => number, { gec, hata, son = 60 }: { gec?: num
   const dolumlar: number[] = [];
   for (let t = 0; t < son; t += 1 / 60) {
     if (gec !== undefined && t >= gec) a.gec();
-    const d: YuklemeDurumu = { oran: oran(t), bitti: oran(t) >= 1, indirme: null, hata: hata?.(t) ?? null };
+    const d: YuklemeDurumu = { oran: oran(t), bitti: oran(t) >= 1, indirme: null, kurulum: false, hata: hata?.(t) ?? null };
     a.guncelle(t, d);
     dolumlar.push(a.dolum);
     if (a.kararma(t) >= 1) return { a, t, dolumlar };

@@ -290,7 +290,7 @@ export async function sahneKur({ dil, t: yaz, animasyon, sade }: { dil: Dil; t: 
     c.fillRect(0, 0, EN, BOY);
   };
 
-  return (c: CanvasRenderingContext2D, t: number, akis: AcilisAkisi, indirme: number | null = null): void => {
+  return (c: CanvasRenderingContext2D, t: number, akis: AcilisAkisi, indirme: number | null = null, kurulum = false): void => {
     boyutla(c.canvas.width / EN);
     c.setTransform(olcek, 0, 0, olcek, 0, 0);
     c.imageSmoothingQuality = 'high';
@@ -306,7 +306,7 @@ export async function sahneKur({ dil, t: yaz, animasyon, sade }: { dil: Dil; t: 
     }
     const patlar = patlama >= 0 && !sade;
     const dolum = indirme ?? akis.dolum;
-    barCiz(c, t, dolum, patlar ? 1 - sinirla((patlama - 0.18) / 0.12) : 1, indirme === null ? acilisYazisi(dolum) : indirme < 1 ? 'acilis.guncelleme' : 'acilis.kuruluyor');
+    barCiz(c, t, dolum, patlar ? 1 - sinirla((patlama - 0.18) / 0.12) : 1, indirme === null ? acilisYazisi(dolum) : indirme < 1 && !kurulum ? 'acilis.guncelleme' : 'acilis.kuruluyor');
     if (patlar) patlamaCiz(c, patlama);
     // Patlama istenmiyorsa bütün o süre yumuşakça kararır
     const yumusakKararma = patlama >= 0 && sade ? yumusak(sinirla(patlama / SURELER.patlama)) : 0;

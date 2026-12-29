@@ -9,7 +9,8 @@ export const KANAL = {
   surukleBasla: 'serit:surukle-basla',
   surukle: 'serit:surukle',
   surukleBitir: 'serit:surukle-bitir',
-  menu: 'serit:menu',
+  gizle: 'serit:gizle',
+  cik: 'serit:cik',
   tikla: 'serit:tikla',
   terfi: 'serit:terfi',
   kare: 'serit:kare',
@@ -69,11 +70,17 @@ export interface Kare {
   olaylar: OyunOlayi[];
 }
 
+/** Oyun açıkken bulunan yeni sürüm. `oran`: inen kısmı, 0-1. `null`: indi, kurulmayı bekliyor. */
+export interface YeniSurum {
+  surum: string;
+  oran: number | null;
+}
+
 /** Şeridin sayfa yenilenmeden değişen ayarları. */
 export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri' | 'oyunFaresi'> & {
   gorunur: boolean;
-  /** İnip kurulmayı bekleyen sürüm. */
-  guncelleme: string | null;
+  /** Yeni sürüm yoksa `null`. */
+  guncelleme: YeniSurum | null;
   // #yonetici
   admin?: boolean;
   // #son
@@ -99,7 +106,8 @@ export interface SeritKoprusu {
   surukleBasla(): void;
   surukle(): void;
   surukleBitir(): void;
-  menuAc(): void;
+  gizle(): void;
+  cik(): void;
   /** İnen sürümü kurar, oyun yeniden açılır. */
   guncelle(): void;
   /** Menü çubuğundan bölüm, savaş alanından boş gelir (son açık bölüm). */

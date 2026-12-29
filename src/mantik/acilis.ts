@@ -24,6 +24,8 @@ export interface YuklemeDurumu {
   bitti: boolean;
   /** Yeni sürüm iniyorsa inen oran. O sırada oyun yüklenmez, bar bunu gösterir. */
   indirme: number | null;
+  /** Yeni sürüm kuruluyor, `indirme` kurulumun oranıdır. */
+  kurulum: boolean;
   /** Teknik hata metni. */
   hata: string | null;
 }

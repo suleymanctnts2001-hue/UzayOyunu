@@ -32,8 +32,4 @@ export function surukleyiciKur(alan: HTMLElement, kopru: SeritKoprusu, tikla: (o
     bitir();
   });
   alan.addEventListener('lostpointercapture', bitir);
-  alan.addEventListener('contextmenu', (olay) => {
-    olay.preventDefault();
-    kopru.menuAc();
-  });
 }

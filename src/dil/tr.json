@@ -1,9 +1,5 @@
 {
   "oyun.ad": "Starbelt",
-  "tepsi.goster": "Göster",
-  "tepsi.gizle": "Gizle",
-  "tepsi.yeriSifirla": "Görev çubuğunun üstüne geri al",
-  "tepsi.cikis": "Çıkış",
   "dusman.demirdis": "Demirdiş",
   "dusman.karaAmiral": "Kara Amiral",
   "serit.yenildi": "Gemi geri çekiliyor",
@@ -108,7 +104,6 @@
   "destek.sifaci.etki": "{sn} saniyede bir bütün filonun canını {oran} yeniler. Arkada durur.",
   "destek.tank.etki": "Öne geçer, gelen atışların {oran}'ini üstüne çeker.",
   "destek.guclendirici.etki": "{sn} saniyede bir ana gemiye güç yollar: {sure} saniye saldırı +{oran}. Arkada durur.",
-  "tepsi.envanter": "Envanter",
   "yetenek.seri_atis": "Seri Atış",
   "yetenek.seri_atis.aciklama": "{sure} sn boyunca {hizCarpani} kat hızlı ateş eder.",
   "yetenek.plazma_mizragi": "Plazma Mızrağı",
@@ -1143,8 +1138,7 @@
   "ayar.acilisAnimasyonu": "Açılış animasyonu",
   "ayar.acilisAnimasyonu.aciklama": "Kapalıyken yalnızca logo ve bar kısa süre görünür",
   "acilis.guncelleme": "Yeni sürüm indiriliyor...",
-  "tepsi.guncelle": "Güncelle ve yeniden başlat",
-  "guncelleme.hazir": "{surum} sürümü indi. Oyunu kapatınca kurulur, hemen kurmak için tepsi simgesine sağ tıkla.",
+  "guncelleme.hazir": "{surum} sürümü indi. Oyunu kapatınca kurulur, hemen kurmak için tıkla.",
   "siralama.sunucuYok": "Sunucuya ulaşılamadı",
   "isim.baslik": "Adını seç",
   "isim.aciklama": "Sıralamada arkadaşların seni bu adla görecek. Sonradan değiştirebilirsin.",
@@ -1164,5 +1158,11 @@
   "guncelleme.baslik": "Yeni sürüm hazır: {surum}",
   "guncelleme.aciklama": "Oyun kapanıp yeniden açılır, ilerlemen kaydedilir.",
   "guncelleme.simdi": "Şimdi güncelle",
-  "guncelleme.sonra": "Sonra"
+  "guncelleme.sonra": "Sonra",
+  "guncelleme.geldi": "Yeni güncelleme geldi: {surum}",
+  "guncelleme.iniyor": "İndiriliyor: %{oran}. Oynamaya devam edebilirsin.",
+  "guncelleme.gizle": "Gizle",
+  "serit.gizle": "Gizle (saatin yanındaki simgeye tıklayınca geri gelir)",
+  "serit.cik": "Oyunu kapat",
+  "serit.gizlendi": "Şerit gizlendi, savaş sürüyor. Geri getirmek için saatin yanındaki Starbelt simgesine tıkla."
 }

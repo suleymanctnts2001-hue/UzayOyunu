@@ -22,6 +22,7 @@ export class AcilisPenceresi {
   private readonly yukleme = new Yukleme();
   private yuklendi = false;
   private indirme: number | null = null;
+  private kurulum = false;
   private hata: string | null = null;
   private kapaniyor = false;
   private yenidenDene = () => {};
@@ -42,8 +43,8 @@ export class AcilisPenceresi {
     ipcMain.on(KANAL.acilisKapat, benden(() => app.quit()));
   }
 
-  /** Pencere görünüp canlandırma başlayınca döner. */
-  ac(): Promise<void> {
+  /** Pencere görünüp canlandırma başlayınca döner. `suren`: giriş canlandırması bitmiş olarak açılır. */
+  ac(suren = false): Promise<void> {
     const alan = screen.getPrimaryDisplay().workArea;
     const boyut = sigdir(BOYUT, alan);
     const p = (this.p = new BrowserWindow({
@@ -79,7 +80,7 @@ export class AcilisPenceresi {
       const sure = setTimeout(goster, HAZIR_BEKLE);
       p.once('closed', goster);
       ipcMain.on(KANAL.acilisHazir, hazir);
-      sayfaYukle(p, 'acilis/index.html', { dil: this.dil, animasyon: acilisAnimasyonu ? '1' : '0', sade: efektAzalt || !sarsinti ? '1' : '0', fare: oyunFaresi ? '1' : '0' });
+      sayfaYukle(p, 'acilis/index.html', { dil: this.dil, animasyon: acilisAnimasyonu ? '1' : '0', sade: efektAzalt || !sarsinti ? '1' : '0', fare: oyunFaresi ? '1' : '0', suren: suren ? '1' : '0' });
     });
   }
 
@@ -94,6 +95,11 @@ export class AcilisPenceresi {
   indiriliyor(oran: number | null): void {
     this.indirme = oran;
     this.bildir();
+  }
+
+  kuruluyor(oran: number): void {
+    this.kurulum = true;
+    this.indiriliyor(oran);
   }
 
   tamamla(): void {
@@ -120,7 +126,7 @@ export class AcilisPenceresi {
   }
 
   private bildir(): void {
-    if (this.p && !this.p.isDestroyed()) this.p.webContents.send(KANAL.acilisDurumu, { oran: this.yukleme.oran, bitti: this.yuklendi, indirme: this.indirme, hata: this.hata });
+    if (this.p && !this.p.isDestroyed()) this.p.webContents.send(KANAL.acilisDurumu, { oran: this.yukleme.oran, bitti: this.yuklendi, indirme: this.indirme, kurulum: this.kurulum, hata: this.hata });
   }
 
   private dene(): void {

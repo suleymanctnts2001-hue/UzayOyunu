@@ -976,6 +976,7 @@ Uygulama (12. adım, DENEME):
 - Kayıt sürüm numaralı, otomatik, yedekli. Eski kayıtlar yeni sürüme taşınır.
 - Performans hedefi: arka planda işlemci %2'nin altında, 30 kare/sn yeterli. Tam ekran uygulama açılınca şerit gizlenir.
 - **Ölçüm (28.12.2026, ekran kartı olmayan 4 çekirdekli Linux):** şerit açıkken bir çekirdeğin %21'i (toplamın %5'i), gizliyken %1,2'si (toplamın %0,3'ü), bellek 390-420 MB. Çizimin çoğu saydam pencerenin birleştirilmesidir, ekran kartı olan Windows'ta yeniden ölçülmeli.
+- **Gizle ve kapat:** Şeridin sağ üst köşesindeki iki küçük düğme. Sağ tık menüsü yoktur. Gizli şerit, saatin yanındaki simgeye tıklayınca geri gelir.
 - **Tam ekran:** Saniyede bir öndeki pencereye bakılır, şeridin olduğu ekranı tümüyle kaplıyorsa şerit gizlenir, savaş sürer. Uygulama kapanınca geri gelir. Tepsiden elle açılırsa o uygulama bitene kadar açık kalır. Ayarlar'dan kapatılabilir.
 
 ## 19. Açık konular

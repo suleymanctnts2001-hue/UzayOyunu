@@ -5,7 +5,7 @@ import type { PanelParcasi } from './oyuncuPaneli';
 import { beklemeYazisi, yetenekAciklamasi } from './yetenekYazisi';
 import { VARSAYILAN_AYARLAR } from '../mantik/ayarlar';
 import type { Bildirimler } from '../mantik/oyun';
-import { MENU_SEKMELERI, type SeritKoprusu } from '../pencere/kanallar';
+import { MENU_SEKMELERI, type SeritKoprusu, type YeniSurum } from '../pencere/kanallar';
 import { el, resim } from './envanter/el';
 import { SEKME_IKONU } from './sekmeler';
 import ayar from '../veri/serit.json';
@@ -59,6 +59,17 @@ function menuKur(): (b: Bildirimler | null) => void {
   };
 }
 
+/** Sağ üst köşe: şeridi gizle, oyunu kapat. */
+function koseKur(): void {
+  const dugme = (ad: 'gizle' | 'cik', cizgi: string) => {
+    const d = el('button', { className: ad, title: t(`serit.${ad}`), onclick: () => window.serit[ad]() });
+    d.setAttribute('aria-label', t(`serit.${ad}`));
+    d.innerHTML = `<svg viewBox="0 0 10 10"><path d="${cizgi}"/></svg>`;
+    return d;
+  };
+  document.querySelector('#kose')!.append(dugme('gizle', 'M1 8h8'), dugme('cik', 'M1.5 1.5l7 7M8.5 1.5l-7 7'));
+}
+
 /** İlk satır başlıktır. */
 function ipucuYazisi(parca: PanelParcasi, g: Goruntu): string[] {
   if (parca === 'tecrube') return [t('serit.tecrube', { oran: yuzdeYaz(g.seviyeYolu, dil) })];
@@ -83,23 +94,34 @@ let bildirimAcik = VARSAYILAN_AYARLAR.menuBildirimleri;
 let sahneyiAyarla = () => {};
 /** "Sonra" denince kutu bu kadar dakika sonra yeniden çıkar. */
 const HATIRLATMA = 30;
-let gosterilenSurum: string | null = null;
-/** Yeni sürüm inince şeridin üstünde çıkan kutu. */
-function guncellemeyiGoster(surum: string | null): void {
-  if (!surum || surum === gosterilenSurum) return;
-  gosterilenSurum = surum;
+let guncellemeAdimi = '';
+/** Yeni sürüm bulununca şeridin üstünde çıkan kutu: önce indirme oranı, inince kurma düğmesi. */
+function guncellemeyiGoster(yeni: YeniSurum | null): void {
   const kutu = document.querySelector<HTMLElement>('#guncelleme')!;
+  const adim = yeni ? `${yeni.surum}/${yeni.oran === null}` : '';
+  const oran = Math.floor((yeni?.oran ?? 0) * 100);
+  if (adim === guncellemeAdimi) {
+    if (yeni?.oran != null) kutu.querySelector('.oran')!.textContent = t('guncelleme.iniyor', { oran });
+    return;
+  }
+  guncellemeAdimi = adim;
+  kutu.hidden = !yeni;
+  if (!yeni) return;
+  const inmis = yeni.oran === null;
   const guncelle = el('button', { className: 'ana', onclick: () => {
     guncelle.disabled = true; // Kapanana kadar ikinci kez basılmasın
     guncelle.textContent = t('acilis.kuruluyor');
     window.serit.guncelle();
   } }, t('guncelleme.simdi'));
-  kutu.replaceChildren(el('div', {}, el('b', {}, t('guncelleme.baslik', { surum })), t('guncelleme.aciklama')), guncelle,
+  kutu.replaceChildren(
+    el('div', {}, el('b', {}, t(inmis ? 'guncelleme.baslik' : 'guncelleme.geldi', { surum: yeni.surum })),
+      el('span', { className: 'oran' }, inmis ? t('guncelleme.aciklama') : t('guncelleme.iniyor', { oran }))),
+    ...(inmis ? [guncelle] : []),
     el('button', { onclick: () => {
-      kutu.hidden = true;
-      setTimeout(() => (kutu.hidden = false), HATIRLATMA * 60_000);
-    } }, t('guncelleme.sonra')));
-  kutu.hidden = false;
+      kutu.hidden = true; // İnerken gizlenirse inince yeniden çıkar
+      if (inmis) setTimeout(() => (kutu.hidden = false), HATIRLATMA * 60_000);
+    } }, t(inmis ? 'guncelleme.sonra' : 'guncelleme.gizle')),
+  );
 }
 window.serit.ayarGelince((gelen) => {
   guncellemeyiGoster(gelen.guncelleme);
@@ -125,6 +147,7 @@ async function basla(): Promise<void> {
   const menu = document.querySelector<HTMLElement>('#menu')!;
   const ipucu = document.querySelector<HTMLElement>('#ipucu')!;
   const bildirimYaz = menuKur();
+  koseKur();
   let olcek = 0;
   let sahne: Awaited<ReturnType<typeof sahneKur>> | null = null;
   let dis = new Path2D();
@@ -135,7 +158,7 @@ async function basla(): Promise<void> {
   const boyutla = async () => {
     const daralma = innerWidth / ayar.genislik;
     const oran = Math.abs(daralma - 1) < 0.01 ? 1 : daralma;
-    for (const e of [menu, ipucu, document.querySelector<HTMLElement>('#guncelleme')!]) e.style.zoom = String(oran);
+    for (const e of [menu, ipucu, ...document.querySelectorAll<HTMLElement>('#guncelleme, #kose')]) e.style.zoom = String(oran);
     const yeni = window.devicePixelRatio * oran;
     if (yeni === olcek) return;
     olcek = yeni;

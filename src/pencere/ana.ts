@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { basename, join } from 'node:path';
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, session, shell, Tray } from 'electron';
+import { app, BrowserWindow, ipcMain, nativeImage, screen, session, shell, Tray } from 'electron';
 import { cevirici, dilSec } from '../dil';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
 import { OtoGizleme, tamEkranMi } from '../mantik/tamEkran';
@@ -27,6 +27,7 @@ import { Guncelleme } from './guncelleme';
 import { KANAL, type Kare, type Sekme, type SeritAyari } from './kanallar';
 import { KayitDosyasi } from './kayitDosyasi';
 import { oku, yaz } from './kucukKayit';
+import { kurulumEkraniMi, kurulumEkraniniKapat } from './kurulumEkrani';
 import { sayfaYukle } from './sayfa';
 import { SiralamaServisi } from './siralamaServisi';
 
@@ -47,8 +48,9 @@ async function baslat(): Promise<void> {
   let oyunuGoster = () => {};
   const acilisEkrani = (acilis = new AcilisPenceresi(dilBul(), ayarlar, () => oyunuGoster()));
   if (!process.argv.includes(WINDOWS_ILE)) await acilisEkrani.ac();
-  let guncellemeHazir = (_surum: string) => {};
-  const guncelleme = new Guncelleme((surum) => guncellemeHazir(surum));
+  kurulumEkraniniKapat();
+  let guncellemeDegisti = () => {};
+  const guncelleme = new Guncelleme(() => guncellemeDegisti());
   if (await guncelleme.acilista((oran) => acilisEkrani.indiriliyor(oran))) return;
   await acilisEkrani.adim('ayar');
   const kayit = new KayitDosyasi(join(app.getPath('userData'), 'kayit.json'));
@@ -165,7 +167,7 @@ async function baslat(): Promise<void> {
       // #yonetici
       admin: oyun.admin.yetki !== 'yok',
       // #son
-      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(), guncelleme: guncelleme.hazir,
+      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(), guncelleme: guncelleme.yeni,
     } satisfies SeritAyari);
   };
   p.on('show', ayariBildir);
@@ -222,28 +224,6 @@ async function baslat(): Promise<void> {
     app.setLoginItemSettings({ openAtLogin: true, args: [WINDOWS_ILE], enabled: !eski.openAtLogin || eski.executableWillLaunchAtLogin });
   }
 
-  const menu = () =>
-    Menu.buildFromTemplate([
-      { label: t('tepsi.envanter'), click: () => {
-        if (!acilisEkrani.bitti) return;
-        elleGoster();
-        envanter.sec('envanter');
-      } },
-      p.isVisible()
-        ? { label: t('tepsi.gizle'), click: elleGizle }
-        : { label: t('tepsi.goster'), click: elleGoster },
-      {
-        label: t('tepsi.yeriSifirla'),
-        click: () => {
-          tasiVeKaydet(varsayilan());
-          elleGoster();
-        },
-      },
-      ...(guncelleme.hazir ? [{ label: t('tepsi.guncelle'), click: () => guncelleme.kur() }] : []),
-      { type: 'separator' },
-      { label: t('tepsi.cikis'), click: () => app.quit() },
-    ]);
-
   let deneme = '';
   // #gelistirici
   deneme = process.env['ACILIS_DENEME'] ?? ''; // `yavas8` 8 saniye bekler, `hata` ilk yüklemeyi bozar
@@ -276,7 +256,6 @@ async function baslat(): Promise<void> {
     seridiYukle();
     if (!dilDegisti) return;
     t = cevirici(dilBul());
-    menuyuYenile();
     envanter.yukle();
   });
 
@@ -287,17 +266,24 @@ async function baslat(): Promise<void> {
   const ts = new Tray(simge);
   tepsi = ts;
   ts.setToolTip(t('oyun.ad'));
-  const menuyuYenile = () => ts.setContextMenu(menu());
-  menuyuYenile();
-  ipcMain.on(KANAL.guncelle, () => guncelleme.kur());
-  guncellemeHazir = (surum) => {
-    menuyuYenile();
+  ipcMain.on(KANAL.guncelle, () => void guncelleme.kur());
+  guncellemeDegisti = () => {
     ayariBildir();
+    if (!guncelleme.hazir) return;
+    const { surum } = guncelleme.yeni!;
     ts.displayBalloon({ icon: simge, title: t('oyun.ad'), content: t('guncelleme.hazir', { surum }) }); // Yalnızca Windows'ta görünür
   };
-  p.on('show', menuyuYenile);
-  p.on('hide', menuyuYenile);
+  // Sağ tık menüsü yoktur: şeridin köşesindeki düğmeler gizler ve kapatır, simge geri getirir
   ts.on('click', () => (p.isVisible() ? elleGizle() : elleGoster()));
+  ts.on('right-click', elleGoster);
+  ts.on('balloon-click', elleGoster);
+  let gizlemeAnlatildi = false;
+  ipcMain.on(KANAL.gizle, () => {
+    elleGizle();
+    if (!gizlemeAnlatildi) ts.displayBalloon({ icon: simge, title: t('oyun.ad'), content: t('serit.gizlendi') });
+    gizlemeAnlatildi = true;
+  });
+  ipcMain.on(KANAL.cik, () => app.quit());
 
   let tutma: Nokta | null = null; // İmlecin pencerenin sol üst köşesine uzaklığı
   ipcMain.on(KANAL.surukleBasla, () => {
@@ -316,7 +302,6 @@ async function baslat(): Promise<void> {
     const { x, y } = p.getBounds();
     tasiVeKaydet(yapisik({ x, y }));
   });
-  ipcMain.on(KANAL.menu, () => menu().popup({ window: p }));
 
   // Çözünürlük, görev çubuğu ya da monitör değişince şerit ekran dışında kalmasın.
   const ekranaSigdir = () => {
@@ -392,7 +377,9 @@ app.commandLine.appendSwitch('disable-component-update'); // Oyun kendi başına
 // Kayıt klasörünün adı oyunun ilk adıdır ve değişmez (`dokuman/STARBELT.md` 1), yoksa eski kayıtlar bulunmaz.
 if (app.isPackaged) app.setPath('userData', join(app.getPath('appData'), 'Yildiz Seridi'));
 
-if (app.requestSingleInstanceLock()) {
+if (kurulumEkraniMi()) {
+  // Oyunun geçici kopyası: yalnızca yükleme ekranını gösterir
+} else if (app.requestSingleInstanceLock()) {
   app.on('second-instance', () => pencereyiGoster());
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', () => tepsi?.destroy());
