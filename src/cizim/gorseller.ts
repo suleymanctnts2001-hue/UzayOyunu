@@ -2,6 +2,7 @@ const adresler = import.meta.glob<string>(
   [
     '../../gorseller/{gemiler,haritalar,efektler,durum,materyal,menu,harita_ekrani,hayat_agaci,hayat_agaci/dugum,bar,panel,sandiklar,sembol,rutbe,skill_efektleri,siralama_ekrani,dronlar,zorluk,zincir}/*.png',
     '../../gorseller/siralama_ekrani/ikonlar/*.png',
+    '../../gorseller/logo/starbelt_logo_isikli.png',
     '../../gorseller/efektler/mermi/*.png',
     '../../gorseller/uretim/{,nadirlik/}*.png',
     '../../gorseller/{dusmanlar,bosslar,boss_efektleri,dlc_efektleri,esyalar,yetenek_ikonlari}/*/*.png',

@@ -42,6 +42,8 @@ export const PENCERE_SESLERI = ['dugum', 'efsanevi', 'parcala'] as const;
 export type PencereSesi = (typeof PENCERE_SESLERI)[number];
 
 export type PencereDurumu = EnvanterGoruntusu & {
+  /** Oyunun sürüm numarası. */
+  surum: string;
   ayarlar: Ayarlar;
   /** Şerit hazır yerlerden birindeyse o yer. */
   seritYeri: SeritYeri | null;
@@ -54,7 +56,7 @@ export interface Kare {
 }
 
 /** Şeridin sayfa yenilenmeden değişen ayarları. */
-export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri'> & { gorunur: boolean };
+export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri' | 'oyunFaresi'> & { gorunur: boolean };
 
 export interface SeritKoprusu {
   surukleBasla(): void;

@@ -14,10 +14,12 @@ export interface SteamArayuzu {
   secilen: string[];
   onay: boolean;
   isleniyor: boolean;
+  /** Onayı sorulan geri çekmenin Steam numarası. */
+  geri: string | null;
   /** Sonucu bildirilecek gönderme. */
   sonuc: Set<string> | null;
 }
-export const yeniSteamArayuzu = (): SteamArayuzu => ({ secilen: [], onay: false, isleniyor: false, sonuc: null });
+export const yeniSteamArayuzu = (): SteamArayuzu => ({ secilen: [], onay: false, isleniyor: false, geri: null, sonuc: null });
 
 const { yuva: HERKESE } = steam.cekme;
 const simdiAcik = (d: PencereDurumu) => d.steam.yuvalar.flatMap((y, i) => ((!y || y.bitis <= Date.now() + d.steam.saatFarki) && (i < HERKESE || d.steam.dlc) ? [i] : []));
@@ -57,10 +59,10 @@ export function steamPaneli(o: EsyaOrtak & { bildir: (metin: string, kotu?: bool
   const simdi = Date.now() + s.saatFarki;
   a.secilen = a.secilen.filter((id) => !s.sira.includes(id) && d.canta.some((e) => e.id === id && cekilebilir(e))).slice(0, simdiAcik(d).length);
   const nadirlik = (e: Esya) => t(`nadirlik.${veri.nadirlikler[e.nadirlik]!.ad}` as Anahtar);
-  const sureYaz = (ms: number) => {
+  const sureYaz = (ms: number, uzun = false) => {
     const dk = Math.max(1, Math.ceil(ms / 60_000));
     const gun = Math.floor(dk / 1440);
-    return gun > 0 ? t('steamCek.gunSaat', { gun, saat: Math.floor((dk % 1440) / 60) }) : t('steamCek.saatDk', { saat: Math.floor(dk / 60), dk: dk % 60 });
+    return gun > 0 ? t(uzun ? 'steamCek.gunSaatUzun' : 'steamCek.gunSaat', { gun, saat: Math.floor((dk % 1440) / 60) }) : t('steamCek.saatDk', { saat: Math.floor(dk / 60), dk: dk % 60 });
   };
 
   // Çekilebilenler, sonda zincirliler. Basınca yuvaya girer, yeniden basınca çıkar
@@ -127,26 +129,42 @@ export function steamPaneli(o: EsyaOrtak & { bildir: (metin: string, kotu?: bool
     }
   }
   const al = async (no: string) => {
+    a.geri = null;
+    a.isleniyor = true;
+    ciz();
     const sonuc = await gonder({ tur: 'oyunaAl', no });
+    a.isleniyor = false;
     if (sonuc?.esya) o.bildir(t('steamCek.geldi', { ad: esyaAdi(sonuc.esya) }));
     ciz();
   };
 
-  const kartlar = s.esyalar.map(({ no, cesit, id, acilis }) => {
+  const kartlar = s.esyalar.map(({ no, cesit, id, acilis, gorunmez }) => {
     const kalan = acilis - simdi;
     const e = d.canta.find((x) => x.id === id) ?? cesittenEsya('', cesit);
     return el('div', { className: 'skart kutu', stil: `--c:color-mix(in srgb, ${renk(e)} 60%, #000)` },
       el('div', { className: 'hucre kutu ekutu', stil: esyaStili(e) }, ...esyaIci(e)),
       el('div', {}, el('b', { stil: `color:${renk(e)}` }, sadeAd(e)), el('span', {}, `${nadirlik(e)} · ${t('esya.seviye', { seviye: e.seviye })}`)),
-      el('p', {}, kalan > 0 ? t('steamCek.geriAlma', { sure: sureYaz(kalan) }) : t(id ? 'steamCek.cantandaZincirli' : 'steamCek.pazardanKisa')),
-      el('button', { className: 'dugme kutu', disabled: !s.bagli || a.isleniyor || kalan > 0, title: kalan > 0 ? t('hata.steamErken') : id ? '' : t('steamCek.pazardan'), onclick: () => void al(no) }, t('steamCek.oyunaAl')));
+      gorunmez ? el('p', { className: 'gorunmez', title: t('steamCek.gorunmezBilgi') }, t('steamCek.gorunmez'))
+        : kalan > 0 ? el('p', {}, t('steamCek.geriAlma', { sure: sureYaz(kalan, true) }), el('i', { stil: `--dolu:${100 - (100 * kalan) / (steam.cekme.geriAlmaGun * 86_400_000)}%` }))
+        : el('p', { className: id ? 'hazir' : 'pazar' }, t(id ? 'steamCek.hazir' : 'steamCek.pazardanKisa')),
+      el('button', { className: 'dugme kutu', disabled: !s.bagli || a.isleniyor || kalan > 0 || !!gorunmez, title: gorunmez ? t('steamCek.gorunmezBilgi') : kalan > 0 ? t('hata.steamErken') : id ? '' : t('steamCek.pazardan'), onclick: () => { a.geri = no; ciz(); } }, t(id ? 'steamCek.geriCek' : 'steamCek.oyunaAl')));
   });
 
   const sonraki = Math.min(...s.yuvalar.slice(0, herkese).flatMap((y) => (y && y.bitis > simdi ? [y.bitis] : [])));
-  return el('section', { className: 'steamCek' },
+  const geri = s.esyalar.find((x) => x.no === a.geri && !x.gorunmez);
+  const geriOnayi = (): HTMLElement | false => {
+    if (!geri) return false;
+    const e = d.canta.find((x) => x.id === geri.id) ?? cesittenEsya('', geri.cesit);
+    return el('div', { className: 'operde' }, el('div', { className: 'okutu kutu' },
+      el('h3', {}, t(geri.id ? 'steamCek.geriBaslik' : 'steamCek.alBaslik')), el('div', { className: 'hucre kutu ekutu', stil: esyaStili(e) }, ...esyaIci({ ...e, zincir: undefined })),
+      el('b', { stil: `color:${renk(e)}` }, esyaAdi(e)), el('p', {}, t('steamCek.geriOnay')),
+      el('div', { className: 'oalt' }, el('button', { className: 'dugme kutu', onclick: () => { a.geri = null; ciz(); } }, t('steamCek.vazgec')),
+        el('button', { className: 'dugme ana kutu', onclick: () => void al(geri.no) }, t(geri.id ? 'steamCek.geriCek' : 'steamCek.oyunaAl')))));
+  };
+  return el('section', { className: 'steamCek' }, geriOnayi(),
     el('div', { className: 'skalan kutu' }, el('span', {}, t('steamCek.bosYuvaKisa')), el('b', {}, `${acik.length - konan.length} / ${herkese}`),
       el('em', {}, Number.isFinite(sonraki) ? t('steamCek.sonraki', { sure: sureYaz(sonraki - simdi) }) : t('steamCek.yuvaSuresi'))),
-    el('div', { className: 'spanel sliste kutu' }, el('h2', {}, t('steamCek.cekilebilirEsyalar'), el('em', {}, String(liste.filter((e) => !e.zincir).length))),
+    el('div', { className: 'spanel sliste nisanli kutu' }, el('h2', {}, t('steamCek.cekilebilirEsyalar'), el('em', {}, String(liste.filter((e) => !e.zincir).length))),
       el('div', { className: 'sizgara' }, ...hucreler), el('p', {}, t(liste.length ? 'steamCek.ipucu' : 'reset.satilabilirYok'))),
     el('div', { className: 'spanel sgonder kutu' }, el('h2', {}, t('steamCek.gonderilecek'), el('em', {}, t(s.sira.length > 0 ? 'steamCek.siraBilgi' : 'steamCek.zincirBilgi'))),
       el('div', { className: 'syuvalar' }, ...yuvalar),

@@ -1,0 +1,9 @@
+/* "Oyun faresi" (dokuman/STARBELT.md 2). Kapalıyken Windows'un faresi kalır. Sıra önemlidir, alttaki kural kazanır. */
+html.fare, html.fare * { cursor: var(--fare-ok) !important; }
+html.fare :is(button:not(:disabled), input[type=range], .parlakFare, .acilis), html.fare :is(button:not(:disabled), .acilis) * { cursor: var(--fare-okParlak) !important; }
+html.fare :is([data-esya], button[data-esya]:not(:disabled)), html.fare :is([data-esya], button[data-esya]:not(:disabled)) * { cursor: var(--fare-el) !important; }
+html.fare .nisanli, html.fare .nisanli * { cursor: var(--fare-nisan) !important; }
+html.fare .nisanli :is([data-sec], button:not(:disabled, .sonuk)), html.fare .nisanli :is([data-sec], button:not(:disabled, .sonuk)) * { cursor: var(--fare-nisanParlak) !important; }
+html.fare input:not([type=range]) { cursor: text !important; }
+html.fare.surukluyor, html.fare.surukluyor * { cursor: var(--fare-elParlak) !important; }
+html.fare.bekliyor, html.fare.bekliyor * { cursor: var(--fare-bekle) !important; }

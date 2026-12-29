@@ -137,9 +137,9 @@ function baslat(): void {
   const ayariBildir = () => {
     if (p.isDestroyed()) return;
     const sessiz = tamEkranda && ayarlar.tamEkrandaSustur;
-    const { efektAzalt, sarsinti, menuBildirimleri } = ayarlar;
+    const { efektAzalt, sarsinti, menuBildirimleri, oyunFaresi } = ayarlar;
     p.webContents.send(KANAL.seritAyari, {
-      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, gorunur: p.isVisible(),
+      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(),
     } satisfies SeritAyari);
   };
   p.on('show', ayariBildir);

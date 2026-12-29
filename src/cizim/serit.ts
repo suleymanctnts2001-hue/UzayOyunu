@@ -1,5 +1,5 @@
 import { cevirici, dilSec, yuzdeYaz } from '../dil';
-import { cerceveYolu } from './gorseller';
+import { cerceveYolu, gorselYukle } from './gorseller';
 import type { Goruntu } from '../mantik/oyun';
 import type { PanelParcasi } from './oyuncuPaneli';
 import { beklemeYazisi, yetenekAciklamasi } from './yetenekYazisi';
@@ -9,6 +9,7 @@ import { MENU_SEKMELERI, type SeritKoprusu } from '../pencere/kanallar';
 import { el, resim } from './envanter/el';
 import { SEKME_IKONU } from './sekmeler';
 import ayar from '../veri/serit.json';
+import { fareAyarla, fareKur } from './fare';
 import { Filo } from './filo';
 import { SavasCizimi } from './savasCizimi';
 import { SesCalar } from './ses';
@@ -69,6 +70,8 @@ function ipucuYazisi(parca: PanelParcasi, g: Goruntu): string[] {
 
 const sahneKur = async (olcek: number) => SavasCizimi.yukle(await Filo.yukle(olcek), olcek, t, dil);
 
+void fareKur();
+fareAyarla(VARSAYILAN_AYARLAR.oyunFaresi);
 let acik = true;
 /** Pencere gizlenince Electron sayfaya her zaman haber vermez, çizimi ana süreç durdurur. */
 let gorunurluk = (_gorunur: boolean) => {};
@@ -77,7 +80,8 @@ window.serit.sesGelince((sesler) => sesler.forEach((s) => ses.cal(s)));
 let efektAyari = { efektAzalt: VARSAYILAN_AYARLAR.efektAzalt, sarsinti: VARSAYILAN_AYARLAR.sarsinti };
 let bildirimAcik = VARSAYILAN_AYARLAR.menuBildirimleri;
 let sahneyiAyarla = () => {};
-window.serit.ayarGelince(({ gorunur, efektAzalt, sarsinti, menuBildirimleri, ...ayari }) => {
+window.serit.ayarGelince(({ gorunur, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, ...ayari }) => {
+  fareAyarla(oyunFaresi);
   bildirimAcik = menuBildirimleri;
   ses.ayarla(ayari);
   efektAyari = { efektAzalt, sarsinti };
@@ -88,6 +92,7 @@ window.serit.ayarGelince(({ gorunur, efektAzalt, sarsinti, menuBildirimleri, ...
   gorunurluk(gorunur);
 });
 
+const ACILIS_SURESI = 2.5;
 async function basla(): Promise<void> {
   const tuval = document.querySelector<HTMLCanvasElement>('#tuval')!;
   const c = tuval.getContext('2d')!;
@@ -147,7 +152,9 @@ async function basla(): Promise<void> {
   };
   tuval.addEventListener('pointermove', (olay) => {
     ustunde = parcaBul(olay);
-    tuval.style.cursor = ustunde && ustunde !== 'tecrube' ? 'pointer' : '';
+    const basilir = !!ustunde && ustunde !== 'tecrube';
+    tuval.style.cursor = basilir ? 'pointer' : '';
+    tuval.classList.toggle('parlakFare', basilir);
     ipucunuYenile();
   });
   tuval.addEventListener('pointerleave', () => {
@@ -155,6 +162,22 @@ async function basla(): Promise<void> {
     ipucunuYenile();
   });
 
+  // Açılış ekranı yalnızca oyun başlarken görünür, dil ya da kare hızı değişince sayfa yenilenirse görünmez
+  const logo = sessionStorage.getItem('acildi') ? null : await gorselYukle('logo/starbelt_logo_isikli.png');
+  sessionStorage.setItem('acildi', '1');
+  const acilis = performance.now() / 1000;
+  /** Logo biraz durur, sonra savaşın üstünden silinir. */
+  const logoCiz = (saniye: number) => {
+    const gorunen = Math.min(1, (ACILIS_SURESI - (saniye - acilis)) / 0.5);
+    if (!logo || gorunen <= 0) return;
+    const boy = tuval.height * 0.86;
+    const en = (boy * logo.width) / logo.height;
+    c.globalAlpha = gorunen;
+    c.fillStyle = '#050b1c';
+    c.fillRect(0, 0, tuval.width, tuval.height);
+    c.drawImage(logo, (tuval.width - en) / 2, (tuval.height - boy) / 2, en, boy);
+    c.globalAlpha = 1;
+  };
   let onceki = performance.now() / 1000;
   let oncekiOda = false;
   let odaDegisimi = -1;
@@ -178,6 +201,7 @@ async function basla(): Promise<void> {
       c.fillRect(0, 0, tuval.width, tuval.height);
     }
     sahne.ciz(c, saniye, dt);
+    logoCiz(saniye);
     if (ustunde) ipucunuYenile();
     c.restore();
     c.lineWidth = 1.6 * olcek;

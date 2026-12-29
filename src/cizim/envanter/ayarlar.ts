@@ -40,7 +40,7 @@ export function ayarPaneli({ d, t, gonder, yuzde, yedekAl }: Ortak, ayarlar: Aya
     e.setAttribute('aria-checked', String(acik));
     return e;
   };
-  const acikAyar = (ad: 'tamEkrandaSustur' | 'efektAzalt' | 'sarsinti' | 'tamEkrandaGizle' | 'menuBildirimleri' | 'acilistaBaslat', aciklama = true) =>
+  const acikAyar = (ad: 'tamEkrandaSustur' | 'efektAzalt' | 'sarsinti' | 'tamEkrandaGizle' | 'menuBildirimleri' | 'acilistaBaslat' | 'oyunFaresi', aciklama = true) =>
     satir(t(`ayar.${ad}`), aciklama ? t(`ayar.${ad}.aciklama` as Anahtar) : null, ackapa(t(`ayar.${ad}`), ayarlar[ad], (x) => ayarla({ [ad]: x })));
   const ses = (ad: SesAdi) => {
     const s = surguler[ad];
@@ -75,9 +75,11 @@ export function ayarPaneli({ d, t, gonder, yuzde, yedekAl }: Ortak, ayarlar: Aya
       satir(t('ayar.dil'), null, secenekler(DIL_SECENEKLERI, ayarlar.dil, (x) => t(`ayar.dil.${x}`), (x) => ayarla({ dil: x }))),
       satir(t('ayar.yedek'), null, el('button', { className: 'dugme kutu ayedek', title: t('ayar.yedek.aciklama'), onclick: yedekAl }, t('dugme.yedekAl'))),
       satir(t('ayar.sandik'), t('ayar.sandik.aciklama', { dk: d.otomatikAralik / 60 }), ackapa(t('ayar.sandik'), d.otomatikAcma, (acik) => void gonder({ tur: 'otomatikAcma', acik }))),
+      acikAyar('oyunFaresi'),
       // #gelistirici
       satir(t('ayar.ozelDepo'), t('ayar.ozelDepo.aciklama'), ackapa(t('ayar.ozelDepo'), ayarlar.ozelDepoDeneme, (acik) => ayarla({ ozelDepoDeneme: acik }))),
       satir(t('ayar.dlcSinif'), t('ayar.dlcSinif.aciklama'), ackapa(t('ayar.dlcSinif'), ayarlar.dlcSinifDeneme, (acik) => ayarla({ dlcSinifDeneme: acik }))),
       // #son
+      el('div', { className: 'ahakkinda' }, resim('logo/starbelt_logo_isikli.png'), el('span', {}, t('ayar.hakkinda', { surum: d.surum }))),
     ));
 }

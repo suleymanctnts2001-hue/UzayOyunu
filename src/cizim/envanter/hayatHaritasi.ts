@@ -86,6 +86,7 @@ export class HayatHaritasi {
       if (d === this.ustundeki) return;
       this.ustundeki = d;
       this.tuval.style.cursor = d ? 'pointer' : '';
+      this.tuval.classList.toggle('parlakFare', !!d);
       this.iste();
     });
     this.tuval.addEventListener('pointerleave', () => {

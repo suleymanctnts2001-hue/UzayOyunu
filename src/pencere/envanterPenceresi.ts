@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { BrowserWindow, ipcMain, screen } from 'electron';
+import { app, BrowserWindow, ipcMain, screen } from 'electron';
 import type { Dil } from '../dil';
 import type { Ayarlar, SeritYeri } from '../mantik/ayarlar';
 import { envanterGoruntusu, komutUygula, type Komut, type KomutSonucu } from '../mantik/komut';
@@ -143,7 +143,7 @@ export class EnvanterPenceresi {
     if (!this.p || this.p.isDestroyed()) return;
     if (this.sekme === 'envanter') this.oyun.durum.yeniEsya = 0; // Açık çantada görülür
     const { ayarlar, seritYeri } = this.ayarlar();
-    const durum: PencereDurumu = { ...envanterGoruntusu(this.oyun), ayarlar, seritYeri };
+    const durum: PencereDurumu = { ...envanterGoruntusu(this.oyun), ayarlar, seritYeri, surum: app.getVersion() };
     const metin = JSON.stringify(durum);
     if (metin === this.sonGonderilen) return;
     this.sonGonderilen = metin;

@@ -640,7 +640,7 @@ Yalnızca 8 ortak parçada, Nadir ve üstünde. Set, eşya çıkarken rastgele b
 ### Parçala
 Nadirliğe göre altın ve 1 / 2 / 4 / 8 / 16 / 32 / 64 rastgele materyal. İyi eşyada kristal çıkma şansı yüksektir. **Kilitli** eşya parçalanamaz, birleştirilemez, Steam'e çekilemez.
 
-**Toplu parçala:** Seçilen nadirliklerin çantadaki hepsini parçalar. Yalnızca Sıradan, Sıra dışı ve Nadir seçilebilir; kilitli, zincirli ve kart basılmış eşya atlanır.
+**Toplu parçala (`STARBELT.md` 3):** Düğme seçim modunu açar, hiçbir eşya seçili gelmez. Eşyaya basınca ya da basılı tutup üstünden geçince seçilir. "Hepsini seç" yalnızca Sıradan, Sıra dışı ve Nadir için vardır, kart basılmış eşyayı atlar. Takılı, kilitli, zincirli ve depodaki eşya seçilemez. Altın kesin, materyal toplam adet olarak yazar. Onayda Epik ve üstü ile kart basılmışlar resmi ve adıyla listelenir.
 
 ### Üretim: birleştirme (29.12.2026, `ARAYUZ.md` 5)
 Temel ve Gelişmiş Üretim ile sektör cevherleri kalktı. Düşmandan ve parçalamadan cevher düşmez, parçalamanın cevher payı dişli olur. Eski kayıttaki cevher 1'e 1 dişliye döner.
@@ -648,7 +648,8 @@ Temel ve Gelişmiş Üretim ile sektör cevherleri kalktı. Düşmandan ve parç
 - **Aynı nadirlikten 9 eşya, bir üst nadirlikten 1 eşya verir.** Efsanevi'ye kadar kesindir. **Efsanevi → Kadim ve Kadim → Kozmik %50 (KURAL).** Şans tutmazsa konan 9 eşya kaybolur (`basarisizlikta_iade: 0`). Şansı artıran bonus yoktur.
 - Seviye grupları 1-5, 10-15 … 90-95. Yalnızca aynı grup birlikte konur. Çıkan seviye, konan eşyaların oranıyla gruptaki iki seviyeden biridir; kristal orana katılmaz.
 - Eksik yer kristalle dolar: yer başına 5, en fazla 4 yer. Sıradan, Sıra dışı ve Nadir'de mavi, Epik'te mor kristal. Efsanevi ve Kadim'de kristal kullanılamaz.
-- Parça rastgeledir. Altınla seçilebilir: 500 × konanların en yüksek seviyesi (DENEME), başarısızlıkta alınmaz. Rastgele silah sahip olunan sınıflardan, seçilen silah oynanan geminin silahından gelir.
+- Parça rastgeledir ve her birleştirmeden sonra seçim Rastgele'ye döner. Altınla seçilebilir: `6100 × 1,051^sv × saat` (DENEME, `parcaSecme`), iki anlamlı basamağa yuvarlanır. `sv` konanların en yüksek seviyesi; `saat` çıkacak nadirliğe göre 2, 6, 24, 72, 240, 720. İndirim en çok %30. Başarısızlıkta alınmaz. Rastgele silah sahip olunan sınıflardan, seçilen silah oynanan geminin silahından gelir.
+- Taban, `npm run denge` ile 3 oyuncunun Sv 3-92 arası 376 saatlik kazancından ölçüldü (`STARBELT.md` tahmini 9000 × 1,047^sv idi, düşük seviyede gerçeğin iki katıydı).
 - Takılı, kilitli, zincirli, depodaki ve seçimi bekleyen eşya konamaz. Kart basılmış eşya konunca ve %50'lik basamaklarda onay sorulur.
 - Sonuç basıldığı anda belirlenip kaydedilir, canlandırma yalnızca gösterir (kesin basamak 2,75 sn, şanslı basamak 3,5 sn civarı, basınca atlanır). Şanslı basamakta iki sonuç da gerilim bölümünün sonuna kadar aynı görünür.
 - Menüdeki bildirim, kristal harcamadan yapılabilen birleştirmeleri sayar.
@@ -816,6 +817,9 @@ Uygulama (DENEME):
 - Çekilen eşya çantada aynı gözde zincirlenir: takılamaz, taşınamaz, parçalanamaz, kart basılamaz, birleştirilemez, depoya konamaz. Toplu işlemler ve terfi atlar.
 - Görsel gelene kadar (`gorseller/zincir/zincir_8kare.png`) kodla çizilir.
 - **7 gün geri alınamaz (29.12.2026):** Çekilen eşya Steam envanterine gider, 7 gün dolmadan oyuna alınamaz (`geriAlmaGun`). Kalan süre eşyanın altında yazar. İlana konup iptal edilen eşyada da süre ilk çekildiği andan sayılır. Pazardan alınan eşyada bekleme yoktur.
+- **Geri çekme sırası (KURAL):** Steam eşyayı silip yerine satılamayan ve takas edilemeyen "geri dönüş fişi" verir (`ExchangeItems`, tek işlem). Oyun fişi görünce eşyanın zincirini açar, kaydeder, sonra fişi tüketir. Hangi eşya için istendiği istekten önce deftere yazılır, kullanılan fişin numarası saklanır, aynı anda tek geri çekme yürür. Eşya Steam'de yok diye oyunda açılmaz, fiş gerekir.
+- **Satış:** Envanter tam okunup eşya iki kez bulunamazsa "Steam'de görünmüyor" yazar. 3 gün görünmezse (`gorunmezBeklemeGun`, DENEME) satılmış sayılır, zincirli kopya silinir ve bildirilir. İlandan geri alınırsa yeniden görünür.
+- Süreler Steam'in sunucu saatinden hesaplanır. Pazardan alınan eşyada bekleme yoktur (DENEME).
 - **Oyuna Al:** 7 gün dolunca açılır. Önce Steam eşyayı kendi envanterinden siler, bu onaylanmadan oyuna hiçbir şey gelmez, sonra zincir kırılır. Pazardan alınan eşya için boş göz gerekir, seviye kuralı aynen geçerlidir. Kart basılmamış eşyanın değerleri çeşidinden gelir, bu yüzden pazardan dönen eşya ilk hâliyle birebir aynıdır.
 - **Satış:** eşya iki tam okumada Steam envanterinde yoksa zincirli kopya silinir ve bildirim çıkar. Bağlantı yoksa ya da liste eksikse asla silinmez. Steam satışla ilanı ayırmaz; iptal edilen ilanın eşyası "Steam'deki eşyaların" listesinden geri alınır.
 

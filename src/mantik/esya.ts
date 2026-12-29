@@ -175,6 +175,13 @@ export function rastgeleMateryal(adet: number, kristalSansi: number, rastgele: R
   return sonuc;
 }
 
+/** Parçalamadan önce kesin bilinenler: altın ve en az, en çok materyal adedi. Materyalin türü rastgeledir. */
+export function parcalamaTahmini(esyalar: readonly Esya[], hayat?: HayatBonusu): { altin: number; materyal: [number, number] } {
+  const adetler = esyalar.map((e) => veri.parcala.materyal[e.nadirlik]! * (1 + (hayat?.parcalaMateryal ?? 0)));
+  const topla = (yuvarla: (x: number) => number) => adetler.reduce((a, x) => a + yuvarla(x), 0);
+  return { altin: esyalar.reduce((a, e) => a + parcalamaKazanci(e, () => 0, hayat).altin, 0), materyal: [topla(Math.floor), topla(Math.ceil)] };
+}
+
 export function parcalamaKazanci(e: Esya, rastgele: Rastgele, hayat?: HayatBonusu): { altin: number; materyal: Materyaller } {
   const { altin, materyal, kristalSansi } = veri.parcala;
   return {

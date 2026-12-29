@@ -121,7 +121,7 @@ export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement 
   const liste = el('div', { className: 'uliste kutu' },
     el('h2', {}, nadirlikTasi(nadirlik, ''), t('uretim.adet', { adet: adaylar.length })),
     el('button', { className: 'dugme kutu usec', disabled: mesgul, onclick: () => { a.menu = a.menu === 'grup' ? null : 'grup'; ciz(); } }, grupYazisi([dusuk, yuksek]), el('i')),
-    el('div', { className: 'uizgara' }, ...hucreler), el('p', {}, t('uretim.gorunmez')));
+    el('div', { className: 'uizgara nisanli' }, ...hucreler), el('p', {}, t('uretim.gorunmez')));
 
   // Makine
   const kristal = konan.length > 0 && !enUst ? kristalBedeli(nadirlik, konan.length) : null;
@@ -129,7 +129,9 @@ export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement 
   const kristalYeri = kristalAdi ? BIRLESTIRME_ADEDI - konan.length : 0;
   const kristalYeter = !kristalAdi || (d.materyal[kristalAdi] ?? 0) >= gereken!;
   const engel = konan.length === 0 ? 'hata.birlestirilemez' : birlestirmeEngeli(konan, a.parca, d, d.hayatBonusu);
-  const fiyat = parcaUcreti(konan.length ? konan : [{ seviye: yuksek } as Esya], d.hayatBonusu);
+  const fiyat = parcaUcreti(konan.length ? konan : [{ seviye: yuksek, nadirlik }], d.hayatBonusu);
+  const tamSayi = (x: number) => x.toLocaleString(dil);
+  const altinYeter = d.altin >= fiyat;
   const sans = birlestirmeSansi(nadirlik);
   const olasilik = seviyeOlasiliklari(konan);
   const { enCokYer, yerBasina } = veri.birlestirmeKristali;
@@ -143,7 +145,7 @@ export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement 
   const sayac = a.oynayan && !a.oynayan.acildi ? t('uretim.birlesiyor') : a.sonuc?.esya ? ortak.esyaAdi(a.sonuc.esya)
     : !kristalYeter ? t('uretim.kristalYok', { yer: kristalYeri, gereken: gereken!, olan: d.materyal[kristalAdi!] ?? 0 })
     : kristalYeri ? t('uretim.kristalli', { adet: konan.length, yer: kristalYeri }) : t('uretim.sayac', { adet: konan.length, hedef: BIRLESTIRME_ADEDI });
-  const uyari = engel === 'hata.altinYetmez' && konan.length > 0 ? t('uretim.altinYok', { altin: sayiYaz(fiyat, dil) }) : null;
+  const uyari = engel === 'hata.altinYetmez' && konan.length > 0 ? t('uretim.altinYok', { altin: tamSayi(fiyat - Math.floor(d.altin)) }) : null;
   const enOlasi = olasilik.at(-1);
   const gosterSonuc = a.sonuc && (!a.oynayan || a.oynayan.acildi) ? a.sonuc : null;
   const cikis = (): HTMLElement | false => {
@@ -159,7 +161,7 @@ export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement 
 
   const kartli = konan.filter((e) => e.ekler?.length).length;
   const birlestir = async () => {
-    if ((sans < 1 || kartli > 0) && !a.onay) {
+    if ((sans < 1 || kartli > 0 || a.parca) && !a.onay) {
       a.onay = true;
       return ciz();
     }
@@ -175,6 +177,7 @@ export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement 
       if (a.oynayan !== oynayan) return;
       a.oynayan = null;
       a.secilen = [];
+      if (sonuc) a.parca = null; // Her birleştirmeden sonra Rastgele
       ciz();
     };
     if (!sonuc) return bitir();
@@ -217,13 +220,18 @@ export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement 
     const adet = adaylari(d, i, nadirlik).length;
     return el('button', { className: `${i === grup ? 'secili' : ''}${adet >= BIRLESTIRME_ADEDI ? ' dolu' : ''}`, onclick: degistir(() => { a.grup = i; if (i !== grup) a.secilen = []; }) }, grupYazisi(g), el('span', {}, String(adet)));
   })) : a.menu === 'parca' && el('div', { className: 'umenu uparcalar kutu' },
-    ...[null, ...YUVALAR].map((yuva) => el('button', { className: yuva === a.parca ? 'secili' : '', onclick: degistir(() => { a.parca = yuva; }) }, yuva && parcaResmi(yuva), yuva ? t(`yuvaKisa.${yuva}`) : t('uretim.rastgeleParca'))),
-    el('p', {}, t('uretim.parcaAciklama', { altin: sayiYaz(fiyat, dil) })));
+    el('h3', {}, t('uretim.parcaBaslik')),
+    el('button', { className: `urastgele kutu${a.parca ? '' : ' secili'}`, onclick: degistir(() => { a.parca = null; }) }, t('uretim.rastgeleParca'), el('b', {}, t('uretim.ucretsiz'))),
+    el('div', { className: 'ufiyat' }, t('uretim.kendinSec'), resim('materyal/altin.png'), el('b', {}, tamSayi(fiyat))),
+    el('div', { className: 'uparcaIzgara' }, ...YUVALAR.map((yuva) => el('button', { className: yuva === a.parca ? 'secili' : '', disabled: !altinYeter, onclick: degistir(() => { a.parca = yuva; }) },
+      el('span', { className: 'kutu' }, parcaResmi(yuva)), t(`yuvaKisa.${yuva}`)))),
+    el('p', { className: altinYeter ? '' : 'eksi' }, altinYeter ? t('uretim.parcaAciklama') : t('uretim.altinYok', { altin: tamSayi(fiyat - Math.floor(d.altin)) })));
 
   const kapat = () => { a.onay = false; ciz(); };
   const panel = el('section', { className: 'uretim' }, sekmeler, liste, makine, menu,
     a.onay && engel === null && el('div', { className: 'operde' }, el('div', { className: 'okutu kutu' }, el('h3', {}, t('uretim.onayBaslik')),
       sans < 1 && el('p', {}, t('uretim.onaySans', { oran: yuzde(1 - sans), adet: konan.length })),
+      a.parca && el('p', {}, t('uretim.onayParca', { parca: t(`yuvaKisa.${a.parca}`), altin: tamSayi(fiyat) })),
       kartli > 0 && el('p', {}, t('uretim.onayKart', { adet: kartli })),
       el('div', { className: 'oalt' }, el('button', { className: 'dugme kutu', onclick: kapat }, t('dugme.vazgec')), el('button', { className: 'dugme ana kutu', onclick: () => void birlestir() }, t('uretim.evet'))))));
   // Açık menü boş yere basınca kapanır

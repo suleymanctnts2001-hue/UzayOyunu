@@ -383,9 +383,14 @@ Klasöre göre dosyalar ve boyutları (piksel).
 ## logo
 
 - `starbelt_logo.png` 1329×527
-- `starbelt_amblem.png` 428×428
+- `starbelt_logo_isikli.png` açılış ekranı ve Hakkında
 - `starbelt.ico` exe simgesi, 16-256
-- `tepsi.png` 64×64
+- `simge_16.png` … `simge_1024.png` tepsi ve pencere simgesi
+
+## fare
+
+- `<ok|nisan|el|kum_saati>[_parlak]_<32|48|64|96>.png` imleçler
+- `tiklama_noktasi.json` tıklama noktaları
 
 ## materyal
 

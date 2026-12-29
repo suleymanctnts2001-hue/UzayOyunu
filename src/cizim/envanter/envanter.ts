@@ -21,6 +21,8 @@ import { rutbeAdi, rutbeGorseli, tebrikYazisi } from '../rutbe';
 import { esyaKarti, silahSinifi } from './kart';
 import { statEkrani, type StatSecimi } from './statlar';
 import { surukleKur } from './surukle';
+import { fareAyarla, fareKur } from '../fare';
+import { topluPaneli, topluSurukleKur, yeniTopluArayuzu, type TopluArayuzu } from './topluParcala';
 import { SIRALAMA_OLCUTLERI } from '../../mantik/depo';
 import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
@@ -69,6 +71,7 @@ let ekranYeni = false;
 let statSecimi: StatSecimi | null = null;
 const ekranAc = (x: typeof buyukEkran) => {
   statSecimi = null;
+  toplu = null;
   buyukEkran = x;
   ekranYeni = true;
   terfiArayuzu.onay = false;
@@ -95,8 +98,8 @@ const EN_AZ_GOZ = 40;
 const basaSar = () => document.querySelector('.izgara')?.scrollTo(0, 0);
 /** Son seçilen sıralama, düğmesi parlak kalır. */
 let sonSiralama: (typeof SIRALAMA_OLCUTLERI)[number] | null = null;
-/** Toplu parçalama penceresi: seçili nadirlikler. */
-let toplu: Set<number> | null = null;
+/** Toplu parçalamanın seçim modu, kapalıyken null. */
+let toplu: TopluArayuzu | null = null;
 /** Çift tıklamanın ilk basışı kartı açıp düzeni değiştirebilir, ikincisi altına ne gelirse gelsin bu eşyaya sayılır. */
 let sonTik: { id: string; an: number } | null = null;
 
@@ -264,7 +267,7 @@ function izgara(kartAcik: boolean): HTMLElement {
   const sirala = el('div', { className: 'sirala' }, el('span', {}, t('sirala.baslik')), ...SIRALAMA_OLCUTLERI.map((olcut) =>
     el('button', { className: `kutu${sonSiralama === olcut ? ' secili' : ''}`, onclick: () => { sonSiralama = olcut; void gonder({ tur: 'sirala', olcut }); } }, t(`sirala.${olcut}`))),
     el('button', { className: 'dugme kutu', title: t('canta.duzenleIpucu'), onclick: () => void gonder({ tur: 'duzenle' }) }, t('canta.duzenle')),
-    el('button', { className: 'dugme kutu', onclick: () => { toplu = new Set([0]); ciz(); } }, t('canta.topluParcala')));
+    el('button', { className: 'dugme kutu', onclick: () => { toplu = yeniTopluArayuzu(); secili = null; ciz(); } }, t('canta.topluParcala')));
   const s = depoda ? esyaBul(secili) : null;
   return el('div', { className: `izgaraKutusu kutu${kartAcik ? ' kisa' : ''}${depoda ? ' depolu' : ''}${suruklenen ? ' surukleniyor' : ''}` },
     depoda && el('h3', {}, t('canta.baslik'), el('span', {}, t('ozelDepo.surukle'))),
@@ -304,25 +307,12 @@ async function parcala(e: Esya): Promise<void> {
   ciz();
 }
 
-/** Toplu parçalama: yalnızca Epik'in altı. Kilitli, zincirli ve kart basılmış eşya korunur. */
-function topluPenceresi(secilen: Set<number>): HTMLElement {
-  const uygun = (n: number) => d!.canta.filter((e) => e.nadirlik === n && !e.kilitli && !e.zincir && !e.ekler?.length);
-  const idler = [...secilen].flatMap((n) => uygun(n).map((e) => e.id));
-  const kapat = () => { toplu = null; ciz(); };
-  const yap = async () => {
-    toplu = null;
-    const sonuc = await gonder({ tur: 'topluParcala', idler });
-    if (sonuc) bildir(t('bildirim.topluParcalandi', { adet: sonuc.adet ?? 0, altin: sayiYaz(sonuc.altin ?? 0, dil), materyal: materyalAdedi(sonuc.materyal) }));
-    ciz();
-  };
-  const perde = el('div', { className: 'operde' }, el('div', { className: 'okutu kutu' }, el('h3', {}, t('toplu.baslik')), el('p', {}, t('toplu.aciklama')),
-    el('div', { className: 'onadirlik' }, ...veri.nadirlikler.slice(0, veri.satisEnAzNadirlik).map((n, i) =>
-      el('button', { className: `kutu${secilen.has(i) ? ' secili' : ''}`, stil: `--r:${n.renk}`, ariaPressed: String(secilen.has(i)), onclick: () => { if (!secilen.delete(i)) secilen.add(i); ciz(); } },
-        el('b', {}, t(`nadirlik.${n.ad}` as Anahtar)), el('span', {}, String(uygun(i).length))))),
-    el('div', { className: 'oalt' }, el('button', { className: 'dugme kutu', onclick: kapat }, t('dugme.vazgec')),
-      el('button', { className: 'dugme uyari kutu', disabled: idler.length === 0, onclick: () => void yap() }, t('toplu.dugme', { adet: idler.length })))));
-  perde.onclick = (olay) => { if (olay.target === perde) kapat(); };
-  return perde;
+const topluKapat = () => { toplu = null; ciz(); };
+async function topluParcala(idler: string[]): Promise<void> {
+  toplu = null;
+  const sonuc = await gonder({ tur: 'topluParcala', idler });
+  if (sonuc) bildir(t('bildirim.topluParcalandi', { adet: sonuc.adet ?? 0, altin: sayiYaz(sonuc.altin ?? 0, dil), materyal: materyalAdedi(sonuc.materyal) }));
+  ciz();
 }
 
 /** Terfi'deki "Özel Depo'ya koy": boş göz kadar eşya seçili gelir, koyma düğmeyle onaylanır. */
@@ -480,6 +470,9 @@ kayanlar.push('.admin');
 const KAYAN = kayanlar.join();
 function ciz(): void {
   if (!d || surguTutuluyor()) return;
+  fareAyarla(d.ayarlar.oyunFaresi);
+  document.documentElement.classList.toggle('surukluyor', !!suruklenen);
+  document.documentElement.classList.toggle('bekliyor', sekme === 'steam' && steamArayuzu.isleniyor);
   const yazilan = document.activeElement instanceof HTMLInputElement ? document.activeElement : null;
   const kaydirma = document.querySelector(KAYAN)?.scrollTop ?? 0;
   const ortak = ortakKur();
@@ -499,13 +492,13 @@ function ciz(): void {
     : buyukEkran === 'stat' ? [statEkrani(ortak, ekranYeni, () => ekranAc(null), statSecimi, (x) => { statSecimi = x; ciz(); })]
     : buyukEkran === 'rutbe' ? [terfiPaneli(ortak, terfiArayuzu, { bitti: (altin, oz) => resetBitti(yeniRutbe, altin, oz), steameCek: steamIcinSec, depoyaKoy: depoIcinSec })] : [
     gemiPaneli(),
+    ...(toplu ? topluPaneli(ortak, toplu, { kapat: topluKapat, parcala: (idler) => void topluParcala(idler) }) : [
     el('div', { className: `suzgec${suruklenen ? ' surukleniyor' : ''}` }, ...SUZGECLER.map((s) => {
       const dugme = el('button', { className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; secili = parcalaOnayi = null; depoSecimi.clear(); basaSar(); ciz(); } }, t(`suzgec.${s}`));
       if (s === 'depo') dugme.dataset['depo'] = '';
       return dugme;
     }), el('span', { className: 'yer' }, t('canta.yer', { dolu: d.canta.length, yer: d.cantaYeri }))),
-    ...(suzgec === 'depo' ? [ozelDepo(), izgara(false)] : seciliEsya ? [izgara(true), kart(seciliEsya)] : [izgara(false)]),
-    ...(toplu ? [topluPenceresi(toplu)] : []),
+    ...(suzgec === 'depo' ? [ozelDepo(), izgara(false)] : seciliEsya ? [izgara(true), kart(seciliEsya)] : [izgara(false)])]),
   ];
   ekranYeni = false;
   const perde = document.querySelector('.acilis');
@@ -518,7 +511,8 @@ function ciz(): void {
   // #gelistirici
   yeniOlcu &&= sekme !== 'admin';
   // #son
-  kok.className = yeniOlcu ? 'kutu yeni' : 'kutu';
+  if (toplu) secili = null; // Bu sırada açılan sandığın eşyası
+  kok.className = `kutu${yeniOlcu ? ' yeni' : ''}${toplu ? ' topluda' : ''}`;
   kok.replaceChildren(el('header', {}, resim(terfide ? 'menu/reset.png' : SEKME_IKONU[sekme]), el('h1', {}, t(terfide ? 'reset.ekran' : `sekme.${sekme}`))), ...(basDugme ? [basDugme] : []), kapat, el('main', {}, ...icerik),
     sekme === 'yetenek' || sekme === 'siralama' ? bildirimYazisi() : altBar());
   const islenen = esyaBul(islemeArayuzu.id);
@@ -548,13 +542,15 @@ window.addEventListener('keydown', (olay) => {
     resetOnayiniTemizle();
     ciz();
   } else if (toplu) {
-    toplu = null;
+    if (toplu.onay) toplu.onay = false;
+    else toplu = null;
     ciz();
   } else if (statSecimi) {
     statSecimi = null;
     ciz();
-  } else if (sekme === 'steam' && steamArayuzu.onay) {
+  } else if (sekme === 'steam' && (steamArayuzu.onay || steamArayuzu.geri)) {
     steamArayuzu.onay = false;
+    steamArayuzu.geri = null;
     ciz();
   } else if (islemeArayuzu.id) {
     islemeArayuzu.id = null;
@@ -608,6 +604,8 @@ surukleKur({
 });
 
 // Küçük ekranda pencere küçülür, içerik de onunla aynı oranda küçülür.
+void fareKur();
+topluSurukleKur(() => (sekme === 'envanter' ? toplu : null), ciz);
 const olcekle = () => (kok.style.zoom = String(innerWidth / kok.offsetWidth));
 window.addEventListener('resize', olcekle);
 window.addEventListener('click', (olay) => {
@@ -641,6 +639,8 @@ window.envanter.sekmeGelince((yeni, terfi) => {
   islemeArayuzu.id = null;
   siralamaArayuzu.sinifMenusu = false;
   steamArayuzu.onay = false;
+  steamArayuzu.geri = null;
+  toplu = null;
   if (yeni === 'steam') void window.envanter.komut({ tur: 'steamYenile' });
   document.querySelector('.acilis')?.remove();
   ciz();
