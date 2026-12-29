@@ -11,7 +11,7 @@ const SIFRE = 'deneme-sifresi-1234';
 const kok = `http://127.0.0.1:${KAPI}/api`;
 let surec: ChildProcess;
 const ac = () => new Promise<void>((tamam, hata) => {
-  surec = spawn(process.execPath, ['sunucu/siralama.mjs'], { env: { ...process.env, SIRALAMA_DOSYASI: dosya, SIRALAMA_KAPISI: String(KAPI), SIRALAMA_YONETICI: SIFRE } });
+  surec = spawn(process.execPath, ['sunucu/siralama.mjs'], { env: { ...process.env, SIRALAMA_DOSYASI: dosya, SIRALAMA_KAPISI: String(KAPI), SIRALAMA_YONETICI: SIFRE, BOTLAR: '0' } });
   surec.stdout!.once('data', () => tamam());
   surec.once('error', hata);
 });

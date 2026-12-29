@@ -25,7 +25,7 @@ const kaldir = girdi[0] === '--kaldir' && !!girdi.shift();
 const oyuncular = await iste({});
 if (girdi.length === 0) {
   if (kaldir) bitir('Kimin adminliği alınacak? Örnek: --kaldir Ad');
-  oyuncular.forEach((o, i) => console.log(`${i + 1}. ${o.ad}${o.yonetici ? '  [ADMIN]' : ''}`));
+  oyuncular.forEach((o, i) => console.log(`${i + 1}. ${o.ad}${o.yonetici ? '  [ADMIN]' : ''}${o.bot ? '  [BOT]' : ''}`));
   if (oyuncular.length === 0) console.log('Henüz adını seçen oyuncu yok.');
 } else {
   const ad = girdi.join(' ');

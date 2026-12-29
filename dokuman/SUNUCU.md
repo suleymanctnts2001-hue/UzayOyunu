@@ -42,6 +42,14 @@ Steam gelene kadar sıralama bu sunucudadır (`sunucu/siralama.mjs`, oyunda `src
 - **Yönetici sayfası** `/yonetim.html`: oyuncuları, son görülmelerini, seviyelerini gösterir, birini listeden gizler ya da skorlarını siler. Şifreyi `kur.sh` üretir (`/etc/starbelt-yonetici.conf`), depoda ve oyunda yoktur. Buradan hesap admin de yapılır.
 - Kayıtlar sunucuda `/home/starbelt/siralama.json` dosyasındadır.
 
+### Botlar
+
+Sıralama boş durmasın diye sunucuda 10 oyuncu oynar (`sunucu/bot.ts`, `sunucu/botlar.ts`). Oyunun gerçek kurallarıyla 1. seviyeden, gerçek zamanda, rastgele kararlarla oynarlar, birkaç saatte bir oyuna girip çıkarlar.
+
+- Sıralamada bot oldukları yazmaz. Yalnızca yönetici sayfası ve `admin.mjs` listesi gösterir.
+- Yönetici sayfasındaki "Botları kapat" adlarını, skorlarını ve kayıtlarını siler. Yeniden açılınca 1. seviyeden başlarlar.
+- Yalnızca arkadaş denemesinin sunucusundadır, oyun paketine ve Steam'e girmez.
+
 ### Admin hesapları
 
 Oyunda adını seçmiş bir hesap, kendi bilgisayarındaki PowerShell'den tek komutla admin olur. Oyun açıksa panel 30 saniye içinde şeridin menüsünde belirir.

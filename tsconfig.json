@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "arac", "test", "*.ts"]
+  "include": ["src", "sunucu", "arac", "test", "*.ts"]
 }

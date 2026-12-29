@@ -1,8 +1,9 @@
 // Arkadaş denemesinin sıralama sunucusu (dokuman/SUNUCU.md). Steam'e geçince gerekmez.
 // Kendi başına çalışır, paket istemez. Caddy /api/ isteklerini buraya yollar, dışarıdan doğrudan erişilmez.
 // Kimlik ve gizli anahtar oyunda üretilir. Sunucu anahtarın yalnızca özetini tutar.
-import { createHash, timingSafeEqual } from 'node:crypto';
-import { readFileSync, renameSync, watchFile, writeFileSync } from 'node:fs';
+import { fork } from 'node:child_process';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { readFileSync, renameSync, rmSync, watchFile, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +29,44 @@ function kaydet() {
   degisti = false;
   writeFileSync(`${DOSYA}.gecici`, JSON.stringify(veri), { flush: true });
   renameSync(`${DOSYA}.gecici`, DOSYA);
+}
+
+/**
+ * Sıralamayı canlandıran 10 oyuncu ayrı süreçte oynar (botlar.ts). Yalnızca yönetici sayfası bot olduklarını gösterir.
+ * Kapatılınca adları, skorları ve kayıtları silinir, yeniden açılınca 1. seviyeden başlarlar.
+ */
+const BOT_ANAHTARI = randomBytes(24).toString('hex');
+const BOT_DOSYASI = `${DOSYA}.botlar`;
+const BOT_ACIK = process.env.BOTLAR !== '0';
+const kok = fileURLToPath(new URL('..', import.meta.url));
+let botlar = null;
+let kapaniyor = false;
+function botlariAc() {
+  if (!BOT_ACIK || botlar || kapaniyor || veri.botlarKapali) return;
+  const surec = (botlar = fork('sunucu/botlar.ts', { cwd: kok, execArgv: ['--import', 'tsx'], env: { ...process.env, SIRALAMA_YONETICI: '', BOT_DOSYASI, BOT_ANAHTARI } }));
+  const bitti = () => {
+    if (botlar !== surec) return;
+    botlar = null;
+    setTimeout(botlariAc, 60_000).unref(); // Yeni sürüm kurulurken paketler bir süre yoktur
+  };
+  surec.once('exit', bitti);
+  surec.once('error', bitti);
+}
+async function botlariDegistir() {
+  veri.botlarKapali = !veri.botlarKapali;
+  degisti = true;
+  if (!veri.botlarKapali) return botlariAc();
+  const surec = botlar;
+  botlar = null;
+  if (surec && surec.exitCode === null) {
+    await new Promise((tamam) => { surec.once('exit', tamam); surec.kill('SIGTERM'); });
+  }
+  rmSync(BOT_DOSYASI, { force: true });
+  for (const [id, o] of Object.entries(veri.oyuncular)) {
+    if (!o.bot) continue;
+    skorSil(id);
+    delete veri.oyuncular[id];
+  }
 }
 
 const ozet = (x) => createHash('sha256').update(x).digest();
@@ -61,7 +100,7 @@ function isim(b) {
   if (Object.entries(veri.oyuncular).some(([id, o]) => id !== b.id && sade(o.ad) === sade(ad))) return 409;
   const o = kendisi(b);
   if (!o && (Object.hasOwn(veri.oyuncular, b.id) || Object.keys(veri.oyuncular).length >= ENCOK_OYUNCU)) return 403;
-  veri.oyuncular[b.id] = { ...o, ad, anahtar: ozet(b.anahtar).toString('hex'), son: Date.now() };
+  veri.oyuncular[b.id] = { ...o, ad, anahtar: ozet(b.anahtar).toString('hex'), son: Date.now(), ...(b.bot === BOT_ANAHTARI && { bot: true }) };
   degisti = true;
   return 200;
 }
@@ -94,9 +133,10 @@ function liste(ad, id) {
 
 // Yönetici sayfası (site/yonetim.html). Şifre sunucuda üretilir, depoda ve oyunda yoktur
 const YONETICI = process.env.SIRALAMA_YONETICI ?? '';
-function yonet(b) {
+async function yonet(b) {
   if (YONETICI.length < 16 || typeof b.sifre !== 'string' || !timingSafeEqual(ozet(b.sifre), ozet(YONETICI))) return null;
   const o = typeof b.id === 'string' && Object.hasOwn(veri.oyuncular, b.id) ? veri.oyuncular[b.id] : null;
+  if (b.is === 'botlar') await botlariDegistir();
   if (o && b.is === 'engelle') o.engelli = !o.engelli;
   if (o && b.is === 'skorSil') skorSil(b.id);
   if (o && b.is === 'adminYap') o.yonetici = true;
@@ -106,8 +146,9 @@ function yonet(b) {
   }
   if (o) degisti = true;
   return {
-    oyuncular: Object.entries(veri.oyuncular).map(([id, { ad, son, engelli, yonetici }]) => ({
-      id, ad, son: son ?? 0, engelli: !!engelli, yonetici: !!yonetici, seviye: Math.floor((veri.listeler.seviye?.[id]?.puan ?? 0) / 1000), sure: veri.listeler.sure?.[id]?.puan ?? 0,
+    botlar: BOT_ACIK && !veri.botlarKapali,
+    oyuncular: Object.entries(veri.oyuncular).map(([id, { ad, son, engelli, yonetici, bot }]) => ({
+      id, ad, son: son ?? 0, engelli: !!engelli, yonetici: !!yonetici, bot: !!bot, seviye: Math.floor((veri.listeler.seviye?.[id]?.puan ?? 0) / 1000), sure: veri.listeler.sure?.[id]?.puan ?? 0,
     })).sort((x, y) => y.son - x.son),
   };
 }
@@ -146,7 +187,7 @@ const sunucu = createServer(async (istek, yanit) => {
       return cevapla(l ? 200 : 400, l ?? {});
     }
     if (istek.method === 'POST' && pathname === '/api/yonetim') {
-      const sonuc = yonet((await govde(istek)) ?? {});
+      const sonuc = await yonet((await govde(istek)) ?? {});
       return cevapla(sonuc ? 200 : 403, sonuc ?? {});
     }
     const is = istek.method === 'POST' && { '/api/isim': isim, '/api/skor': skor, '/api/ben': ben, '/api/sifirla': sifirla }[pathname];
@@ -160,9 +201,12 @@ const sunucu = createServer(async (istek, yanit) => {
   }
 });
 sunucu.listen(KAPI, '127.0.0.1', () => console.log(`Sıralama açık: ${KAPI}, ${Object.keys(veri.oyuncular).length} oyuncu`));
+sunucu.on('listening', botlariAc);
 
 setInterval(kaydet, 5000);
 const kapan = () => {
+  kapaniyor = true;
+  botlar?.kill('SIGTERM');
   kaydet();
   process.exit(0);
 };
@@ -170,3 +214,5 @@ process.on('SIGTERM', kapan);
 process.on('SIGINT', kapan);
 // Yeni sürüm yayınlanınca bu dosya değişirse kapanır, systemd yenisini açar
 watchFile(fileURLToPath(import.meta.url), { interval: 10_000 }, kapan);
+// Oyunun yeni sürümünde botlar da yeni kurallarla oynasın
+watchFile(`${kok}package.json`, { interval: 10_000 }, () => botlar?.kill('SIGTERM'));
