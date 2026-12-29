@@ -1,6 +1,6 @@
 import type { Anahtar } from '../../dil';
 import { sayiYaz } from '../../dil';
-import { parcalamaTahmini, type Esya } from '../../mantik/esya';
+import { cantadakiler, parcalamaTahmini, type Esya } from '../../mantik/esya';
 import veri from '../../veri/esyalar.json';
 import { el, resim } from './el';
 import type { EsyaOrtak } from './isleme';
@@ -58,8 +58,8 @@ export function topluPaneli(o: EsyaOrtak, a: TopluArayuzu, { kapat, parcala }: {
     if (uygun) kutu.dataset['sec'] = e.id;
     return kutu;
   };
-  const gozler: HTMLElement[] = Array.from({ length: Math.ceil(Math.max(32, d.cantaYeri, ...d.canta.map((e) => e.goz! + 1)) / 8) * 8 }, () => el('div', { className: 'hucre kutu ekutu bos' }));
-  for (const e of d.canta) gozler[e.goz!] = hucre(e);
+  const gozler: HTMLElement[] = Array.from({ length: Math.ceil(Math.max(32, d.cantaYeri, ...cantadakiler(d.canta).map((e) => e.goz! + 1)) / 8) * 8 }, () => el('div', { className: 'hucre kutu ekutu bos' }));
+  for (const e of cantadakiler(d.canta)) gozler[e.goz!] = hucre(e);
 
   const hepsi = [0, 1, 2].map((n) => {
     const uygun = d.canta.filter((e) => topluUygun(e, n));

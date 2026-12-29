@@ -1,7 +1,7 @@
 import { cevirici, dilSec, sayiYaz, yuzdeYaz, type Anahtar } from '../../dil';
 import { destekBedeli, DESTEKLER, type DestekSecimi } from '../../mantik/destek';
 import type { Materyal, Materyaller } from '../../mantik/ekonomi';
-import { esyaGucu, esyaSerisi, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
+import { cantadakiler, esyaGucu, esyaSerisi, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
 // #gelistirici
 import { adminPaneli } from './admin';
 // #son
@@ -251,7 +251,7 @@ function izgara(kartAcik: boolean): HTMLElement {
   const depoda = suzgec === 'depo';
   const hepsiMi = suzgec === 'tumu' || depoda;
   const silahMi = (e: Esya) => e.yuva.endsWith('Silah');
-  const esyalar = d!.canta.filter((e) => hepsiMi || (suzgec === 'takilir' ? takabilir(e) : suzgec === 'silah' ? silahMi(e) : suzgec === 'modul' && !silahMi(e)));
+  const esyalar = cantadakiler(d!.canta).filter((e) => hepsiMi || (suzgec === 'takilir' ? takabilir(e) : suzgec === 'silah' ? silahMi(e) : suzgec === 'modul' && !silahMi(e)));
   const bosHucre = () => el('div', { className: 'hucre kutu ekutu bos' });
   const hepsi: HTMLElement[] = suzgec === 'materyal'
     ? (Object.entries(d!.materyal) as [Materyal, number][]).filter(([, n]) => n > 0).map(([ad, n]) => el('div', { className: 'hucre kutu ekutu', title: t(`materyal.${ad}`) },
@@ -275,7 +275,7 @@ function izgara(kartAcik: boolean): HTMLElement {
     !kartAcik && !depoda && sirala,
     depoda && depoSecimi.size > 0 && el('button', { className: 'dugme ana kutu depola', onclick: () => void secilenleriDepola() }, t('ozelDepo.hepsiniKoy', { adet: depoSecimi.size })),
     !kartAcik && !(depoda && depoSecimi.size) && el('p', {}, ...(s ? [el('b', { stil: `color:${renk(s.esya)}` }, esyaAdi(s.esya)), ` · ${t('kart.guc', { guc: sayiYaz(esyaGucu(s.esya), dil) })}`]
-      : [t(depoda ? (d!.ozelDepo.acik ? 'ozelDepo.geriAl' : 'ozelDepo.kilitli') : d!.canta.length ? 'kart.sec' : 'kart.bos')])));
+      : [t(depoda ? (d!.ozelDepo.acik ? 'ozelDepo.geriAl' : 'ozelDepo.kilitli') : cantadakiler(d!.canta).length ? 'kart.sec' : 'kart.bos')])));
 }
 
 function kart(s: NonNullable<ReturnType<typeof esyaBul>>): HTMLElement {
@@ -410,7 +410,7 @@ const bildirimYazisi = () => el('div', { className: `bildirim ${bildirim?.kotu ?
 function otoYazisi(): string {
   if (!d!.otomatikAcma) return t('sandik.kapali');
   if (d!.sandiklar.normal + d!.sandiklar.boss === 0) return t('sandik.bekleniyor');
-  if (d!.canta.length >= d!.cantaYeri) return t('sandik.cantaDolu');
+  if (cantadakiler(d!.canta).length >= d!.cantaYeri) return t('sandik.cantaDolu');
   const { otomatikKalan: sn } = d!;
   return t('sandik.siradaki', { sure: `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}` });
 }
@@ -477,6 +477,7 @@ function ciz(): void {
   const kaydirma = document.querySelector(KAYAN)?.scrollTop ?? 0;
   const ortak = ortakKur();
   const yeniRutbe = d.reset.sayi + 1;
+  if (esyaBul(secili)?.esya.zincir) secili = null; // Steam'e gitti
   const seciliEsya = esyaBul(secili);
   const icerik = sekme === 'duzen' ? [duzenPaneli({ ...ortak, sinifaGec: (x) => void sinifaGec(x), duzenKaydet: (x) => void duzenKaydet(x), steamSayfasi: () => void steamSayfasi() }, duzenArayuzu)]
     : sekme === 'yetenek' ? [yetenekPaneli(ortak, yetenekArayuzu)]
@@ -497,7 +498,7 @@ function ciz(): void {
       const dugme = el('button', { className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; secili = parcalaOnayi = null; depoSecimi.clear(); basaSar(); ciz(); } }, t(`suzgec.${s}`));
       if (s === 'depo') dugme.dataset['depo'] = '';
       return dugme;
-    }), el('span', { className: 'yer' }, t('canta.yer', { dolu: d.canta.length, yer: d.cantaYeri }))),
+    }), el('span', { className: 'yer' }, t('canta.yer', { dolu: cantadakiler(d.canta).length, yer: d.cantaYeri }))),
     ...(suzgec === 'depo' ? [ozelDepo(), izgara(false)] : seciliEsya ? [izgara(true), kart(seciliEsya)] : [izgara(false)])]),
   ];
   ekranYeni = false;

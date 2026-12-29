@@ -16,7 +16,7 @@ import type { SahteSteam } from './sahteSteam';
 import type { BossGoruntusu } from './bossSavasi';
 import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
 import { ekipmanEtkisi, genelBonus, setBonuslari } from './ekipman';
-import { esyaBonuslari, type Kusanilan, type SandikTuru } from './esya';
+import { cantadakiler, esyaBonuslari, type Kusanilan, type SandikTuru } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type DusmanTipi, type Ozellikler } from './formuller';
 import { DUGUMLER, dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
@@ -372,7 +372,7 @@ export class Oyun {
     if (oynanan - this.bildirimAni < 0.5) return this.bildirimler;
     this.bildirimAni = oynanan;
     return (this.bildirimler = {
-      envanter: Math.min(durum.yeniEsya, durum.canta.length),
+      envanter: Math.min(durum.yeniEsya, cantadakiler(durum.canta).length),
       yetenek: harcanabilirPuan(agac(durum.sinif), this.yetenek, this.seviye),
       hayat: DUGUMLER.filter(({ id }) => {
         const { oz, altin } = dugumBedeli(id);

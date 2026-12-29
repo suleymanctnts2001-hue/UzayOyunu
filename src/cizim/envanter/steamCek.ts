@@ -65,9 +65,9 @@ export function steamPaneli(o: EsyaOrtak & { bildir: (metin: string, kotu?: bool
     return gun > 0 ? t(uzun ? 'steamCek.gunSaatUzun' : 'steamCek.gunSaat', { gun, saat: Math.floor((dk % 1440) / 60) }) : t('steamCek.saatDk', { saat: Math.floor(dk / 60), dk: dk % 60 });
   };
 
-  // Çekilebilenler, sonda zincirliler. Basınca yuvaya girer, yeniden basınca çıkar
-  const liste = [...d.canta].filter((e) => e.zincir || cekilebilir(e))
-    .sort((x, y) => Number(!!x.zincir) - Number(!!y.zincir) || y.nadirlik - x.nadirlik || y.seviye - x.seviye || x.goz! - y.goz!);
+  // Çekilebilenler, sonda cevabı beklenenler. Steam'dekiler yalnızca aşağıdaki kartlarda. Basınca yuvaya girer, yeniden basınca çıkar
+  const liste = [...d.canta].filter((e) => e.zincir?.no === '' || cekilebilir(e))
+    .sort((x, y) => Number(!!x.zincir) - Number(!!y.zincir) || y.nadirlik - x.nadirlik || y.seviye - x.seviye || (x.goz ?? 0) - (y.goz ?? 0));
   const koy = (e: Esya) => {
     if (a.secilen.includes(e.id)) a.secilen = a.secilen.filter((x) => x !== e.id);
     else if (!yuvayaKoy(a, d, e.id)) o.bildir(t(e.zincir ? 'hata.zincirli' : 'hata.steamYuva'), true);

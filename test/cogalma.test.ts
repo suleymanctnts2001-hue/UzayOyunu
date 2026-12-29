@@ -19,10 +19,10 @@ const bir = <T>(liste: readonly T[], r: Rastgele): T | undefined => liste[Math.f
 function saglam({ durum, depo }: Oyun): void {
   const idler = hepsi(durum).map((e) => e.id);
   expect(new Set(idler).size).toBe(idler.length);
-  const gozler = durum.canta.map((e) => e.goz);
+  const gozler = durum.canta.filter((e) => !e.zincir).map((e) => e.goz);
   expect(gozler.every((g) => Number.isInteger(g) && g! >= 0)).toBe(true);
   expect(new Set(gozler).size).toBe(gozler.length);
-  expect(durum.canta.length).toBeLessThanOrEqual(depo.cantaYeri);
+  expect(gozler.length).toBeLessThanOrEqual(depo.cantaYeri);
   expect(durum.ozelDepo.length).toBe(4);
   expect(durum.altin).toBeGreaterThanOrEqual(0);
   for (const n of Object.values(durum.materyal)) expect(n).toBeGreaterThanOrEqual(0);

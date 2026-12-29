@@ -675,7 +675,7 @@ Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
 - Stok doluyken yeni sandık düşmez.
 - Çanta 120 yer, hayat ağacıyla 200. Sayfa yoktur, tek liste aşağı kayar. **Düzenle** sırayı bozmadan boşlukları kapatır. Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer.
 - Bütün eşyalar oyun içinde üretilir. Steam yalnızca oyuncunun kendi seçtiği eşyayı alır (13. bölüm).
-- Zincirli eşya çantada yer tutar, sıralamada yerinde kalır.
+- Steam'e çekilen (zincirli) eşya çantada görünmez ve yer tutmaz, yalnızca Steam'e Çek ekranındaki "Steam'deki eşyaların" bölümünde durur. Geri çekmek için çantada boş yer gerekir.
 - Sandık ve anahtar **gerçek parayla satılmaz**.
 - Örnek envanter ekranında sayaçlar ters: normal sandık /10, boss sandığı /5 olmalı.
 

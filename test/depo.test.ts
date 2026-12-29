@@ -23,10 +23,10 @@ const kimlikler = (oyun: Oyun) => [...oyun.durum.canta, ...oyun.durum.ozelDepo, 
   .flatMap((e) => (e ? [e.id] : [])).sort();
 
 describe('çanta', () => {
-  it('Düzenle boşlukları kapatır, sırayı bozmaz, zincirli eşya yerinde kalır', async () => {
+  it('Düzenle boşlukları kapatır, sırayı bozmaz, zincirli eşya göz tutmaz', async () => {
     const { d, yap } = kur(esya('a', 5), esya('z', 1, { nadirlik: 3, zincir: { no: '7' } }), esya('b', 9), esya('c', 3));
     expect((await yap({ tur: 'duzenle' })).tamam).toBe(true);
-    expect(Object.fromEntries(d.canta.map((e) => [e.id, e.goz]))).toEqual({ c: 0, z: 1, a: 2, b: 3 });
+    expect(Object.fromEntries(d.canta.map((e) => [e.id, e.goz]))).toEqual({ c: 0, z: undefined, a: 1, b: 2 });
   });
 
   it('kilitli eşya parçalanamaz, birleştirilemez, Steam\'e çekilemez; kilit kayıtta kalır', async () => {

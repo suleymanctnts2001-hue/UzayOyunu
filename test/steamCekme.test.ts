@@ -140,6 +140,25 @@ describe('çekme', () => {
 });
 
 describe('zincir', () => {
+  it('Steam\'deki eşya çantada yer tutmaz, geri çekmek için boş yer gerekir', async () => {
+    const { depo } = w.oyun;
+    w.koy(...Array.from({ length: depo.cantaYeri }, (_, i) => esya(`x${i}`)));
+    expect(depo.cantaDolu).toBe(true);
+    await w.hepsi('x5');
+    expect([depo.cantaDolu, w.bul('x5')!.goz]).toEqual([false, undefined]);
+    w.haftaGecsin();
+    const { no } = w.bul('x5')!.zincir!;
+    w.koy(esya('y'));
+    expect(w.bul('y')!.goz).toBe(5);
+    expect(await w.cek.oyunaAl(no)).toMatchObject({ hata: 'hata.cantaDolu' });
+    await depo.parcala('y');
+    expect(await w.cek.oyunaAl(no)).toMatchObject({ tamam: true });
+    expect([w.bul('x5')!.goz, w.canta.length]).toEqual([5, depo.cantaYeri]);
+    await w.hepsi('x6');
+    w.steam.kesik = true; // Bağlantı yokken de Steam'e Çek ekranında durur
+    w.ac();
+    expect(w.cek.goruntu().esyalar.map((x) => x.id)).toEqual(['x6']);
+  });
   it('hiçbir işlem zincirli eşyaya dokunamaz', async () => {
     w.koy(esya('a'), ...Array.from({ length: 9 }, (_, i) => esya(`x${i}`, { seviye: 1 })));
     await w.hepsi('a');
@@ -147,13 +166,12 @@ describe('zincir', () => {
     depo.ozelDepoAcik = true;
     durum.tecrube.avci = 1e9;
     durum.materyal.veriKarti = 5;
-    const goz = w.bul('a')!.goz!;
     const z = { tamam: false, hata: 'hata.zincirli' };
-    expect([depo.kusan('a'), depo.tasi('a', 50), depo.tasi('x0', goz), depo.depoyaKoy('a')]).toEqual([z, z, z, z]);
+    expect([depo.kusan('a'), depo.tasi('a', 50), depo.depoyaKoy('a')]).toEqual([z, z, z]);
     expect([await depo.parcala('a'), await depo.kartBas('a', true)]).toEqual([z, z]);
     depo.sirala('guc');
-    expect(w.bul('a')!.goz).toBe(goz);
-    expect(new Set(durum.canta.map((e) => e.goz)).size).toBe(10);
+    expect(w.bul('a')!.goz).toBeUndefined();
+    expect(durum.canta.flatMap((e) => e.goz ?? []).sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
     const altin = durum.altin;
     durum.yenilenBosslar = [149];
     expect(await w.oyun.resetle()).toMatchObject({ tamam: true });

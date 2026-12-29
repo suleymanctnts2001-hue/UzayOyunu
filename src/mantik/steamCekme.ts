@@ -124,9 +124,15 @@ export class SteamCekme {
     private readonly gucuYenile: () => void = () => {},
   ) {}
 
+  /** Zincirlenen eşyanın gözü boşalır, zinciri çözülen boş göze girer. */
+  private cantayiYaz(): void {
+    this.depo.duzelt();
+    this.kaydet();
+  }
   private readonly simdi = () => this.baglanti.simdi();
 
   goruntu(): SteamGoruntusu {
+    const listede = new Set(this.sonListe.map((x) => x.no));
     const zincirli = new Map(this.durum.canta.filter((e) => e.zincir).map((e) => [e.zincir!.no, e.id]));
     return {
       bagli: this.baglanti.bagli(), yuvalar: this.defter.yuvalar, dlc: this.depo.ozelDepoAcik, sira: this.defter.sira, hatalar: this.hatalar, haber: this.haber,
@@ -136,8 +142,8 @@ export class SteamCekme {
           const cesit = cesitBul(tanim);
           return cesit ? [{ no, cesit, id: zincirli.get(no) ?? null, acilis: this.geriAlmaAni(no) }] : [];
         }),
-        ...Object.entries(this.defter.esyalar).flatMap(([id, k]) => (k.asama === 'steamde' && k.gorunmez !== undefined
-          ? [{ no: k.no, cesit: cesitBul(steamNo(k.esya)!)!, id, acilis: this.geriAlmaAni(k.no), gorunmez: true as const }] : [])),
+        ...Object.entries(this.defter.esyalar).flatMap(([id, k]) => ((k.asama === 'steamde' || k.asama === 'aliniyor') && !listede.has(k.no) // Çantada görünmez, bağlantı yokken de burada dursun
+          ? [{ no: k.no, cesit: cesitBul(steamNo(k.esya)!)!, id, acilis: this.geriAlmaAni(k.no), ...(k.asama === 'steamde' && k.gorunmez !== undefined && { gorunmez: true as const }) }] : [])),
       ].sort((a, b) => Number(!a.id) - Number(!b.id)),
     };
   }
@@ -222,7 +228,7 @@ export class SteamCekme {
       kayit.hak = hak.no;
       esya.zincir = { no: '' }; // Cevap belirsiz kalırsa eşya kullanılamasın
       if (!this.defterYaz(defter)) throw new Ret('hata.steamDefter');
-      this.kaydet();
+      this.cantayiYaz();
       const gelen = (await this.baglanti.takas(hedef, [hak.no]))?.find((x) => x.tanim === hedef);
       if (!gelen) throw new Ret('hata.steamRet');
       this.cekildi(id, esya, gelen.no, yuva);
@@ -232,7 +238,7 @@ export class SteamCekme {
         geriKoy();
         delete esya.zincir;
         this.defterYaz(defter);
-        this.kaydet();
+        this.cantayiYaz();
         return hata(e instanceof Ret ? e.anahtar : 'hata.steamYok');
       }
       return hata('hata.steamBelirsiz'); // `esitle` karar verir
@@ -246,7 +252,7 @@ export class SteamCekme {
     this.defterYaz(this.defter);
     esya.zincir = { no };
     this.sonListe = [...this.sonListe.filter((x) => x.no !== no), { no, tanim: steamNo(esya)! }];
-    this.kaydet();
+    this.cantayiYaz();
   }
 
   /** Eldeki hakkı kullanır, yoksa yenisini ister. Yüksek seviye için hakkı belgeyle yükseltir. */
@@ -293,7 +299,7 @@ export class SteamCekme {
       const acilis = this.geriAlmaAni(no);
       if (acilis > this.simdi()) return hata('hata.steamErken');
       const zincirli = durum.canta.find((e) => e.zincir?.no === no);
-      if (!zincirli && durum.canta.length >= this.depo.cantaYeri) return hata('hata.cantaDolu');
+      if (this.depo.cantaDolu) return hata('hata.cantaDolu');
       const id = zincirli?.id ?? `s${no}`; // Aynı Steam eşyası iki kez verilemez
       const onceki = defter.esyalar[id];
       const esya = onceki && 'esya' in onceki ? onceki.esya : cesittenEsya(id, cesit);
@@ -346,9 +352,8 @@ export class SteamCekme {
       this.sil(id);
       verilen = { ...esya };
       durum.canta.push(verilen);
-      this.depo.duzelt();
     }
-    this.kaydet();
+    this.cantayiYaz();
     defter.esyalar[id] = { asama: 'geri', an: this.simdi() };
     defter.fisler = [...defter.fisler.filter((x) => x !== fis), fis].slice(-200);
     this.defterYaz(defter);
@@ -375,7 +380,6 @@ export class SteamCekme {
     // Eski kayda dönülmüş: eşya gemide, depoda ya da hiç yok
     this.sil(id);
     this.durum.canta.push({ ...esya, zincir: { no } });
-    this.depo.duzelt();
   }
 
   private async oku(): Promise<SteamKalemi[] | null> {
@@ -482,6 +486,6 @@ export class SteamCekme {
       }
     }
     this.defterYaz(defter);
-    this.kaydet();
+    this.cantayiYaz();
   }
 }

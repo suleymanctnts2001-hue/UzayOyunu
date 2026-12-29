@@ -3,7 +3,7 @@ import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
 import { materyalEkle, seviyeBul, type Materyal, type Materyaller } from './ekonomi';
 import { bedelEngeli, birlestirmeEngeli, birlestirmeSansi, ekYuvaSayisi, islemeBedeli, islemeEngeli, kristalBedeli, parcaUcreti, type Bedel } from './uretim';
-import { ekUret, esyaGucu, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type SinifSilahi, type Yuva } from './esya';
+import { cantadakiler, ekUret, esyaGucu, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type SinifSilahi, type Yuva } from './esya';
 import { sandikSeviyesi } from './esyaSeviyesi';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bosHayatBonusu, type HayatBonusu } from './hayat';
@@ -51,6 +51,9 @@ export class Depo {
   get cantaYeri(): number {
     return veri.cantaYeri + this.hayat.cantaYeri;
   }
+  get cantaDolu(): boolean {
+    return cantadakiler(this.durum.canta).length >= this.cantaYeri;
+  }
   /** Bu sandıktan en fazla kaç tane birikir? */
   sinir(tur: SandikTuru): number {
     return veri.sandiklar[tur].sinir + (tur === 'normal' ? this.hayat.normalStok : this.hayat.bossStok);
@@ -74,7 +77,7 @@ export class Depo {
     if (!durum.otomatikAcma || this.islem) return;
     if (durum.sayac.oynanan - durum.sayac.sonOtomatik < this.otomatikAralik) return;
     const tur = durum.sandiklar.boss.length > 0 ? 'boss' : 'normal'; // Boss sandığı önceliklidir
-    if (durum.sandiklar[tur].length === 0 || durum.canta.length >= this.cantaYeri) return;
+    if (durum.sandiklar[tur].length === 0 || this.cantaDolu) return;
     durum.sayac.sonOtomatik = durum.sayac.oynanan;
     void this.sandikAc(tur);
   }
@@ -99,7 +102,7 @@ export class Depo {
     return this.sirayla(async () => {
       const seviye = durum.sandiklar[tur][0];
       if (seviye === undefined) return hata('hata.sandikYok');
-      if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
+      if (this.cantaDolu) return hata('hata.cantaDolu');
       const esya = await this.kaynak.sandikAc(tur, seviye, this.silahlar);
       if (!esya) return hata('hata.islemOlmadi');
       durum.sandiklar[tur].shift();
@@ -147,21 +150,15 @@ export class Depo {
   /** Sırayı bozmadan aradaki boş gözleri kapatır. */
   duzenle(): Sonuc {
     if (this.islem) return hata('hata.bekle');
-    this.durum.canta.sort((a, b) => a.goz! - b.goz!);
+    this.durum.canta.sort((a, b) => (a.goz ?? 0) - (b.goz ?? 0));
     this.diz();
     return { tamam: true };
   }
 
-  /** Eşyaları listedeki sırayla gözlere koyar. Zincirli eşya yerinde kalır, ötekiler çevresine dizilir. */
+  /** Eşyaları listedeki sırayla gözlere koyar. */
   private diz(): void {
-    const { canta } = this.durum;
-    const dolu = new Set(canta.filter((e) => e.zincir).map((e) => e.goz));
-    let goz = 0;
-    for (const e of canta) {
-      if (e.zincir) continue;
-      while (dolu.has(goz)) goz++;
-      e.goz = goz++;
-    }
+    cantadakiler(this.durum.canta).forEach((e, i) => (e.goz = i));
+    this.duzelt();
   }
 
   /** Çantadaki ya da takılı eşyayı kilitler, kilidini açar. */
@@ -183,7 +180,7 @@ export class Depo {
     if (!esya) return hata('hata.esyaYok');
     if (!Number.isInteger(goz) || goz < 0 || goz >= this.cantaYeri) return hata('hata.islemOlmadi');
     const oradaki = canta.find((e) => e.goz === goz);
-    if (esya.zincir || oradaki?.zincir) return hata('hata.zincirli');
+    if (esya.zincir) return hata('hata.zincirli');
     if (oradaki) oradaki.goz = esya.goz!;
     esya.goz = goz;
     return { tamam: true };
@@ -196,7 +193,7 @@ export class Depo {
     const takili = durum.kusanilan[durum.sinif] ?? {};
     const esya = takili[yuva];
     if (!esya) return hata('hata.esyaYok');
-    if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
+    if (this.cantaDolu) return hata('hata.cantaDolu');
     delete takili[yuva];
     // Yeni gelen sona eklenir ki göz doluysa yerinden olan o olsun.
     durum.canta.push(goz === undefined ? esya : { ...esya, goz });
@@ -227,7 +224,7 @@ export class Depo {
     const i = durum.ozelDepo.findIndex((e) => e?.id === id);
     const esya = durum.ozelDepo[i];
     if (!esya) return hata('hata.esyaYok');
-    if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaYerYok');
+    if (this.cantaDolu) return hata('hata.cantaYerYok');
     durum.ozelDepo[i] = null;
     durum.canta.push(goz === undefined ? esya : { ...esya, goz });
     this.duzelt();

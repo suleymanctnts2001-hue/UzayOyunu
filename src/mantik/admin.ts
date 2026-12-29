@@ -79,7 +79,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       break;
     case 'esya':
       // Her nadirlikten bir eşya, çantada yer kaldığı kadar
-      for (let nadirlik = 0; nadirlik < veri.nadirlikler.length && durum.canta.length < oyun.depo.cantaYeri; nadirlik++) {
+      for (let nadirlik = 0; nadirlik < veri.nadirlikler.length && !oyun.depo.cantaDolu; nadirlik++) {
         const esya = esyaYap(`admin-${Date.now()}-${sayac++}`, sec(YUVALAR, Math.random), bolumSeviyesi(durum.n), nadirlik, siniflar[durum.sinif], Math.random);
         durum.canta.unshift({ ...esya, satilabilir: nadirlik >= veri.satisEnAzNadirlik });
       }
@@ -88,7 +88,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
     case 'dokuzlu':
       // Şanslı birleştirmeyi denemek için
       for (const nadirlik of [4, 5]) {
-        for (let i = 0; i < veri.birlestirmeAdedi && durum.canta.length < oyun.depo.cantaYeri; i++) {
+        for (let i = 0; i < veri.birlestirmeAdedi && !oyun.depo.cantaDolu; i++) {
           durum.canta.unshift(esyaYap(`admin-${Date.now()}-${sayac++}`, sec(YUVALAR, Math.random), bolumSeviyesi(durum.n), nadirlik, siniflar[durum.sinif], Math.random));
         }
       }
@@ -99,7 +99,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       if (!SETLER.includes(k.set)) return false;
       const takilir = SEVIYELER.findLast((x) => x <= oyun.seviye)!;
       for (const yuva of YUVALAR.filter((y) => !y.endsWith('Silah'))) {
-        if (durum.canta.length >= oyun.depo.cantaYeri) break;
+        if (oyun.depo.cantaDolu) break;
         const esya = esyaYap(`admin-${Date.now()}-${sayac++}`, yuva, takilir, 3, siniflar[durum.sinif], Math.random);
         durum.canta.unshift({ ...esya, set: k.set });
       }
