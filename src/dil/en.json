@@ -892,7 +892,7 @@
   "steamCek.cekilebilir": "Sendable",
   "steamCek.gonderilecek": "To be sent to Steam",
   "steamCek.bosYuva": "Free slots: {bos}/{hepsi}",
-  "steamCek.siraBilgi": "Steam accepts items about a minute apart. Queued items go on their own.",
+  "steamCek.siraBilgi": "Steam takes one item per minute, the rest follow.",
   "steamCek.dlc": "Private Storage",
   "steamCek.dlcBilgi": "These 2 slots open with the Private Storage DLC.",
   "steamCek.siradaKisa": "Queued",
