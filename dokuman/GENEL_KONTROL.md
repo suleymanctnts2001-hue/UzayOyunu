@@ -56,3 +56,14 @@ Tecrübe `saat` 30, `us` 2,2. Düşman `canArtis` 1,0315, `saldiriTaban` 17,5, `
 | İlk tur | 25-30 gün | 27 gün | 18-34 |
 
 Avcı 29-33, Muhafız 23-34, Bombacı 18-22 gün. Fark en çok son bossta oluşur.
+
+## 0.40.0: boss hareketleri
+Alev Titanı ve Kırağı Muhafızı savaşı, ekran ölçeği 1, ekran kartı olmayan makine. İşlemci Electron'un kendi ölçümü (`getAppMetrics`, bütün süreçlerin toplamı).
+
+| | Eski | Yeni |
+|---|---|---|
+| 30 kare ayarı | 30,3 kare/sn, %5,2-5,9 | 30,3 kare/sn, %5,6-6,2 |
+| 60 kare ayarı | 62,5 kare/sn, %6,5-6,7 | 62,5 kare/sn, %7,5-7,9 |
+| Boss gelirken ilk 7 sn (döngü belleğe çizilir) | %5,0-7,5 | %10,0-12,5 |
+
+Bu ölçüm bellekteki döngü yoludur. Ekran kartı yolu yalnızca yazılımla taklit edilerek denendi (62,5 → 61 kare/sn), gerçek ekran kartında ölçülmedi.

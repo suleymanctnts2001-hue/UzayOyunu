@@ -24,12 +24,10 @@ export interface BossHareketVerisi {
   isik_rengi: number[];
   agir: boolean;
   hareket: Bolge[];
+  /** Dönen parıltının merkezi ve yarıçapı: u, v, genişliğe göre r. */
+  testere?: number[][];
 }
-const BOSSLAR = veri.bosslar as Record<string, BossHareketVerisi>;
-/** Hareketi açılan bosslar. Önce Alev Titanı denenir, onaylanınca ötekiler eklenir. */
-const HAREKETLI: readonly string[] = ['4_gunes/3_alev_titani'];
-export const bossHareketi = (gorsel: string): BossHareketVerisi | null => (HAREKETLI.includes(gorsel) ? BOSSLAR[gorsel]! : null);
-export const TUM_HAREKETLER = BOSSLAR;
+export const TUM_HAREKETLER = veri.bosslar as Record<string, BossHareketVerisi>;
 
 /** Izgara köşelerinin yeri ve kayması. Birim: resmin genişliği. `oran`: boy / en. */
 export class Esneme {
@@ -50,6 +48,13 @@ export class Esneme {
     }
     this.agirlik = v.hareket.map(({ m, r }) => Float32Array.from({ length: n }, (_, i) =>
       Math.exp(-0.75 * (((this.uv[2 * i]! - m[0]!) / r[0]!) ** 2 + ((this.uv[2 * i + 1]! - m[1]!) / r[1]!) ** 2))));
+  }
+
+  /** Son hesaptaki kayma, resimdeki bir noktanın en yakın köşesinde. */
+  noktada(u: number, v: number): { x: number; y: number } {
+    const { en, boy } = IZGARA;
+    const i = Math.round(((u + PAY) / (1 + 2 * PAY)) * en) + Math.round(((v + PAY / this.oran) / (1 + (2 * PAY) / this.oran)) * boy) * (en + 1);
+    return { x: this.kayma[2 * i]!, y: this.kayma[2 * i + 1]! };
   }
 
   /** `faz`: döngü içindeki saniye. `siddet`: beklemenin genişliği. `acilma`: çene, kol ve kanadın açılması, 0-1. */

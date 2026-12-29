@@ -283,8 +283,13 @@ export class BossGovdesi {
     if (izgara) return izgara.ciz(this, this.esneme.uv, this.esneme.hesapla(poz.faz, poz.siddet, poz.acilma), poz);
     const [t, c] = this.karalama;
     c.globalCompositeOperation = 'copy';
-    c.drawImage(this.dongu.kare(poz.faz) ?? this.ana, 0, 0);
+    const hazir = this.dongu.kare(poz.faz);
+    c.drawImage(hazir ?? this.ana, 0, 0);
     c.globalCompositeOperation = 'source-atop';
+    if (!hazir) { // Döngü hazırlanırken ve hareketi azaltta yalnızca ışık parlar
+      c.globalAlpha = Math.max(0, Math.min(1, 0.28 + 0.3 * Math.sin(((2 * Math.PI) / DONGU) * 3 * poz.faz) + poz.isik));
+      c.drawImage((this.isik ??= this.isikResmi()), 0, 0);
+    }
     for (const { renk, alfa } of poz.boyalar) {
       c.globalAlpha = alfa;
       c.fillStyle = css(renk);
@@ -296,6 +301,46 @@ export class BossGovdesi {
       c.drawImage(this.boyaliHale(poz.hale.renk), 0, 0);
     }
     c.globalAlpha = 1;
+    return t;
+  }
+
+  /** Testerelerin üstünde dönen parıltı, kolla birlikte gider. Merkez gövdenin ortasıdır. */
+  testereCiz(c: C, poz: Poz, saniye: number, olcek: number): void {
+    const { testere } = this.hareket;
+    if (!testere) return;
+    if (!Izgara.al()) this.esneme.hesapla(poz.faz);
+    const en = this.ana.width - 2 * this.pay;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.lineCap = 'round';
+    for (const [u, v, r] of testere as [number, number, number][]) {
+      const k = this.esneme.noktada(u, v);
+      const x = (u - 0.5 + k.x) * en;
+      const y = ((v - 0.5) * this.oran + k.y) * en;
+      const aci = (u < 0.5 ? 1 : -1) * saniye * 10.5;
+      c.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const bas = aci + (i * Math.PI * 2) / 3;
+        c.moveTo(x + Math.cos(bas) * r * 0.86 * en, y + Math.sin(bas) * r * 0.86 * en);
+        c.arc(x, y, r * 0.86 * en, bas, bas + 0.73);
+      }
+      for (const [kalin, renk] of [[4, 'rgba(255,190,110,.22)'], [1.6, 'rgba(255,219,153,.7)']] as const) {
+        c.lineWidth = kalin * olcek;
+        c.strokeStyle = renk;
+        c.stroke();
+      }
+    }
+    c.restore();
+  }
+
+  private isik?: HTMLCanvasElement;
+  /** Parlayan yerler, saydam zemin üstünde kendi renginde. */
+  private isikResmi(): HTMLCanvasElement {
+    const { width, height } = this.maske;
+    const veri = this.maske.getContext('2d')!.getImageData(0, 0, width, height);
+    for (let i = 0; i < veri.data.length; i += 4) veri.data.set([...this.isikRengi, veri.data[i]!], i);
+    const [t, c] = tuvalAc(width, height);
+    c.putImageData(veri, 0, 0);
     return t;
   }
 

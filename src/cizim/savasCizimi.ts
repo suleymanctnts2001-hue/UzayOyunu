@@ -628,7 +628,7 @@ export class SavasCizimi {
     const iz = this.izler.get(d.id)!;
     const giris = Math.min(1, d.giris + (d.giris < 1 ? gecen / girisSuresi(d.tip) : 0));
     if (d.tip === 'boss') {
-      iz.yer = this.boss.yer(saniye, giris);
+      iz.yer = this.boss.yer(giris);
       if (this.cekim > 0.01) iz.yer.x += Math.sin(saniye * 41) * 1.8 * olcek * this.cekim;
       iz.yer.x += iz.tepme * 3 * olcek;
       this.boss.ciz(c, iz.yer, this.g!, iz.parlama, saniye, dt, this.azalt);

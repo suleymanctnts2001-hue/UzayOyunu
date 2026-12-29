@@ -3,17 +3,16 @@ import type { Bolum } from '../mantik/bolum';
 import { bossKunyesi, type BossKunyesi, type BossOlayi } from '../mantik/bossSavasi';
 import { ALAN, BossSkilleri, ofkeKenari, type BossKati } from './bossSkilleri';
 import {
-  bossHareketi, cikisHareketi, EVRE, GERILME, ATILMA, hazirlikHareketi, Itilme, kukreme, KUKREME, OLUM_TITREMESI, PARCACIK, suzulme,
+  cikisHareketi, EVRE, GERILME, ATILMA, hazirlikHareketi, Itilme, kukreme, KUKREME, OLUM_TITREMESI, PARCACIK, suzulme, TUM_HAREKETLER,
 } from '../mantik/bossHareketi';
-import { BossGovdesi } from './bossGovdesi';
+import { BossGovdesi, type Poz } from './bossGovdesi';
 import { bossParcaciklari } from './bossParcaciklari';
-import { salinim } from '../mantik/hareket';
 import type { Goruntu } from '../mantik/oyun';
 import veri from '../veri/bosslar.json';
 import sektorler from '../veri/sektorler.json';
 import ayar from '../veri/serit.json';
 import { Bar, type BarCercevesi, type Dolgu } from './barlar';
-import { boyutlandir, disCizgi, gorselYukle, siluet } from './gorseller';
+import { boyutlandir, disCizgi, gorselYukle } from './gorseller';
 import type { Yaz } from './oyuncuPaneli';
 import type { Nokta } from './skillEfektleri';
 
@@ -48,13 +47,9 @@ interface Resimler {
   gorsel: string;
   sol: number;
   ana: HTMLCanvasElement;
-  beyaz: HTMLCanvasElement;
-  kirmizi: HTMLCanvasElement;
-  hazirlik: HTMLCanvasElement;
   bar: Bar;
   skiller: BossSkilleri;
-  /** Hareketi açılmış bosslarda. */
-  govde: BossGovdesi | null;
+  govde: BossGovdesi;
   hazirlikRengi: Renk;
 }
 /** 15 bossun görüntüsü: gövde, 3 katlı can barı, aşama yazıları ve skiller. Kural bilmez. */
@@ -88,8 +83,8 @@ export class BossCizimi {
     if (this.istenen === kunye.gorsel) return;
     this.istenen = kunye.gorsel;
     void this.yukle(kunye, bolum).then((r) => {
-      if (this.istenen !== r.gorsel) return r.govde?.sil();
-      this.r?.govde?.sil();
+      if (this.istenen !== r.gorsel) return r.govde.sil();
+      this.r?.govde.sil();
       this.r = r;
     });
   }
@@ -102,13 +97,13 @@ export class BossCizimi {
     const ana = disCizgi(boyutlandir(kaynak, boy * oran * olcek), olcek, '#a9b8d8');
     const sol = ayar.genislik - KENAR - ana.width / olcek;
     const klasor = sektorler[sektor - 1]!.dusmanKlasoru.split('/')[1];
-    const hareket = bossHareketi(kunye.gorsel);
+    const hareket = TUM_HAREKETLER[kunye.gorsel]!;
     const [bar, skiller, isik] = await Promise.all([
       Bar.yukle(`cerceve_boss_${klasor}` as BarCercevesi, [Object.values(BAR).map((b) => b.dolgu)], BAR_ENI * olcek),
       BossSkilleri.yukle(kunye.skiller, olcek),
-      hareket && gorselYukle(`bosslar/${kunye.gorsel}_isik.png`),
+      gorselYukle(`bosslar/${kunye.gorsel}_isik.png`),
     ]);
-    return { gorsel: kunye.gorsel, sol, ana, beyaz: siluet(ana, '#ffffff'), kirmizi: siluet(ana, '#ff2a1a'), hazirlik: siluet(ana, HAZIRLIK_RENGI[sektor - 1]!), bar, skiller, govde: hareket && new BossGovdesi(ana, isik!, hareket), hazirlikRengi: renkAc(HAZIRLIK_RENGI[sektor - 1]!) };
+    return { gorsel: kunye.gorsel, sol, ana, bar, skiller, govde: new BossGovdesi(ana, isik, hareket), hazirlikRengi: renkAc(HAZIRLIK_RENGI[sektor - 1]!) };
   }
 
   /** Yeni boss sahneye girince. */
@@ -127,7 +122,7 @@ export class BossCizimi {
   }
   /** Savaş adımının görüntüsü gelince. Boss yoksa bellekteki döngü silinir, varsa hazırlanan skilin çıkışına ne kadar kaldı. */
   al(g: Goruntu, saniye: number): void {
-    if (!g.boss && this.olum.an === -Infinity) this.r?.govde?.sil();
+    if (!g.boss && this.olum.an === -Infinity) this.r?.govde.sil();
     const skil = g.boss?.skil;
     const hiz = g.boss?.ofkeli ? veri.ofkeHizi : 1;
     this.skilGelisi = { kalan: skil && skil.hazirlik < 1 ? ((1 - skil.hazirlik) * veri.kademeler[skil.kademe]!.uyari) / hiz : Infinity, an: saniye };
@@ -135,9 +130,9 @@ export class BossCizimi {
   vuruldu(kritik: boolean): void {
     this.itilme.vur(kritik);
   }
-  /** Can bitince. Patlamalardan önce geçecek süreyi verir, hareketsiz bossta 0. */
+  /** Can bitince. Patlamalardan önce geçecek süreyi verir. */
   oldu(yer: Nokta, saniye: number, azalt: boolean): number {
-    if (!this.r?.govde || azalt) return 0;
+    if (!this.r || azalt) return 0;
     this.olum = { an: saniye, yer: { ...yer } };
     return OLUM_TITREMESI;
   }
@@ -157,50 +152,32 @@ export class BossCizimi {
   }
 
   /** Bossun vurulduğu ve ateş ettiği yer: gövdesinin ön tarafı. `giris` 0-1. */
-  yer(saniye: number, giris: number): Nokta {
+  yer(giris: number): Nokta {
     const { r, olcek } = this;
     if (!r) return { x: 700 * olcek, y: (ALAN / 2) * olcek };
     const kalan = (1 - giris) ** 1.6;
     const bosluk = (ALAN - r.ana.height / olcek) / 2;
     return {
       x: r.sol * olcek + r.ana.width * ON + kalan * (r.ana.width + 20 * olcek),
-      y: (ALAN / 2) * olcek + (r.govde
-        ? Math.max(-bosluk * olcek, Math.min(bosluk * olcek, suzulme(this.faz, r.govde.hareket.agir).y * r.ana.width))
-        : salinim(saniye, Math.min(3, bosluk) * olcek, 3.6, 0)),
+      y: (ALAN / 2) * olcek + Math.max(-bosluk * olcek, Math.min(bosluk * olcek, suzulme(this.faz, r.govde.hareket.agir).y * r.ana.width)),
     };
   }
 
   ciz(c: C, yer: Nokta, g: Goruntu, parlama: number, saniye: number, dt: number, azalt: boolean): void {
     const { r } = this;
     if (!r || !g.boss) return;
-    if (r.govde) {
-      this.hareketliCiz(c, r.govde, yer, g, parlama, saniye, dt, azalt);
-      return r.skiller.kapilariCiz(c, saniye);
-    }
-    const sol = Math.round(yer.x - r.ana.width * ON);
-    const ust = Math.round(yer.y - r.ana.height / 2);
-    c.drawImage(r.ana, sol, ust);
-    const kaplama = (resim: HTMLCanvasElement, alfa: number) => {
-      if (alfa <= 0) return;
-      c.globalAlpha = Math.min(1, alfa);
-      c.drawImage(resim, sol, ust);
-      c.globalAlpha = 1;
-    };
-    if (g.boss.ofkeli) kaplama(r.kirmizi, 0.09 + 0.06 * Math.sin(saniye * 5));
-    const { skil } = g.boss;
-    if (skil && skil.hazirlik < 1) kaplama(r.hazirlik, (0.12 + 0.5 * skil.hazirlik) * (0.85 + 0.15 * Math.sin(saniye * 22)));
-    kaplama(r.beyaz, Math.max(parlama * 0.14, 0.9 * (1 - (saniye - this.kirilma) / KIRILMA)));
+    this.hareketliCiz(c, yer, g, parlama, saniye, dt, azalt);
     r.skiller.kapilariCiz(c, saniye);
   }
 
   /** Ölürken titreyen gövde. Süresi dolunca bellekteki döngü de silinir. */
   sonunuCiz(c: C, saniye: number, dt: number): void {
     const { r, olum } = this;
-    if (olum.an === -Infinity || !r?.govde) return;
+    if (olum.an === -Infinity || !r) return;
     const kalan = OLUM_TITREMESI + OLUM_SOLMASI - (saniye - olum.an);
     if (kalan > 0) {
       c.globalAlpha = Math.min(1, kalan / OLUM_SOLMASI);
-      this.hareketliCiz(c, r.govde, olum.yer, null, 0, saniye, dt, false);
+      this.hareketliCiz(c, olum.yer, null, 0, saniye, dt, false);
       c.globalAlpha = 1;
       return;
     }
@@ -209,8 +186,9 @@ export class BossCizimi {
   }
 
   /** Bekleme hareketi ve tepkiler. Vuruş yeri `yer` değişmez, yalnızca çizim kayar. `g` yoksa boss ölüyordur. */
-  private hareketliCiz(c: C, govde: BossGovdesi, yer: Nokta, g: Goruntu | null, parlama: number, saniye: number, dt: number, azalt: boolean): void {
+  private hareketliCiz(c: C, yer: Nokta, g: Goruntu | null, parlama: number, saniye: number, dt: number, azalt: boolean): void {
     const r = this.r!;
+    const { govde } = r;
     if (g) govde.hazirla(azalt);
     const { evre, olcek: o } = this;
     const boss = g?.boss;
@@ -240,14 +218,15 @@ export class BossCizimi {
     const beyaz = Math.max(azalt ? parlama * 0.14 : this.itilme.beyaz * 0.3, 0.9 * (1 - gecenKirilma / KIRILMA), olum * 0.45);
     if (beyaz > 0) boyalar.push({ renk: BEYAZ, alfa: beyaz });
 
-    const kare = govde.kare({
+    const poz: Poz = {
       faz: this.faz,
       siddet: azalt ? 0 : evre.siddet,
       acilma: azalt ? 0 : Math.max(kukre, this.atilma),
       isik: 0.25 * Math.max(0, this.atilma) + 0.35 * kukre,
       hale: kademe > 0 ? { renk: renkAc(KADEME_RENGI[kademe]!), alfa: ((kademe === 2 ? 1 : 0.75) + 0.15 * Math.sin(saniye * 3)) * Math.min(1, gecenKirilma * 3) } : null,
       boyalar,
-    });
+    };
+    const kare = govde.kare(poz);
     const s = suzulme(this.faz, govde.hareket.agir);
     const x = yer.x - en * ON + en / 2 + (azalt ? 0 : Math.min(EN_COK_GERI * o, s.x * en - this.atilma * ATILMA_YOLU * en + this.itilme.kayma * o) + Math.sin(saniye * 67) * titreme);
     const y = yer.y + (azalt ? 0 : Math.cos(saniye * 59) * titreme * 0.7);
@@ -261,6 +240,7 @@ export class BossCizimi {
     const kat = azalt ? 1 : 1 + 0.07 * kukre;
     c.scale(kat, kat);
     c.drawImage(kare, -en / 2 - govde.pay, -boy / 2 - govde.pay);
+    if (!azalt) govde.testereCiz(c, poz, this.faz, o);
     c.restore();
     parcaciklar(true);
     if (kademe > 0 && !azalt && gecenKirilma < KUKREME) this.halka(c, x, y, en, gecenKirilma / 0.75, KADEME_RENGI[kademe]!);
