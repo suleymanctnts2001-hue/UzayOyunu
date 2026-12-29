@@ -18,14 +18,15 @@ import { ekipmanEtkisi, genelBonus, setBonuslari } from './ekipman';
 import { esyaBonuslari, type Kusanilan, type SandikTuru } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type DusmanTipi, type Ozellikler, type Bonus } from './formuller';
-import { dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
+import { DUGUMLER, dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import { beklenenBolum } from './gelisimProfili';
 import { SINIFLAR, type OyunDurumu, type Sinif } from './kayit';
 import type { Rastgele } from './rastgele';
 import { resetAcik, yeniTur } from './reset';
+import { birlestirmeSayisi } from './uretim';
 import {
-  agac, agacAktifleri, artirmaEngeli, bosYetenek, harcananPuan, pasifBonuslari, sifirlamaBedeli, savasYetenekleri, YETENEK_YUVASI,
+  agac, agacAktifleri, artirmaEngeli, bosYetenek, harcanabilirPuan, harcananPuan, pasifBonuslari, sifirlamaBedeli, savasYetenekleri, YETENEK_YUVASI,
   type Aktif, type Yetenek, type SinifKurallari, type YetenekDurumu,
 } from './yetenek';
 import { OYUNCU, Savas, type YetenekGoruntusu, type BossDurumu, type OyuncuDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
@@ -66,6 +67,22 @@ export interface Goruntu {
   seviyeYolu: number;
   altin: number;
   sandiklar: Record<SandikTuru, number>;
+  sandikDolu: Record<SandikTuru, boolean>;
+  /** Terfi hazırsa kazanılacak rütbenin sırası, değilse null. */
+  terfi: number | null;
+  bildirimler: Bildirimler;
+}
+
+/** Menü düğmelerindeki kırmızı sayılar. */
+export interface Bildirimler {
+  /** Envanter kapalıyken gelen eşya. */
+  envanter: number;
+  /** Harcanacak yetenek puanı. */
+  yetenek: number;
+  /** Şu an alınabilen hayat ağacı düğümü. */
+  hayat: number;
+  /** Yapılabilir birleştirme. */
+  uretim: number;
 }
 
 export type OyunOlayi =
@@ -355,6 +372,25 @@ export class Oyun {
     return olaylar;
   }
 
+  private bildirimler: Bildirimler = { envanter: 0, yetenek: 0, hayat: 0, uretim: 0 };
+  private bildirimAni = -Infinity;
+  /** Saniyede iki kez sayılır, her adımda bütün çanta taranmaz. */
+  private bildirimSay(): Bildirimler {
+    const { durum } = this;
+    const { oynanan } = durum.sayac;
+    if (oynanan - this.bildirimAni < 0.5) return this.bildirimler;
+    this.bildirimAni = oynanan;
+    return (this.bildirimler = {
+      envanter: Math.min(durum.yeniEsya, durum.canta.length),
+      yetenek: harcanabilirPuan(agac(durum.sinif), this.yetenek, this.seviye),
+      hayat: DUGUMLER.filter(({ id }) => {
+        const { oz, altin } = dugumBedeli(id);
+        return durum.yasamOzu >= oz && durum.altin >= altin && !kosulEngeli(durum.hayat, id);
+      }).length,
+      uretim: birlestirmeSayisi(durum.canta),
+    });
+  }
+
   goruntu(): Goruntu {
     const s = this.savas;
     const { durum } = this;
@@ -386,6 +422,9 @@ export class Oyun {
       seviyeYolu: seviyeYolu(durum.tecrube[durum.sinif] ?? 0),
       altin: durum.altin,
       sandiklar: { normal: durum.sandiklar.normal.length, boss: durum.sandiklar.boss.length },
+      sandikDolu: { normal: durum.sandiklar.normal.length >= this.depo.sinir('normal'), boss: durum.sandiklar.boss.length >= this.depo.sinir('boss') },
+      terfi: resetAcik(durum) ? durum.reset + 1 : null,
+      bildirimler: this.bildirimSay(),
     };
   }
 

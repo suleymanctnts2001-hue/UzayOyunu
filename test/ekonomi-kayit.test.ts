@@ -116,6 +116,14 @@ describe('kayıt', () => {
     k.yaz(oynanmis());
     expect(k.oku()).toEqual(oynanmis());
   });
+  it('arayüz güncellemesinden önceki kayıt bir kez saklanır, sonra üstüne yazılmaz', () => {
+    const k = new KayitDosyasi(yol);
+    k.yaz({ ...oynanmis(), altin: 1 });
+    k.oku();
+    k.yaz({ ...oynanmis(), altin: 2 });
+    k.oku();
+    expect(JSON.parse(readFileSync(`${yol}.arayuz-oncesi`, 'utf8')).altin).toBe(1);
+  });
   it('kayıt bozulursa yedekten açılır, bozuk dosya saklanır', () => {
     const k = new KayitDosyasi(yol);
     k.yaz({ ...oynanmis(), altin: 1 });

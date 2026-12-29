@@ -77,6 +77,7 @@ export const aktifTanimi = (id: Aktif) => veri.aktifler[id] as AktifTanimi;
 export const bosYetenek = (): YetenekDurumu => ({ puan: {}, yuvalar: [null, null] });
 export const agacAktifleri = (a: Agac): Aktif[] => [...a.aktif.flat(), a.nihai];
 export const agacUstalari = (a: Agac): Usta[] => DAL_ADLARI.map((d) => a.dallar[d].usta);
+export const agacYetenekleri = (a: Agac): Yetenek[] => [...agacAktifleri(a), ...agacPasifleri(a), ...DAL_ADLARI.map((d) => a.dallar[d].usta)];
 export const agacPasifleri = (a: Agac): Pasif[] => DAL_ADLARI.flatMap((d) => a.dallar[d].pasif);
 /** `saldiri_2` → tür `saldiri`, sıra 2. Tek olan pasifin sırası 0'dır. */
 export function pasifTuru(id: Pasif): { tur: PasifTuru; sira: 0 | 1 | 2 } {
@@ -101,6 +102,11 @@ export const enYuksekPuan = (tur: YetenekTuru) => veri.enYuksek[tur];
 
 export const harcananPuan = (y: YetenekDurumu) => Object.values(y.puan).reduce((a, b) => a + b, 0);
 export const bosPuan = (y: YetenekDurumu, seviye: number) => seviye - harcananPuan(y);
+/** Boş puanlardan şu an bir yeteneğe verilebilecek olanlar, ağaç dolduysa 0. */
+export function harcanabilirPuan(a: Agac, y: YetenekDurumu, seviye: number): number {
+  const bos = bosPuan(y, seviye);
+  return bos > 0 && agacYetenekleri(a).some((id) => !artirmaEngeli(a, y, id, seviye)) ? bos : 0;
+}
 /** Bütün puanları geri almanın altın bedeli. */
 export const sifirlamaBedeli = (y: YetenekDurumu, seviye: number, indirim = 0) =>
   harcananPuan(y) * Math.round(veri.geriAlmaAltini * seviye * (1 - indirim));

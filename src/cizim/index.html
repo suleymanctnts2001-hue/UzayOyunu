@@ -11,16 +11,17 @@
       body { display: flex; flex-direction: column; }
       canvas { display: block; width: 100%; flex: 1; min-height: 0; cursor: grab; touch-action: none; }
       canvas.suruklenen { cursor: grabbing; }
-      #menu { height: 42px; padding: 4px 6px 0; display: flex; gap: 5px; font: 600 14px 'Segoe UI', system-ui, sans-serif; }
-      #menu button { flex: 1 1 auto; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; color: #b9cde6; cursor: pointer;
-        background: linear-gradient(#0f2148, #070f22); border: 1px solid #2a6ea8; border-radius: 3px; }
-      #menu img { width: 23px; height: 23px; }
-      /* 9 düğme sığsın. Geliştirici sürümünde 10. düğmenin yalnız simgesi görünür. */
-      #menu button:nth-child(10) { flex: 0 0 30px; font-size: 0; }
-      #menu:has(:nth-child(9)) { font-size: 13px; gap: 4px; } #menu:has(:nth-child(9)) button { gap: 4px; padding: 0 5px; } #menu:has(:nth-child(9)) img { width: 19px; height: 19px; } #menu:has(:nth-child(10)) { font-size: 12.5px; } #menu:has(:nth-child(10)) button { padding: 0 3px; } #menu button:nth-child(10) { font-size: 0; }
-      #menu button:hover { color: #fff; border-color: #4cc3ff; }
-      #menu button.acik { color: #ffe6b0; border-color: #ffb638; background: linear-gradient(#4a3108, #1f1303); }
+      #menu { position: relative; height: 42px; padding: 5px 1px 4px 2px; display: flex; gap: 5px; font: 600 12.5px 'Segoe UI', system-ui, sans-serif; }
       #menu, #menu * { box-sizing: border-box; }
+      #menu button { --c: #2e68a6; --z: #091a38; position: relative; isolation: isolate; flex: 1 1 auto; padding: 0 4px; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 5px; font: inherit; color: #e8f2ff; cursor: pointer; background: none; border: 0; }
+      #menu button::before, #menu button::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--c); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+      #menu button::after { inset: 1.4px; background: var(--z); }
+      #menu button:hover { --c: #4eb0f0; }
+      #menu button.acik { --c: #ecb042; --z: #4a320e; color: #ffecc4; }
+      #menu button:focus-visible { outline: none; --c: #82d6ff; }
+      #menu img { width: 20px; height: 20px; object-fit: contain; }
+      #menu i { position: absolute; right: -3px; top: -7px; min-width: 16px; height: 16px; padding: 0 3.5px; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 10.5px; line-height: 1; color: #fff; background: #e23a3a; border: 1.2px solid #ffd6ce; border-radius: 8px; pointer-events: none; }
+      #menu i[hidden] { display: none; }
       #ipucu { position: absolute; left: 290px; bottom: 96px; max-width: 330px; padding: 7px 11px; pointer-events: none; background: #050b1cf2; border: 1px solid #4cc3ff; border-radius: 4px; color: #cfe6ff; font: 12.5px/1.35 'Segoe UI', system-ui, sans-serif; }
       #ipucu b { color: #fff; } #ipucu p { margin: 3px 0 0; }
     </style>

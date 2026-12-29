@@ -43,6 +43,8 @@ function alevResmi(renk: string, boy: number, kalinlik: number): HTMLCanvasEleme
   return tuval;
 }
 
+const ISIK_PAYI = 9;
+
 export class Gemi {
   /** Vurulunca 1 olur ve söner. */
   parlama = 0;
@@ -60,6 +62,8 @@ export class Gemi {
   /** Kaçış Manevrası'nda gemi yukarı aşağı süzülür, şerit birimiyle. */
   suzulme = 0;
   private readonly beyaz: HTMLCanvasElement;
+  /** Geminin çevresindeki ince mavi ışık, bir kez hazırlanır. */
+  private readonly isik: HTMLCanvasElement;
   private kopya: HTMLCanvasElement | null = null;
 
   private constructor(
@@ -73,6 +77,12 @@ export class Gemi {
     private readonly kenar?: string,
   ) {
     this.beyaz = siluet(resim, '#ffffff');
+    const pay = Math.round(ISIK_PAYI * olcek);
+    const [tuval, c] = tuvalAc(resim.width + 2 * pay, resim.height + 2 * pay);
+    c.shadowColor = '#78b4ff';
+    c.shadowBlur = pay;
+    c.drawImage(resim, pay, pay);
+    this.isik = tuval;
   }
 
   static async yukle(veri: GemiVerisi, yer: GemiYeri, olcek: number, faz: number): Promise<Gemi> {
@@ -124,6 +134,8 @@ export class Gemi {
       c.translate(2 * m.x, 0);
       c.scale(-1, 1);
     }
+    c.globalAlpha = alfa * 0.8;
+    c.drawImage(this.isik, sol - (this.isik.width - resim.width) / 2, ust - (this.isik.height - resim.height) / 2);
     c.globalAlpha = alfa;
     c.globalCompositeOperation = 'lighter';
     this.motorlar.forEach((motor, i) => {

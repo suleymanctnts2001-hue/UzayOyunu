@@ -1037,5 +1037,20 @@
   "admin.steam.sat": "Sell first item",
   "admin.steam.pazardan": "Buy from market",
   "admin.steam.hafta": "Skip 7 days",
-  "admin.steam.sure": "+120 h play time"
+  "admin.steam.sure": "+120 h play time",
+  "serit.tecrubeKisa": "XP {oran}",
+  "serit.skillTak": "Add skill",
+  "serit.dalga": "Wave {no}/{toplam}",
+  "serit.boss": "BOSS",
+  "serit.bossFazi": "BOSS · {faz}",
+  "serit.faz2": "Special",
+  "serit.faz1": "Rage",
+  "serit.terfiHazir": "PROMOTION READY",
+  "sandik.otomatikAc": "Auto-open",
+  "sandik.siradaki": "Next {sure}",
+  "sandik.bekleniyor": "Waiting for chest",
+  "sandik.kapali": "Off",
+  "ayar.menuBildirimleri": "Menu notifications",
+  "ayar.menuBildirimleri.aciklama": "New items, unspent points and available actions show as red numbers on the menu.",
+  "sandik.cantaDolu": "Bag is full"
 }

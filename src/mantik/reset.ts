@@ -81,4 +81,5 @@ export function yeniTur(d: OyunDurumu, b: HayatBonusu): void {
   d.yenilenBosslar = [];
   d.kararli = null;
   d.kal = false;
+  d.yeniEsya = 0;
 }

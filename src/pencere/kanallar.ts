@@ -10,6 +10,7 @@ export const KANAL = {
   surukleBitir: 'serit:surukle-bitir',
   menu: 'serit:menu',
   tikla: 'serit:tikla',
+  terfi: 'serit:terfi',
   kare: 'serit:kare',
   acikSekme: 'serit:acik-sekme',
   sesler: 'serit:sesler',
@@ -25,11 +26,13 @@ export const KANAL = {
 
 /** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
 export const SEKMELER = [
-  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'ayarlar', 'siralama', 'steam',
+  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'siralama', 'ayarlar', 'steam',
   // #gelistirici
   'admin',
   // #son
 ] as const;
+/** Şeridin menüsünde düğmesi olanlar. Steam'e Çek, Envanter'den açılır. */
+export const MENU_SEKMELERI = SEKMELER.filter((s) => s !== 'steam');
 export type Sekme = (typeof SEKMELER)[number];
 
 export type PencereDurumu = EnvanterGoruntusu & { ayarlar: Ayarlar };
@@ -41,7 +44,7 @@ export interface Kare {
 }
 
 /** Şeridin sayfa yenilenmeden değişen ayarları. */
-export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti'> & { gorunur: boolean };
+export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri'> & { gorunur: boolean };
 
 export interface SeritKoprusu {
   surukleBasla(): void;
@@ -50,6 +53,8 @@ export interface SeritKoprusu {
   menuAc(): void;
   /** Menü çubuğundan bölüm, savaş alanından boş gelir (son açık bölüm). */
   tikla(sekme?: Sekme): void;
+  /** Terfi ekranını açar. */
+  terfiAc(): void;
   /** Açık bölüm değişince, pencere kapanınca null. */
   acikSekmeGelince(dinleyici: (sekme: Sekme | null) => void): void;
   kareGelince(dinleyici: (kare: Kare) => void): void;
@@ -60,7 +65,7 @@ export interface SeritKoprusu {
 
 export interface EnvanterKoprusu {
   durumGelince(dinleyici: (durum: PencereDurumu) => void): void;
-  sekmeGelince(dinleyici: (sekme: Sekme) => void): void;
+  sekmeGelince(dinleyici: (sekme: Sekme, terfi: boolean) => void): void;
   komut(komut: Komut): Promise<KomutSonucu>;
   ayarla(istek: AyarIstegi): void;
   dugmeSesi(): void;

@@ -21,6 +21,8 @@ export class KayitDosyasi {
           console.warn('Kayıt yedekten açıldı:', dosya);
           if (existsSync(this.yol)) copyFileSync(this.yol, `${this.yol}.bozuk`);
         }
+        // Büyük arayüz güncellemesinden önceki kayıt bir kez saklanır, silinmez.
+        if (!existsSync(`${this.yol}.arayuz-oncesi`)) copyFileSync(dosya, `${this.yol}.arayuz-oncesi`);
         copyFileSync(dosya, `${this.yol}.acilis.gecici`);
         renameSync(`${this.yol}.acilis.gecici`, `${this.yol}.acilis`);
         return durum;

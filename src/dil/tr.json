@@ -1037,5 +1037,20 @@
   "admin.steam.sat": "İlk eşyayı sat",
   "admin.steam.pazardan": "Pazardan al",
   "admin.steam.hafta": "7 gün ileri",
-  "admin.steam.sure": "+120 saat oyun süresi"
+  "admin.steam.sure": "+120 saat oyun süresi",
+  "serit.tecrubeKisa": "Tecrübe {oran}",
+  "serit.skillTak": "Skill tak",
+  "serit.dalga": "Dalga {no}/{toplam}",
+  "serit.boss": "BOSS",
+  "serit.bossFazi": "BOSS · {faz}",
+  "serit.faz2": "Özel faz",
+  "serit.faz1": "Öfke",
+  "serit.terfiHazir": "TERFİYE HAZIR",
+  "sandik.otomatikAc": "Otomatik aç",
+  "sandik.siradaki": "Sıradaki {sure}",
+  "sandik.bekleniyor": "Sandık bekleniyor",
+  "sandik.kapali": "Kapalı",
+  "ayar.menuBildirimleri": "Menü bildirimleri",
+  "ayar.menuBildirimleri.aciklama": "Yeni eşya, boş puan ve yapılabilir işlemler menüde kırmızı sayıyla gösterilir.",
+  "sandik.cantaDolu": "Çanta dolu"
 }

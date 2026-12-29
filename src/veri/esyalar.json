@@ -128,43 +128,50 @@
   "nadirlikler": [
     {
       "ad": "siradan",
-      "renk": "#9aa7b8",
+      "renk": "#96a0b0",
+      "zemin": "#1b212d",
       "carpan": 1.0,
       "ekYuva": 0
     },
     {
       "ad": "siradisi",
-      "renk": "#4fd66b",
+      "renk": "#4ad674",
+      "zemin": "#09301f",
       "carpan": 1.33,
       "ekYuva": 1
     },
     {
       "ad": "nadir",
-      "renk": "#3fa9ff",
+      "renk": "#4292ff",
+      "zemin": "#09204c",
       "carpan": 1.67,
       "ekYuva": 2
     },
     {
       "ad": "epik",
-      "renk": "#b56bff",
+      "renk": "#b460ff",
+      "zemin": "#28114a",
       "carpan": 2.33,
       "ekYuva": 3
     },
     {
       "ad": "efsanevi",
-      "renk": "#ffa52e",
+      "renk": "#ff8c28",
+      "zemin": "#4a2308",
       "carpan": 3.0,
       "ekYuva": 4
     },
     {
       "ad": "kadim",
-      "renk": "#ff4d5e",
+      "renk": "#ff4654",
+      "zemin": "#460c16",
       "carpan": 4.0,
       "ekYuva": 5
     },
     {
       "ad": "kozmik",
-      "renk": "#3df5e0",
+      "renk": "#46f0e6",
+      "zemin": "#06383e",
       "carpan": 5.25,
       "ekYuva": 6
     }

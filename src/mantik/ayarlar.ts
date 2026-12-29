@@ -16,6 +16,8 @@ export interface Ayarlar {
   /** Daha az ve daha sönük skill efekti. */
   efektAzalt: boolean;
   sarsinti: boolean;
+  /** Menü düğmelerindeki kırmızı sayılar. */
+  menuBildirimleri: boolean;
   /** Geliştirme: Özel Depo DLC'si varmış gibi davranır. Steam'de yerini gerçek DLC denetimi alır. */
   ozelDepoDeneme: boolean;
   /** Geliştirme: bütün DLC sınıflarına sahipmiş gibi davranır. */
@@ -30,12 +32,12 @@ export type SeritYeri = (typeof SERIT_YERLERI)[number];
 export type AyarIstegi = Partial<Ayarlar> & { konum?: SeritYeri };
 
 export const VARSAYILAN_AYARLAR: Ayarlar = {
-  dil: 'sistem', kareHizi: 30, seritBoyutu: 1, pencereBoyutu: 1, efektSesi: 'kisik', muzikSesi: 'kisik', tamEkrandaGizle: true, efektAzalt: false, sarsinti: true, ozelDepoDeneme: false, dlcSinifDeneme: false,
+  dil: 'sistem', kareHizi: 30, seritBoyutu: 1, pencereBoyutu: 1, efektSesi: 'kisik', muzikSesi: 'kisik', tamEkrandaGizle: true, efektAzalt: false, sarsinti: true, menuBildirimleri: true, ozelDepoDeneme: false, dlcSinifDeneme: false,
 };
 
 /** Bozuk ya da eksik değerlerin yerine `taban`daki gelir. */
 export function ayarCoz(ham: unknown, taban: Ayarlar = VARSAYILAN_AYARLAR): Ayarlar {
-  const { dil, kareHizi, seritBoyutu, pencereBoyutu, efektSesi, muzikSesi, tamEkrandaGizle, efektAzalt, sarsinti, ozelDepoDeneme, dlcSinifDeneme } = (typeof ham === 'object' && ham !== null ? ham : {}) as Partial<Ayarlar>;
+  const { dil, kareHizi, seritBoyutu, pencereBoyutu, efektSesi, muzikSesi, tamEkrandaGizle, efektAzalt, sarsinti, menuBildirimleri, ozelDepoDeneme, dlcSinifDeneme } = (typeof ham === 'object' && ham !== null ? ham : {}) as Partial<Ayarlar>;
   const boyut = (x: unknown, yedek: number) => (BOYUTLAR as readonly unknown[]).includes(x) ? (x as number) : yedek;
   const ses = (x: SesDuzeyi | undefined, yedek: SesDuzeyi) => (x && SES_DUZEYLERI.includes(x) ? x : yedek);
   const anahtar = (x: unknown, yedek: boolean) => (typeof x === 'boolean' ? x : yedek);
@@ -49,6 +51,7 @@ export function ayarCoz(ham: unknown, taban: Ayarlar = VARSAYILAN_AYARLAR): Ayar
     tamEkrandaGizle: anahtar(tamEkrandaGizle, taban.tamEkrandaGizle),
     efektAzalt: anahtar(efektAzalt, taban.efektAzalt),
     sarsinti: anahtar(sarsinti, taban.sarsinti),
+    menuBildirimleri: anahtar(menuBildirimleri, taban.menuBildirimleri),
     ozelDepoDeneme: anahtar(ozelDepoDeneme, taban.ozelDepoDeneme),
     dlcSinifDeneme: anahtar(dlcSinifDeneme, taban.dlcSinifDeneme),
   };

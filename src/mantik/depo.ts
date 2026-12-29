@@ -60,6 +60,12 @@ export class Depo {
     return veri.otomatikAcma - this.hayat.otomatikKisalma;
   }
 
+  /** Sıradaki otomatik açmaya kalan tam saniye. */
+  get otomatikKalan(): number {
+    const { oynanan, sonOtomatik } = this.durum.sayac;
+    return Math.max(0, Math.ceil(this.otomatikAralik - (oynanan - sonOtomatik)));
+  }
+
   /** Oynanan süreyi sayar, zamanı gelen otomatik açmayı başlatır. */
   ilerle(dt: number): void {
     const { durum } = this;
@@ -100,6 +106,7 @@ export class Depo {
       ekle(durum.istatistik, 'sandik', 1);
       esyaGeldi(durum.istatistik, esya);
       durum.canta.unshift(esya);
+      durum.yeniEsya++;
       this.duzelt();
       const materyal = rastgeleMateryal(veri.sandiklar[tur].materyal, seviyeSerisi(seviye), 0.2, this.rastgele);
       materyalEkle(durum.materyal, materyal);

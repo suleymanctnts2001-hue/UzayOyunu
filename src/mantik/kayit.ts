@@ -43,6 +43,8 @@ export interface OyunDurumu {
   /** Açılmamış sandıklar, her biri içindeki eşyanın seviyesiyle. */
   sandiklar: Record<SandikTuru, number[]>;
   otomatikAcma: boolean;
+  /** Envanter kapalıyken gelen eşya, menüde kırmızı sayıyla görünür. */
+  yeniEsya: number;
   yetenek: Partial<Record<Sinif, YetenekDurumu>>;
   /** Hayat ağacı, bütün sınıflarda ortak ve kalıcı. */
   hayat: HayatDurumu;
@@ -61,6 +63,7 @@ const bosDepo = () => ({
   kusanilan: {},
   sandiklar: { normal: [], boss: [] },
   otomatikAcma: true,
+  yeniEsya: 0,
   // İlk boss sandığı beklemeden, ilk normal sandık 10 dakikada gelir.
   sayac: { oynanan: 0, sonOtomatik: 0, sonSandik: { normal: 0, boss: -1e9 } },
 });
@@ -290,6 +293,7 @@ export function kayitCoz(metin: string): OyunDurumu {
     reset: tamSayi(k['reset'], 0, Number.MAX_SAFE_INTEGER, 'reset'),
     ozelDepo: bosOzelDepo().map((_, i) => (ozelDepo?.[i] ? esya(ozelDepo[i]) : null)),
     otomatikAcma: k['otomatikAcma'] !== false,
+    yeniEsya: k['yeniEsya'] === undefined ? 0 : tamSayi(k['yeniEsya'], 0, Number.MAX_SAFE_INTEGER, 'yeniEsya'),
     sayac: {
       oynanan: sayacSayisi(sayac?.oynanan),
       sonOtomatik: sayacSayisi(sayac?.sonOtomatik),

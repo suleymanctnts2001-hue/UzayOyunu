@@ -4,7 +4,8 @@ import type { Goruntu } from '../mantik/oyun';
 import type { PanelParcasi } from './oyuncuPaneli';
 import { beklemeYazisi, yetenekAciklamasi } from './yetenekYazisi';
 import { VARSAYILAN_AYARLAR } from '../mantik/ayarlar';
-import { SEKMELER, type SeritKoprusu } from '../pencere/kanallar';
+import type { Bildirimler } from '../mantik/oyun';
+import { MENU_SEKMELERI, type SeritKoprusu } from '../pencere/kanallar';
 import { el, resim } from './envanter/el';
 import { SEKME_IKONU } from './sekmeler';
 import ayar from '../veri/serit.json';
@@ -27,22 +28,39 @@ const t = cevirici(dil);
 const ses = new SesCalar();
 
 /** Savaş alanının altındaki çubuk, ana pencerenin bölümlerini açar. */
-function menuKur(): void {
-  const dugmeler = SEKMELER.map((s) => {
+function menuKur(): (b: Bildirimler | null) => void {
+  const sayilar: Partial<Record<string, HTMLElement>> = {};
+  const dugmeler = MENU_SEKMELERI.map((s) => {
+    const sayi = (sayilar[s] = el('i', { hidden: true }));
     const dugme = el('button', { onclick: () => {
       ses.cal({ ad: 'dugme' });
       window.serit.tikla(s);
-    } }, resim(SEKME_IKONU[s]), t(`sekme.${s}`));
+    } }, resim(SEKME_IKONU[s]), el('span', {}, t(`sekme.${s}`)), sayi);
+    dugme.classList.add(s);
+    // #gelistirici
+    if (s === 'admin') { // Yalnızca simgesi görünür
+      dugme.style.flex = '0 0 28px';
+      dugme.querySelector('span')!.style.display = 'none';
+    }
+    // #son
     return [s, dugme] as const;
   });
   document.querySelector('#menu')!.append(...dugmeler.map(([, d]) => d));
-  window.serit.acikSekmeGelince((acik) => dugmeler.forEach(([s, d]) => d.classList.toggle('acik', s === acik)));
+  window.serit.acikSekmeGelince((acik) => dugmeler.forEach(([s, d]) => d.classList.toggle('acik', s === acik || (s === 'envanter' && acik === 'steam'))));
+  return (b) => {
+    for (const ad of ['envanter', 'yetenek', 'hayat', 'uretim'] as const) {
+      const [sayi, n] = [sayilar[ad]!, b?.[ad] ?? 0];
+      const metin = n > 99 ? '99+' : String(n);
+      if (sayi.textContent !== metin) sayi.textContent = metin;
+      sayi.hidden = n === 0;
+    }
+  };
 }
 
 /** İlk satır başlıktır. */
 function ipucuYazisi(parca: PanelParcasi, g: Goruntu): string[] {
   if (parca === 'tecrube') return [t('serit.tecrube', { oran: yuzdeYaz(g.seviyeYolu, dil) })];
-  if (parca === 'yetenekler') return [t('sekme.yetenek')];
+  if (parca === 'terfi') return [t('reset.acikIpucu')];
   const y = g.yuvalar[parca === 'yetenek0' ? 0 : 1];
   if (y === 'kilitli') return [t('yetenekEkrani.yuvaKilitli')];
   if (!y) return [t('serit.bosYuva')];
@@ -57,8 +75,10 @@ let gorunurluk = (_gorunur: boolean) => {};
 window.serit.sesGelince((sesler) => sesler.forEach((s) => ses.cal(s)));
 /** Sahne yeniden kurulunca da geçerli kalan efekt ayarı. */
 let efektAyari = { efektAzalt: VARSAYILAN_AYARLAR.efektAzalt, sarsinti: VARSAYILAN_AYARLAR.sarsinti };
+let bildirimAcik = VARSAYILAN_AYARLAR.menuBildirimleri;
 let sahneyiAyarla = () => {};
-window.serit.ayarGelince(({ gorunur, efektAzalt, sarsinti, ...ayari }) => {
+window.serit.ayarGelince(({ gorunur, efektAzalt, sarsinti, menuBildirimleri, ...ayari }) => {
+  bildirimAcik = menuBildirimleri;
   ses.ayarla(ayari);
   efektAyari = { efektAzalt, sarsinti };
   sahneyiAyarla();
@@ -73,7 +93,7 @@ async function basla(): Promise<void> {
   const c = tuval.getContext('2d')!;
   const menu = document.querySelector<HTMLElement>('#menu')!;
   const ipucu = document.querySelector<HTMLElement>('#ipucu')!;
-  menuKur();
+  const bildirimYaz = menuKur();
   let olcek = 0;
   let sahne: Awaited<ReturnType<typeof sahneKur>> | null = null;
   let dis = new Path2D();
@@ -103,13 +123,18 @@ async function basla(): Promise<void> {
   window.serit.kareGelince((kare) => {
     if (!sahne) return;
     for (const ad of kareSesleri(sahne.goruntu, kare.goruntu, kare.olaylar)) ses.cal({ ad });
+    bildirimYaz(bildirimAcik ? kare.goruntu.bildirimler : null);
     ses.muzikCal(muzikSec(kare.goruntu));
     sahne.al(kare, performance.now() / 1000);
   });
 
   const parcaBul = (olay: PointerEvent) =>
     sahne?.parca((olay.offsetX * tuval.width) / tuval.clientWidth, (olay.offsetY * tuval.height) / tuval.clientHeight) ?? null;
-  surukleyiciKur(tuval, window.serit, (olay) => window.serit.tikla(parcaBul(olay)?.startsWith('yetenek') ? 'yetenek' : undefined));
+  surukleyiciKur(tuval, window.serit, (olay) => {
+    const parca = parcaBul(olay);
+    if (parca === 'terfi') return window.serit.terfiAc();
+    window.serit.tikla(parca?.startsWith('yetenek') ? 'yetenek' : undefined);
+  });
   let ustunde: PanelParcasi | null = null;
   const ipucunuYenile = () => {
     const g = sahne?.goruntu;
@@ -122,7 +147,7 @@ async function basla(): Promise<void> {
   };
   tuval.addEventListener('pointermove', (olay) => {
     ustunde = parcaBul(olay);
-    tuval.style.cursor = ustunde?.startsWith('yetenek') ? 'pointer' : '';
+    tuval.style.cursor = ustunde && ustunde !== 'tecrube' ? 'pointer' : '';
     ipucunuYenile();
   });
   tuval.addEventListener('pointerleave', () => {
@@ -155,11 +180,8 @@ async function basla(): Promise<void> {
     sahne.ciz(c, saniye, dt);
     if (ustunde) ipucunuYenile();
     c.restore();
-    c.lineWidth = 5 * olcek;
-    c.strokeStyle = '#2aa8ff30';
-    c.stroke(cizgi);
-    c.lineWidth = 1.5 * olcek;
-    c.strokeStyle = '#4cc3ffc0';
+    c.lineWidth = 1.6 * olcek;
+    c.strokeStyle = '#4096d6';
     c.stroke(cizgi);
   };
   ciz();

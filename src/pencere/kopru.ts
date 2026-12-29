@@ -8,6 +8,7 @@ const serit: SeritKoprusu = {
   surukleBitir: () => ipcRenderer.send(KANAL.surukleBitir),
   menuAc: () => ipcRenderer.send(KANAL.menu),
   tikla: (sekme) => ipcRenderer.send(KANAL.tikla, sekme),
+  terfiAc: () => ipcRenderer.send(KANAL.terfi),
   acikSekmeGelince: (dinleyici) => {
     ipcRenderer.on(KANAL.acikSekme, (_olay, sekme: Sekme | null) => dinleyici(sekme));
   },
@@ -26,7 +27,7 @@ const envanter: EnvanterKoprusu = {
     ipcRenderer.on(KANAL.envanter, (_olay, durum: PencereDurumu) => dinleyici(durum));
   },
   sekmeGelince: (dinleyici) => {
-    ipcRenderer.on(KANAL.sekme, (_olay, sekme: Sekme) => dinleyici(sekme));
+    ipcRenderer.on(KANAL.sekme, (_olay, sekme: Sekme, terfi: boolean) => dinleyici(sekme, terfi));
   },
   komut: (komut) => ipcRenderer.invoke(KANAL.komut, komut),
   siralama: (istek) => ipcRenderer.invoke(KANAL.siralama, istek),

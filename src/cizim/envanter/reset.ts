@@ -69,7 +69,7 @@ export function resetPaneli(o: EsyaOrtak, geri: () => void, bitti: (altin: numbe
       el('div', { className: 'rkutu kutu steam' }, el('h3', {}, resim('sembol/steam_damga.png'), t('reset.satilabilir', { adet: satilabilir.length })),
         satilabilir.length
           ? el('div', { className: 'rliste' }, ...satilabilir.map((e) =>
-              el('span', { className: 'hucre kutu', stil: `--c:${o.renk(e)}`, title: `${o.esyaAdi(e)} · ${sayiYaz(esyaAltini(e), dil)} ${t('materyal.altin')}` }, ...o.esyaIci(e))))
+              el('span', { className: 'hucre kutu ekutu', stil: o.esyaStili(e), title: `${o.esyaAdi(e)} · ${sayiYaz(esyaAltini(e), dil)} ${t('materyal.altin')}` }, ...o.esyaIci(e))))
           : el('p', {}, t('reset.satilabilirYok')),
         satilabilir.length > 0 && el('p', {}, t('reset.satUyari')),
         satilabilir.length > 0 && el('button', { className: 'dugme ana kutu', onclick: () => window.envanter.sekmeAc('steam') }, t('reset.satmayaDon')))),

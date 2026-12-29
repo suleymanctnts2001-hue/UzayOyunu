@@ -85,6 +85,8 @@ export interface EnvanterGoruntusu {
   sandikSeviyesi: Record<SandikTuru, number | null>;
   /** Otomatik açma aralığı, saniye. */
   otomatikAralik: number;
+  /** Sıradaki otomatik açmaya kalan saniye. */
+  otomatikKalan: number;
   n: number;
   enYuksek: number;
   yenilenBosslar: number[];
@@ -123,6 +125,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     sandikSeviyesi: { normal: durum.sandiklar.normal[0] ?? null, boss: durum.sandiklar.boss[0] ?? null },
     sandikSiniri: { normal: oyun.depo.sinir('normal'), boss: oyun.depo.sinir('boss') },
     otomatikAralik: oyun.depo.otomatikAralik,
+    otomatikKalan: oyun.depo.otomatikKalan,
     n: durum.n,
     enYuksek: durum.enYuksek,
     yenilenBosslar: durum.yenilenBosslar,

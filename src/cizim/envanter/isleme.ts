@@ -12,6 +12,8 @@ export interface EsyaOrtak extends PanelOrtak {
   esyaResmi(e: Esya): HTMLElement;
   /** Küçük kutunun içi: görsel, seviye ve damga. */
   esyaIci(e: Esya): Cocuk[];
+  /** Kutunun nadirlik renkleri. */
+  esyaStili(e: Esya): string;
   esyaAdi(e: Esya): string;
 }
 export interface IslemeArayuzu {

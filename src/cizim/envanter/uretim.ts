@@ -110,7 +110,7 @@ function birlestirme(
     })),
     adaylar.length === 0 ? el('p', { className: 'bbos' }, t('birlestir.bos'))
       : el('div', { className: 'bliste' }, ...adaylar.map((e) => el('button', {
-          className: `hucre kutu${secilen.includes(e.id) ? ' alinan' : ''}`, stil: `--c:${ortak.renk(e)}`, title: ortak.esyaAdi(e),
+          className: `hucre kutu ekutu${secilen.includes(e.id) ? ' alinan' : ''}`, stil: ortak.esyaStili(e), title: ortak.esyaAdi(e),
           ariaPressed: String(secilen.includes(e.id)), onclick: () => (enUst ? ortak.goster(e) : degistir(e.id)),
         }, ...ortak.esyaIci(e)))),
     enUst ? el('div', { className: 'balt' }, el('p', {}, nadirlikAdi(a.nadirlik), t('birlestir.enUst'))) : el('div', { className: 'balt' },

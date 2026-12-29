@@ -69,6 +69,17 @@ export function birlestirmeAdaylari(canta: readonly Esya[], seviye: number, nadi
   return canta.filter((e) => e.seviye === seviye && e.nadirlik === nadirlik && !e.bekleyenEk && !e.zincir).sort((a, b) => deger(a) - deger(b));
 }
 
+/** Çantadaki eşyalarla şu an kaç birleştirme yapılabilir? */
+export function birlestirmeSayisi(canta: readonly Esya[]): number {
+  const adet = new Map<string, number>();
+  for (const e of canta) {
+    if (e.zincir || e.bekleyenEk || e.nadirlik >= veri.nadirlikler.length - 1) continue;
+    const ad = `${e.seviye}.${e.nadirlik}`;
+    adet.set(ad, (adet.get(ad) ?? 0) + 1);
+  }
+  return [...adet.values()].reduce((t, n) => t + Math.floor(n / BIRLESTIRME_ADEDI), 0);
+}
+
 /** Farklı 9 eşya, aynı seviye ve nadirlik, en üst nadirlik değil. */
 export const birlestirilir = (esyalar: readonly Esya[]) => {
   const ilk = esyalar[0];

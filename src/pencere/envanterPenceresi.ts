@@ -10,15 +10,18 @@ import { komutSesleri, type CalinacakSes } from '../mantik/sesler';
 import { sayfaYukle } from './sayfa';
 import { KANAL, SEKMELER, type PencereDurumu, type Sekme } from './kanallar';
 
-const BOYUT = { width: 1180, height: 664 };
-/** Yetenek, Sıralama ve Steam ekranları 1536×1024'lük görsellerinin oranındadır. */
-const BUYUK_BOYUT = { width: 1180, height: 787 };
+/** Bütün ekranların tasarım boyutu. */
+const BOYUT = { width: 944, height: 532 };
+/** GEÇİCİ: Yetenek, Sıralama ve Steam ekranları yenilenene kadar 1536×1024'lük görsellerinin oranındadır. */
+const BUYUK_BOYUT = { width: 944, height: 630 };
 
 /** Şeride bitişik açılan ana pencere: envanter, yetenekler, düzen. */
 export class EnvanterPenceresi {
   private p: BrowserWindow | null = null;
   private sonGonderilen = '';
   private sekme: Sekme = 'envanter';
+  /** Envanter Terfi ekranıyla açılsın mı? Sayfaya bir kez bildirilir. */
+  private terfi = false;
   private readonly gonderici: NodeJS.Timeout;
 
   constructor(
@@ -57,6 +60,15 @@ export class EnvanterPenceresi {
     } else this.ac();
   }
 
+  /** Şeritteki "TERFİYE HAZIR" düğmesi: açık ekran ne olursa olsun Terfi'ye geçer. */
+  terfiAc(): void {
+    this.sekme = 'envanter';
+    this.terfi = true;
+    if (!this.p) return this.ac();
+    this.yerles();
+    this.sekmeyiBildir();
+  }
+
   kapat(): void {
     this.p?.close();
   }
@@ -75,7 +87,10 @@ export class EnvanterPenceresi {
   }
 
   sekmeyiBildir(): void {
-    this.p?.webContents.send(KANAL.sekme, this.sekme);
+    if (this.p) {
+      this.p.webContents.send(KANAL.sekme, this.sekme, this.terfi);
+      this.terfi = false;
+    }
     if (!this.serit.isDestroyed()) this.serit.webContents.send(KANAL.acikSekme, this.p ? this.sekme : null);
   }
 
@@ -129,6 +144,7 @@ export class EnvanterPenceresi {
 
   private gonder(): void {
     if (!this.p || this.p.isDestroyed()) return;
+    if (this.sekme === 'envanter') this.oyun.durum.yeniEsya = 0; // Açık çantada görülür
     const durum: PencereDurumu = { ...envanterGoruntusu(this.oyun), ayarlar: this.ayarlar().ayarlar };
     const metin = JSON.stringify(durum);
     if (metin === this.sonGonderilen) return;

@@ -114,13 +114,14 @@ function baslat(): void {
   const envanter = new EnvanterPenceresi(p, oyun, () => ({ dil: dilBul(), ayarlar }), t('oyun.ad'), kaydet,
     () => kayitDurdu() || kayit.resetYedegi(oyun.durum)); // Admin denemesinin yedeği alınmaz
   ipcMain.on(KANAL.tikla, (_olay, sekme?: Sekme) => envanter.sec(sekme));
+  ipcMain.on(KANAL.terfi, () => envanter.terfiAc());
   p.on('hide', () => envanter.kapat());
 
   // Gizli şerit çizmez ve ses çıkarmaz.
   const ayariBildir = () => {
     if (p.isDestroyed()) return;
-    const { efektSesi, muzikSesi, efektAzalt, sarsinti } = ayarlar;
-    p.webContents.send(KANAL.seritAyari, { efektSesi, muzikSesi, efektAzalt, sarsinti, gorunur: p.isVisible() } satisfies SeritAyari);
+    const { efektSesi, muzikSesi, efektAzalt, sarsinti, menuBildirimleri } = ayarlar;
+    p.webContents.send(KANAL.seritAyari, { efektSesi, muzikSesi, efektAzalt, sarsinti, menuBildirimleri, gorunur: p.isVisible() } satisfies SeritAyari);
   };
   p.on('show', ayariBildir);
   p.on('hide', ayariBildir);

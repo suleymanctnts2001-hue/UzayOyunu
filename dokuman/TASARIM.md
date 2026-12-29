@@ -5,6 +5,8 @@
 **Platform:** Windows, Steam. Görev çubuğunun üstünde duran ince şerit.
 **Diller:** Türkçe ve İngilizce. Hiçbir yazı koda veya görsele gömülmez.
 
+**Arayüz (29.12.2026):** Ekranların görünüşü ve onlarla gelen kurallar `dokuman/ARAYUZ.md` içindedir ve çeliştiği yerde bu dosyanın yerine geçer. Örnekler `referans/arayuz/`. Aşama aşama uygulanıyor; biten: 1. aşama (ortak bileşenler, savaş şeridi). Sonraki ekranların bu dosyadaki tarifi, kendi aşaması bitince yenilenir.
+
 Sayılar iki türdür:
 - **KURAL:** Karar verilmiş tasarım. Değiştirmeden önce sor.
 - **DENEME:** Başlangıç değeri. Denge simülasyonuyla ayarlanır. Hepsi veri dosyalarında durur.
@@ -93,7 +95,7 @@ Kovan sektöründe nadir çıkan **Dikenli Av** (`dusmanlar/ozel/dikenli_av.png`
 - Bir dalgada en fazla 2 kamikaze, 1 nişancı, 1 kalkancı, 1 yuva.
 - Kolay Hurda'da sırayla tanıtılır: kamikaze 3., nişancı 5., kalkancı 6., yuva 8. bölümden başlar. Buzul'dan sonra hepsi karışıktır.
 - Elit düşman Normal'de %25, Zor'da %50 daha sık gelir. Elit, küçük bir düşmanın yerine geçer, dalganın toplam gücü değişmez.
-- Normal'de düşmanlarda hafif mor, Zor'da hafif kırmızı parlama vardır. Zor'da haritalar biraz daha koyudur (`ilerleme.json`).
+- Bütün düşmanların çevresinde ince kırmızı, bizim gemilerin çevresinde ince mavi ışık vardır. Haritalar %70-80 parlaklıktadır, Zor'da biraz daha koyudur (`ilerleme.json`).
 - Düşman sayısı değişmez, yeniler eskilerin yerine geçer (`savas.json`: `dalgalar` eski, `yeniDalgalar` oynanan).
 - Dalganın toplam gücü eskisiyle aynı tutulur: yeni dizilişin toplam canı ve saldırısı eski dizilişinkine bölünür, dalgadaki herkes bu oranda güçlenir ya da zayıflar. Hesapta kalkan cana, çıkacak sürüler (ortalama 1,5) yuvaya, kamikazenin tek vuruşu uçuş süresine yayılarak sayılır.
 - Kamikaze çarpıp patlasa da ödülünü verir, kazanç dalganın nasıl bittiğine bağlı olmasın.
@@ -882,7 +884,7 @@ Görseller `gorseller/siralama_ekrani/`, örnek `referans/siralama_onizleme.png`
 
 ## 15. Ekranlar
 
-1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Şeridin altında **menü çubuğu** vardır (Envanter, Yetenekler, Düzen...). Düğmeye basınca ana pencere **savaş alanının hemen üstüne bitişik** ve şeritle aynı katmanda açılır, aynı düğmeye yeniden basınca kapanır.
+1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Şeridin altında **menü çubuğu** vardır (Envanter, Yetenekler, Hayat Ağacı, Düzen, Üretim, Harita, Sıralama, Ayarlar; Steam'e Çek, Envanter'den açılır). İlk üçünde ve Üretim'de kırmızı bildirim sayısı çıkar, Ayarlar'dan kapatılır. Düğmeye basınca ana pencere **savaş alanının hemen üstüne bitişik** ve şeritle aynı katmanda açılır, aynı düğmeye yeniden basınca kapanır.
 2. **Envanter:** Ortada geminin üstten görünümü, solda 5 ve sağda 5 yuva, eşya ızgarası, eşya kartı, sandıklar. Kartta kuşanılan eşyayla karşılaştırma. Özelliklerin yanındaki büyüteç ayrıntılı özellik ekranını açar. Rütbe düğmesi terfi ekranını açar.
 3. **Yetenekler:** 3 pasif dalı, aktif skiller ve bilgi paneli tek ekranda (6. bölüm).
 4. **Hayat Ağacı:** Gezilen harita.
@@ -890,10 +892,12 @@ Görseller `gorseller/siralama_ekrani/`, örnek `referans/siralama_onizleme.png`
 6. **Düzen:** iki bölüm, ana gemi (7 sınıf, DLC olanlar etiketli ve kilitli)  ve destek (5 gemi, 2 seçim, seviye).
 7. **Üretim**, **Özel Depo**, **Ayarlar** (ses, dil, şerit konumu, otomatik açma, performans).
 
-Butonlar, çerçeveler, barlar ve kartlar **kodla** çizilir. Görünüş `referans` klasöründeki gibidir: koyu lacivert panel, ince neon mavi kenar, kesik köşe, altın renkli ana düğme.
+Butonlar, çerçeveler, barlar ve kartlar **kodla** çizilir, görünüş `dokuman/ARAYUZ.md` 1. bölümdedir.
+
+**Ortak bileşenler:** Bütün pencereler 944×532 tasarım pikselidir ve pencere boyutu ayarıyla topluca büyür (Yetenekler, Sıralama ve Steam'e Çek kendi aşamalarına kadar 944×630'dur). Düğme (mavi, altın, soluk, kırmızı), sekme, panel, eşya kutusu, altın seçim çerçevesi, anahtar ve alt çubuk (altın, "Otomatik aç" kutusu, 2 sandık) tek yerde tanımlıdır (`envanter/stil.css`).
 
 ### Eşya seviyesi ekranda
-- Simgenin sol üstünde "Sv 45" yazar. Seviye yetmiyorsa yazı kırmızı, eşya hafif karartılmıştır ve kartta "45. seviyede takılır" yazar. Steam damgası sağ üsttedir.
+- Eşya kutusunun sol üstünde yalnızca seviye sayısı, sağ üstünde silahın sınıf amblemi, sol altında takılıya göre yeşil ya da kırmızı ok, sağ altında Steam damgası vardır. Seviye yetmiyorsa sayı kırmızı, eşya soluktur ve kartta "45. seviyede takılır" yazar. Seçili eşyayı parlak altın çerçeve sarar.
 - Kartta seviye, seri, nadirlik, tek bir Güç puanı ve takılı eşyayla farkı (▲ / ▼) vardır.
 - Çantada Güç, Seviye, Nadirlik sıralama düğmeleri ve "Takabildiklerim" süzgeci vardır. Sıralama eşyaları baştan dizer.
 - Eski kayıttan dönen eşya çantaya sığmazsa fazladan gözlerde durur, bunlar boşalana kadar yeni eşya girmez.
@@ -930,14 +934,14 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 - Oyuncu gemisi ve destekler sağa, düşmanlar sola bakar. Mermiler sağa bakar, düşman mermisi ters çevrilir.
 - Koyu düşmanlara 1 piksellik açık dış çizgi eklenir.
 - `_8kare` dosyaları yatay 8 karelik animasyondur, kareler eşit genişliktedir. Patlama 192 px, diğerleri 256 px.
-- Can barları `gorseller/bar/` içindedir, pencere ve dilim ölçüleri `bar.json`'dadır. Dolgu pencereye kesilir, çerçeve üstüne çizilir. Bunlar yalnızca düşman ve bosslar içindir. Ana boss kendi sektörünün çerçevesini, mini ve orta boss altın çerçeveyi kullanır. Az önce kaybedilen can beyaz iz bırakır. Örnek: `referans/can_barlari.png`.
-- Yetenek vuruşlarının sayısı pembe, normal vuruş beyaz, kritik sarıdır. Seviye oyuncu panelindedir.
+- Can barları `gorseller/bar/` içindedir, pencere ve dilim ölçüleri `bar.json`'dadır. Dolgu pencereye kesilir, çerçeve üstüne çizilir. Çerçeveli barlar yalnızca bosslar içindir. Küçük düşmanların barı tek tip ve incedir (40 ya da 54×4, kırmızı), kodla çizilir. Ana boss kendi sektörünün çerçevesini, mini ve orta boss altın çerçeveyi kullanır. Az önce kaybedilen can beyaz iz bırakır. Örnek: `referans/can_barlari.png`.
+- Hasar sayıları kalın siyah kenarlıdır ve can barının üstüne binmez: normal beyaz, kritik büyük sarı ve "!", yetenek pembe, alınan kırmızı ve "-", iyileşme yeşil ve "+".
 - Şerit 885×220, menü çubuğu 42 pikseldir. Gemiler alt çubuğun üstünde durur. Ekran daha darsa hepsi aynı oranda küçülür. Yerleşim `serit.json` içindedir.
-- **Alt çubuk:** Şeridin altı boydan boya koyu mavi cam bir çubuktur, üst kenarı neon ışıklıdır, sol yanı biraz yükselir. Kodla çizilir. Soldan sağa: seviye ("LVL" ve sayı), eğik can barı (%30 altında kırmızı, kalkan altında parlak çizgi), tecrübe, 2 yetenek, bölüm göstergesi, sandıklar, altın. Ana geminin üstünde bar olmaz. `gorseller/panel/` artık kullanılmıyor.
-- **Bölüm göstergesi:** gezegen simgesi, "Kolay · Hurda 7" yazısı (Normal'de mor, Zor'da kırmızı tonlu) ve eğik dalga kutuları. Son dalga (boss) kırmızıdır.
-- **Yetenek yuvaları:** hazır yetenek altın kenarlı, süresi süren pembe kenarlı, bekleyen kararmış ve saniyeli. 2. yuva açılana kadar kilit, boş yuvada artı. Tıklayınca Yetenekler açılır.
+- **Alt çubuk:** Şeridin altı boydan boya koyu mavi bir çubuktur, üst kenarı parlaktır, sol yanı biraz yükselir. Kodla çizilir. Soldan sağa: altın altıgende seviye ("LVL" ve sayı; seviye atlayınca parlayıp büyür), eğik can barı (%35 altında kırmızı, kalkan altında parlak çizgi), yüzdesi yazan tecrübe barı, 2 yetenek, bölüm göstergesi, sandıklar (varsa altın, stok doluysa kırmızı ışık), altın. Ana geminin üstünde bar olmaz.
+- **Bölüm göstergesi:** gezegen, zorluk simgesi, "Normal · Hurda 7", sağda "Dalga 2/9" ya da "BOSS · Özel faz", altında sektörün 10 bölümünü gösteren çizgi (şimdiki parlak, sonuncu kırmızı). Terfi hazırsa yerine altın "TERFİYE HAZIR" düğmesi çıkar ve Terfi ekranını açar.
+- **Yetenek yuvaları:** hazır yetenek mavi ışıklı, süresi süren pembe kenarlı; bekleyenin karartması saat yönünde açılır ve kalan saniye yazar. 2. yuva açılana kadar kilit. Boş yuva altın yanıp söner, "Skill tak" yazar. Tıklayınca Yetenekler açılır.
 - Şerit ve ana pencere Ayarlar'dan ayrı ayrı %80, %100, %125, %150 yapılır. Ekrana sığmayan küçülür.
-- Destek gemilerinin üstünde 42×7 küçük bir bar vardır. Bütün desteklerde aynı renktir: açık mavi çerçeve, yeşil dolgu.
+- Destek gemilerinin üstünde 46×5 ince yeşil bir bar vardır, bütün desteklerde aynıdır.
 - Bozucu yaşadıkça düşmanlara büyüyen mor dalgalar yollar. Güçlendirici'nin gücü sürerken ana geminin kenarını ince altın bir çizgi sarar.
 - **Güçlendirme çizgisi** (28.12.2026): Gemiyi etkileyen bütün güçlendirme skilleri (Seri Atış, Kaçış, Aşırı Yük, kalkanlar, şifalar, Kışkırtma, Ayna Zırh, Duman) yalnızca geminin kenarını saran ince renkli bir çizgiyle görünür. Arkada parlama, halka ya da kopya olmaz. Aynı anda birkaçı sürerse çizgiler yan yana durur. Renkler `skillEfektleri.json` içindedir.
 - Hiçbir gemi alt çubuğun ya da boss barının altında kalmaz.

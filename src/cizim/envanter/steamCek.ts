@@ -38,35 +38,24 @@ export function yuvayaKoy(a: SteamArayuzu, d: PencereDurumu, id: string): boolea
 /** Eşyanın zincirlendiği ya da çözüldüğü an: pencere yeniden çizilse de hareket kaldığı yerden sürer. */
 const zincirAni = new Map<string, { var_: boolean; an: number }>();
 const SURE = 650;
-/** GEÇİCİ: `gorseller/zincir/zincir_8kare.png` gelene kadar kodla çizilir. */
-export function zincirCiz(id: string, var_: boolean): SVGSVGElement | false {
+/** `gorseller/zincir/zincir_8kare.png`: 1-4 kilitlenme, 5 duran, 6-8 kırılma. */
+export function zincirCiz(id: string, var_: boolean): HTMLElement | false {
   const onceki = zincirAni.get(id);
   if (!onceki) zincirAni.set(id, { var_, an: -Infinity });
   else if (onceki.var_ !== var_) zincirAni.set(id, { var_, an: performance.now() });
   const yas = performance.now() - zincirAni.get(id)!.an;
   if (!var_ && yas > SURE) return false;
-  const halkalar = (x1: number, y1: number, x2: number, y2: number) => {
-    const aci = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
-    return Array.from({ length: 9 }, (_, i) => {
-      const [x, y] = [x1 + ((x2 - x1) * i) / 8, y1 + ((y2 - y1) * i) / 8];
-      return `<rect x="${x - 7}" y="${y - (i % 2 ? 1.6 : 3.6)}" width="14" height="${i % 2 ? 3.2 : 7.2}" rx="${i % 2 ? 1.6 : 3.6}" transform="rotate(${aci} ${x} ${y})"/>`;
-    }).join('');
-  };
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 100 100');
-  svg.setAttribute('class', `zincir${yas < SURE ? (var_ ? ' kilitlenir' : ' kirilir') : ''}`);
-  if (yas < SURE) svg.style.setProperty('--yas', `-${Math.round(yas)}ms`);
-  svg.innerHTML = `<g class="halka bir">${halkalar(27, 27, 96, 96)}</g><g class="halka iki">${halkalar(96, 4, 4, 96)}</g>
-    <g class="asma"><path d="M39 50V40a11 11 0 0 1 22 0v10" fill="none" stroke="#1b2536" stroke-width="10"/><path d="M39 50V40a11 11 0 0 1 22 0v10" fill="none" stroke="#c3cfdf" stroke-width="5.5"/>
-    <rect x="31" y="47" width="38" height="31" rx="5" fill="#8d9db3" stroke="#1b2536" stroke-width="2.5"/><rect x="33.5" y="49.5" width="33" height="9" rx="3" fill="#b7c4d6"/><circle cx="50" cy="60" r="4.5" fill="#38c6ff"/><rect x="48" y="61" width="4" height="10" rx="2" fill="#38c6ff"/></g>`;
-  return svg;
+  return el('i', {
+    className: `zincir${yas < SURE ? (var_ ? ' kilitlenir' : ' kirilir') : ''}`,
+    stil: `background-image:url("${gorselAdresi('zincir/zincir_8kare.png')}")${yas < SURE ? `;--yas:-${Math.round(yas)}ms` : ''}`,
+  });
 }
 
 const yer = (x: number, y: number, en: number, boy: number) => `left:${x}px;top:${y}px;width:${en}px;height:${boy}px;`;
 const panel = ([x, y, x2, y2]: readonly number[]) => yer(x!, y!, x2! - x!, y2! - y!);
 
 export function steamPaneli(o: EsyaOrtak & { bildir: (metin: string, kotu?: boolean) => void }, a: SteamArayuzu): HTMLElement {
-  const { d, t, ciz, gonder, renk, esyaResmi, esyaIci, esyaAdi } = o;
+  const { d, t, ciz, gonder, renk, esyaStili, esyaResmi, esyaIci, esyaAdi } = o;
   const s = d.steam;
   const simdi = Date.now() + s.saatFarki;
   a.secilen = a.secilen.filter((id) => !s.sira.includes(id) && d.canta.some((e) => e.id === id && cekilebilir(e))).slice(0, simdiAcik(d).length);
@@ -90,11 +79,11 @@ export function steamPaneli(o: EsyaOrtak & { bildir: (metin: string, kotu?: bool
     ciz();
   };
   const hucreler: HTMLElement[] = suzulen.map((e) => el('button', {
-    ...(cekilebilir(e) && { esya: e.id }), title: esyaAdi(e), stil: `--r:${renk(e)}`,
-    className: `khucre kutu${e.zincir ? ' zincirli' : cekilebilir(e) ? '' : ' olmaz'}${a.secilen.includes(e.id) || s.sira.includes(e.id) ? ' konmus' : ''}`,
+    ...(cekilebilir(e) && { esya: e.id }), title: esyaAdi(e), stil: esyaStili(e),
+    className: `khucre kutu ekutu${e.zincir ? ' zincirli' : cekilebilir(e) ? '' : ' olmaz'}${a.secilen.includes(e.id) || s.sira.includes(e.id) ? ' secili' : ''}`,
     onclick: (olay: MouseEvent) => { if (olay.detail === 2) koy(e.id); },
   }, ...esyaIci(e)));
-  while (hucreler.length < g.sutun * g.satir || hucreler.length % g.sutun) hucreler.push(el('div', { className: 'khucre kutu bos' }));
+  while (hucreler.length < g.sutun * g.satir || hucreler.length % g.sutun) hucreler.push(el('div', { className: 'khucre kutu ekutu bos' }));
 
   // Gönderilecekler
   const c = Y.cekme_yuvalari;

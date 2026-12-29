@@ -20,7 +20,7 @@ const BAR: Record<number, { dolgu: Dolgu; yazi: string }> = {
   2: { dolgu: 'turuncu', yazi: '#ffa64d' },
   1: { dolgu: 'kirmizi', yazi: '#ff5c4d' },
 };
-const BAR_ENI = 220; // Şeridin tam ortasında durur. Boss, barın ve ×3 yazısının sağında kalır (`enCokEn`).
+const BAR_ENI = 262; // Şeridin tam ortasında durur. Boss, barın ve ×3 yazısının sağında kalır (`enCokEn`).
 const KENAR = 4;
 const ON = 0.19; // Ağzın ve vuruş yerinin gövdedeki yatay yeri
 const IZ_BEKLEME = 0.25;
