@@ -347,10 +347,10 @@ export class SavasCizimi {
             // Efektin üstünde duran büyük sayı
             if (kimlik === OYUNCU) this.filo.ana.parlama = 1;
             const ana = kimlik === OYUNCU;
-            // Art arda gelen vuruşların sayıları yan yana dizilir
-            const sira = this.yazilar.filter((y) => y.kenar && Math.abs(y.x - yer.x) < 65 * this.olcek).length;
-            const kay = [0, -60, 60][sira % 3]! * (ana ? 1 : 0.55);
-const boy = (ana ? [19, 22, 27] : [13, 14, 16])[olay.bossSkilli]!;
+            // Art arda gelen vuruşların sayıları sağa doğru dizilir, solda desteklerin sayıları vardır
+            const sira = this.yazilar.filter((y) => y.kenar && y.x > yer.x - 30 * this.olcek && y.x < yer.x + 125 * this.olcek).length;
+            const kay = [0, 60, 110][sira % 3]!;
+            const boy = (ana ? [19, 22, 27] : [13, 14, 16])[olay.bossSkilli]!;
             const nokta = ana ? { x: yer.x + kay * this.olcek, y: yer.y - (34 + (sira > 2 ? 24 : 0)) * this.olcek } : this.sayiYeri(kimlik, yer, boy, 10);
             this.yaziEkle(`-${this.sayi.format(Math.max(1, Math.round(olay.hasar)))}`, HASAR.alinan, boy, nokta, 1.1, 5.5);
             break;
