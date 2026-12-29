@@ -22,6 +22,8 @@ export class Yukleme {
 export interface YuklemeDurumu {
   oran: number;
   bitti: boolean;
+  /** Yeni sürüm iniyorsa inen oran. O sırada oyun yüklenmez, bar bunu gösterir. */
+  indirme: number | null;
   /** Teknik hata metni. */
   hata: string | null;
 }
@@ -58,7 +60,7 @@ export class AcilisAkisi {
   guncelle(t: number, d: YuklemeDurumu): void {
     const dt = Math.max(0, Math.min(0.1, t - this.son));
     this.son = t;
-    if (d.hata !== null || this.kapanmaAni !== null) return;
+    if (d.hata !== null || d.indirme !== null || this.kapanmaAni !== null) return;
     if (this.gecildi && d.bitti) {
       this.kapanmaAni = t;
       return;

@@ -1,6 +1,6 @@
 import Y from '../../../gorseller/acilis/yerlesim.json';
 import maskeAdresi from '../../../gorseller/acilis/bar_ici_maske.png?inline';
-import { yuzdeYaz, type Cevir, type Dil } from '../../dil';
+import { yuzdeYaz, type Anahtar, type Cevir, type Dil } from '../../dil';
 import { acilisYazisi, type AcilisAkisi, type AcilisSureleri } from '../../mantik/acilis';
 
 const adresler = import.meta.glob<string>([
@@ -227,7 +227,7 @@ export async function sahneKur({ dil, t: yaz, animasyon, sade }: { dil: Dil; t: 
     return sinirla(g / 0.07) * (0.8 + 0.12 * Math.sin(g * 4.2) + 0.95 * Math.exp(-Math.max(0, g - 0.07) * 5));
   };
 
-  const barCiz = (c: CanvasRenderingContext2D, t: number, dolum: number, gorunen: number) => {
+  const barCiz = (c: CanvasRenderingContext2D, t: number, dolum: number, gorunen: number, yazi: Anahtar) => {
     const giris = animasyon ? yumusak(aralik(t, Z.bar_gelir)) : 1;
     const soluk = giris * gorunen;
     if (soluk <= 0) return;
@@ -271,7 +271,7 @@ export async function sahneKur({ dil, t: yaz, animasyon, sade }: { dil: Dil; t: 
     c.fillText(oran, B.x + B.en / 2, ortaY);
     c.font = "500 21px 'Segoe UI', system-ui, sans-serif";
     c.fillStyle = '#aebfe0';
-    c.fillText(yaz(acilisYazisi(dolum)), EN / 2, Y.yazi_merkez_y + (y - B.y));
+    c.fillText(yaz(yazi), EN / 2, Y.yazi_merkez_y + (y - B.y));
     c.restore();
   };
 
@@ -290,7 +290,7 @@ export async function sahneKur({ dil, t: yaz, animasyon, sade }: { dil: Dil; t: 
     c.fillRect(0, 0, EN, BOY);
   };
 
-  return (c: CanvasRenderingContext2D, t: number, akis: AcilisAkisi): void => {
+  return (c: CanvasRenderingContext2D, t: number, akis: AcilisAkisi, indirme: number | null = null): void => {
     boyutla(c.canvas.width / EN);
     c.setTransform(olcek, 0, 0, olcek, 0, 0);
     c.imageSmoothingQuality = 'high';
@@ -305,7 +305,8 @@ export async function sahneKur({ dil, t: yaz, animasyon, sade }: { dil: Dil; t: 
       gemileriCiz(c, t);
     }
     const patlar = patlama >= 0 && !sade;
-    barCiz(c, t, akis.dolum, patlar ? 1 - sinirla((patlama - 0.18) / 0.12) : 1);
+    const dolum = indirme ?? akis.dolum;
+    barCiz(c, t, dolum, patlar ? 1 - sinirla((patlama - 0.18) / 0.12) : 1, indirme === null ? acilisYazisi(dolum) : 'acilis.guncelleme');
     if (patlar) patlamaCiz(c, patlama);
     // Patlama istenmiyorsa bütün o süre yumuşakça kararır
     const yumusakKararma = patlama >= 0 && sade ? yumusak(sinirla(patlama / SURELER.patlama)) : 0;

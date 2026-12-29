@@ -1141,5 +1141,8 @@
   "acilis.takildi": "Yükleme uzun süredir ilerlemiyor.",
   "acilis.yenidenDene": "Yeniden dene",
   "ayar.acilisAnimasyonu": "Açılış animasyonu",
-  "ayar.acilisAnimasyonu.aciklama": "Kapalıyken yalnızca logo ve bar kısa süre görünür"
+  "ayar.acilisAnimasyonu.aciklama": "Kapalıyken yalnızca logo ve bar kısa süre görünür",
+  "acilis.guncelleme": "Yeni sürüm indiriliyor...",
+  "tepsi.guncelle": "Güncelle ve yeniden başlat",
+  "guncelleme.hazir": "{surum} sürümü indi. Oyunu kapatınca kurulur, hemen kurmak için tepsi simgesine sağ tıkla."
 }

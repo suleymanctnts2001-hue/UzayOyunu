@@ -15,7 +15,9 @@ import { rastgeleKur } from '../mantik/rastgele';
 import ayar from '../veri/serit.json';
 import steam from '../veri/steam.json';
 import { AcilisPenceresi } from './acilisPenceresi';
+import { WINDOWS_ILE } from './baslatmaEki';
 import { EnvanterPenceresi } from './envanterPenceresi';
+import { Guncelleme } from './guncelleme';
 import { KANAL, type Kare, type Sekme, type SeritAyari } from './kanallar';
 import { KayitDosyasi } from './kayitDosyasi';
 import { oku, yaz } from './kucukKayit';
@@ -23,9 +25,6 @@ import { sayfaYukle } from './sayfa';
 import { SiralamaServisi } from './siralamaServisi';
 
 const TAM_BOYUT = { width: ayar.genislik, height: ayar.yukseklik + ayar.menuBoyu };
-
-/** Windows açılışında kendiliğinden başlayınca bu ekle çalışır: açılış ekranı gösterilmez. */
-const WINDOWS_ILE = '--windows-ile';
 
 let acilis: AcilisPenceresi | null = null;
 let pencereyiGoster = () => {};
@@ -42,6 +41,9 @@ async function baslat(): Promise<void> {
   let oyunuGoster = () => {};
   const acilisEkrani = (acilis = new AcilisPenceresi(dilBul(), ayarlar, () => oyunuGoster()));
   if (!process.argv.includes(WINDOWS_ILE)) await acilisEkrani.ac();
+  let guncellemeHazir = (_surum: string) => {};
+  const guncelleme = new Guncelleme((surum) => guncellemeHazir(surum));
+  if (await guncelleme.acilista((oran) => acilisEkrani.indiriliyor(oran))) return;
   await acilisEkrani.adim('ayar');
   const kayit = new KayitDosyasi(join(app.getPath('userData'), 'kayit.json'));
   const okunan = kayit.oku() ?? yeniDurum(Date.now());
@@ -211,6 +213,7 @@ async function baslat(): Promise<void> {
           elleGoster();
         },
       },
+      ...(guncelleme.hazir ? [{ label: t('tepsi.guncelle'), click: () => guncelleme.kur() }] : []),
       { type: 'separator' },
       { label: t('tepsi.cikis'), click: () => app.quit() },
     ]);
@@ -260,6 +263,10 @@ async function baslat(): Promise<void> {
   ts.setToolTip(t('oyun.ad'));
   const menuyuYenile = () => ts.setContextMenu(menu());
   menuyuYenile();
+  guncellemeHazir = (surum) => {
+    menuyuYenile();
+    ts.displayBalloon({ icon: simge, title: t('oyun.ad'), content: t('guncelleme.hazir', { surum }) }); // Yalnızca Windows'ta görünür
+  };
   p.on('show', menuyuYenile);
   p.on('hide', menuyuYenile);
   ts.on('click', () => (p.isVisible() ? elleGizle() : elleGoster()));

@@ -18,6 +18,7 @@ npm run dev
 | `npm run tip` | TypeScript tip kontrolü |
 | `npm run denge` | Denge simülasyonu: gerçek ilerleme hızı, bölüm süreleri, ölüm oranı |
 | `npm run paket` | `dist/` içine Windows zip'i üretir |
+| `npm run paket:kurulum` | Arkadaş denemesi için kendini güncelleyen kurulum dosyası (`dokuman/SUNUCU.md`) |
 
 ## Klasörler
 

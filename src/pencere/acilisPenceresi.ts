@@ -21,6 +21,7 @@ export class AcilisPenceresi {
   private p: BrowserWindow | null = null;
   private readonly yukleme = new Yukleme();
   private yuklendi = false;
+  private indirme: number | null = null;
   private hata: string | null = null;
   private kapaniyor = false;
   private yenidenDene = () => {};
@@ -90,6 +91,11 @@ export class AcilisPenceresi {
     return new Promise((tamam) => setImmediate(tamam));
   }
 
+  indiriliyor(oran: number | null): void {
+    this.indirme = oran;
+    this.bildir();
+  }
+
   tamamla(): void {
     if (this.bitti) return;
     this.yuklendi = true;
@@ -114,7 +120,7 @@ export class AcilisPenceresi {
   }
 
   private bildir(): void {
-    if (this.p && !this.p.isDestroyed()) this.p.webContents.send(KANAL.acilisDurumu, { oran: this.yukleme.oran, bitti: this.yuklendi, hata: this.hata });
+    if (this.p && !this.p.isDestroyed()) this.p.webContents.send(KANAL.acilisDurumu, { oran: this.yukleme.oran, bitti: this.yuklendi, indirme: this.indirme, hata: this.hata });
   }
 
   private dene(): void {

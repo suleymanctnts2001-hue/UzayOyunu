@@ -1,0 +1,13 @@
+# Arkadaş denemesi için küçük kurulum dosyası (dokuman/SUNUCU.md). Steam paketi bunu kullanmaz.
+extends: electron-builder.yml
+directories:
+  output: dist/kurulum
+nsisWeb:
+  artifactName: Starbelt-Kur-${version}.${ext}
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  createDesktopShortcut: true
+  shortcutName: Starbelt
+  installerIcon: gorseller/logo/starbelt.ico
+  uninstallerIcon: gorseller/logo/starbelt.ico

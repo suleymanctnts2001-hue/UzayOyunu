@@ -15,7 +15,7 @@ const dil = dilSec(sorgu.get('dil') ?? 'en');
 const t = cevirici(dil);
 const animasyon = sorgu.get('animasyon') !== '0';
 const kopru = window.acilis;
-let durum: YuklemeDurumu = { oran: 0, bitti: false, hata: null };
+let durum: YuklemeDurumu = { oran: 0, bitti: false, indirme: null, hata: null };
 const akis = new AcilisAkisi(animasyon ? SURELER : KISA_SURELER);
 const hataKutusu = document.querySelector<HTMLElement>('#hata')!;
 
@@ -67,7 +67,7 @@ async function basla(): Promise<void> {
   };
   const kare = () => {
     if (durdu) return;
-    ciz(c, yurut(), akis);
+    ciz(c, yurut(), akis, durum.indirme);
     requestAnimationFrame(kare);
   };
   kopru.hazir();

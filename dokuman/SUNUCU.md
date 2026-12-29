@@ -1,0 +1,41 @@
+# Arkadaş denemesi: güncelleme sunucusu
+
+Steam'e geçene kadar deneme sürümü kendi sunucumuzdan dağıtılır. Arkadaşlara yalnızca indirme adresi ya da 1 MB'lık `Starbelt-Kur.exe` gönderilir.
+
+**Akış:** `yayin` dalına yeni sürüm gönderilir → sunucu 2 dakikada bir bakar, oyuncu sürümünü paketler → oyunlar açılışta yeni sürümü bulur, kurar ve yeniden açılır.
+
+## Sunucu kurulumu (bir kez)
+
+Ubuntu 22.04 veya üstü, x86_64 işlemci, 8 GB boş disk. 80 ve 443 portları açık ve boş olmalı.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/suleymanctnts2001-hue/UzayOyunu/yayin/sunucu/kur.sh -o kur.sh
+```
+
+```bash
+sudo bash kur.sh
+```
+
+Alan adı varsa önce sunucunun IP'sine yönlendirilir, sonra `sudo bash kur.sh oyun.ornek.com`. Verilmezse adres IP'den türetilir (`1-2-3-4.sslip.io`). Adres oyunun içine yazılır: sonradan değişirse eski kurulumlar güncelleme bulamaz.
+
+Depo gizliyse betik bir "deploy key" gösterir (yalnızca okuma izni), GitHub'a eklenince komut yeniden çalıştırılır.
+
+## Yeni sürüm yayınlama
+
+1. `package.json` ve `package-lock.json` sürümü artırılır. Artmazsa oyunlar güncelleme görmez.
+2. Testler geçince `yayin` dalına gönderilir.
+
+Sunucuda son yayının durumu:
+
+```bash
+journalctl -u starbelt-yayin -n 30 --no-pager
+```
+
+## Kurallar
+
+- Paket oyuncu sürümüdür: admin paneli ve deneme kodu içinde yoktur. Steam bağlantısı da yoktur.
+- Kayıt `%APPDATA%/Yildiz Seridi` klasöründedir, güncelleme ve kaldırma ona dokunmaz.
+- Açılışta sunucu 4 saniyede yanıt vermezse ya da indirme 20 saniye ilerlemezse oyun beklemeden açılır.
+- Oyun açıkken 30 dakikada bir bakılır. Yeni sürüm arkada iner, oyun kapanınca ya da tepsi menüsünden "Güncelle ve yeniden başlat" ile kurulur.
+- Güncelleme yalnızca `resources/app-update.yml` varken çalışır. Zip ve Steam paketlerinde bu dosya yoktur.
+- Sunucuda son 5 sürüm kalır. Dosyalar: `sunucu/kur.sh` kurulum, `sunucu/yayinla.sh` paketleme, `sunucu/kurulumPaketi.mjs` kurulum dosyası, `sunucu/arac/wine` wine'sız paketleme.

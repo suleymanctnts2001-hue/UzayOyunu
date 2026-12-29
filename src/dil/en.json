@@ -1141,5 +1141,8 @@
   "acilis.takildi": "Loading has not made progress for a long time.",
   "acilis.yenidenDene": "Try again",
   "ayar.acilisAnimasyonu": "Opening animation",
-  "ayar.acilisAnimasyonu.aciklama": "When off, only the logo and bar show briefly"
+  "ayar.acilisAnimasyonu.aciklama": "When off, only the logo and bar show briefly",
+  "acilis.guncelleme": "Downloading the new version...",
+  "tepsi.guncelle": "Update and restart",
+  "guncelleme.hazir": "Version {surum} is ready. It installs when you close the game. To install it now, right-click the tray icon."
 }

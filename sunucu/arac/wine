@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+// Linux'ta kurulum dosyası üretmek için electron-builder wine'dan tek iş ister: geçici kurulum
+// dosyasını çalıştırıp içindeki kaldırıcıyı (uninstaller) çıkarmak. Mac'te bunu wine'sız,
+// kendi okuyucusuyla yapar. Bu dosya aynı okuyucuyu Linux'ta kullanır, sunucuya wine kurulmaz.
+import { createRequire } from 'node:module';
+import { basename, dirname, join } from 'node:path';
+
+const kurulum = process.argv.slice(2).find((x) => x.endsWith('.exe'));
+if (!kurulum) {
+  console.log('wine-9.0');
+  process.exit(0);
+}
+const gerek = createRequire(join(process.cwd(), 'package.json'));
+const { UninstallerReader } = gerek('app-builder-lib/out/targets/nsis/nsisUtil.js');
+UninstallerReader.exec(kurulum, join(dirname(kurulum), `${basename(kurulum, 'exe')}__uninstaller.exe`)).catch((hata) => {
+  console.error(hata);
+  process.exit(1);
+});
