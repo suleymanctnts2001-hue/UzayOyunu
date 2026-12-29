@@ -1160,5 +1160,9 @@
   "admin.hesap": "Hesap",
   "admin.sifirla": "Hesabımı sıfırla",
   "admin.sifirlaOnay": "Emin misin? Tekrar bas",
-  "admin.sifirlaAciklama": "1. seviyeden başlar, skorların silinir. Eski kaydın yedeklenir, oyun yeniden açılır."
+  "admin.sifirlaAciklama": "1. seviyeden başlar, skorların silinir. Eski kaydın yedeklenir, oyun yeniden açılır.",
+  "guncelleme.baslik": "Yeni sürüm hazır: {surum}",
+  "guncelleme.aciklama": "Oyun kapanıp yeniden açılır, ilerlemen kaydedilir.",
+  "guncelleme.simdi": "Şimdi güncelle",
+  "guncelleme.sonra": "Sonra"
 }

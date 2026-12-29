@@ -34,6 +34,7 @@ export const KANAL = {
   acilisBitti: 'acilis:bitti',
   acilisYeniden: 'acilis:yeniden',
   acilisKapat: 'acilis:kapat',
+  guncelle: 'serit:guncelle',
   // #yonetici
   hesapSifirla: 'admin:sifirla',
   // #son
@@ -71,6 +72,8 @@ export interface Kare {
 /** Şeridin sayfa yenilenmeden değişen ayarları. */
 export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri' | 'oyunFaresi'> & {
   gorunur: boolean;
+  /** İnip kurulmayı bekleyen sürüm. */
+  guncelleme: string | null;
   // #yonetici
   admin?: boolean;
   // #son
@@ -97,6 +100,8 @@ export interface SeritKoprusu {
   surukle(): void;
   surukleBitir(): void;
   menuAc(): void;
+  /** İnen sürümü kurar, oyun yeniden açılır. */
+  guncelle(): void;
   /** Menü çubuğundan bölüm, savaş alanından boş gelir (son açık bölüm). */
   tikla(sekme?: Sekme): void;
   /** Terfi ekranını açar. */

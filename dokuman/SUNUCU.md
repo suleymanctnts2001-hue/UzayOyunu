@@ -65,6 +65,6 @@ journalctl -u starbelt-siralama -n 30 --no-pager
 - Kayıt `%APPDATA%/Yildiz Seridi` klasöründedir, güncelleme ve kaldırma ona dokunmaz.
 - Açılışta sunucu 4 saniyede yanıt vermezse ya da indirme 20 saniye ilerlemezse oyun beklemeden açılır.
 - Açılıştaki bar asıl oyun paketinin inen oranını gösterir. %100 olunca Windows'un küçük kurulum penceresi çıkar, oyun kendiliğinden açılır (`src/pencere/indirmeOlcer.ts`).
-- Oyun açıkken 30 dakikada bir bakılır. Yeni sürüm arkada iner, oyun kapanınca ya da tepsi menüsünden "Güncelle ve yeniden başlat" ile kurulur.
+- Oyun açıkken 5 dakikada bir bakılır. İnince şeridin üstünde "Yeni sürüm hazır" kutusu çıkar: "Şimdi güncelle" hemen kurar, "Sonra" 30 dakika sonra yeniden hatırlatır. Şerit gizliyse yalnızca Windows bildirimi görünür. Yeni sürüm arkada iner, oyun kapanınca ya da tepsi menüsünden "Güncelle ve yeniden başlat" ile kurulur.
 - Güncelleme yalnızca `resources/app-update.yml` varken çalışır. Zip ve Steam paketlerinde bu dosya yoktur.
 - Sunucuda son 5 sürüm kalır. Dosyalar: `sunucu/kur.sh` kurulum, `sunucu/yayinla.sh` paketleme, `sunucu/kurulumPaketi.mjs` kurulum dosyası, `sunucu/site/` indirme sayfası, `sunucu/arac/wine` wine'sız paketleme.

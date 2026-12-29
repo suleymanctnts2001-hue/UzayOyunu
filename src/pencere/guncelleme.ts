@@ -9,7 +9,7 @@ import { indirmeyiOlc } from './indirmeOlcer';
 const SORMA = 4000;
 /** İndirme bu kadar süre ilerlemezse oyun açılır, indirme arkada sürer. */
 const TAKILMA = 20_000;
-const ARALIK = 30 * 60_000;
+const ARALIK = 5 * 60_000;
 
 /**
  * Deneme sürümünün kendi sunucusundan güncellenmesi (`dokuman/SUNUCU.md`).
@@ -17,24 +17,24 @@ const ARALIK = 30 * 60_000;
  */
 export class Guncelleme {
   private g: AppUpdater | null = null;
-  private indi = false;
+  /** İnip kurulmayı bekleyen sürüm. */
+  hazir: string | null = null;
 
   /** `hazirOlunca`: oyun açıkken yeni sürüm indi. */
   constructor(private readonly hazirOlunca: (surum: string) => void) {}
 
-  get hazir(): boolean {
-    return this.indi;
-  }
-
   /** Oyun yüklenmeden önce çağrılır. `true` dönerse yeni sürüm kuruluyor, oyun yüklenmemeli. */
   async acilista(ilerleme: (oran: number | null) => void): Promise<boolean> {
+    // #gelistirici
+    this.hazir = process.env['GUNCELLEME_DENEME'] ?? null; // Hazır kutusunu denemek için sürüm yazısı
+    // #son
     if (!app.isPackaged || !existsSync(join(process.resourcesPath, 'app-update.yml'))) return false;
     const g = (this.g = (await import('electron-updater')).default.autoUpdater);
     g.logger = null;
     g.on('error', (hata) => console.error('Güncelleme:', hata.message));
     let acilis = true;
     g.on('update-downloaded', ({ version }) => {
-      this.indi = true;
+      this.hazir = version;
       if (!acilis) this.hazirOlunca(version);
     });
     setInterval(() => void this.sor(), ARALIK).unref();
@@ -80,6 +80,6 @@ export class Guncelleme {
   }
 
   private async sor(): Promise<void> {
-    if (!this.indi) await this.g?.checkForUpdates().catch(() => null); // Hata olayı zaten yazıldı
+    if (!this.hazir) await this.g?.checkForUpdates().catch(() => null); // Hata olayı zaten yazıldı
   }
 }

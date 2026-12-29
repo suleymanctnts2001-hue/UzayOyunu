@@ -81,8 +81,29 @@ window.serit.sesGelince((sesler) => sesler.forEach((s) => ses.cal(s)));
 let efektAyari = { efektAzalt: VARSAYILAN_AYARLAR.efektAzalt, sarsinti: VARSAYILAN_AYARLAR.sarsinti };
 let bildirimAcik = VARSAYILAN_AYARLAR.menuBildirimleri;
 let sahneyiAyarla = () => {};
+/** "Sonra" denince kutu bu kadar dakika sonra yeniden çıkar. */
+const HATIRLATMA = 30;
+let gosterilenSurum: string | null = null;
+/** Yeni sürüm inince şeridin üstünde çıkan kutu. */
+function guncellemeyiGoster(surum: string | null): void {
+  if (!surum || surum === gosterilenSurum) return;
+  gosterilenSurum = surum;
+  const kutu = document.querySelector<HTMLElement>('#guncelleme')!;
+  const guncelle = el('button', { className: 'ana', onclick: () => {
+    guncelle.disabled = true; // Kapanana kadar ikinci kez basılmasın
+    guncelle.textContent = t('acilis.kuruluyor');
+    window.serit.guncelle();
+  } }, t('guncelleme.simdi'));
+  kutu.replaceChildren(el('div', {}, el('b', {}, t('guncelleme.baslik', { surum })), t('guncelleme.aciklama')), guncelle,
+    el('button', { onclick: () => {
+      kutu.hidden = true;
+      setTimeout(() => (kutu.hidden = false), HATIRLATMA * 60_000);
+    } }, t('guncelleme.sonra')));
+  kutu.hidden = false;
+}
 window.serit.ayarGelince((gelen) => {
-  const { gorunur, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, ...ayari } = gelen;
+  guncellemeyiGoster(gelen.guncelleme);
+  const { gorunur, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, guncelleme: _, ...ayari } = gelen;
   // #yonetici
   const adminDugmesi = document.querySelector<HTMLElement>('#menu .admin');
   if (adminDugmesi) adminDugmesi.hidden = !gelen.admin;
@@ -114,7 +135,7 @@ async function basla(): Promise<void> {
   const boyutla = async () => {
     const daralma = innerWidth / ayar.genislik;
     const oran = Math.abs(daralma - 1) < 0.01 ? 1 : daralma;
-    for (const e of [menu, ipucu]) e.style.zoom = String(oran);
+    for (const e of [menu, ipucu, document.querySelector<HTMLElement>('#guncelleme')!]) e.style.zoom = String(oran);
     const yeni = window.devicePixelRatio * oran;
     if (yeni === olcek) return;
     olcek = yeni;

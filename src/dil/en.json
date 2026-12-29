@@ -1160,5 +1160,9 @@
   "admin.hesap": "Account",
   "admin.sifirla": "Reset my account",
   "admin.sifirlaOnay": "Sure? Press again",
-  "admin.sifirlaAciklama": "Starts from level 1 and deletes your scores. Your old save is backed up and the game restarts."
+  "admin.sifirlaAciklama": "Starts from level 1 and deletes your scores. Your old save is backed up and the game restarts.",
+  "guncelleme.baslik": "New version ready: {surum}",
+  "guncelleme.aciklama": "The game restarts, your progress is saved.",
+  "guncelleme.simdi": "Update now",
+  "guncelleme.sonra": "Later"
 }

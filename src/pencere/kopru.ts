@@ -20,6 +20,7 @@ const serit: SeritKoprusu = {
   surukle: () => ipcRenderer.send(KANAL.surukle),
   surukleBitir: () => ipcRenderer.send(KANAL.surukleBitir),
   menuAc: () => ipcRenderer.send(KANAL.menu),
+  guncelle: () => ipcRenderer.send(KANAL.guncelle),
   tikla: (sekme) => ipcRenderer.send(KANAL.tikla, sekme),
   terfiAc: () => ipcRenderer.send(KANAL.terfi),
   acikSekmeGelince: (dinleyici) => {

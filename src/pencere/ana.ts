@@ -165,7 +165,7 @@ async function baslat(): Promise<void> {
       // #yonetici
       admin: oyun.admin.yetki !== 'yok',
       // #son
-      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(),
+      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(), guncelleme: guncelleme.hazir,
     } satisfies SeritAyari);
   };
   p.on('show', ayariBildir);
@@ -289,8 +289,10 @@ async function baslat(): Promise<void> {
   ts.setToolTip(t('oyun.ad'));
   const menuyuYenile = () => ts.setContextMenu(menu());
   menuyuYenile();
+  ipcMain.on(KANAL.guncelle, () => guncelleme.kur());
   guncellemeHazir = (surum) => {
     menuyuYenile();
+    ayariBildir();
     ts.displayBalloon({ icon: simge, title: t('oyun.ad'), content: t('guncelleme.hazir', { surum }) }); // Yalnızca Windows'ta görünür
   };
   p.on('show', menuyuYenile);
