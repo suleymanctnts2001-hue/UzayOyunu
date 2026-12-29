@@ -5,7 +5,7 @@ import { esyaGucu, esyaSerisi, takilabilir, YUVALAR, type Esya, type EsyaOzellig
 // #gelistirici
 import { adminPaneli } from './admin';
 // #son
-import { ayarPaneli } from './ayarlar';
+import { ayarPaneli, surguTutuluyor } from './ayarlar';
 import { hayatAdedi, hayatPaneli, type HayatArayuzu } from './hayat';
 import { haritaPaneli, yeniHaritaArayuzu } from './harita';
 import { zorlukMenusunuKapat } from './zorlukMenusu';
@@ -15,8 +15,8 @@ import { islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
 import { ekipmanRozetleri } from './setler';
 import { uretimAltiniYeter, uretimPaneli, yeniUretimArayuzu } from './uretim';
 import { nadirlikTasi } from './el';
-import { resetOnayiniTemizle, resetPaneli } from './reset';
-import { duzenPaneli, type DuzenArayuzu } from './duzen';
+import { resetOnayiniTemizle, terfiPaneli, type TerfiArayuzu } from './reset';
+import { duzenPaneli, yeniDuzenArayuzu } from './duzen';
 import { rutbeAdi, rutbeGorseli, tebrikYazisi } from '../rutbe';
 import { esyaKarti, silahSinifi } from './kart';
 import { statEkrani, type StatSecimi } from './statlar';
@@ -59,7 +59,10 @@ let d: PencereDurumu | null = null;
 let sekme: Sekme = 'envanter';
 let suzgec: (typeof SUZGECLER)[number] = 'tumu';
 let secili: string | null = null;
-const duzenArayuzu: DuzenArayuzu = { bolum: 'ana', secim: null, incelenen: null, incelenenSkil: null };
+const duzenArayuzu = yeniDuzenArayuzu();
+const terfiArayuzu: TerfiArayuzu = { onay: false };
+/** Terfi ekranından gelince depoya konacak eşyalar. */
+let depoSecimi = new Set<string>();
 /** Envanterin büyüyen ekranları: ayrıntılı özellikler ve rütbe. */
 let buyukEkran: 'stat' | 'rutbe' | null = null;
 let ekranYeni = false;
@@ -68,6 +71,7 @@ const ekranAc = (x: typeof buyukEkran) => {
   statSecimi = null;
   buyukEkran = x;
   ekranYeni = true;
+  terfiArayuzu.onay = false;
   resetOnayiniTemizle();
   ciz();
 };
@@ -162,6 +166,7 @@ const esyaBul = (id: string | null) => {
   return depodaki ? { esya: depodaki, takili: false, depoda: true } : null;
 };
 const sec = (id: string) => {
+  depoSecimi.clear();
   sonTik = { id, an: Date.now() };
   secili = id;
   parcalaOnayi = null;
@@ -223,7 +228,7 @@ function gemiPaneli(): HTMLElement {
 }
 
 const esyaHucresi = (e: Esya) => el('button', {
-  esya: e.id, className: `hucre kutu ekutu${secili === e.id ? ' secili' : ''}`, stil: esyaStili(e), title: esyaAdi(e), onclick: () => sec(e.id),
+  esya: e.id, className: `hucre kutu ekutu${secili === e.id || depoSecimi.has(e.id) ? ' secili' : ''}`, stil: esyaStili(e), title: esyaAdi(e), onclick: () => sec(e.id),
 }, ...esyaIci(e));
 
 /** Terfide silinmeyen 4 göz. DLC yoksa içindekiler yalnızca geri alınabilir. */
@@ -265,7 +270,8 @@ function izgara(kartAcik: boolean): HTMLElement {
     depoda && el('h3', {}, t('canta.baslik'), el('span', {}, t('ozelDepo.surukle'))),
     el('div', { className: 'izgara' }, ...gozler),
     !kartAcik && !depoda && sirala,
-    !kartAcik && el('p', {}, ...(s ? [el('b', { stil: `color:${renk(s.esya)}` }, esyaAdi(s.esya)), ` · ${t('kart.guc', { guc: sayiYaz(esyaGucu(s.esya), dil) })}`]
+    depoda && depoSecimi.size > 0 && el('button', { className: 'dugme ana kutu depola', onclick: () => void secilenleriDepola() }, t('ozelDepo.hepsiniKoy', { adet: depoSecimi.size })),
+    !kartAcik && !(depoda && depoSecimi.size) && el('p', {}, ...(s ? [el('b', { stil: `color:${renk(s.esya)}` }, esyaAdi(s.esya)), ` · ${t('kart.guc', { guc: sayiYaz(esyaGucu(s.esya), dil) })}`]
       : [t(depoda ? (d!.ozelDepo.acik ? 'ozelDepo.geriAl' : 'ozelDepo.kilitli') : d!.canta.length ? 'kart.sec' : 'kart.bos')])));
 }
 
@@ -319,6 +325,44 @@ function topluPenceresi(secilen: Set<number>): HTMLElement {
   return perde;
 }
 
+/** Terfi'deki "Özel Depo'ya koy": boş göz kadar eşya seçili gelir, koyma düğmeyle onaylanır. */
+function depoIcinSec(esyalar: Esya[]): void {
+  const cantada = esyalar.filter((e) => d!.canta.some((x) => x.id === e.id));
+  const bos = d!.ozelDepo.acik ? d!.ozelDepo.esyalar.filter((e) => !e).length : 0;
+  secili = null;
+  suzgec = 'depo';
+  depoSecimi = new Set(cantada.slice(0, bos).map((e) => e.id));
+  if (!d!.ozelDepo.acik) bildir(t('hata.ozelDepoKilitli'), true);
+  else if (bos === 0) bildir(t('hata.ozelDepoDolu'), true);
+  else if (depoSecimi.size === 0) bildir(t('bildirim.takiliCikar'), true);
+  else bildir(t('bildirim.depoSecili', { adet: depoSecimi.size }));
+  ekranAc(null);
+  const [ilk] = depoSecimi;
+  if (ilk) gorunurYap(ilk);
+}
+async function secilenleriDepola(): Promise<void> {
+  for (const id of [...depoSecimi]) {
+    if (!(await gonder({ tur: 'depoyaKoy', id }))) break;
+    depoSecimi.delete(id);
+  }
+  if (depoSecimi.size === 0) bildirim = null; // Hata olduysa yazısı kalsın
+  depoSecimi.clear();
+  ciz();
+}
+/** Terfi'deki "Steam'e Çek": çekilebilenler boş yuvalara dizilir, gönderme orada onaylanır. */
+function steamIcinSec(esyalar: Esya[]): void {
+  steamArayuzu.secilen = [];
+  for (const e of esyalar) yuvayaKoy(steamArayuzu, d!, e.id);
+  if (steamArayuzu.secilen.length === 0) bildir(t(esyalar.some((e) => d!.canta.some((x) => x.id === e.id)) ? 'hata.cekilemez' : 'bildirim.takiliCikar'), true);
+  window.envanter.sekmeAc('steam');
+}
+
+async function yedekAl(): Promise<void> {
+  const dosya = await window.envanter.yedekAl();
+  bildir(dosya ? t('bildirim.yedekAlindi', { dosya }) : t('bildirim.yedekHata'), !dosya);
+  ciz();
+}
+
 async function sinifaGec(sinif: Sinif): Promise<void> {
   if (!(await gonder({ tur: 'sinifSec', sinif }))) return;
   Object.assign(yetenekArayuzu, yeniYetenekArayuzu()); // Öteki sınıfın yeteneği bu ağaçta yoktur
@@ -330,6 +374,12 @@ async function duzenKaydet(destekler: DestekSecimi): Promise<void> {
   if (!(await gonder({ tur: 'duzenKaydet', destekler }))) return;
   duzenArayuzu.secim = null;
   bildir(t('bildirim.duzenKaydedildi'));
+  ciz();
+}
+
+async function steamSayfasi(): Promise<void> {
+  if (await window.envanter.steamSayfasi()) return;
+  bildir(t('bildirim.steamSayfasiYok'), true);
   ciz();
 }
 
@@ -423,34 +473,34 @@ function terfiGoster(reset: number, odul: string): void {
 }
 
 /** Yeniden çizimde kaydırması korunan bölüm. */
-const kayanlar = ['.izgara', '.uizgara', '.ayarlar', '.sliste', '.sizgara', '.skartlar'];
+const kayanlar = ['.izgara', '.uizgara', '.agenel .asatirlar', '.tesyalar', '.siraListe', '.sizgara', '.skartlar'];
 // #gelistirici
 kayanlar.push('.admin');
 // #son
 const KAYAN = kayanlar.join();
 function ciz(): void {
-  if (!d) return;
-  const yazilan = document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'text' ? document.activeElement : null;
+  if (!d || surguTutuluyor()) return;
+  const yazilan = document.activeElement instanceof HTMLInputElement ? document.activeElement : null;
   const kaydirma = document.querySelector(KAYAN)?.scrollTop ?? 0;
   const ortak = ortakKur();
   const yeniRutbe = d.reset.sayi + 1;
   const seciliEsya = esyaBul(secili);
-  const icerik = sekme === 'duzen' ? [duzenPaneli({ ...ortak, sinifaGec: (x) => void sinifaGec(x), duzenKaydet: (x) => void duzenKaydet(x) }, duzenArayuzu)]
+  const icerik = sekme === 'duzen' ? [duzenPaneli({ ...ortak, sinifaGec: (x) => void sinifaGec(x), duzenKaydet: (x) => void duzenKaydet(x), steamSayfasi: () => void steamSayfasi() }, duzenArayuzu)]
     : sekme === 'yetenek' ? [yetenekPaneli(ortak, yetenekArayuzu)]
     : sekme === 'hayat' ? [hayatPaneli(ortak, hayatArayuzu)]
     : sekme === 'uretim' ? [uretimPaneli({ ...ortak, goster: esyaGoster, esyaGorseli, parcaResmi: ornekParca }, uretimArayuzu)]
     : sekme === 'harita' ? [haritaPaneli(ortak, haritaArayuzu)]
-    : sekme === 'ayarlar' ? [ayarPaneli(ortak, d.ayarlar)]
+    : sekme === 'ayarlar' ? [ayarPaneli({ ...ortak, yedekAl: () => void yedekAl() }, d.ayarlar)]
     : sekme === 'steam' ? [steamPaneli({ ...ortak, bildir }, steamArayuzu)]
     : sekme === 'siralama' ? [siralamaPaneli(t, dil, siralamaArayuzu, ciz)]
     // #gelistirici
     : sekme === 'admin' ? [adminPaneli(ortak, d.admin)]
     // #son
     : buyukEkran === 'stat' ? [statEkrani(ortak, ekranYeni, () => ekranAc(null), statSecimi, (x) => { statSecimi = x; ciz(); })]
-    : buyukEkran === 'rutbe' ? [resetPaneli(ortak, () => ekranAc(null), (altin, oz) => resetBitti(yeniRutbe, altin, oz))] : [
+    : buyukEkran === 'rutbe' ? [terfiPaneli(ortak, terfiArayuzu, { bitti: (altin, oz) => resetBitti(yeniRutbe, altin, oz), steameCek: steamIcinSec, depoyaKoy: depoIcinSec })] : [
     gemiPaneli(),
     el('div', { className: `suzgec${suruklenen ? ' surukleniyor' : ''}` }, ...SUZGECLER.map((s) => {
-      const dugme = el('button', { className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; secili = parcalaOnayi = null; basaSar(); ciz(); } }, t(`suzgec.${s}`));
+      const dugme = el('button', { className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; secili = parcalaOnayi = null; depoSecimi.clear(); basaSar(); ciz(); } }, t(`suzgec.${s}`));
       if (s === 'depo') dugme.dataset['depo'] = '';
       return dugme;
     }), el('span', { className: 'yer' }, t('canta.yer', { dolu: d.canta.length, yer: d.cantaYeri }))),
@@ -460,14 +510,17 @@ function ciz(): void {
   ekranYeni = false;
   const perde = document.querySelector('.acilis');
   const kapat = el('button', { className: 'kapat kutu', title: t('dugme.kapat'), ariaLabel: t('dugme.kapat'), onclick: () => window.envanter.kapat() });
-  const steam = sekme === 'envanter' && !buyukEkran && el('button', { className: 'dugme kutu basDugme', onclick: () => window.envanter.sekmeAc('steam') }, resim('sembol/steam_damga.png'), t('sekme.steam'));
-  // GEÇİCİ: Sıralama ekranının kendi başlığı ve çerçevesi vardır.
-  const cerceveli = sekme === 'siralama';
+  const terfide = sekme === 'envanter' && buyukEkran === 'rutbe';
+  const basDugme = sekme === 'envanter' && (!buyukEkran ? el('button', { className: 'dugme kutu basDugme', onclick: () => window.envanter.sekmeAc('steam') }, resim('sembol/steam_damga.png'), t('sekme.steam'))
+    : terfide && el('button', { className: 'dugme kutu basDugme geri', onclick: () => ekranAc(null) }, `‹  ${t('sekme.envanter')}`));
   // `yeni`: içi 944×532 ölçüsüyle çizilen ekranlar
-  const yeniOlcu = ['steam', 'yetenek', 'hayat'].includes(sekme) || sekme === 'uretim' || (sekme === 'envanter' && buyukEkran !== 'rutbe');
-  kok.className = cerceveli ? 'cerceveli' : yeniOlcu ? 'kutu yeni' : 'kutu';
-  if (cerceveli) kok.replaceChildren(...icerik, kapat, bildirimYazisi());
-  else kok.replaceChildren(el('header', {}, resim(SEKME_IKONU[sekme]), el('h1', {}, t(`sekme.${sekme}`))), ...(steam ? [steam] : []), kapat, el('main', {}, ...icerik), sekme === 'yetenek' ? bildirimYazisi() : altBar());
+  let yeniOlcu = sekme !== 'harita';
+  // #gelistirici
+  yeniOlcu &&= sekme !== 'admin';
+  // #son
+  kok.className = yeniOlcu ? 'kutu yeni' : 'kutu';
+  kok.replaceChildren(el('header', {}, resim(terfide ? 'menu/reset.png' : SEKME_IKONU[sekme]), el('h1', {}, t(terfide ? 'reset.ekran' : `sekme.${sekme}`))), ...(basDugme ? [basDugme] : []), kapat, el('main', {}, ...icerik),
+    sekme === 'yetenek' || sekme === 'siralama' ? bildirimYazisi() : altBar());
   const islenen = esyaBul(islemeArayuzu.id);
   if (islenen) kok.append(islemePenceresi(ortak, islenen.esya, islemeArayuzu));
   if (perde) kok.append(perde);
@@ -486,6 +539,13 @@ window.addEventListener('keydown', (olay) => {
   } else if (sekme === 'uretim' && (uretimArayuzu.menu || uretimArayuzu.onay)) {
     uretimArayuzu.menu = null;
     uretimArayuzu.onay = false;
+    ciz();
+  } else if (sekme === 'duzen' && (duzenArayuzu.giren || duzenArayuzu.incelenen)) {
+    duzenArayuzu.giren = duzenArayuzu.incelenen = null;
+    ciz();
+  } else if (terfiArayuzu.onay) {
+    terfiArayuzu.onay = false;
+    resetOnayiniTemizle();
     ciz();
   } else if (toplu) {
     toplu = null;
@@ -569,7 +629,9 @@ olcekle();
 window.envanter.sekmeGelince((yeni, terfi) => {
   sekme = yeni;
   uretimiKapat();
-  duzenArayuzu.secim = null;
+  Object.assign(duzenArayuzu, { secim: null, giren: null, incelenen: null });
+  depoSecimi.clear();
+  terfiArayuzu.onay = false;
   buyukEkran = terfi ? 'rutbe' : null;
   ekranYeni = terfi;
   haritaArayuzu = yeniHaritaArayuzu();

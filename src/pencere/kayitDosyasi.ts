@@ -1,4 +1,5 @@
-import { closeSync, copyFileSync, existsSync, fsyncSync, openSync, readFileSync, renameSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, copyFileSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync, writeSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { KAYIT_SURUMU, kayitCoz, YeniSurumHatasi, type OyunDurumu } from '../mantik/kayit';
 
 /**
@@ -45,6 +46,23 @@ export class KayitDosyasi {
     } catch (hata) {
       console.error('Reset yedeği yazılamadı:', hata);
       return false;
+    }
+  }
+
+  /** Oyuncunun istediği yedek: diskteki kaydın tarihli kopyası. Eski yedekler silinmez. Olmazsa null. */
+  yedekAl(simdi: Date): string | null {
+    try {
+      kayitCoz(readFileSync(this.yol, 'utf8')); // Bozuk dosya yedek sayılmaz
+      const klasor = join(dirname(this.yol), 'yedekler');
+      mkdirSync(klasor, { recursive: true });
+      const iki = (n: number) => String(n).padStart(2, '0');
+      const tarih = [simdi.getFullYear(), simdi.getMonth() + 1, simdi.getDate(), simdi.getHours(), simdi.getMinutes(), simdi.getSeconds()].map(iki);
+      const dosya = join(klasor, `${basename(this.yol, '.json')}-${tarih.slice(0, 3).join('-')}_${tarih.slice(3).join('-')}.json`);
+      copyFileSync(this.yol, dosya);
+      return dosya;
+    } catch (hata) {
+      console.error('Yedek alınamadı:', hata);
+      return null;
     }
   }
 

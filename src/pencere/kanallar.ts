@@ -1,4 +1,4 @@
-import type { Ayarlar, AyarIstegi } from '../mantik/ayarlar';
+import type { Ayarlar, AyarIstegi, SeritYeri } from '../mantik/ayarlar';
 import type { EnvanterGoruntusu, Komut, KomutSonucu } from '../mantik/komut';
 import type { Goruntu, OyunOlayi } from '../mantik/oyun';
 import type { SiralamaCevabi, SiralamaIstegi } from '../mantik/siralama';
@@ -21,6 +21,8 @@ export const KANAL = {
   komut: 'envanter:komut',
   ayar: 'envanter:ayar',
   siralama: 'envanter:siralama',
+  yedekAl: 'envanter:yedek-al',
+  steamSayfasi: 'envanter:steam-sayfasi',
   kapat: 'envanter:kapat',
 } as const;
 
@@ -39,7 +41,11 @@ export type Sekme = (typeof SEKMELER)[number];
 export const PENCERE_SESLERI = ['dugum', 'efsanevi', 'parcala'] as const;
 export type PencereSesi = (typeof PENCERE_SESLERI)[number];
 
-export type PencereDurumu = EnvanterGoruntusu & { ayarlar: Ayarlar };
+export type PencereDurumu = EnvanterGoruntusu & {
+  ayarlar: Ayarlar;
+  /** Şerit hazır yerlerden birindeyse o yer. */
+  seritYeri: SeritYeri | null;
+};
 
 /** Oyunun çizime her adımda gönderdiği paket. */
 export interface Kare {
@@ -72,6 +78,10 @@ export interface EnvanterKoprusu {
   sekmeGelince(dinleyici: (sekme: Sekme, terfi: boolean) => void): void;
   komut(komut: Komut): Promise<KomutSonucu>;
   ayarla(istek: AyarIstegi): void;
+  /** Kaydın kopyasını alır ve klasörünü açar. Olmazsa null, olursa dosya adı. */
+  yedekAl(): Promise<string | null>;
+  /** DLC gemilerinin Steam sayfası. Sayfa daha yoksa false. */
+  steamSayfasi(): Promise<boolean>;
   /** Düğme tıkı ya da birleştirmenin sonuç sesi. */
   dugmeSesi(ses?: PencereSesi): void;
   /** İstek tanınmazsa null. */

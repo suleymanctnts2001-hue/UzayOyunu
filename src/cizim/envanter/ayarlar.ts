@@ -1,5 +1,6 @@
-import { BOYUTLAR, DIL_SECENEKLERI, KARE_HIZLARI, SERIT_YERLERI, SES_DUZEYLERI, type Ayarlar } from '../../mantik/ayarlar';
-import { el } from './el';
+import type { Anahtar } from '../../dil';
+import { BOYUTLAR, DIL_SECENEKLERI, KARE_HIZLARI, SERIT_YERLERI, type Ayarlar } from '../../mantik/ayarlar';
+import { el, resim } from './el';
 import type { PanelOrtak } from './yetenekler';
 
 export function anahtar(metin: string, acik: boolean, degisti: (acik: boolean) => void): HTMLElement {
@@ -9,34 +10,74 @@ export function anahtar(metin: string, acik: boolean, degisti: (acik: boolean) =
   return e;
 }
 
-export function ayarPaneli({ d, t, gonder }: PanelOrtak, ayarlar: Ayarlar): HTMLElement {
+type SesAdi = 'efektSesi' | 'muzikSesi';
+/** Sürgüler yeniden çizimde aynı kalır, klavyeyle ayarlarken odak kaybolmaz. */
+const surguler: Record<SesAdi, HTMLInputElement> = {
+  efektSesi: el('input', { type: 'range', min: '0', max: '100', step: '1' }),
+  muzikSesi: el('input', { type: 'range', min: '0', max: '100', step: '1' }),
+};
+let tutulan = false;
+for (const s of Object.values(surguler)) s.onpointerdown = () => (tutulan = true);
+for (const ad of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ad, () => (tutulan = false));
+/** Sürgü tutulurken ekran yeniden çizilirse sürükleme yarıda kalır. */
+export const surguTutuluyor = () => tutulan;
+
+type Ortak = PanelOrtak & { yedekAl(): void };
+
+/** Ayarlar ekranı (`dokuman/ARAYUZ.md` 12). */
+export function ayarPaneli({ d, t, gonder, yuzde, yedekAl }: Ortak, ayarlar: Ayarlar): HTMLElement {
   const { ayarla } = window.envanter;
-  const dugme = (metin: string, secili: boolean, onclick: () => void) =>
-    el('button', { className: `adugme kutu${secili ? ' secili' : ''}`, onclick }, metin);
+  const kutu = (sinif: string, ikon: string, baslik: Anahtar, ...satirlar: HTMLElement[]) =>
+    el('section', { className: `akutu kutu ${sinif}` }, el('h2', {}, resim(ikon), t(baslik)), el('div', { className: 'asatirlar' }, ...satirlar));
   const satir = (baslik: string, aciklama: string | null, ...icerik: HTMLElement[]) =>
-    el('div', { className: 'ayar' }, el('div', {}, el('h3', {}, baslik), aciklama !== null && el('p', {}, aciklama)),
-      el('div', { className: 'adizi' }, ...icerik));
-  return el('section', { className: 'ayarDis kutu' }, el('div', { className: 'ayarlar' },
-    satir(t('ayar.dil'), null, ...DIL_SECENEKLERI.map((x) => dugme(t(`ayar.dil.${x}`), ayarlar.dil === x, () => ayarla({ dil: x })))),
-    ...(['efektSesi', 'muzikSesi'] as const).map((ad) => satir(t(`ayar.${ad}`), null,
-      ...SES_DUZEYLERI.map((x) => dugme(t(`ayar.ses.${x}`), ayarlar[ad] === x, () => ayarla({ [ad]: x }))))),
-    satir(t('ayar.konum'), t('ayar.konum.aciklama'),
-      ...SERIT_YERLERI.map((x) => dugme(t(`ayar.konum.${x}`), false, () => ayarla({ konum: x })))),
-    ...(['seritBoyutu', 'pencereBoyutu'] as const).map((ad) => satir(t(`ayar.${ad}`), t(`ayar.${ad}.aciklama`),
-      ...BOYUTLAR.map((n) => dugme(t(`ayar.boyut.${n}`), ayarlar[ad] === n, () => ayarla({ [ad]: n }))))),
-    satir(t('ayar.kare'), t('ayar.kare.aciklama'),
-      ...KARE_HIZLARI.map((n) => dugme(t('ayar.kare.deger', { n }), ayarlar.kareHizi === n, () => ayarla({ kareHizi: n })))),
-    satir(t('ayar.tamEkran'), t('ayar.tamEkran.aciklama'),
-      anahtar(t(ayarlar.tamEkrandaGizle ? 'ayar.acik' : 'ayar.kapali'), ayarlar.tamEkrandaGizle, (x) => ayarla({ tamEkrandaGizle: x }))),
-    ...(['efektAzalt', 'sarsinti', 'menuBildirimleri'] as const).map((ad) => satir(t(`ayar.${ad}`), t(`ayar.${ad}.aciklama`),
-      anahtar(t(ayarlar[ad] ? 'ayar.acik' : 'ayar.kapali'), ayarlar[ad], (x) => ayarla({ [ad]: x })))),
-    satir(t('ayar.sandik'), null,
-      anahtar(t('sandik.otomatik', { dk: d.otomatikAralik / 60 }), d.otomatikAcma, (acik) => void gonder({ tur: 'otomatikAcma', acik }))),
-    // #gelistirici
-    satir(t('ayar.ozelDepo'), t('ayar.ozelDepo.aciklama'),
-      anahtar(t(ayarlar.ozelDepoDeneme ? 'ayar.acik' : 'ayar.kapali'), ayarlar.ozelDepoDeneme, (acik) => ayarla({ ozelDepoDeneme: acik }))),
-    satir(t('ayar.dlcSinif'), t('ayar.dlcSinif.aciklama'),
-      anahtar(t(ayarlar.dlcSinifDeneme ? 'ayar.acik' : 'ayar.kapali'), ayarlar.dlcSinifDeneme, (acik) => ayarla({ dlcSinifDeneme: acik }))),
-    // #son
-  ));
+    el('div', { className: 'asatir' }, el('div', { className: 'ayazi' }, el('b', {}, baslik), aciklama !== null && el('small', {}, aciklama)), ...icerik);
+  const secenekler = <T,>(liste: readonly T[], secili: T, yaz: (x: T) => string, sec: (x: T) => void) =>
+    el('div', { className: 'asecenek' }, ...liste.map((x) =>
+      el('button', { className: `kutu${x === secili ? ' secili' : ''}`, ariaPressed: String(x === secili), onclick: () => sec(x) }, yaz(x))));
+  const ackapa = (ad: string, acik: boolean, degisti: (acik: boolean) => void) => {
+    const e = el('button', { className: `salter${acik ? ' acik' : ''}`, ariaLabel: ad, onclick: () => degisti(!acik) });
+    e.setAttribute('role', 'switch');
+    e.setAttribute('aria-checked', String(acik));
+    return e;
+  };
+  const acikAyar = (ad: 'tamEkrandaSustur' | 'efektAzalt' | 'sarsinti' | 'tamEkrandaGizle' | 'menuBildirimleri' | 'acilistaBaslat', aciklama = true) =>
+    satir(t(`ayar.${ad}`), aciklama ? t(`ayar.${ad}.aciklama` as Anahtar) : null, ackapa(t(`ayar.${ad}`), ayarlar[ad], (x) => ayarla({ [ad]: x })));
+  const ses = (ad: SesAdi) => {
+    const s = surguler[ad];
+    const yazi = el('span', { className: 'ayuzde' });
+    const goster = () => {
+      s.style.setProperty('--dolu', `${s.value}%`);
+      yazi.textContent = yuzde(Number(s.value) / 100);
+    };
+    s.value = String(ayarlar[ad]);
+    s.ariaLabel = t(`ayar.${ad}`);
+    s.oninput = goster;
+    s.onchange = () => ayarla({ [ad]: Number(s.value) });
+    goster();
+    return satir(t(`ayar.${ad}`), null, s, yazi);
+  };
+  const boyut = (ad: 'seritBoyutu' | 'pencereBoyutu') =>
+    satir(t(`ayar.${ad}`), null, secenekler(BOYUTLAR, ayarlar[ad] as (typeof BOYUTLAR)[number], (n) => t(`ayar.boyut.${n}`), (n) => ayarla({ [ad]: n })));
+
+  return el('div', { className: 'ayarlarEkrani' },
+    kutu('ases', 'menu/ses.png', 'ayar.grup.ses', ses('efektSesi'), ses('muzikSesi'), acikAyar('tamEkrandaSustur', false)),
+    kutu('agoruntu', 'menu/harita.png', 'ayar.grup.goruntu',
+      satir(t('ayar.kare'), t('ayar.kare.aciklama'), secenekler(KARE_HIZLARI, ayarlar.kareHizi as (typeof KARE_HIZLARI)[number],
+        (n) => (n === KARE_HIZLARI.at(-1) ? t('ayar.kare.deger', { n }) : String(n)), (n) => ayarla({ kareHizi: n }))),
+      acikAyar('efektAzalt'), acikAyar('sarsinti'), acikAyar('tamEkrandaGizle'), acikAyar('menuBildirimleri')),
+    kutu('aserit', 'menu/gemi.png', 'ayar.grup.serit',
+      satir(t('ayar.konum'), t('ayar.konum.aciklama')),
+      el('div', { className: 'ayerler' }, ...SERIT_YERLERI.map((yer) => el('button', {
+        className: `ayer ${yer}${d.seritYeri === yer ? ' secili' : ''}`, ariaPressed: String(d.seritYeri === yer), onclick: () => ayarla({ konum: yer }),
+      }, el('i', { className: 'kutu' }), el('span', {}, t(`ayar.konum.${yer}`))))),
+      boyut('seritBoyutu'), boyut('pencereBoyutu'), acikAyar('acilistaBaslat', false)),
+    kutu('agenel', 'menu/ayarlar.png', 'ayar.grup.genel',
+      satir(t('ayar.dil'), null, secenekler(DIL_SECENEKLERI, ayarlar.dil, (x) => t(`ayar.dil.${x}`), (x) => ayarla({ dil: x }))),
+      satir(t('ayar.yedek'), null, el('button', { className: 'dugme kutu ayedek', title: t('ayar.yedek.aciklama'), onclick: yedekAl }, t('dugme.yedekAl'))),
+      satir(t('ayar.sandik'), t('ayar.sandik.aciklama', { dk: d.otomatikAralik / 60 }), ackapa(t('ayar.sandik'), d.otomatikAcma, (acik) => void gonder({ tur: 'otomatikAcma', acik }))),
+      // #gelistirici
+      satir(t('ayar.ozelDepo'), t('ayar.ozelDepo.aciklama'), ackapa(t('ayar.ozelDepo'), ayarlar.ozelDepoDeneme, (acik) => ayarla({ ozelDepoDeneme: acik }))),
+      satir(t('ayar.dlcSinif'), t('ayar.dlcSinif.aciklama'), ackapa(t('ayar.dlcSinif'), ayarlar.dlcSinifDeneme, (acik) => ayarla({ dlcSinifDeneme: acik }))),
+      // #son
+    ));
 }

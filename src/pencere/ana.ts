@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { join } from 'node:path';
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, session, Tray } from 'electron';
+import { basename, join } from 'node:path';
+import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, session, shell, Tray } from 'electron';
 import { cevirici, dilSec } from '../dil';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
 import { OtoGizleme, tamEkranMi } from '../mantik/tamEkran';
@@ -8,11 +8,12 @@ import { onPencereOkuyucu } from './onPencere';
 import { sahipOlunanlar } from './dlc';
 import { steamKur } from './steamKur';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
-import { buyut, hazirKonum, konumCoz, sigdir, varsayilanKonum, yapistir, yenidenBoyutla, type Nokta } from '../mantik/konum';
+import { buyut, hazirKonum, konumCoz, seritYeri, sigdir, varsayilanKonum, yapistir, yenidenBoyutla, type Nokta } from '../mantik/konum';
 import { yeniDurum } from '../mantik/kayit';
 import { Oyun } from '../mantik/oyun';
 import { rastgeleKur } from '../mantik/rastgele';
 import ayar from '../veri/serit.json';
+import steam from '../veri/steam.json';
 import { EnvanterPenceresi } from './envanterPenceresi';
 import { KANAL, type Kare, type Sekme, type SeritAyari } from './kanallar';
 import { KayitDosyasi } from './kayitDosyasi';
@@ -111,17 +112,35 @@ function baslat(): void {
     yaz(kayitDosyasi, konum);
   };
 
-  const envanter = new EnvanterPenceresi(p, oyun, () => ({ dil: dilBul(), ayarlar }), t('oyun.ad'), kaydet,
+  const envanter = new EnvanterPenceresi(p, oyun, () => {
+    const b = p.getBounds();
+    return { dil: dilBul(), ayarlar, seritYeri: seritYeri(b, screen.getDisplayMatching(b).workArea, b, ayar.kenarBoslugu) };
+  }, t('oyun.ad'), kaydet,
     () => kayitDurdu() || kayit.resetYedegi(oyun.durum)); // Admin denemesinin yedeği alınmaz
+  ipcMain.handle(KANAL.yedekAl, () => {
+    kaydet();
+    const dosya = kayit.yedekAl(new Date());
+    if (dosya) shell.showItemInFolder(dosya);
+    return dosya && basename(dosya);
+  });
+  ipcMain.handle(KANAL.steamSayfasi, () => {
+    if (!steam.gemiDlcAppId) return false;
+    void shell.openExternal(`steam://openurl/https://store.steampowered.com/app/${steam.gemiDlcAppId}`);
+    return true;
+  });
   ipcMain.on(KANAL.tikla, (_olay, sekme?: Sekme) => envanter.sec(sekme));
   ipcMain.on(KANAL.terfi, () => envanter.terfiAc());
   p.on('hide', () => envanter.kapat());
 
+  let tamEkranda = false;
   // Gizli şerit çizmez ve ses çıkarmaz.
   const ayariBildir = () => {
     if (p.isDestroyed()) return;
-    const { efektSesi, muzikSesi, efektAzalt, sarsinti, menuBildirimleri } = ayarlar;
-    p.webContents.send(KANAL.seritAyari, { efektSesi, muzikSesi, efektAzalt, sarsinti, menuBildirimleri, gorunur: p.isVisible() } satisfies SeritAyari);
+    const sessiz = tamEkranda && ayarlar.tamEkrandaSustur;
+    const { efektAzalt, sarsinti, menuBildirimleri } = ayarlar;
+    p.webContents.send(KANAL.seritAyari, {
+      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, gorunur: p.isVisible(),
+    } satisfies SeritAyari);
   };
   p.on('show', ayariBildir);
   p.on('hide', ayariBildir);
@@ -138,13 +157,25 @@ function baslat(): void {
   };
   const onPencere = onPencereOkuyucu();
   if (onPencere) setInterval(() => {
-    const on = ayarlar.tamEkrandaGizle ? onPencere() : null;
+    const on = ayarlar.tamEkrandaGizle || ayarlar.tamEkrandaSustur ? onPencere() : null;
     const ekran = screen.getDisplayMatching(p.getBounds()).bounds;
     // Windows gerçek piksel verir, Electron ölçeklenmiş piksel kullanır.
-    const karar = otoGizleme.guncelle(on !== null && tamEkranMi(on, screen.dipToScreenRect(null, ekran)), p.isVisible());
+    const simdi = on !== null && tamEkranMi(on, screen.dipToScreenRect(null, ekran));
+    if (simdi !== tamEkranda) {
+      tamEkranda = simdi;
+      ayariBildir();
+    }
+    const karar = otoGizleme.guncelle(simdi && ayarlar.tamEkrandaGizle, p.isVisible());
     if (karar === 'gizle') p.hide();
     else if (karar === 'goster') p.showInactive();
   }, 1000);
+
+  // Yalnızca kurulu oyunda: geliştirme sürecinde yol Electron'un kendisidir.
+  const acilisiAyarla = () => {
+    if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: ayarlar.acilistaBaslat });
+  };
+  // Oyun klasörü taşındıysa eski yol geçersizdir. Kayıt duruyorsa Görev Yöneticisi'nden yapılan kapatma ezilmez.
+  if (app.isPackaged && ayarlar.acilistaBaslat && !app.getLoginItemSettings().openAtLogin) acilisiAyarla();
 
   const menu = () =>
     Menu.buildFromTemplate([
@@ -176,7 +207,9 @@ function baslat(): void {
     const dilDegisti = yeni.dil !== ayarlar.dil;
     const eskiBoyut = ayarlar.seritBoyutu;
     const kareDegisti = yeni.kareHizi !== ayarlar.kareHizi;
+    const acilisDegisti = yeni.acilistaBaslat !== ayarlar.acilistaBaslat;
     ayarlar = yeni;
+    if (acilisDegisti) acilisiAyarla();
     yaz(ayarDosyasi, ayarlar);
     dlcDenetle();
     ayariBildir();

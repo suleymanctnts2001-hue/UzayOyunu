@@ -1,5 +1,6 @@
 {
   "avci": {
+    "onemli": ["seri_atis", "plazma_mizragi", "kara_delik"],
     "acik": true,
     "anaSilah": "plazma_topu",
     "yanSilah": "lazer",
@@ -55,6 +56,7 @@
     "kurallar": {}
   },
   "muhafiz": {
+    "onemli": ["acil_onarim", "ayna_zirh", "enerji_kalkani"],
     "acik": true,
     "anaSilah": "agir_top",
     "yanSilah": "sok_yayici",
@@ -115,6 +117,7 @@
     "kurallar": {}
   },
   "bombaci": {
+    "onemli": ["fuze_yagmuru", "agir_bomba", "kiyamet_bombasi"],
     "acik": true,
     "anaSilah": "fuze_rampasi",
     "yanSilah": "bomba_atar",
@@ -170,6 +173,7 @@
     "kurallar": {}
   },
   "keskin": {
+    "onemli": ["keskin_atis", "delici_mermi", "yildiz_delen"],
     "acik": true,
     "anaSilah": "keskin_top",
     "yanSilah": "ikiz_railgun",
@@ -233,6 +237,7 @@
     }
   },
   "hayalet": {
+    "onemli": ["golge_vurusu", "gorunmezlik", "hayalet_gemi"],
     "acik": true,
     "anaSilah": "iyon_kilici",
     "yanSilah": "golge_torpido",
@@ -295,6 +300,7 @@
     }
   },
   "firtina": {
+    "onemli": ["zincir_simsek", "top_yildirim", "buyuk_firtina"],
     "acik": true,
     "anaSilah": "tesla_top",
     "yanSilah": "ark_yayici",
@@ -366,6 +372,7 @@
     }
   },
   "tasiyici": {
+    "onemli": ["drone_salvosu", "taret_kur", "tam_filo"],
     "acik": true,
     "anaSilah": "drone_yuvasi",
     "yanSilah": "nabiz_yayici",

@@ -52,8 +52,10 @@ describe('sesler', () => {
     expect(adlar({ tur: 'parcala', id: 'x' }, { tamam: false, hata: 'hata.cantaDolu' })).toEqual([]);
   });
   it('ses kısık başlar, eski ve bozuk ayar dosyası bozmaz', () => {
-    expect(VARSAYILAN_AYARLAR).toMatchObject({ efektSesi: 'kisik', muzikSesi: 'kisik', tamEkrandaGizle: true });
-    expect(ayarCoz({ dil: 'en', efektSesi: 'bozuk', muzikSesi: 'kapali' })).toMatchObject({ dil: 'en', efektSesi: 'kisik', muzikSesi: 'kapali' });
+    expect(VARSAYILAN_AYARLAR).toMatchObject({ efektSesi: 30, muzikSesi: 30, tamEkrandaGizle: true, tamEkrandaSustur: true, acilistaBaslat: false });
+    expect(ayarCoz({ dil: 'en', efektSesi: 'bozuk', muzikSesi: 'kapali' })).toMatchObject({ dil: 'en', efektSesi: 30, muzikSesi: 0 });
+    expect(['kapali', 'kisik', 'orta', 'yuksek', 'constructor'].map((x) => ayarCoz({ efektSesi: x }).efektSesi)).toEqual([0, 30, 60, 100, 30]);
+    expect([35, 0, -5, 140, 12.4, NaN, null].map((x) => ayarCoz({ efektSesi: x }).efektSesi)).toEqual([35, 0, 0, 100, 12, 30, 30]);
   });
 });
 

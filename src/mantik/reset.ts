@@ -34,8 +34,8 @@ export interface ResetBilgisi {
   oz: number;
   baslangicSeviyesi: number;
   destekSeviyesi: number;
-  /** Özel Depo dışındaki, Steam'de satılabilir eşyalar. */
-  satilabilir: Esya[];
+  /** Terfide altına dönecek Epik ve üstü eşyalar, en değerlisi başta. Zincirliler ve Özel Depo'dakiler güvendedir. */
+  degerli: Esya[];
 }
 
 export const baslangicSeviyesi = (b: HayatBonusu) => Math.max(1, b.baslangicSeviyesi);
@@ -57,7 +57,7 @@ export function resetBilgisi(d: OyunDurumu, b: HayatBonusu): ResetBilgisi {
   return {
     acik: resetAcik(d), sayi: d.reset, canta, kusanilan, sandik, altin: canta.altin + kusanilan.altin + sandik.altin,
     oz: ekonomi.resetOzu + atlananOz(d, b), baslangicSeviyesi: baslangicSeviyesi(b), destekSeviyesi: baslangicDestegi(b),
-    satilabilir: [...takili, ...cantadaki].filter((e) => e.satilabilir),
+    degerli: [...takili, ...cantadaki].filter((e) => e.nadirlik >= veri.satisEnAzNadirlik).sort((a, b) => b.nadirlik - a.nadirlik || b.seviye - a.seviye),
   };
 }
 

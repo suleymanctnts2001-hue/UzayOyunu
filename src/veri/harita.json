@@ -1,8 +1,8 @@
 [
   {
     "ad": "hurda",
-    "x": 10,
-    "y": 73,
+    "x": 10.34,
+    "y": 40.5,
     "boss": "karaAmiral",
     "ikon": "harita_ekrani/sektor_1_hurda.png",
     "harita": "haritalar/1_hurda.png",
@@ -10,8 +10,8 @@
   },
   {
     "ad": "buz",
-    "x": 25,
-    "y": 57,
+    "x": 23.9,
+    "y": 56,
     "boss": "kristalDev",
     "ikon": "harita_ekrani/sektor_2_buz.png",
     "harita": "haritalar/2_buz.png",
@@ -19,8 +19,8 @@
   },
   {
     "ad": "kovan",
-    "x": 38,
-    "y": 40,
+    "x": 38.9,
+    "y": 62.3,
     "boss": "kovanAna",
     "ikon": "harita_ekrani/sektor_3_kovan.png",
     "harita": "haritalar/3_kovan.png",
@@ -28,8 +28,8 @@
   },
   {
     "ad": "gunes",
-    "x": 53,
-    "y": 27,
+    "x": 53.9,
+    "y": 56,
     "boss": "alevTitani",
     "ikon": "harita_ekrani/sektor_4_gunes.png",
     "harita": "haritalar/4_gunes.png",
@@ -37,8 +37,8 @@
   },
   {
     "ad": "bosluk",
-    "x": 68,
-    "y": 15,
+    "x": 67.4,
+    "y": 40.5,
     "boss": "boslukEfendisi",
     "ikon": "harita_ekrani/sektor_5_bosluk.png",
     "harita": "haritalar/5_bosluk.png",

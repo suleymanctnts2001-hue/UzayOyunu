@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -50,7 +50,7 @@ describe('reset', () => {
     oyun.depo.ozelDepoAcik = true;
     expect(oyun.depo.depoyaKoy('b').tamam).toBe(true);
     const bilgi = resetBilgisi(durum, oyun.hayat);
-    expect(bilgi.satilabilir.map((e) => e.id)).toEqual(['c', 'a']);
+    expect(bilgi.degerli).toEqual([]); // Nadir ve altı uyarılmaz
     expect(await komutUygula(oyun, { tur: 'reset', onay: true })).toEqual({ tamam: true, altin: bilgi.altin });
     expect(durum).toMatchObject({
       reset: 1, n: 0, enYuksek: 0, yenilenBosslar: [], canta: [], kusanilan: {}, materyal: {}, tecrube: {},
@@ -60,6 +60,18 @@ describe('reset', () => {
     expect(durum.ozelDepo[0]?.id).toBe('b');
     expect(oyun.seviye).toBe(1);
     expect(oyun.goruntu().n).toBe(0);
+  });
+
+  it('değerli liste: Epik ve üstü, en değerlisi başta; zincirli ve depodaki güvendedir, kart basılmış da sayılır', () => {
+    const { oyun, durum } = kur();
+    oyun.depo.ozelDepoAcik = true;
+    durum.canta = [
+      esya('nadir', { goz: 0 }), esya('epik', { goz: 1, nadirlik: 3, seviye: 10 }), esya('kozmik', { goz: 2, nadirlik: 6, seviye: 5 }),
+      esya('zincirli', { goz: 3, nadirlik: 5, zincir: { no: '1' } }), esya('epik2', { goz: 4, nadirlik: 3, seviye: 40, satilabilir: false }), esya('depodaki', { goz: 5, nadirlik: 4 }),
+    ];
+    durum.kusanilan = { avci: { zirh: esya('takili', { nadirlik: 4 }) } };
+    expect(oyun.depo.depoyaKoy('depodaki').tamam).toBe(true);
+    expect(resetBilgisi(durum, oyun.hayat).degerli.map((e) => e.id)).toEqual(['kozmik', 'takili', 'epik2', 'epik']);
   });
 
   it('altın, parçalamanın altınından düşüktür', () => {
@@ -121,6 +133,25 @@ describe('Özel Depo', () => {
     durum.tecrube.avci = seviyeEsigi(90);
     expect(oyun.depo.kusan('a').tamam).toBe(true);
   });
+});
+
+it('oyuncunun yedeği tarihli kopyadır, bozuk ya da olmayan kayıt yedeklenmez', () => {
+  const klasor = mkdtempSync(join(tmpdir(), 'yedek-'));
+  try {
+    const yol = join(klasor, 'kayit.json');
+    const kayit = new KayitDosyasi(yol);
+    expect(kayit.yedekAl(new Date(2026, 0, 5, 7, 8, 9))).toBeNull();
+    const { durum } = kur();
+    kayit.yaz(durum);
+    const dosya = kayit.yedekAl(new Date(2026, 0, 5, 7, 8, 9));
+    expect(dosya).toBe(join(klasor, 'yedekler', 'kayit-2026-01-05_07-08-09.json'));
+    expect(readFileSync(dosya!, 'utf8')).toBe(readFileSync(yol, 'utf8'));
+    writeFileSync(yol, '{bozuk');
+    expect(kayit.yedekAl(new Date(2026, 0, 6))).toBeNull();
+    expect(readdirSync(join(klasor, 'yedekler'))).toHaveLength(1);
+  } finally {
+    rmSync(klasor, { recursive: true });
+  }
 });
 
 it('5. sürüm kaydı açılır, depo ve reset sayısı saklanır, resetten önce yedek alınır', () => {

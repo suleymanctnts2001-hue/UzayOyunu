@@ -32,8 +32,8 @@ export function haritaPaneli(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
   return a.gorunum === 'sektor' ? sektorEkrani(o, a) : galaksiEkrani(o, a);
 }
 
-/** Noktalardan geçen yumuşak çizgi. Birim, kapladığı alanın yüzdesidir. */
-function yol(noktalar: readonly { x: number; y: number }[], gecilen: number): SVGSVGElement {
+/** Noktalardan geçen yumuşak çizgi, birimi kapladığı alanın yüzdesidir. `yay` iken noktaları tek bir yay gibi bağlar. */
+function yol(noktalar: readonly { x: number; y: number }[], gecilen: number, yay = false): SVGSVGElement {
   const ad = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ad, 'svg');
   svg.setAttribute('viewBox', '0 0 100 100');
@@ -41,10 +41,14 @@ function yol(noktalar: readonly { x: number; y: number }[], gecilen: number): SV
   noktalar.slice(1).forEach((b, i) => {
     const c = noktalar[i]!;
     const orta = (c.x + b.x) / 2;
+    // Yayda her noktanın eğimi iki komşusundan bulunur
+    const egim = (j: number, k: 'x' | 'y') => ((noktalar[j + 1] ?? noktalar[j]!)[k] - (noktalar[j - 1] ?? noktalar[j]!)[k]) / 6;
     const p = document.createElementNS(ad, 'path');
-    p.setAttribute('d', `M${c.x} ${c.y} C${orta} ${c.y} ${orta} ${b.y} ${b.x} ${b.y}`);
+    p.setAttribute('d', yay
+      ? `M${c.x} ${c.y} C${c.x + egim(i, 'x')} ${c.y + egim(i, 'y')} ${b.x - egim(i + 1, 'x')} ${b.y - egim(i + 1, 'y')} ${b.x} ${b.y}`
+      : `M${c.x} ${c.y} C${orta} ${c.y} ${orta} ${b.y} ${b.x} ${b.y}`);
     p.setAttribute('fill', 'none');
-    p.setAttribute('stroke', i < gecilen ? '#6fd3ff' : '#41608a');
+    p.setAttribute('stroke', i < gecilen ? '#6fd3ff' : '#6b84ab');
     p.setAttribute('stroke-width', '3.5');
     p.setAttribute('vector-effect', 'non-scaling-stroke');
     if (i >= gecilen) p.setAttribute('stroke-dasharray', '7 7');
@@ -112,7 +116,7 @@ function galaksiEkrani(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
     el('button', { className: 'dugme ana kutu', disabled: !acik(secili), onclick: () => gir(secili) }, t('harita.gir')));
 
   return arkaPlan('harita_ekrani/galaksi_arka_plan.png',
-    yol(icindekiler.map((s) => harita[s - 1]!), acikSayisi - 1),
+    yol(icindekiler.map((s) => harita[s - 1]!), acikSayisi - 1, true),
     ...icindekiler.map((no) => {
       const s = harita[no - 1]!;
       return el('button', {

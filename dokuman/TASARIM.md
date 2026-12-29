@@ -457,7 +457,7 @@ Uygulama kararları (DENEME):
 
 ## 7. Destek gemileri (KURAL)
 
-5 gemiden **2 farklı** gemi seçilir, beşi de temel oyundadır. Düzen'de ana gemi ve destekler ayrı bölümlerdedir. Seçim savaş şeridinde değil, envanterdeki **Düzen** bölümünde yapılır ve **Kaydet** ile uygulanır.
+5 gemiden **2 farklı** gemi seçilir, beşi de temel oyundadır. Düzen'de ana gemi ve destekler ayrı bölümlerdedir. Seçim savaş şeridinde değil, envanterdeki **Düzen** bölümünde yapılır ve hemen uygulanır. İki gemi seçiliyken üçüncü seçilince hangisinin çıkacağı sorulur. Biri çıkarılıp yerine yenisi seçilene kadar savaşta eski ikili uçar.
 
 Savaş başlayınca **Tank ana geminin önüne geçer**, öteki destekler arkada kalır. Eşya takılmaz, yalnızca seviye alırlar. Seviye resette sıfırlanır.
 
@@ -774,7 +774,7 @@ Zor'daki Boşluk Efendisi (Z5-10) yenilince isteğe bağlı açılır.
 - Çantadaki, gemilerdeki ve açılmamış sandıklardaki **bütün eşyalar altına çevrilir**. Altın hayat ağacında harcanır.
 - Altın karşılığı bilerek düşük tutulur, pazardan ucuz eşya toplayıp ağacı doldurmak kârlı olmamalı.
 - **Zincirli eşya altına çevrilmez**, zincirli kalır.
-- Reset ekranı Steam'e çekilebilecek eşyaları listeler, "Steam'e Çek ekranına git" seçeneği sunar ve **yazarak onay** ister.
+- Terfi ekranı (`ARAYUZ.md` 11) kaybedilecek Epik ve üstü eşyaları **"Silinmeden kurtar"** kutusunda kendi resimleriyle gösterir. Zincirli ve Özel Depo'daki eşyalar burada görünmez. "Steam'e Çek" ve "Özel Depo'ya koy" ilgili ekranı bu eşyalar seçili açar; takılı olanlar önce çıkarılmalıdır. "TERFİ ET" bir onay penceresi açar: değerli eşya sayısı yeniden uyarılır ve **yazarak onay** istenir. Kilitliyken 150 bölümlük ilerleme çubuğu görünür.
 - **Özel Depo (DLC, 4 yuva):** İçindekiler resette silinmez. Terfide sınıf seviyeleri sıfırlandığı için saklanan eşya, geminin seviyesi yetene kadar takılamaz. Depodaki eşya çantadan tamamen çıkar; takılamaz, parçalanamaz, üretime girmez. Çanta doluyken geri alınamaz.
 - Her resette düşman gücü ve altın/tecrübe ödülü +%5.
 
@@ -836,7 +836,7 @@ Kendi sunucumuz yok. Steam, çekilen eşyanın oyunda gerçekten düştüğünü
 
 ## 14. Sıralama (KURAL, 28.12.2026)
 
-Görseller `gorseller/siralama_ekrani/`, örnek `referans/siralama_onizleme.png`, ayarlar `src/veri/siralama.json`.
+Görseller `gorseller/siralama_ekrani/`, görünüş `ARAYUZ.md` 10 (kürsü `pencere.png`den kesilir), ayarlar `src/veri/siralama.json`.
 
 ### Giriş ve kaynak
 - Kayıt ve şifre yok. Oyuncu Steam kimliğiyle tanınır, adı ve resmi Steam'den gelir.
@@ -889,12 +889,13 @@ Görseller `gorseller/siralama_ekrani/`, örnek `referans/siralama_onizleme.png`
 3. **Yetenekler** (`ARAYUZ.md` 6): 3 pasif dalı, aktif skiller, canlı önizleme ve seçili skill tek ekranda (6. bölüm).
 4. **Hayat Ağacı** (`ARAYUZ.md` 7): Gezilen harita, solda dallar, sağda düğüm kartı (11. bölüm).
 5. **Harita:** Zorluk (Kolay, Normal, Zor), sektör ve bölüm seçimi.
-6. **Düzen:** iki bölüm, ana gemi (7 sınıf, DLC olanlar etiketli ve kilitli)  ve destek (5 gemi, 2 seçim, seviye).
-7. **Üretim**, **Özel Depo**, **Ayarlar** (ses, dil, şerit konumu, otomatik açma, performans).
+6. **Düzen** (`ARAYUZ.md` 9): iki bölüm. Ana gemide 7 sınıf kartı ve DLC'si eksik olana Steam sayfasını açan 8. kart, destekte 5 gemi (2 seçim, seviye, geliştirme). Kartta görünen 3 skill `siniflar.json` `onemli` listesindedir, basınca geminin tanıtımı açılır. DLC sayfasının numarası `steam.json` `gemiDlcAppId`dir, 0 iken düğme "henüz hazır değil" der.
+7. **Üretim** (`ARAYUZ.md` 5), **Özel Depo**, **Sıralama** (`ARAYUZ.md` 10), **Terfi** (`ARAYUZ.md` 11).
+8. **Ayarlar** (`ARAYUZ.md` 12): Ses, Görüntü, Şerit ve pencere, Genel. "Kaydı yedekle", kaydın tarihli kopyasını kayıt klasöründeki `yedekler` içine koyar ve klasörü açar, eski yedekler silinmez. "Bilgisayar açılınca başlat" yalnızca paketlenmiş oyunda çalışır.
 
 Butonlar, çerçeveler, barlar ve kartlar **kodla** çizilir, görünüş `dokuman/ARAYUZ.md` 1. bölümdedir.
 
-**Ortak bileşenler:** Bütün pencereler 944×532 tasarım pikselidir ve pencere boyutu ayarıyla topluca büyür (Sıralama kendi aşamasına kadar 944×630'dur). Düğme (mavi, altın, soluk, kırmızı), sekme, panel, eşya kutusu, altın seçim çerçevesi, anahtar ve alt çubuk (altın, "Otomatik aç" kutusu, 2 sandık) tek yerde tanımlıdır (`envanter/stil.css`).
+**Ortak bileşenler:** Bütün pencereler 944×532 tasarım pikselidir ve pencere boyutu ayarıyla topluca büyür. Düğme (mavi, altın, soluk, kırmızı), sekme, panel, eşya kutusu, altın seçim çerçevesi, anahtar ve alt çubuk (altın, "Otomatik aç" kutusu, 2 sandık) tek yerde tanımlıdır (`envanter/stil.css`).
 
 ### Eşya seviyesi ekranda
 - Eşya kutusunun sol üstünde yalnızca seviye sayısı, sağ üstünde silahın sınıf amblemi, sol altında takılıya göre yeşil ya da kırmızı ok, sağ altında Steam damgası vardır. Seviye yetmiyorsa sayı kırmızı, eşya soluktur ve kartta "45. seviyede takılır" yazar. Seçili eşyayı parlak altın çerçeve sarar.
@@ -912,11 +913,13 @@ Görseller `gorseller/harita_ekrani/` klasöründedir. `referans/galaksi_haritas
 
    | Sektör | X | Y |
    |---|---|---|
-   | Hurda | 10 | 73 |
-   | Buz | 25 | 57 |
-   | Kovan | 38 | 40 |
-   | Güneş | 53 | 27 |
-   | Boşluk | 68 | 15 |
+   | Hurda | 10,3 | 40,5 |
+   | Buz | 23,9 | 56 |
+   | Kovan | 38,9 | 62,3 |
+   | Güneş | 53,9 | 56 |
+   | Boşluk | 67,4 | 40,5 |
+
+   Açık yol parlak mavi çizgi, kapalı yol kesik çizgidir.
 
 2. Bölüm numarası düğümün hemen altına kodla yazılır, simgenin üstüne binmez.
 3. Kilitli sektörün simgesi karartılır ve köşesine küçük `dugum_kilitli` konur. Biten sektöre küçük `dugum_gecildi` konur.
@@ -956,8 +959,8 @@ Sesler varsayılan olarak **kısık** gelir, oyun arka planda çalışır. Kulla
 Uygulama (12. adım, DENEME):
 - Dosyalar `sesler/efekt/` ve `sesler/muzik/` içindedir, `arac/ses_uret.py` hepsini sıfırdan üretir. Hazır kayıt kullanılmadığı için izin gerekmez.
 - Aynı adlı `.ogg`, `.mp3` ya da `.wav` konursa o çalar. Dosyası olmayan ses sessizce atlanır.
-- Ses düzeyleri ve aynı sesin en kısa tekrar arası `sesler.json` içindedir. Oyun sesleri ve müzik Ayarlar'da ayrı ayrı Kapalı, Kısık, Orta, Yüksek yapılır, ikisi de Kısık başlar.
-- Şerit gizliyken ses çıkmaz.
+- Ses düzeyleri ve aynı sesin en kısa tekrar arası `sesler.json` içindedir. Oyun sesleri ve müzik Ayarlar'da ayrı ayrı 0-100 arası sürgüyle ayarlanır, ikisi de 30'dan başlar. Eski Kapalı, Kısık, Orta, Yüksek değerleri 0, 30, 60, 100 olur.
+- Şerit gizliyken ses çıkmaz. "Tam ekranda sustur" açıksa, şerit gizlenmese bile tam ekran uygulama açıkken ses kesilir.
 
 ## 18. Teknik ilkeler
 

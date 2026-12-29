@@ -76,3 +76,14 @@ describe('destek seviyesi', () => {
     expect(() => kayitCoz(JSON.stringify({ ...d, destekSeviye: { ...destekSeviye, tank: 500 }, kal }))).toThrow();
   });
 });
+
+it('sektörler yassı bir yayın üstündedir: iki uç yukarıda, Kovan en altta ortada', () => {
+  const [hurda, buz, kovan, gunes, bosluk] = harita.map((s) => s.y);
+  expect(hurda).toBe(bosluk);
+  expect(buz).toBe(gunes);
+  expect(hurda!).toBeLessThan(buz!);
+  expect(buz!).toBeLessThan(kovan!);
+  const yatay = harita.map((s) => s.x);
+  expect(yatay).toEqual([...yatay].sort((a, b) => a - b));
+  expect(Math.max(...yatay)).toBeLessThan(75); // Sağ panelin altına girmez
+});

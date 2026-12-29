@@ -8,7 +8,7 @@ import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { resetBilgisi, yeniTur } from '../src/mantik/reset';
 import { Savas, type SavasOlayi } from '../src/mantik/savas';
-import type { Aktif, SavasYetenekleri } from '../src/mantik/yetenek';
+import { agac, agacAktifleri, type Aktif, type SavasYetenekleri } from '../src/mantik/yetenek';
 import siniflar from '../src/veri/siniflar.json';
 
 const ozellik = (sinif: keyof typeof siniflar, ek: Partial<Ozellikler> = {}): Ozellikler => ({ ...siniflar[sinif].temel, can: 1e6, saldiri: 1, kritikSansi: 0, ...ek });
@@ -143,6 +143,13 @@ describe('Muhafız', () => {
     sustur(s);
     expect(vuruslar(yurut(s, 2), () => true)[0]).toBeCloseTo(11);
   });
+});
+
+it('Düzen kartındaki 3 skill o sınıfın aktifidir', () => {
+  for (const s of SINIFLAR) {
+    expect(new Set(siniflar[s].onemli).size, s).toBe(3);
+    for (const id of siniflar[s].onemli) expect(agacAktifleri(agac(s)), s).toContain(id);
+  }
 });
 
 describe('sınıf değiştirme', () => {

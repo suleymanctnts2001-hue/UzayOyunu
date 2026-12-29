@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ayarCoz, VARSAYILAN_AYARLAR } from '../src/mantik/ayarlar';
-import { hazirKonum, bitisikYer, kistir, konumCoz, sigdir, varsayilanKonum, yapistir, yenidenBoyutla } from '../src/mantik/konum';
+import { hazirKonum, seritYeri, bitisikYer, kistir, konumCoz, sigdir, varsayilanKonum, yapistir, yenidenBoyutla } from '../src/mantik/konum';
 
 const alan = { x: 0, y: 0, width: 1920, height: 1040 }; // 1080p, altta 40 px görev çubuğu
 const boyut = { width: 720, height: 160 };
@@ -64,6 +64,7 @@ describe('ana pencerenin yeri', () => {
 describe('ayarlar', () => {
   it('hazır şerit yerleri görev çubuğunun üstündedir', () => {
     expect((['sol', 'orta', 'sag'] as const).map((y) => hazirKonum(y, alan, boyut, 8))).toEqual([{ x: 8, y: 880 }, { x: 600, y: 880 }, { x: 1192, y: 880 }]);
+    expect([{ x: 8, y: 880 }, { x: 601, y: 879 }, { x: 1192, y: 880 }, { x: 300, y: 880 }, { x: 8, y: 20 }].map((k) => seritYeri(k, alan, boyut, 8))).toEqual(['sol', 'orta', 'sag', null, null]);
   });
   it('bozuk değer yerine eskisi kalır', () => {
     for (const ham of [null, 3, { dil: 'xx', kareHizi: 1e9 }]) expect(ayarCoz(ham)).toEqual(VARSAYILAN_AYARLAR);

@@ -7,7 +7,6 @@ import type { Goruntu, OyunOlayi } from './oyun';
 import { OYUNCU } from './savas';
 
 export type Efekt = keyof typeof veri.efektler;
-export type SesDuzeyi = keyof typeof veri.duzeyler;
 /** `sesler/muzik/` içindeki döngüler. */
 export type Muzik = `sektor${number}` | 'boss';
 export interface CalinacakSes {

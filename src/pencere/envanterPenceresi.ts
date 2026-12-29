@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { BrowserWindow, ipcMain, screen } from 'electron';
 import type { Dil } from '../dil';
-import type { Ayarlar } from '../mantik/ayarlar';
+import type { Ayarlar, SeritYeri } from '../mantik/ayarlar';
 import { envanterGoruntusu, komutUygula, type Komut, type KomutSonucu } from '../mantik/komut';
 import { resetAcik } from '../mantik/reset';
 import { bitisikYer, buyut } from '../mantik/konum';
@@ -12,8 +12,6 @@ import { KANAL, PENCERE_SESLERI, SEKMELER, type PencereDurumu, type PencereSesi,
 
 /** Bütün ekranların tasarım boyutu. */
 const BOYUT = { width: 944, height: 532 };
-/** GEÇİCİ: Sıralama ekranı yenilenene kadar 1536×1024'lük görselinin oranındadır. */
-const BUYUK_BOYUT = { width: 944, height: 630 };
 
 /** Şeride bitişik açılan ana pencere: envanter, yetenekler, düzen. */
 export class EnvanterPenceresi {
@@ -27,7 +25,7 @@ export class EnvanterPenceresi {
   constructor(
     private readonly serit: BrowserWindow,
     private readonly oyun: Oyun,
-    private readonly ayarlar: () => { dil: Dil; ayarlar: Ayarlar },
+    private readonly ayarlar: () => { dil: Dil; ayarlar: Ayarlar; seritYeri: SeritYeri | null },
     private readonly baslik: string,
     kaydet: () => void,
     resetYedegi: () => boolean,
@@ -82,7 +80,7 @@ export class EnvanterPenceresi {
   yerles(): void {
     if (!this.p) return;
     const serit = this.serit.getBounds();
-    this.p.setBounds(bitisikYer(serit, screen.getDisplayMatching(serit).workArea, buyut(this.sekme === 'siralama' ? BUYUK_BOYUT : BOYUT, this.ayarlar().ayarlar.pencereBoyutu)));
+    this.p.setBounds(bitisikYer(serit, screen.getDisplayMatching(serit).workArea, buyut(BOYUT, this.ayarlar().ayarlar.pencereBoyutu)));
   }
 
   sekmeyiBildir(): void {
@@ -144,7 +142,8 @@ export class EnvanterPenceresi {
   private gonder(): void {
     if (!this.p || this.p.isDestroyed()) return;
     if (this.sekme === 'envanter') this.oyun.durum.yeniEsya = 0; // Açık çantada görülür
-    const durum: PencereDurumu = { ...envanterGoruntusu(this.oyun), ayarlar: this.ayarlar().ayarlar };
+    const { ayarlar, seritYeri } = this.ayarlar();
+    const durum: PencereDurumu = { ...envanterGoruntusu(this.oyun), ayarlar, seritYeri };
     const metin = JSON.stringify(durum);
     if (metin === this.sonGonderilen) return;
     this.sonGonderilen = metin;

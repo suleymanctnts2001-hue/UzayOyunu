@@ -1,4 +1,4 @@
-import type { SeritYeri } from './ayarlar';
+import { SERIT_YERLERI, type SeritYeri } from './ayarlar';
 
 /** Şeridin ekrandaki yeri. Electron'a bağlı değildir, testlerle doğrulanır. */
 export interface Dikdortgen {
@@ -27,6 +27,13 @@ export function hazirKonum(yer: SeritYeri, alan: Dikdortgen, boyut: Boyut, boslu
   if (yer === 'sag') return sag;
   return kistir({ x: yer === 'sol' ? alan.x + bosluk : alan.x + (alan.width - boyut.width) / 2, y: sag.y }, alan, boyut);
 }
+
+/** Şerit hazır yerlerden birinde mi? Elle başka yere sürüklendiyse null. */
+export const seritYeri = (konum: Nokta, alan: Dikdortgen, boyut: Boyut, bosluk: number): SeritYeri | null =>
+  SERIT_YERLERI.find((yer) => {
+    const hazir = hazirKonum(yer, alan, boyut, bosluk);
+    return Math.abs(hazir.x - konum.x) <= 2 && Math.abs(hazir.y - konum.y) <= 2;
+  }) ?? null;
 
 export const buyut = ({ width, height }: Boyut, kat: number): Boyut => ({ width: Math.round(width * kat), height: Math.round(height * kat) });
 

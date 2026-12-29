@@ -1,4 +1,4 @@
-import type { CalinacakSes, Efekt, Muzik, SesDuzeyi } from '../mantik/sesler';
+import type { CalinacakSes, Efekt, Muzik } from '../mantik/sesler';
 import veri from '../veri/sesler.json';
 
 // Dosyası olmayan ses sessizce atlanır. Yeni ses eklemek için dosyayı aynı adla klasöre koymak yeter.
@@ -8,8 +8,9 @@ const adresler: Partial<Record<string, string>> = Object.fromEntries(
 );
 
 export interface SesAyari {
-  efektSesi: SesDuzeyi;
-  muzikSesi: SesDuzeyi;
+  /** 0-100. */
+  efektSesi: number;
+  muzikSesi: number;
 }
 const DINLENME = 5; // Bu kadar saniye ses çıkmazsa ses aygıtı uyutulur
 
@@ -27,8 +28,8 @@ export class SesCalar {
   private uyku: ReturnType<typeof setTimeout> | undefined;
 
   ayarla({ efektSesi, muzikSesi }: SesAyari): void {
-    this.efektKati = veri.duzeyler[efektSesi];
-    this.muzikKati = veri.duzeyler[muzikSesi] * veri.muzikSesi;
+    this.efektKati = efektSesi / 100;
+    this.muzikKati = (muzikSesi / 100) * veri.muzikSesi;
     this.muzigiGuncelle();
   }
 
