@@ -1164,5 +1164,7 @@
   "guncelleme.gizle": "Gizle",
   "serit.gizle": "Gizle (saatin yanındaki simgeye tıklayınca geri gelir)",
   "serit.cik": "Oyunu kapat",
-  "serit.gizlendi": "Şerit gizlendi, savaş sürüyor. Geri getirmek için saatin yanındaki Starbelt simgesine tıkla."
+  "serit.gizlendi": "Şerit gizlendi, savaş sürüyor. Geri getirmek için saatin yanındaki Starbelt simgesine tıkla.",
+  "sandik.tekrarAc": "Tekrar aç",
+  "sandik.tiklaAc": "Açmak için tıkla"
 }

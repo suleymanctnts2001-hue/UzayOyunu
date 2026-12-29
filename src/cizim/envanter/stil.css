@@ -89,17 +89,14 @@ footer .bildirim { left: 190px; width: 364px; display: grid; place-items: center
 
 .acilis { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; align-content: center; gap: 10px; background: #030814e0;
   clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); }
-.kareler { width: 256px; height: 256px; background-size: 800% 100%; animation: kareler .9s steps(8, jump-none) both; }
-.acilis > .kareler { animation: kareler .9s steps(8, jump-none) both, sonuk .3s .9s forwards; }
 @keyframes sonuk { to { opacity: .22; } }
 @keyframes kareler { from { background-position-x: 0; } to { background-position-x: 100%; } }
-.acilis .cikan { position: absolute; display: grid; justify-items: center; gap: 6px; opacity: 0; animation: belir .35s .85s both; translate: 0 -30px; }
+.acilis .cikan { position: absolute; display: grid; justify-items: center; gap: 6px; opacity: 0; animation: belir .35s both; translate: 0 -30px; }
 .acilis .cikan .resim { --k: 14px; width: 132px; height: 132px; display: grid; place-items: center; box-shadow: 0 0 60px -8px var(--c); }
 .acilis .cikan .resim img { width: 108px; }
 .acilis .cikan h3 { margin: 6px 0 0; font-size: 21px; }
-.acilis .isilti { position: absolute; width: 256px; height: 256px; top: -62px; background-size: 800% 100%; animation: kareler .8s .85s steps(8, jump-none) both; }
+.acilis .isilti { position: absolute; width: 256px; height: 256px; top: -62px; background-size: 800% 100%; animation: kareler .8s steps(8, jump-none) both; }
 .acilis .ipucu { position: absolute; bottom: 46px; color: var(--soluk); }
-.acilis .odul { display: flex; gap: 12px; } .acilis .odul span { display: flex; align-items: center; gap: 4px; font-weight: 700; } .acilis .odul img { width: 26px; }
 @keyframes belir { from { opacity: 0; scale: .5; } to { opacity: 1; scale: 1; } }
 
 #kok > .bildirim { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font-weight: 700; text-shadow: 0 0 4px #000, 0 0 4px #000; pointer-events: none; }
@@ -171,7 +168,6 @@ header { z-index: 1; }
 .esatir.secim { height: 66px; padding: 0 8px; --c: var(--altin); } .esatir.secim .dugme { flex: 1; margin: 0; height: 52px; flex-direction: column; justify-content: center; gap: 1px; } .esatir small { font-weight: 400; font-size: 12px; opacity: .8; }
 .iuyari { --c: #ff7468; --z: #2a0c10; padding: 14px 16px; display: grid; gap: 12px; } .iuyari > div:first-child { display: flex; gap: 14px; align-items: center; } .iuyari img { width: 38px; } .iuyari p { margin: 0; font-size: 15px; line-height: 1.45; } .iuyari .dugmeler { display: flex; gap: 10px; }
 .inot { margin: 2px 0 0; color: var(--soluk); font-size: 13px; line-height: 1.5; }
-.acilis.uretilen .cikan { animation-delay: 0s !important; }
 
 /* Üretim */
 .ustun { filter: drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 2px var(--c)); }

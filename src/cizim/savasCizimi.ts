@@ -126,8 +126,8 @@ async function resimleriYukle(olcek: number) {
       kucuk('efektler/kalkan.png', 92),
       kucuk('materyal/altin.png', 17),
       kucuk('efektler/guc.png', 110),
-      kucuk('sandiklar/normal_kapali.png', 27),
-      kucuk('sandiklar/boss_kapali.png', 27),
+      kucuk('sandiklar/normal_kapali_64.png', 30),
+      kucuk('sandiklar/boss_kapali_64.png', 28),
       gorselYukle('efektler/patlama_8kare.png'),
     ]);
   const bossVurusu = await Promise.all(['kritik', 'buz', 'zehir', 'ates', 'bosluk'].map((ad) => kucuk(`efektler/${ad}.png`, 140)));
@@ -255,6 +255,9 @@ export class SavasCizimi {
 
   /** İmlecin altındaki panel parçası, `x` ve `y` tuval pikselidir. */
   parca(x: number, y: number): PanelParcasi | null {
+    for (const tur of ['normal', 'boss'] as const) {
+      if (this.panel && Math.abs(x / this.olcek - SANDIK_X[tur] - 5) < 24 && Math.abs(y / this.olcek - 201) < 15) return tur === 'normal' ? 'sandikNormal' : 'sandikBoss';
+    }
     return this.g && this.bolum?.terfide(this.g, x, y) ? 'terfi' : (this.panel?.parca(x, y) ?? null);
   }
   get goruntu(): Goruntu | null {
@@ -282,6 +285,9 @@ export class SavasCizimi {
       if (this.sahne.yalin) this.filo.hazirBekle();
       else this.filo.gir(saniye);
     } else if (this.g.sonuc === 'suruyor' && goruntu.sonuc !== 'suruyor') this.filo.cik(saniye, goruntu.sonuc);
+    for (const tur of ['normal', 'boss'] as const) { // Açılan sandığın simgesi parlar, otomatik açma ekranı bölmez
+      if (this.g && goruntu.sandiklar[tur] < this.g.sandiklar[tur]) this.efektEkle(this.r.isilti, { x: SANDIK_X[tur] * this.olcek, y: SAYAC_Y * this.olcek }, 0.7);
+    }
     this.g = goruntu;
     const oda = bolumBul(goruntu.n);
     this.sektoruHazirla(oda);

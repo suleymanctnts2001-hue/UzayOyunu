@@ -36,6 +36,7 @@ export default defineConfig({
       rollupOptions: { input: { 
           index: resolve(kok, 'src/cizim/index.html'),
           acilis: resolve(kok, 'src/cizim/acilis/index.html'),
+          sandik: resolve(kok, 'src/cizim/sandik/index.html'),
           envanter: resolve(kok, 'src/cizim/envanter/index.html'),
         } },
     },

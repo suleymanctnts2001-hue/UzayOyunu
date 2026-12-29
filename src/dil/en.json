@@ -1164,5 +1164,7 @@
   "guncelleme.gizle": "Hide",
   "serit.gizle": "Hide (click the icon next to the clock to bring it back)",
   "serit.cik": "Quit the game",
-  "serit.gizlendi": "The strip is hidden, the battle goes on. Click the Starbelt icon next to the clock to bring it back."
+  "serit.gizlendi": "The strip is hidden, the battle goes on. Click the Starbelt icon next to the clock to bring it back.",
+  "sandik.tekrarAc": "Open another",
+  "sandik.tiklaAc": "Click to open"
 }

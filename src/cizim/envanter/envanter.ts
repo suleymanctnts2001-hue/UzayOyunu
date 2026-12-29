@@ -1,7 +1,7 @@
 import { cevirici, dilSec, sayiYaz, yuzdeYaz, type Anahtar } from '../../dil';
 import { destekBedeli, DESTEKLER, type DestekSecimi } from '../../mantik/destek';
 import { MATERYALLER, materyalKimligi, type Materyal, type Materyaller } from '../../mantik/ekonomi';
-import { cantadakiler, esyaGucu, esyaSerisi, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
+import { cantadakiler, esyaGucu, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
 // #yonetici
 import { adminPaneli } from './admin';
 // #son
@@ -35,6 +35,8 @@ import veri from '../../veri/esyalar.json';
 import type { Sinif } from '../../mantik/kayit';
 import siniflar from '../../veri/siniflar.json';
 import { gorselAdresi } from '../gorseller';
+import { esyaGorseli, modelGorseli, sadeAd as yalinAd } from '../esyaAdi';
+import { SandikEkrani } from '../sandikEkrani';
 
 declare global {
   interface Window {
@@ -47,11 +49,7 @@ const t = cevirici(dil);
 const kok = document.querySelector<HTMLElement>('#kok')!;
 document.documentElement.lang = dil;
 
-const ESYA_KLASORU = ['1_hurda', '2_buzul', '3_kovan', '4_gunes', '5_bosluk'];
-const SANDIK: Record<SandikTuru, { kapali: string; acilis: string }> = {
-  normal: { kapali: 'sandiklar/normal_kapali.png', acilis: 'sandiklar/normal_acilis_8kare.png' },
-  boss: { kapali: 'sandiklar/boss_kapali.png', acilis: 'sandiklar/boss_acilis_8kare.png' },
-};
+const SANDIK: Record<SandikTuru, string> = { normal: 'sandiklar/normal_kapali_64.png', boss: 'sandiklar/boss_kapali_64.png' };
 const SUZGECLER = ['tumu', 'takilir', 'silah', 'modul', 'materyal', 'depo'] as const;
 const ORAN_MI: ReadonlySet<EsyaOzelligi> = new Set([
   'kritikHasari', 'yetenekHasari', 'saldiriOrani', 'beklemeAzaltma', 'kritikSansi', 'hizOrani', 'canOrani', 'savunmaOrani', 'bossHasari',
@@ -106,12 +104,8 @@ let sonTik: { id: string; an: number } | null = null;
 const renk = (e: Esya) => veri.nadirlikler[e.nadirlik]!.renk;
 /** Eşya kutusunun nadirlik rengindeki kenarı ve zemini. */
 const esyaStili = (e: Esya) => `--c:${renk(e)};--z:${veri.nadirlikler[e.nadirlik]!.zemin}`;
-/** DLC silahlarının tek görseli vardır, seriye göre değişmez. */
-const SILAH_KLASORU = new Map(Object.values(siniflar).flatMap((s) => ('silahKlasoru' in s ? [s.anaSilah, s.yanSilah].map((m) => [m, s.silahKlasoru] as const) : [])));
-const esyaGorseli = (e: Esya) => `esyalar/${SILAH_KLASORU.get(e.model) ?? ESYA_KLASORU[esyaSerisi(e) - 1]}/${e.model}.png`;
 const esyaResmi = (e: Esya) => resim(esyaGorseli(e), e.nadirlik > 4 ? 'ustun' : '');
-const seriAdi = (e: Esya) => t(`seri.${veri.seriler[esyaSerisi(e) - 1]}` as Anahtar);
-const sadeAd = (e: Esya) => t('esya.ad', { seri: seriAdi(e), parca: t(`parca.${e.model}` as Anahtar) });
+const sadeAd = (e: Esya) => yalinAd(t, e);
 const esyaAdi = (e: Esya) => t('esya.seviyeliAd', { ad: sadeAd(e), seviye: e.seviye });
 /** Geminin seviyesi bu eşyaya yetmiyor. */
 const yuksek = (e: Esya) => e.seviye > d!.seviye;
@@ -199,7 +193,7 @@ const takabilir = (e: Esya) => takilabilir(e, siniflar[d!.sinif]) && !yuksek(e) 
 const ornekParca = (yuva: Yuva) => {
   const sinif = siniflar[d!.sinif];
   const model = yuva === 'anaSilah' || yuva === 'yanSilah' ? sinif[yuva] : (veri.parcalar[yuva] as { model: string }).model;
-  return resim(`esyalar/${SILAH_KLASORU.get(model) ?? ESYA_KLASORU[0]}/${model}.png`);
+  return resim(modelGorseli(model));
 };
 function yuvaKutusu(yuva: Yuva): HTMLElement {
   const e = d!.kusanilan[yuva];
@@ -374,27 +368,43 @@ async function steamSayfasi(): Promise<void> {
   ciz();
 }
 
-const materyalListesi = (m: Materyaller) => (Object.entries(m) as [Materyal, number][]).map(([ad, n]) =>
-  el('span', { title: t(`materyal.${ad}`) }, resim(materyalGorseli(ad)), `×${n}`));
+const sandikEkrani = new SandikEkrani(kok, t, (ad) => window.envanter.dugmeSesi(ad));
+window.addEventListener('load', () => void sandikEkrani.hazirla());
+window.envanter.sandikGelince(({ tur }) => sandikAc(tur));
 
-async function sandikAc(tur: SandikTuru): Promise<void> {
-  const sonuc = await gonder({ tur: 'sandikAc', sandik: tur });
-  if (!sonuc?.esya) return;
-  esyaGoster(sonuc.esya, sonuc.materyal, tur);
+/** Açılış hemen başlar, eşya o sürerken gelir. Pencere kapanışta bir kez yenilenir: yenileme canlandırmayı takar. */
+function sandikAc(tur: SandikTuru): void {
+  if (sandikEkrani.acik || !d) return;
+  let sonuncu: Esya | null = null;
+  void sandikEkrani.oynat({
+    tur, ayar: d.ayarlar,
+    ac: async () => {
+      const sonuc = await gonder({ tur: 'sandikAc', sandik: tur });
+      sonuncu = sonuc?.esya ?? sonuncu;
+      return sonuc?.esya ? { esya: sonuc.esya, materyal: sonuc.materyal ?? {} } : null;
+    },
+    kaldi: () => d!.sandiklar[tur] > 0,
+    kapaninca: () => {
+      if (sonuncu) {
+        secili = sonuncu.id;
+        suzgec = 'tumu';
+      }
+      ciz();
+      if (sonuncu) gorunurYap(sonuncu.id);
+    },
+  });
 }
 
-/** Yeni eşyayı ortada gösterir. `tur` verilirse önce o sandığın açılışı oynar. */
-function esyaGoster(e: Esya, materyal: Materyaller = {}, tur?: SandikTuru): void {
+/** Yeni eşyayı ortada gösterir. */
+function esyaGoster(e: Esya): void {
   secili = e.id;
   suzgec = 'tumu';
   const ac = Date.now();
-  const perde = el('div', { className: `acilis${tur ? '' : ' uretilen'}` },
-    !!tur && el('div', { className: 'kareler', stil: `background-image:url("${gorselAdresi(SANDIK[tur].acilis)}")` }),
+  const perde = el('div', { className: 'acilis uretilen' },
     el('div', { className: 'cikan' },
       e.nadirlik >= 2 && el('div', { className: 'isilti', stil: `background-image:url("${gorselAdresi('efektler/yildiz_isilti_8kare.png')}")` }),
       el('div', { className: 'resim kutu', stil: `--c:${renk(e)}` }, esyaResmi(e)),
-      el('h3', { stil: `color:${renk(e)}` }, esyaAdi(e)), el('span', {}, nadirlikTasi(e.nadirlik), t(`nadirlik.${veri.nadirlikler[e.nadirlik]!.ad}` as Anahtar)),
-      el('div', { className: 'odul' }, ...materyalListesi(materyal))),
+      el('h3', { stil: `color:${renk(e)}` }, esyaAdi(e)), el('span', {}, nadirlikTasi(e.nadirlik), t(`nadirlik.${veri.nadirlikler[e.nadirlik]!.ad}` as Anahtar))),
     el('div', { className: 'ipucu' }, t('sandik.kapat')));
   perde.onclick = () => {
     if (Date.now() - ac > 900) perde.remove(); // Çift tıklama eşyayı görmeden kapatmasın
@@ -429,7 +439,7 @@ function altBar(): HTMLElement {
     return el('button', {
       className: 'sandik kutu', disabled: d!.sandiklar[tur] === 0, onclick: () => void sandikAc(tur),
       title: seviye === null ? t(`sandik.${tur}`) : `${t(`sandik.${tur}`)} · ${t('esya.seviye', { seviye })}`,
-    }, resim(SANDIK[tur].kapali), el('b', {}, `${d!.sandiklar[tur]}/${d!.sandikSiniri[tur]}`));
+    }, resim(SANDIK[tur]), el('b', {}, `${d!.sandiklar[tur]}/${d!.sandikSiniri[tur]}`));
   };
   const acik = d!.otomatikAcma;
   const oto = el('button', { className: `oto kutu${acik ? ' acik' : ''}`, title: t('sandik.otomatik', { dk: d!.otomatikAralik / 60 }), onclick: () => void gonder({ tur: 'otomatikAcma', acik: !acik }) },
@@ -470,7 +480,7 @@ kayanlar.push('.admin');
 // #son
 const KAYAN = kayanlar.join();
 function ciz(): void {
-  if (!d || surguTutuluyor()) return;
+  if (!d || surguTutuluyor() || sandikEkrani.acik) return;
   fareAyarla(d.ayarlar.oyunFaresi);
   document.documentElement.classList.toggle('surukluyor', !!suruklenen);
   document.documentElement.classList.toggle('bekliyor', sekme === 'steam' && steamArayuzu.isleniyor);
@@ -528,7 +538,8 @@ function ciz(): void {
 window.addEventListener('keydown', (olay) => {
   if (olay.key !== 'Escape') return;
   const perde = document.querySelector('.acilis');
-  if (perde) perde.remove();
+  if (sandikEkrani.acik) sandikEkrani.kapat();
+  else if (perde) perde.remove();
   else if (yetenekArayuzu.sifirlaOnayi) {
     yetenekArayuzu.sifirlaOnayi = false;
     ciz();
@@ -646,6 +657,7 @@ window.envanter.sekmeGelince((yeni, terfi) => {
   toplu = null;
   if (yeni === 'steam') void window.envanter.komut({ tur: 'steamYenile' });
   document.querySelector('.acilis')?.remove();
+  sandikEkrani.kapat();
   ciz();
 });
 let onceki = '';

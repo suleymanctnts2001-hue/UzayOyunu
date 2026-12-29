@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { YuklemeDurumu } from '../mantik/acilis';
 import type { CalinacakSes } from '../mantik/sesler';
-import { KANAL, type AcilisKoprusu, type EnvanterKoprusu, type Kare, type PencereDurumu, type Sekme, type SeritAyari, type SeritKoprusu } from './kanallar';
+import { KANAL, type AcilisKoprusu, type EnvanterKoprusu, type Kare, type PencereDurumu, type SandikAcilisi, type Sekme, type SeritAyari, type SeritKoprusu } from './kanallar';
 
 const acilis: AcilisKoprusu = {
   hazir: () => ipcRenderer.send(KANAL.acilisHazir),
@@ -24,6 +24,8 @@ const serit: SeritKoprusu = {
   guncelle: () => ipcRenderer.send(KANAL.guncelle),
   tikla: (sekme) => ipcRenderer.send(KANAL.tikla, sekme),
   terfiAc: () => ipcRenderer.send(KANAL.terfi),
+  sandikHazirla: () => ipcRenderer.send(KANAL.sandikHazirla),
+  sandikAc: (tur) => ipcRenderer.send(KANAL.sandikAc, tur),
   acikSekmeGelince: (dinleyici) => {
     ipcRenderer.on(KANAL.acikSekme, (_olay, sekme: Sekme | null) => dinleyici(sekme));
   },
@@ -44,6 +46,11 @@ const envanter: EnvanterKoprusu = {
   sekmeGelince: (dinleyici) => {
     ipcRenderer.on(KANAL.sekme, (_olay, sekme: Sekme, terfi: boolean) => dinleyici(sekme, terfi));
   },
+  sandikGelince: (dinleyici) => {
+    ipcRenderer.on(KANAL.sandik, (_olay, acilis: SandikAcilisi) => dinleyici(acilis));
+  },
+  sandikHazir: () => ipcRenderer.send(KANAL.sandikHazir),
+  sandikKapandi: () => ipcRenderer.send(KANAL.sandikKapandi),
   komut: (komut) => ipcRenderer.invoke(KANAL.komut, komut),
   siralama: (istek) => ipcRenderer.invoke(KANAL.siralama, istek),
   isimSec: (ad) => ipcRenderer.invoke(KANAL.isimSec, ad),

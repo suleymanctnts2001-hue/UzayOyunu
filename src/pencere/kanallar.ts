@@ -3,6 +3,7 @@ import type { Ayarlar, AyarIstegi, SeritYeri } from '../mantik/ayarlar';
 import type { EnvanterGoruntusu, Komut, KomutSonucu } from '../mantik/komut';
 import type { Goruntu, OyunOlayi } from '../mantik/oyun';
 import type { IsimSonucu, SiralamaCevabi, SiralamaIstegi } from '../mantik/siralama';
+import type { SandikTuru } from '../mantik/esya';
 import type { CalinacakSes } from '../mantik/sesler';
 
 export const KANAL = {
@@ -13,6 +14,11 @@ export const KANAL = {
   cik: 'serit:cik',
   tikla: 'serit:tikla',
   terfi: 'serit:terfi',
+  sandikHazirla: 'serit:sandik-hazirla',
+  sandikAc: 'serit:sandik-ac',
+  sandik: 'sandik:ac',
+  sandikHazir: 'sandik:hazir',
+  sandikKapandi: 'sandik:kapandi',
   kare: 'serit:kare',
   acikSekme: 'serit:acik-sekme',
   sesler: 'serit:sesler',
@@ -53,7 +59,7 @@ export const MENU_SEKMELERI = SEKMELER.filter((s) => s !== 'steam');
 export type Sekme = (typeof SEKMELER)[number];
 
 /** Pencerenin kendisinin isteyebildiği sesler. */
-export const PENCERE_SESLERI = ['dugum', 'efsanevi', 'parcala'] as const;
+export const PENCERE_SESLERI = ['dugum', 'efsanevi', 'parcala', 'normalSandik', 'bossSandik'] as const;
 export type PencereSesi = (typeof PENCERE_SESLERI)[number];
 
 export type PencereDurumu = EnvanterGoruntusu & {
@@ -98,6 +104,14 @@ export interface AcilisKoprusu {
   kapat(): void;
 }
 
+/** Şeritte basılan sandık. `adet`: açılmadan önceki sayı. */
+export interface SandikAcilisi {
+  tur: SandikTuru;
+  adet: number;
+  efektAzalt: boolean;
+  sarsinti: boolean;
+}
+
 export interface SeritKoprusu {
   /** Yüklenen ve bilinen bütün görsellerin sayısı. */
   yukleme(biten: number, toplam: number): void;
@@ -114,6 +128,9 @@ export interface SeritKoprusu {
   tikla(sekme?: Sekme): void;
   /** Terfi ekranını açar. */
   terfiAc(): void;
+  /** İmleç sandığın üstüne gelince: açılış penceresi arkada hazırlanır. */
+  sandikHazirla(): void;
+  sandikAc(tur: SandikTuru): void;
   /** Açık bölüm değişince, pencere kapanınca null. */
   acikSekmeGelince(dinleyici: (sekme: Sekme | null) => void): void;
   kareGelince(dinleyici: (kare: Kare) => void): void;
@@ -125,6 +142,9 @@ export interface SeritKoprusu {
 export interface EnvanterKoprusu {
   durumGelince(dinleyici: (durum: PencereDurumu) => void): void;
   sekmeGelince(dinleyici: (sekme: Sekme, terfi: boolean) => void): void;
+  sandikGelince(dinleyici: (acilis: SandikAcilisi) => void): void;
+  sandikHazir(): void;
+  sandikKapandi(): void;
   komut(komut: Komut): Promise<KomutSonucu>;
   ayarla(istek: AyarIstegi): void;
   /** Kaydın kopyasını alır ve klasörünü açar. Olmazsa null, olursa dosya adı. */

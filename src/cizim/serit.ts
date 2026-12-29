@@ -70,10 +70,15 @@ function koseKur(): void {
   document.querySelector('#kose')!.append(dugme('gizle', 'M1 8h8'), dugme('cik', 'M1.5 1.5l7 7M8.5 1.5l-7 7'));
 }
 
+const SANDIK_TURU = { sandikNormal: 'normal', sandikBoss: 'boss' } as const;
 /** İlk satır başlıktır. */
 function ipucuYazisi(parca: PanelParcasi, g: Goruntu): string[] {
   if (parca === 'tecrube') return [t('serit.tecrube', { oran: yuzdeYaz(g.seviyeYolu, dil) })];
   if (parca === 'terfi') return [t('reset.acikIpucu')];
+  if (parca === 'sandikNormal' || parca === 'sandikBoss') {
+    const tur = SANDIK_TURU[parca];
+    return [t(`sandik.${tur}`), t(g.sandiklar[tur] === 0 ? 'hata.sandikYok' : g.cantaDolu ? 'hata.cantaDolu' : 'sandik.tiklaAc')];
+  }
   const y = g.yuvalar[parca === 'yetenek0' ? 0 : 1];
   if (y === 'kilitli') return [t('yetenekEkrani.yuvaKilitli')];
   if (!y) return [t('serit.bosYuva')];
@@ -194,6 +199,7 @@ async function basla(): Promise<void> {
   surukleyiciKur(tuval, window.serit, (olay) => {
     const parca = parcaBul(olay);
     if (parca === 'terfi') return window.serit.terfiAc();
+    if (parca === 'sandikNormal' || parca === 'sandikBoss') return window.serit.sandikAc(SANDIK_TURU[parca]);
     window.serit.tikla(parca?.startsWith('yetenek') ? 'yetenek' : undefined);
   });
   let ustunde: PanelParcasi | null = null;
@@ -207,7 +213,9 @@ async function basla(): Promise<void> {
     ipucu.replaceChildren(...satirlar.map((s, i) => el(i === 0 ? 'b' : 'p', {}, s)));
   };
   tuval.addEventListener('pointermove', (olay) => {
+    const eski = ustunde;
     ustunde = parcaBul(olay);
+    if (ustunde !== eski && ustunde?.startsWith('sandik')) window.serit.sandikHazirla();
     const basilir = !!ustunde && ustunde !== 'tecrube';
     tuval.style.cursor = basilir ? 'pointer' : '';
     tuval.classList.toggle('parlakFare', basilir);

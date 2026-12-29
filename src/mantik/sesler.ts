@@ -15,8 +15,6 @@ export interface CalinacakSes {
   gecikme?: number;
 }
 
-const EFSANEVI = 4;
-const SANDIK_ACILISI = 0.85;
 const yetenekSesi = veri.yetenekSesi as Partial<Record<string, Efekt>>;
 const sinifAtisi = veri.sinifAtisi as Partial<Record<Sinif, Efekt>>;
 
@@ -67,11 +65,9 @@ export const muzikSec = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'>): Muzik
 /** Ana penceredeki işlemin sesi. `eskiNadirlik`: birleştirilen eşyaların nadirliği. */
 export function komutSesleri(komut: Komut, sonuc: KomutSonucu): CalinacakSes[] {
   if (!sonuc.tamam) return [];
-  const nadirlik = sonuc.esya?.nadirlik ?? 0;
-  const kutlama = (gecikme: number): CalinacakSes[] => (nadirlik >= EFSANEVI ? [{ ad: 'efsanevi', gecikme }] : []);
   switch (komut.tur) {
-    case 'sandikAc': return [{ ad: komut.sandik === 'boss' ? 'bossSandik' : 'normalSandik' }, ...kutlama(SANDIK_ACILISI)];
-    case 'birlestir': return [{ ad: 'uret' }]; // Sonucun sesini canlandırma bitince pencere ister
+    // Birleştirmenin sonuç sesini ve sandığın seslerini, canlandırmanın anına göre pencere ister
+    case 'birlestir': return [{ ad: 'uret' }];
     case 'kusan': case 'cikar': case 'yetenekKusan': case 'duzenKaydet': case 'sinifSec': return [{ ad: 'kusan' }];
     case 'parcala': case 'topluParcala': return [{ ad: 'parcala' }];
     case 'kartBas': case 'yenidenIsle': return [{ ad: 'kartBas' }];

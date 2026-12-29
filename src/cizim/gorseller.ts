@@ -2,6 +2,8 @@ const adresler = import.meta.glob<string>(
   [
     '../../gorseller/{gemiler,haritalar,efektler,durum,materyal,menu,harita_ekrani,hayat_agaci,hayat_agaci/dugum,bar,panel,sandiklar,sembol,rutbe,skill_efektleri,siralama_ekrani,dronlar,zorluk,zincir}/*.png',
     '../../gorseller/siralama_ekrani/ikonlar/*.png',
+    '../../gorseller/sandiklar/efekt/*.png',
+    '!../../gorseller/sandiklar/*_kapali.png', // Büyük boy, oyunda küçükleri kullanılır
     '../../gorseller/logo/starbelt_logo_isikli.png',
     '../../gorseller/efektler/mermi/*.png',
     '../../gorseller/uretim/{,nadirlik/}*.png',
@@ -16,6 +18,9 @@ export function gorselAdresi(yol: string): string {
   if (!adres) throw new Error(`Görsel bulunamadı: ${yol}`);
   return adres;
 }
+
+/** Bir klasördeki görsellerin yolları. */
+export const gorselYollari = (klasor: string) => Object.keys(adresler).map((a) => a.slice('../../gorseller/'.length)).filter((y) => y.startsWith(klasor));
 
 /** Açılış ekranının yüzdesi için: şimdiye kadar istenen ve biten görseller. */
 export const yuklenen = { toplam: 0, biten: 0, degisince: () => {} };

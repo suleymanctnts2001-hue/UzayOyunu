@@ -23,6 +23,7 @@ import { AcilisPenceresi } from './acilisPenceresi';
 import { WINDOWS_ILE } from './baslatmaEki';
 import { BellekTemizligi } from './bellek';
 import { EnvanterPenceresi } from './envanterPenceresi';
+import { SandikPenceresi } from './sandikPenceresi';
 import { Guncelleme } from './guncelleme';
 import { KANAL, type Kare, type Sekme, type SeritAyari } from './kanallar';
 import { KayitDosyasi } from './kayitDosyasi';
@@ -131,6 +132,7 @@ async function baslat(): Promise<void> {
   const tasi = (konum: Nokta) => {
     p.setBounds({ ...konum, ...sigdir(tamBoyut(), alanBul(konum)) });
     envanter.yerles();
+    sandik.yerles();
   };
   const tasiVeKaydet = (konum: Nokta) => {
     tasi(konum);
@@ -142,6 +144,7 @@ async function baslat(): Promise<void> {
     return { dil: dilBul(), ayarlar, seritYeri: seritYeri(b, screen.getDisplayMatching(b).workArea, b, ayar.kenarBoslugu) };
   }, t('oyun.ad'), kaydet,
     () => kayitDurdu() || kayit.resetYedegi(oyun.durum)); // Admin denemesinin yedeği alınmaz
+  const sandik = new SandikPenceresi(p, oyun, envanter, () => ({ dil: dilBul(), ayarlar }), t('oyun.ad'));
   ipcMain.handle(KANAL.yedekAl, () => {
     kaydet();
     const dosya = kayit.yedekAl(new Date());
@@ -155,7 +158,10 @@ async function baslat(): Promise<void> {
   });
   ipcMain.on(KANAL.tikla, (_olay, sekme?: Sekme) => envanter.sec(sekme));
   ipcMain.on(KANAL.terfi, () => envanter.terfiAc());
-  p.on('hide', () => envanter.kapat());
+  p.on('hide', () => {
+    envanter.kapat();
+    sandik.kapat();
+  });
 
   let tamEkranda = false;
   // Gizli şerit çizmez ve ses çıkarmaz.
@@ -257,6 +263,7 @@ async function baslat(): Promise<void> {
     if (!dilDegisti) return;
     t = cevirici(dilBul());
     envanter.yukle();
+    sandik.kapat();
   });
 
   const simgeYolu = app.isPackaged
@@ -329,6 +336,7 @@ async function baslat(): Promise<void> {
     kaydet();
     siralama.kapat();
     envanter.yokEt();
+    sandik.kapat();
   });
   setInterval(() => {
     const simdi = performance.now();

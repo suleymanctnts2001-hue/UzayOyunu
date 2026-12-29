@@ -456,10 +456,34 @@ Baştaki sayı gereken reset sayısıdır.
 
 ## sandiklar
 
-- `boss_acilis_8kare.png` 2048×256
-- `boss_kapali.png` 198×146
-- `normal_acilis_8kare.png` 2048×256
-- `normal_kapali.png` 152×104
+- `yerlesim.json` kapak ve gövde ölçüleri. Açılış `dokuman/SANDIK.md`'dedir
+- `boss_govde.png` 724×317
+- `boss_govde_isik.png` 724×317
+- `boss_kapak.png` 724×312
+- `boss_kapak_isik.png` 724×312
+- `boss_kapali.png` 724×618
+- `boss_kapali_128.png` 128×109
+- `boss_kapali_256.png` 256×219
+- `boss_kapali_64.png` 64×55
+- `normal_govde.png` 651×299
+- `normal_govde_isik.png` 651×299
+- `normal_kapak.png` 651×176
+- `normal_kapak_isik.png` 651×176
+- `normal_kapali.png` 651×465
+- `normal_kapali_128.png` 128×91
+- `normal_kapali_256.png` 256×183
+- `normal_kapali_64.png` 64×46
+
+### sandiklar/efekt
+
+Beyaz çizimlerdir, oyunda nadirliğin rengine boyanır.
+
+- `halka.png` 430×430
+- `isik_patlamasi.png` 480×500
+- `isik_sutunu.png` 400×494
+- `kivilcim.png` 430×470
+- `parlama.png` 470×470
+- `simsek.png` 490×250
 
 ## sembol
 

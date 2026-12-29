@@ -8,7 +8,7 @@ import { bitisikYer, buyut } from '../mantik/konum';
 import type { Oyun } from '../mantik/oyun';
 import { komutSesleri, type CalinacakSes } from '../mantik/sesler';
 import { sayfaYukle } from './sayfa';
-import { KANAL, PENCERE_SESLERI, SEKMELER, type PencereDurumu, type PencereSesi, type Sekme } from './kanallar';
+import { KANAL, PENCERE_SESLERI, SEKMELER, type PencereDurumu, type SandikAcilisi, type PencereSesi, type Sekme } from './kanallar';
 
 /** Bütün ekranların tasarım boyutu. */
 const BOYUT = { width: 944, height: 532 };
@@ -64,6 +64,16 @@ export class EnvanterPenceresi {
     if (!this.p) return this.ac();
     this.yerles();
     this.sekmeyiBildir();
+  }
+
+  get acik(): boolean {
+    return this.p !== null;
+  }
+
+  /** Pencere açıksa sandığı onun içinde açtırır. */
+  sandikAc(acilis: SandikAcilisi): boolean {
+    this.p?.webContents.send(KANAL.sandik, acilis);
+    return this.acik;
   }
 
   kapat(): void {

@@ -672,7 +672,7 @@ Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
 
 - **Seviye sandığın düştüğü bölümden gelir** ve sonradan değişmez. Sandık düğmesinde sıradaki sandığın seviyesi yazar.
 - Normal sandık: %70 bölümün seviyesi, %30 bir alt seviye (Sv 1'de hep Sv 1). Boss sandığı her zaman bölümün seviyesini düşürür.
-- **Elle açma** her an yapılabilir. **Otomatik açma** açılıp kapatılır, 15 dakikada 1 sandık açar, boss sandığına öncelik verir.
+- **Elle açma** her an yapılabilir. **Otomatik açma** açılıp kapatılır, 15 dakikada 1 sandık açar, boss sandığına öncelik verir. Elle açılışın görünüşü `dokuman/SANDIK.md`'dedir. Şeritteki sandığa basınca envantere girmeden, savaşın üstündeki küçük pencerede açılır (envanter açıksa onun içinde). Otomatik açma ekranı bölmez, simge parlar.
 - Stok doluyken yeni sandık düşmez.
 - Çanta 120 yer, hayat ağacıyla 200. Sayfa yoktur, tek liste aşağı kayar. **Düzenle** sırayı bozmadan boşlukları kapatır. Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer. Materyaller de "Tümü"nde görünür ve taşınır, ama 120 yerden saymaz: eldeki her çeşit için bir göz eklenir. **Sırala** onları eşyaların arkasına koyar.
 - Bütün eşyalar oyun içinde üretilir. Steam yalnızca oyuncunun kendi seçtiği eşyayı alır (13. bölüm).

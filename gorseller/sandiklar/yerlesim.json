@@ -1,0 +1,14 @@
+{
+ "normal": {
+  "genislik": 651,
+  "kapak_yukseklik": 176,
+  "govde_yukseklik": 299,
+  "binme": 10
+ },
+ "boss": {
+  "genislik": 724,
+  "kapak_yukseklik": 312,
+  "govde_yukseklik": 317,
+  "binme": 11
+ }
+}

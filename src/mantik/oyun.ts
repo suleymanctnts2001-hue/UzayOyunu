@@ -69,6 +69,7 @@ export interface Goruntu {
   altin: number;
   sandiklar: Record<SandikTuru, number>;
   sandikDolu: Record<SandikTuru, boolean>;
+  cantaDolu: boolean;
   /** Terfi hazırsa kazanılacak rütbenin sırası, değilse null. */
   terfi: number | null;
   bildirimler: Bildirimler;
@@ -399,6 +400,7 @@ export class Oyun {
       altin: durum.altin,
       sandiklar: { normal: durum.sandiklar.normal.length, boss: durum.sandiklar.boss.length },
       sandikDolu: { normal: durum.sandiklar.normal.length >= this.depo.sinir('normal'), boss: durum.sandiklar.boss.length >= this.depo.sinir('boss') },
+      cantaDolu: this.depo.cantaDolu,
       terfi: resetAcik(durum) ? durum.reset + 1 : null,
       bildirimler: this.bildirimSay(),
     };
