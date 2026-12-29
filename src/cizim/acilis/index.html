@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws:"
+    />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; user-select: none; font-family: 'Segoe UI', system-ui, sans-serif; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      #hata { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.4vw; background: #030814d8; color: #e8f2ff; text-align: center; }
+      #hata[hidden] { display: none; }
+      #hata h1 { margin: 0; font-size: 2.4vw; } #hata p { margin: 0; max-width: 62vw; font-size: 1.45vw; line-height: 1.5; color: #bed2ec; }
+      #hata small { max-width: 62vw; font-size: 1.15vw; color: #ff9a90; overflow-wrap: anywhere; user-select: text; }
+      #hata div { display: flex; gap: 1.2vw; margin-top: .6vw; }
+      #hata button { min-width: 15vw; padding: .9vw 1.6vw; font: 600 1.45vw 'Segoe UI', system-ui, sans-serif; color: #e8f2ff; background: #0d2c54; border: 1.5px solid #4eb0f0; }
+      #hata button:first-child { background: #4a320e; border-color: #ecb042; } #hata button:hover { filter: brightness(1.25); }
+    </style>
+  </head>
+  <body>
+    <canvas id="tuval"></canvas>
+    <div id="hata" role="alert" hidden></div>
+    <script type="module" src="./acilis.ts"></script>
+  </body>
+</html>

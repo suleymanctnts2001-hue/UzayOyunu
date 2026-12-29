@@ -1,0 +1,80 @@
+{
+ "tuval": [
+  1416,
+  796
+ ],
+ "arka_plan": {
+  "dosya": "arka_plan.png",
+  "olcek_baslangic": 1.03,
+  "olcek_bitis": 1.08
+ },
+ "logo": {
+  "dosya": "../logo/starbelt_logo_isikli.png",
+  "x": 268,
+  "y": 96,
+  "genislik": 880
+ },
+ "yildiz_merkezi": [
+  706,
+  210
+ ],
+ "bar": {
+  "cerceve": "bar_cerceve.png",
+  "x": 298,
+  "y": 596,
+  "genislik": 820,
+  "ic_alan_cerceve_pikselinde": [
+   75,
+   48,
+   1987,
+   147
+  ],
+  "ic_maske": "bar_ici_maske.png",
+  "enerji": "enerji.png",
+  "enerji_kayma_px_sn": 330
+ },
+ "yazi_merkez_y": 700,
+ "zaman_sn": {
+  "acilma": [
+   0,
+   0.3
+  ],
+  "gemiler": [
+   0.3,
+   1.25
+  ],
+  "bar_gelir": [
+   0.75,
+   1.1
+  ],
+  "yildiz_parlar": 1.0,
+  "patlama": [
+   3.4,
+   4.0
+  ],
+  "kapanma": [
+   4.05,
+   4.45
+  ]
+ },
+ "gemiler": [
+  [
+   "bombaci_yan",
+   215,
+   -190,
+   -104
+  ],
+  [
+   "muhafiz_yan",
+   215,
+   -250,
+   108
+  ],
+  [
+   "avci_yan",
+   250,
+   0,
+   0
+  ]
+ ]
+}

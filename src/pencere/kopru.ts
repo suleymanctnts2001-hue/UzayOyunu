@@ -1,8 +1,21 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type { YuklemeDurumu } from '../mantik/acilis';
 import type { CalinacakSes } from '../mantik/sesler';
-import { KANAL, type EnvanterKoprusu, type Kare, type PencereDurumu, type Sekme, type SeritAyari, type SeritKoprusu } from './kanallar';
+import { KANAL, type AcilisKoprusu, type EnvanterKoprusu, type Kare, type PencereDurumu, type Sekme, type SeritAyari, type SeritKoprusu } from './kanallar';
 
+const acilis: AcilisKoprusu = {
+  hazir: () => ipcRenderer.send(KANAL.acilisHazir),
+  durumGelince: (dinleyici) => {
+    ipcRenderer.on(KANAL.acilisDurumu, (_olay, durum: YuklemeDurumu) => dinleyici(durum));
+  },
+  bitti: () => ipcRenderer.send(KANAL.acilisBitti),
+  yeniden: () => ipcRenderer.send(KANAL.acilisYeniden),
+  kapat: () => ipcRenderer.send(KANAL.acilisKapat),
+};
 const serit: SeritKoprusu = {
+  yukleme: (biten, toplam) => ipcRenderer.send(KANAL.yukleme, biten, toplam),
+  yuklendi: () => ipcRenderer.send(KANAL.yuklendi),
+  yuklemeHatasi: (metin) => ipcRenderer.send(KANAL.yuklemeHatasi, metin),
   surukleBasla: () => ipcRenderer.send(KANAL.surukleBasla),
   surukle: () => ipcRenderer.send(KANAL.surukle),
   surukleBitir: () => ipcRenderer.send(KANAL.surukleBitir),
@@ -39,5 +52,6 @@ const envanter: EnvanterKoprusu = {
   kapat: () => ipcRenderer.send(KANAL.kapat),
 };
 
+contextBridge.exposeInMainWorld('acilis', acilis);
 contextBridge.exposeInMainWorld('serit', serit);
 contextBridge.exposeInMainWorld('envanter', envanter);

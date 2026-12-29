@@ -74,3 +74,13 @@ Amaç: oyuncular genelde RASTGELE kullansın. Seçmek lükstür.
 - Altın yetmiyorsa parçalar soluk olur ve ne kadar eksik olduğu yazar. Seçim yapılınca birleştirme onayında ücret tekrar yazar.
 - Hayat ağacındaki parça seçme indirimi bu ücrete uygulanır, toplamda en fazla %30.
 - %50'lik basamakta başarısız olursa ücret geri verilir, eşyalar kaybolur (eski kural).
+
+## Açılış ekranı
+
+Tarif `dokuman/ACILIS.md`, ölçü ve süreler `gorseller/acilis/yerlesim.json`, örnek `referans/starbelt/starbelt_acilis.mp4`. Video oyunda kullanılmaz.
+
+- Ekran kendi penceresindedir (`src/pencere/acilisPenceresi.ts`, `src/cizim/acilis/`), akış kuralları `src/mantik/acilis.ts` dosyasında ve testlidir. Kapanana kadar şerit ve menü çubuğu görünmez, tepsi menüsü de açmaz.
+- Yüzde: ayarlar %5, kayıt %10, oyun %10, kapalıyken geçen süre %5, şerit sayfası %10, şeridin görselleri %60.
+- Yükleme 60 saniye hiç ilerlemezse hata sayılır.
+- Bilgisayar açılınca başlatma kaydı `--windows-ile` ekiyle yapılır, bu ekle açılınca ekran gösterilmez. Yalnızca yükleme hatasında açılır.
+- Deneme (yalnızca geliştirici derlemesi): `ACILIS_DENEME=yavas8` 8 saniye bekletir, `ACILIS_DENEME=hata` ilk yüklemeyi bozar.

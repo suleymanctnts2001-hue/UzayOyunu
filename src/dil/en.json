@@ -1131,5 +1131,15 @@
   "steamCek.geriOnay": "The item will be deleted from your Steam inventory and return to the game.",
   "ayar.oyunFaresi": "Game cursor",
   "ayar.oyunFaresi.aciklama": "Shows the game’s own cursor while over the game",
-  "ayar.hakkinda": "Version {surum}"
+  "ayar.hakkinda": "Version {surum}",
+  "acilis.motor": "Warming up the engines...",
+  "acilis.filo": "Preparing the fleet...",
+  "acilis.kusak": "Scanning the star belt...",
+  "acilis.hazir": "Ready!",
+  "acilis.hata": "The game could not start",
+  "acilis.hataBilgi": "Something went wrong while loading. Your save is safe, you can try again.",
+  "acilis.takildi": "Loading has not made progress for a long time.",
+  "acilis.yenidenDene": "Try again",
+  "ayar.acilisAnimasyonu": "Opening animation",
+  "ayar.acilisAnimasyonu.aciklama": "When off, only the logo and bar show briefly"
 }

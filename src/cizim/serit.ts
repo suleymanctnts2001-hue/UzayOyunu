@@ -1,5 +1,5 @@
 import { cevirici, dilSec, yuzdeYaz } from '../dil';
-import { cerceveYolu, gorselYukle } from './gorseller';
+import { cerceveYolu, yuklenen } from './gorseller';
 import type { Goruntu } from '../mantik/oyun';
 import type { PanelParcasi } from './oyuncuPaneli';
 import { beklemeYazisi, yetenekAciklamasi } from './yetenekYazisi';
@@ -92,7 +92,6 @@ window.serit.ayarGelince(({ gorunur, efektAzalt, sarsinti, menuBildirimleri, oyu
   gorunurluk(gorunur);
 });
 
-const ACILIS_SURESI = 2.5;
 async function basla(): Promise<void> {
   const tuval = document.querySelector<HTMLCanvasElement>('#tuval')!;
   const c = tuval.getContext('2d')!;
@@ -124,7 +123,14 @@ async function basla(): Promise<void> {
   };
   sahneyiAyarla = () => sahne?.ayarla(efektAyari);
   window.addEventListener('resize', () => void boyutla());
+  yuklenen.degisince = () => window.serit.yukleme(yuklenen.biten, yuklenen.toplam);
+  // #gelistirici
+  const deneme = sorgu.get('deneme');
+  if (deneme === 'hata') throw new Error('Deneme hatası');
+  if (deneme?.startsWith('yavas')) await new Promise((r) => setTimeout(r, Number(deneme.slice(5)) * 1000));
+  // #son
   await boyutla();
+  yuklenen.degisince = () => {};
   window.serit.kareGelince((kare) => {
     if (!sahne) return;
     for (const ad of kareSesleri(sahne.goruntu, kare.goruntu, kare.olaylar)) ses.cal({ ad });
@@ -162,22 +168,6 @@ async function basla(): Promise<void> {
     ipucunuYenile();
   });
 
-  // Açılış ekranı yalnızca oyun başlarken görünür, dil ya da kare hızı değişince sayfa yenilenirse görünmez
-  const logo = sessionStorage.getItem('acildi') ? null : await gorselYukle('logo/starbelt_logo_isikli.png');
-  sessionStorage.setItem('acildi', '1');
-  const acilis = performance.now() / 1000;
-  /** Logo biraz durur, sonra savaşın üstünden silinir. */
-  const logoCiz = (saniye: number) => {
-    const gorunen = Math.min(1, (ACILIS_SURESI - (saniye - acilis)) / 0.5);
-    if (!logo || gorunen <= 0) return;
-    const boy = tuval.height * 0.86;
-    const en = (boy * logo.width) / logo.height;
-    c.globalAlpha = gorunen;
-    c.fillStyle = '#050b1c';
-    c.fillRect(0, 0, tuval.width, tuval.height);
-    c.drawImage(logo, (tuval.width - en) / 2, (tuval.height - boy) / 2, en, boy);
-    c.globalAlpha = 1;
-  };
   let onceki = performance.now() / 1000;
   let oncekiOda = false;
   let odaDegisimi = -1;
@@ -201,7 +191,6 @@ async function basla(): Promise<void> {
       c.fillRect(0, 0, tuval.width, tuval.height);
     }
     sahne.ciz(c, saniye, dt);
-    logoCiz(saniye);
     if (ustunde) ipucunuYenile();
     c.restore();
     c.lineWidth = 1.6 * olcek;
@@ -215,6 +204,10 @@ async function basla(): Promise<void> {
     cizici = gorunur ? window.setInterval(ciz, 1000 / kareHizi) : undefined;
   };
   gorunurluk(acik);
+  window.serit.yuklendi();
 }
 
-void basla();
+void basla().catch((hata: unknown) => {
+  console.error('Şerit yüklenemedi:', hata);
+  window.serit.yuklemeHatasi(hata instanceof Error ? hata.message : String(hata));
+});

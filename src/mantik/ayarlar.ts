@@ -21,6 +21,8 @@ export interface Ayarlar {
   menuBildirimleri: boolean;
   /** Oyunun kendi fare imleçleri. */
   oyunFaresi: boolean;
+  /** Kapalıyken açılışta yalnızca logo ve bar kısa süre görünür. */
+  acilisAnimasyonu: boolean;
   /** Windows açılınca oyun da açılır. */
   acilistaBaslat: boolean;
   /** Geliştirme: Özel Depo DLC'si varmış gibi davranır. Steam'de yerini gerçek DLC denetimi alır. */
@@ -38,12 +40,12 @@ export type SeritYeri = (typeof SERIT_YERLERI)[number];
 export type AyarIstegi = Partial<Ayarlar> & { konum?: SeritYeri };
 
 export const VARSAYILAN_AYARLAR: Ayarlar = {
-  dil: 'sistem', kareHizi: 30, seritBoyutu: 1, pencereBoyutu: 1, efektSesi: 30, muzikSesi: 30, tamEkrandaSustur: true, tamEkrandaGizle: true, efektAzalt: false, sarsinti: true, menuBildirimleri: true, oyunFaresi: true, acilistaBaslat: false, ozelDepoDeneme: false, dlcSinifDeneme: false,
+  dil: 'sistem', kareHizi: 30, seritBoyutu: 1, pencereBoyutu: 1, efektSesi: 30, muzikSesi: 30, tamEkrandaSustur: true, tamEkrandaGizle: true, efektAzalt: false, sarsinti: true, menuBildirimleri: true, oyunFaresi: true, acilisAnimasyonu: true, acilistaBaslat: false, ozelDepoDeneme: false, dlcSinifDeneme: false,
 };
 
 /** Bozuk ya da eksik değerlerin yerine `taban`daki gelir. */
 export function ayarCoz(ham: unknown, taban: Ayarlar = VARSAYILAN_AYARLAR): Ayarlar {
-  const { dil, kareHizi, seritBoyutu, pencereBoyutu, efektSesi, muzikSesi, tamEkrandaSustur, tamEkrandaGizle, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, acilistaBaslat, ozelDepoDeneme, dlcSinifDeneme } = (typeof ham === 'object' && ham !== null ? ham : {}) as Partial<Ayarlar>;
+  const { dil, kareHizi, seritBoyutu, pencereBoyutu, efektSesi, muzikSesi, tamEkrandaSustur, tamEkrandaGizle, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, acilisAnimasyonu, acilistaBaslat, ozelDepoDeneme, dlcSinifDeneme } = (typeof ham === 'object' && ham !== null ? ham : {}) as Partial<Ayarlar>;
   const boyut = (x: unknown, yedek: number) => (BOYUTLAR as readonly unknown[]).includes(x) ? (x as number) : yedek;
   const ses = (x: unknown, yedek: number) => {
     if (typeof x === 'string' && Object.hasOwn(ESKI_SES, x)) return ESKI_SES[x]!;
@@ -63,6 +65,7 @@ export function ayarCoz(ham: unknown, taban: Ayarlar = VARSAYILAN_AYARLAR): Ayar
     sarsinti: anahtar(sarsinti, taban.sarsinti),
     menuBildirimleri: anahtar(menuBildirimleri, taban.menuBildirimleri),
     oyunFaresi: anahtar(oyunFaresi, taban.oyunFaresi),
+    acilisAnimasyonu: anahtar(acilisAnimasyonu, taban.acilisAnimasyonu),
     acilistaBaslat: anahtar(acilistaBaslat, taban.acilistaBaslat),
     ozelDepoDeneme: anahtar(ozelDepoDeneme, taban.ozelDepoDeneme),
     dlcSinifDeneme: anahtar(dlcSinifDeneme, taban.dlcSinifDeneme),

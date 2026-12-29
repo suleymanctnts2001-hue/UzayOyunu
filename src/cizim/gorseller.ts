@@ -17,10 +17,15 @@ export function gorselAdresi(yol: string): string {
   return adres;
 }
 
+/** Açılış ekranının yüzdesi için: şimdiye kadar istenen ve biten görseller. */
+export const yuklenen = { toplam: 0, biten: 0, degisince: () => {} };
 export async function gorselYukle(yol: string): Promise<HTMLImageElement> {
+  yuklenen.toplam++;
   const resim = new Image();
   resim.src = gorselAdresi(yol);
-  await resim.decode();
+  await resim.decode().catch(() => { throw new Error(`Görsel yüklenemedi: ${yol}`); });
+  yuklenen.biten++;
+  yuklenen.degisince();
   return resim;
 }
 

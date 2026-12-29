@@ -1,3 +1,4 @@
+import type { YuklemeDurumu } from '../mantik/acilis';
 import type { Ayarlar, AyarIstegi, SeritYeri } from '../mantik/ayarlar';
 import type { EnvanterGoruntusu, Komut, KomutSonucu } from '../mantik/komut';
 import type { Goruntu, OyunOlayi } from '../mantik/oyun';
@@ -24,6 +25,14 @@ export const KANAL = {
   yedekAl: 'envanter:yedek-al',
   steamSayfasi: 'envanter:steam-sayfasi',
   kapat: 'envanter:kapat',
+  yukleme: 'serit:yukleme',
+  yuklendi: 'serit:yuklendi',
+  yuklemeHatasi: 'serit:yukleme-hatasi',
+  acilisHazir: 'acilis:hazir',
+  acilisDurumu: 'acilis:durum',
+  acilisBitti: 'acilis:bitti',
+  acilisYeniden: 'acilis:yeniden',
+  acilisKapat: 'acilis:kapat',
 } as const;
 
 /** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
@@ -58,7 +67,23 @@ export interface Kare {
 /** Şeridin sayfa yenilenmeden değişen ayarları. */
 export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri' | 'oyunFaresi'> & { gorunur: boolean };
 
+/** Açılış ekranının köprüsü. */
+export interface AcilisKoprusu {
+  /** Görseller yüklendi, pencere gösterilebilir. */
+  hazir(): void;
+  durumGelince(dinleyici: (durum: YuklemeDurumu) => void): void;
+  /** Kapanış canlandırması bitti. */
+  bitti(): void;
+  yeniden(): void;
+  /** Hata ekranından oyunu kapatır. */
+  kapat(): void;
+}
+
 export interface SeritKoprusu {
+  /** Yüklenen ve bilinen bütün görsellerin sayısı. */
+  yukleme(biten: number, toplam: number): void;
+  yuklendi(): void;
+  yuklemeHatasi(metin: string): void;
   surukleBasla(): void;
   surukle(): void;
   surukleBitir(): void;

@@ -794,3 +794,13 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 
 - `pencere.png` 1536×1024
 - `yerlesim.json` panel, yuva ve satır yerleri
+
+## acilis
+
+- `arka_plan.png` 1672×941
+- `asteroit_1.png` 76×63
+- `asteroit_2.png` 82×71
+- `bar_cerceve.png` 2062×197
+- `bar_ici_maske.png` 2062×197
+- `enerji.png` 1823×76
+- `yerlesim.json` ölçüler ve süreler

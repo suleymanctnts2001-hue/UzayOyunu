@@ -1131,5 +1131,15 @@
   "steamCek.geriOnay": "Eşya Steam envanterinden silinecek ve oyuna dönecek.",
   "ayar.oyunFaresi": "Oyun faresi",
   "ayar.oyunFaresi.aciklama": "Oyunun üstündeyken kendi fare imleci görünür",
-  "ayar.hakkinda": "Sürüm {surum}"
+  "ayar.hakkinda": "Sürüm {surum}",
+  "acilis.motor": "Motorlar ısınıyor...",
+  "acilis.filo": "Filo hazırlanıyor...",
+  "acilis.kusak": "Yıldız kuşağı taranıyor...",
+  "acilis.hazir": "Hazır!",
+  "acilis.hata": "Oyun açılamadı",
+  "acilis.hataBilgi": "Yükleme sırasında bir sorun çıktı. Kaydın duruyor, yeniden deneyebilirsin.",
+  "acilis.takildi": "Yükleme uzun süredir ilerlemiyor.",
+  "acilis.yenidenDene": "Yeniden dene",
+  "ayar.acilisAnimasyonu": "Açılış animasyonu",
+  "ayar.acilisAnimasyonu.aciklama": "Kapalıyken yalnızca logo ve bar kısa süre görünür"
 }

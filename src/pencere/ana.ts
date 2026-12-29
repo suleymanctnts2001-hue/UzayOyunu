@@ -14,6 +14,7 @@ import { Oyun } from '../mantik/oyun';
 import { rastgeleKur } from '../mantik/rastgele';
 import ayar from '../veri/serit.json';
 import steam from '../veri/steam.json';
+import { AcilisPenceresi } from './acilisPenceresi';
 import { EnvanterPenceresi } from './envanterPenceresi';
 import { KANAL, type Kare, type Sekme, type SeritAyari } from './kanallar';
 import { KayitDosyasi } from './kayitDosyasi';
@@ -23,16 +24,29 @@ import { SiralamaServisi } from './siralamaServisi';
 
 const TAM_BOYUT = { width: ayar.genislik, height: ayar.yukseklik + ayar.menuBoyu };
 
+/** Windows açılışında kendiliğinden başlayınca bu ekle çalışır: açılış ekranı gösterilmez. */
+const WINDOWS_ILE = '--windows-ile';
+
+let acilis: AcilisPenceresi | null = null;
 let pencereyiGoster = () => {};
 let tepsi: Tray | null = null; // Referans tutulmazsa simge bir süre sonra kaybolur.
 
-function baslat(): void {
+async function baslat(): Promise<void> {
   const ayarDosyasi = join(app.getPath('userData'), 'ayarlar.json');
   let ayarlar = oku(ayarDosyasi, ayarCoz);
   const dilBul = () => (ayarlar.dil === 'sistem' ? dilSec(app.getLocale()) : ayarlar.dil);
   let t = cevirici(dilBul());
+  // Pencere açılmadan önce kapatılmazsa sözlük indirmeye başlar.
+  session.defaultSession.setSpellCheckerLanguages([]);
+  session.defaultSession.setSpellCheckerEnabled(false);
+  let oyunuGoster = () => {};
+  const acilisEkrani = (acilis = new AcilisPenceresi(dilBul(), ayarlar, () => oyunuGoster()));
+  if (!process.argv.includes(WINDOWS_ILE)) await acilisEkrani.ac();
+  await acilisEkrani.adim('ayar');
   const kayit = new KayitDosyasi(join(app.getPath('userData'), 'kayit.json'));
-  const oyun = new Oyun(kayit.oku() ?? yeniDurum(Date.now()), rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
+  const okunan = kayit.oku() ?? yeniDurum(Date.now());
+  await acilisEkrani.adim('kayit');
+  const oyun = new Oyun(okunan, rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
   const dlcDenetle = () => {
     const sahip = sahipOlunanlar(ayarlar);
     oyun.depo.ozelDepoAcik = sahip.ozelDepo;
@@ -55,6 +69,7 @@ function baslat(): void {
   steamKur(oyun, kaydet, kayitDurdu, () => sahipOlunanlar(ayarlar).ozelDepo);
   const siralama = new SiralamaServisi(oyun, join(app.getPath('userData'), 'siralama.json'),
     join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'steamworks_sdk'));
+  await acilisEkrani.adim('oyun');
   ipcMain.handle(KANAL.siralama, (_olay, istek: unknown) => siralama.getir(istek));
   const tamBoyut = () => buyut(TAM_BOYUT, ayarlar.seritBoyutu);
   const kayitDosyasi = join(app.getPath('userData'), 'serit-konumu.json');
@@ -72,9 +87,6 @@ function baslat(): void {
   const kayitli = oku(kayitDosyasi, konumCoz);
   const ilk = kayitli ? yapisik(kayitli) : varsayilan();
 
-  // Pencere açılmadan önce kapatılmazsa sözlük indirmeye başlar.
-  session.defaultSession.setSpellCheckerLanguages([]);
-  session.defaultSession.setSpellCheckerEnabled(false);
   const p = new BrowserWindow({
     ...ilk,
     ...sigdir(tamBoyut(), alanBul(ilk)),
@@ -147,6 +159,7 @@ function baslat(): void {
 
   const otoGizleme = new OtoGizleme();
   const elleGoster = () => {
+    if (!acilisEkrani.bitti) return; // Açılış ekranı sürerken şerit görünmez
     otoGizleme.elle();
     p.showInactive();
   };
@@ -157,6 +170,7 @@ function baslat(): void {
   };
   const onPencere = onPencereOkuyucu();
   if (onPencere) setInterval(() => {
+    if (!acilisEkrani.bitti) return;
     const on = ayarlar.tamEkrandaGizle || ayarlar.tamEkrandaSustur ? onPencere() : null;
     const ekran = screen.getDisplayMatching(p.getBounds()).bounds;
     // Windows gerçek piksel verir, Electron ölçeklenmiş piksel kullanır.
@@ -172,14 +186,18 @@ function baslat(): void {
 
   // Yalnızca kurulu oyunda: geliştirme sürecinde yol Electron'un kendisidir.
   const acilisiAyarla = () => {
-    if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: ayarlar.acilistaBaslat });
+    if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: ayarlar.acilistaBaslat, args: [WINDOWS_ILE] });
   };
   // Oyun klasörü taşındıysa eski yol geçersizdir. Kayıt duruyorsa Görev Yöneticisi'nden yapılan kapatma ezilmez.
-  if (app.isPackaged && ayarlar.acilistaBaslat && !app.getLoginItemSettings().openAtLogin) acilisiAyarla();
+  if (app.isPackaged && ayarlar.acilistaBaslat && !app.getLoginItemSettings({ args: [WINDOWS_ILE] }).openAtLogin) {
+    const eski = app.getLoginItemSettings(); // 0.29.1 ve öncesinin kaydında ek yoktu
+    app.setLoginItemSettings({ openAtLogin: true, args: [WINDOWS_ILE], enabled: !eski.openAtLogin || eski.executableWillLaunchAtLogin });
+  }
 
   const menu = () =>
     Menu.buildFromTemplate([
       { label: t('tepsi.envanter'), click: () => {
+        if (!acilisEkrani.bitti) return;
         elleGoster();
         envanter.sec('envanter');
       } },
@@ -197,7 +215,14 @@ function baslat(): void {
       { label: t('tepsi.cikis'), click: () => app.quit() },
     ]);
 
-  const seridiYukle = () => sayfaYukle(p, 'index.html', { dil: dilBul(), kare: String(ayarlar.kareHizi) });
+  let deneme = '';
+  // #gelistirici
+  deneme = process.env['ACILIS_DENEME'] ?? ''; // `yavas8` 8 saniye bekler, `hata` ilk yüklemeyi bozar
+  // #son
+  const seridiYukle = () => {
+    sayfaYukle(p, 'index.html', { dil: dilBul(), kare: String(ayarlar.kareHizi), ...(deneme && { deneme }) });
+    deneme = '';
+  };
   ipcMain.on(KANAL.ayar, (_olay, istek: AyarIstegi) => {
     if (istek?.konum && SERIT_YERLERI.includes(istek.konum)) {
       const alan = alanBul(p.getBounds());
@@ -272,8 +297,8 @@ function baslat(): void {
   let birikmis = 0;
   // Kapalıyken kazanç, pencere hazır olunca gösterilsin diye bekletilir.
   let bekleyen: Kare['olaylar'] = oyun.zamaniIsle(Date.now());
+  await acilisEkrani.adim('kapali');
   let hazir = false;
-  p.webContents.once('did-finish-load', () => setTimeout(() => (hazir = true), 1500));
   p.webContents.on('did-finish-load', () => {
     envanter.sekmeyiBildir();
     ayariBildir();
@@ -304,7 +329,22 @@ function baslat(): void {
     }
   }, ayar.tikSuresi);
 
-  p.once('ready-to-show', () => p.showInactive());
+  oyunuGoster = () => {
+    if (p.isDestroyed()) return;
+    p.showInactive();
+    setTimeout(() => (hazir = true), 1500);
+  };
+  const yuklenemedi = (metin: string) => acilisEkrani.hataGoster(metin, seridiYukle);
+  p.webContents.on('did-finish-load', () => void acilisEkrani.adim('sayfa'));
+  p.webContents.on('did-fail-load', (_olay, _kod, aciklama, _adres, anaSayfa) => { if (anaSayfa) yuklenemedi(aciklama); });
+  p.webContents.on('render-process-gone', (_olay, { reason }) => yuklenemedi(reason));
+  ipcMain.on(KANAL.yukleme, (_olay, biten: number, toplam: number) => { if (!acilisEkrani.bitti && toplam > 0) void acilisEkrani.adim('gorsel', biten / toplam); });
+  ipcMain.on(KANAL.yuklemeHatasi, (_olay, metin: unknown) => yuklenemedi(String(metin)));
+  ipcMain.on(KANAL.yuklendi, () => {
+    // Bölümün haritası ve düşmanları açılış ekranı kapanmadan yüklenmeye başlasın
+    if (!acilisEkrani.bitti) p.webContents.send(KANAL.kare, { goruntu: oyun.goruntu(), olaylar: [] } satisfies Kare);
+    acilisEkrani.tamamla();
+  });
   seridiYukle();
 }
 
@@ -317,7 +357,11 @@ if (app.requestSingleInstanceLock()) {
   app.on('second-instance', () => pencereyiGoster());
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', () => tepsi?.destroy());
-  void app.whenReady().then(baslat);
+  void app.whenReady().then(baslat).catch((hata: unknown) => {
+    console.error('Oyun kurulamadı:', hata);
+    // Yarım kalan kurulum temizlensin diye baştan başlatılır. `exit` kayda dokunmaz
+    acilis?.hataGoster(hata instanceof Error ? hata.message : String(hata), () => { app.relaunch(); app.exit(); });
+  });
 } else {
   app.quit();
 }
