@@ -621,7 +621,7 @@ window.addEventListener('click', (olay) => {
   if ((olay.target as Element).closest('button:not(:disabled), input')) window.envanter.dugmeSesi();
 }, true);
 // Açık kalan sıralama kendini tazeler
-setInterval(() => { if (sekme === 'siralama') ciz(); }, 5000);
+setInterval(() => { if (sekme === 'siralama' && !document.querySelector('.sisim')) ciz(); }, 5000);
 setInterval(() => { if (sekme === 'steam' && !suruklenen) ciz(); }, 30_000); // Kalan süreler
 olcekle();
 
@@ -638,7 +638,7 @@ window.envanter.sekmeGelince((yeni, terfi) => {
   resetOnayiniTemizle();
   yetenekArayuzu.sifirlaOnayi = false;
   islemeArayuzu.id = null;
-  siralamaArayuzu.sinifMenusu = false;
+  siralamaArayuzu.sinifMenusu = siralamaArayuzu.isimAcik = false;
   steamArayuzu.onay = false;
   steamArayuzu.geri = null;
   toplu = null;

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Starbelt yönetici</title>
+    <link rel="icon" href="simge.png" />
+    <style>
+      body { margin: 0 auto; max-width: 900px; padding: 28px 18px; background: #050b1c; color: #dbeaff; font: 15px/1.5 'Segoe UI', system-ui, sans-serif; }
+      h1 { font-size: 24px; } form { display: flex; gap: 8px; flex-wrap: wrap; }
+      input, button { padding: 9px 13px; font: inherit; color: #fff; background: #0a1836; border: 1px solid #3c78b4; } button { cursor: pointer; background: #124a8c; } button:hover { background: #1b63b8; }
+      div { overflow-x: auto; } table { width: 100%; margin-top: 18px; border-collapse: collapse; } th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #1c3558; white-space: nowrap; } td:last-child { display: flex; gap: 6px; } .engelli td { color: #7d8ca6; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <h1>Oyuncular</h1>
+    <form><input type="password" placeholder="Yönetici şifresi" autocomplete="current-password" required /><button>Giriş</button></form>
+    <p id="bilgi"></p>
+    <div><table hidden><thead><tr><th>Ad</th><th>Seviye</th><th>Oyun süresi</th><th>Son skor</th><th></th></tr></thead><tbody></tbody></table></div>
+    <script>
+      const [form, sifre, bilgi, tablo] = ['form', 'input', '#bilgi', 'table'].map((x) => document.querySelector(x));
+      async function iste(is, id) {
+        const y = await fetch('/api/yonetim', { method: 'POST', body: JSON.stringify({ sifre: sifre.value, is, id }) }).catch(() => null);
+        if (!y?.ok) return void (bilgi.textContent = y?.status === 403 ? 'Şifre yanlış.' : 'Sunucuya ulaşılamadı ya da çok fazla istek yapıldı.');
+        const { oyuncular } = await y.json();
+        form.hidden = true;
+        tablo.hidden = false;
+        bilgi.textContent = `${oyuncular.length} oyuncu`;
+        tablo.tBodies[0].replaceChildren(...oyuncular.map((o) => {
+          const tr = document.createElement('tr');
+          tr.className = o.engelli ? 'engelli' : '';
+          for (const x of [o.ad, o.seviye || '-', `${Math.floor(o.sure / 3600)} sa ${Math.floor((o.sure % 3600) / 60)} dk`, o.son ? new Date(o.son).toLocaleString('tr') : '-']) tr.insertCell().textContent = x;
+          const son = tr.insertCell();
+          const dugme = (yazi, soru, ad) => {
+            const d = document.createElement('button');
+            d.textContent = yazi;
+            d.onclick = () => { if (confirm(`${o.ad}: ${soru}`)) iste(ad, o.id); };
+            son.append(d);
+          };
+          dugme(o.engelli ? 'Geri aç' : 'Gizle', o.engelli ? 'Sıralamada yeniden görünsün mü?' : 'Sıralamadan gizlensin mi?', 'engelle');
+          dugme('Skorlarını sil', 'Bütün skorları silinsin mi? Geri alınamaz.', 'skorSil');
+          return tr;
+        }));
+      }
+      form.onsubmit = (olay) => { olay.preventDefault(); iste(); };
+      setInterval(() => { if (form.hidden) iste(); }, 30000);
+    </script>
+  </body>
+</html>

@@ -5,6 +5,7 @@
   "turdaEnCok": 5,
   "pencere": 600,
   "pencerede": 10,
+  "deneme": { "gonderAraligi": 30, "turdaEnCok": 60, "pencere": 60, "pencerede": 60 },
   "surePayi": 120,
   "hasarSiniri": 5,
   "altinBoleni": 1000,

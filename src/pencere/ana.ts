@@ -5,6 +5,7 @@ import { cevirici, dilSec } from '../dil';
 import { YerelKaynak } from '../mantik/esyaKaynagi';
 import { OtoGizleme, tamEkranMi } from '../mantik/tamEkran';
 import { onPencereOkuyucu } from './onPencere';
+import { denemeAdresi } from './denemeSunucusu';
 import { sahipOlunanlar } from './dlc';
 import { steamKur } from './steamKur';
 import { ayarCoz, SERIT_YERLERI, type AyarIstegi } from '../mantik/ayarlar';
@@ -50,7 +51,7 @@ async function baslat(): Promise<void> {
   await acilisEkrani.adim('kayit');
   const oyun = new Oyun(okunan, rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
   const dlcDenetle = () => {
-    const sahip = sahipOlunanlar(ayarlar);
+    const sahip = sahipOlunanlar(ayarlar, denemeAdresi() !== null);
     oyun.depo.ozelDepoAcik = sahip.ozelDepo;
     oyun.dlcAyarla(sahip.siniflar);
     // #gelistirici
@@ -68,11 +69,12 @@ async function baslat(): Promise<void> {
   const kaydet = () => {
     if (!kayitDurdu()) kayit.yaz(oyun.durum);
   };
-  steamKur(oyun, kaydet, kayitDurdu, () => sahipOlunanlar(ayarlar).ozelDepo);
+  steamKur(oyun, kaydet, kayitDurdu, () => sahipOlunanlar(ayarlar, denemeAdresi() !== null).ozelDepo);
   const siralama = new SiralamaServisi(oyun, join(app.getPath('userData'), 'siralama.json'),
     join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'steamworks_sdk'));
   await acilisEkrani.adim('oyun');
   ipcMain.handle(KANAL.siralama, (_olay, istek: unknown) => siralama.getir(istek));
+  ipcMain.handle(KANAL.isimSec, (_olay, ad: unknown) => siralama.isimSec(ad));
   const tamBoyut = () => buyut(TAM_BOYUT, ayarlar.seritBoyutu);
   const kayitDosyasi = join(app.getPath('userData'), 'serit-konumu.json');
 
@@ -340,6 +342,8 @@ async function baslat(): Promise<void> {
     if (p.isDestroyed()) return;
     p.showInactive();
     setTimeout(() => (hazir = true), 1500);
+    // Arkadaş denemesinde ilk giriş: sıralamada görünecek ad sorulur
+    if (siralama.isimGerekli() && !process.argv.includes(WINDOWS_ILE)) envanter.sec('siralama');
   };
   const yuklenemedi = (metin: string) => acilisEkrani.hataGoster(metin, seridiYukle);
   p.webContents.on('did-finish-load', () => void acilisEkrani.adim('sayfa'));

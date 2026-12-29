@@ -31,7 +31,8 @@ yayinla() {
   local kaynak=dist/kurulum/nsis-web
   install -m 644 "$kaynak"/*.7z "$kaynak"/Starbelt-Kur-*.exe "$SAYFA/"
   install -m 644 "$kaynak/Starbelt-Kur-$surum.exe" "$SAYFA/.kur" && mv "$SAYFA/.kur" "$SAYFA/Starbelt-Kur.exe"
-  sed "s/{{SURUM}}/$surum/g" sunucu/sayfa.html > "$SAYFA/.sayfa" && chmod 644 "$SAYFA/.sayfa" && mv "$SAYFA/.sayfa" "$SAYFA/index.html"
+  install -m 644 sunucu/site/* "$SAYFA/"
+  sed "s/{{SURUM}}/$surum/g" sunucu/site/index.html > "$SAYFA/.sayfa" && chmod 644 "$SAYFA/.sayfa" && mv "$SAYFA/.sayfa" "$SAYFA/index.html"
   install -m 644 "$kaynak/latest.yml" "$SAYFA/.latest" && mv "$SAYFA/.latest" "$SAYFA/latest.yml"
 
   # Son 5 sürüm kalır

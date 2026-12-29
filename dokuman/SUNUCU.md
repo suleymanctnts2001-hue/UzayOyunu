@@ -31,11 +31,26 @@ Sunucuda son yayının durumu:
 journalctl -u starbelt-yayin -n 30 --no-pager
 ```
 
+## Sıralama
+
+Steam gelene kadar sıralama bu sunucudadır (`sunucu/siralama.mjs`, oyunda `src/pencere/denemeSunucusu.ts`).
+
+- İlk girişte Sıralama ekranı açılır ve ad sorulur: 3-16 karakter, aynı ad iki kişide olamaz. Sağ üstteki düğmeyle değişir. Şifre yoktur, kimlik oyuncunun bilgisayarında `siralama.json.kimlik` dosyasındadır, silinirse yeni oyuncu sayılır.
+- Skorlar 30 saniyede bir gönderilir, listeler 60 saniye önbellekte kalır. Herkes ile Arkadaşlar aynı listeyi gösterir.
+- Admin paneli ya da test düğmesi kullanılmış kayıtların skoru gönderilmez.
+- Skorlar oyuncunun bilgisayarından gelir, hileye karşı korumalı değildir. Yalnızca deneme içindir.
+- **Yönetici sayfası** `/yonetim.html`: oyuncuları, son görülmelerini, seviyelerini gösterir, birini listeden gizler ya da skorlarını siler. Şifreyi `kur.sh` üretir (`/etc/starbelt-yonetici.conf`), depoda ve oyunda yoktur. Oyunun içindeki admin paneli oyuncu paketine girmez.
+- Kayıtlar sunucuda `/home/starbelt/siralama.json` dosyasındadır.
+
+```bash
+journalctl -u starbelt-siralama -n 30 --no-pager
+```
+
 ## Kurallar
 
-- Paket oyuncu sürümüdür: admin paneli ve deneme kodu içinde yoktur. Steam bağlantısı da yoktur.
+- Paket oyuncu sürümüdür: admin paneli ve deneme kodu içinde yoktur. Steam bağlantısı da yoktur. Denenebilsin diye bütün DLC'ler (4 sınıf ve Özel Depo) açıktır.
 - Kayıt `%APPDATA%/Yildiz Seridi` klasöründedir, güncelleme ve kaldırma ona dokunmaz.
 - Açılışta sunucu 4 saniyede yanıt vermezse ya da indirme 20 saniye ilerlemezse oyun beklemeden açılır.
 - Oyun açıkken 30 dakikada bir bakılır. Yeni sürüm arkada iner, oyun kapanınca ya da tepsi menüsünden "Güncelle ve yeniden başlat" ile kurulur.
 - Güncelleme yalnızca `resources/app-update.yml` varken çalışır. Zip ve Steam paketlerinde bu dosya yoktur.
-- Sunucuda son 5 sürüm kalır. Dosyalar: `sunucu/kur.sh` kurulum, `sunucu/yayinla.sh` paketleme, `sunucu/kurulumPaketi.mjs` kurulum dosyası, `sunucu/arac/wine` wine'sız paketleme.
+- Sunucuda son 5 sürüm kalır. Dosyalar: `sunucu/kur.sh` kurulum, `sunucu/yayinla.sh` paketleme, `sunucu/kurulumPaketi.mjs` kurulum dosyası, `sunucu/site/` indirme sayfası, `sunucu/arac/wine` wine'sız paketleme.

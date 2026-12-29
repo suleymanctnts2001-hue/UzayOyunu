@@ -1,0 +1,151 @@
+// Arkadaş denemesinin sıralama sunucusu (dokuman/SUNUCU.md). Steam'e geçince gerekmez.
+// Kendi başına çalışır, paket istemez. Caddy /api/ isteklerini buraya yollar, dışarıdan doğrudan erişilmez.
+// Kimlik ve gizli anahtar oyunda üretilir. Sunucu anahtarın yalnızca özetini tutar.
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { readFileSync, renameSync, watchFile, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
+
+const DOSYA = process.env.SIRALAMA_DOSYASI ?? 'siralama.json';
+const KAPI = Number(process.env.SIRALAMA_KAPISI ?? 8090);
+const { siniflar } = JSON.parse(readFileSync(new URL('../src/veri/siralama.json', import.meta.url), 'utf8'));
+const LISTE = new RegExp(`^(seviye|bolum|hasar|sure|rutbe|guc|boss|dusman|altin|efsanevi|hizli_boss|sandik)(_(${siniflar.join('|')}|h\\d{8}))?$`);
+const artanMi = (liste) => liste.startsWith('hizli_boss');
+const AD = /^[\p{L}\p{N}](?:[\p{L}\p{N} _.-]{1,14})[\p{L}\p{N}]$/u;
+const ENCOK_OYUNCU = 1000;
+const GOVDE = 2048;
+const DAKIKADA = 240;
+
+let veri = { oyuncular: {}, listeler: {} };
+try {
+  veri = JSON.parse(readFileSync(DOSYA, 'utf8'));
+} catch (hata) {
+  if (hata.code !== 'ENOENT') throw hata; // Bozuk dosyanın üstüne yazılmasın
+}
+let degisti = false;
+function kaydet() {
+  if (!degisti) return;
+  degisti = false;
+  writeFileSync(`${DOSYA}.gecici`, JSON.stringify(veri), { flush: true });
+  renameSync(`${DOSYA}.gecici`, DOSYA);
+}
+
+const ozet = (x) => createHash('sha256').update(x).digest();
+const metinMi = (x, en, boy) => typeof x === 'string' && x.length >= en && x.length <= boy;
+const kimlikMi = (b) => metinMi(b?.id, 36, 36) && /^[0-9a-f-]+$/.test(b.id) && metinMi(b.anahtar, 32, 128);
+const kendisi = (b) => {
+  const o = Object.hasOwn(veri.oyuncular, b.id) ? veri.oyuncular[b.id] : null;
+  return o && timingSafeEqual(Buffer.from(o.anahtar, 'hex'), ozet(b.anahtar)) ? o : null;
+};
+const sade = (ad) => ad.normalize('NFKC').toLocaleLowerCase('tr').replace(/[ _.-]/g, '');
+
+function isim(b) {
+  if (!kimlikMi(b) || typeof b.ad !== 'string') return 400;
+  const ad = b.ad.normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (!AD.test(ad)) return 400;
+  if (Object.entries(veri.oyuncular).some(([id, o]) => id !== b.id && sade(o.ad) === sade(ad))) return 409;
+  const o = kendisi(b);
+  if (!o && (Object.hasOwn(veri.oyuncular, b.id) || Object.keys(veri.oyuncular).length >= ENCOK_OYUNCU)) return 403;
+  veri.oyuncular[b.id] = { ...o, ad, anahtar: ozet(b.anahtar).toString('hex'), son: Date.now() };
+  degisti = true;
+  return 200;
+}
+
+function skor(b) {
+  if (!kimlikMi(b) || !metinMi(b.liste, 1, 40) || !LISTE.test(b.liste)) return 400;
+  if (!Number.isInteger(b.puan) || b.puan < 0 || b.puan > 2_147_483_647) return 400;
+  if (!Array.isArray(b.ek) || b.ek.length > 16 || !b.ek.every((x) => Number.isInteger(x) && x >= 0)) return 400;
+  if (!Object.hasOwn(veri.oyuncular, b.id)) return 404; // Oyun adını yeniden gönderir
+  const o = kendisi(b);
+  if (!o || o.engelli) return 403;
+  o.son = Date.now();
+  const liste = (veri.listeler[b.liste] ??= {});
+  const eski = liste[b.id];
+  if (!eski || (artanMi(b.liste) ? b.puan < eski.puan : b.puan > eski.puan)) {
+    liste[b.id] = { puan: b.puan, ek: b.ek };
+    degisti = true;
+  }
+  return 200;
+}
+
+function liste(ad, id) {
+  if (!LISTE.test(ad ?? '')) return null;
+  const yon = artanMi(ad) ? 1 : -1;
+  const hepsi = Object.entries(veri.listeler[ad] ?? {}).filter(([x]) => Object.hasOwn(veri.oyuncular, x) && !veri.oyuncular[x].engelli)
+    .sort((a, b) => yon * (a[1].puan - b[1].puan))
+    .map(([x, { puan, ek }], i) => ({ id: x, ad: veri.oyuncular[x].ad, sira: i + 1, puan, ek }));
+  return { satirlar: hepsi.slice(0, 100), ben: hepsi.find((s) => s.id === id) ?? null };
+}
+
+// Yönetici sayfası (site/yonetim.html). Şifre sunucuda üretilir, depoda ve oyunda yoktur
+const YONETICI = process.env.SIRALAMA_YONETICI ?? '';
+function yonet(b) {
+  if (YONETICI.length < 16 || typeof b.sifre !== 'string' || !timingSafeEqual(ozet(b.sifre), ozet(YONETICI))) return null;
+  const o = typeof b.id === 'string' && Object.hasOwn(veri.oyuncular, b.id) ? veri.oyuncular[b.id] : null;
+  if (o && b.is === 'engelle') o.engelli = !o.engelli;
+  if (o && b.is === 'skorSil') for (const l of Object.values(veri.listeler)) delete l[b.id];
+  if (o) degisti = true;
+  return {
+    oyuncular: Object.entries(veri.oyuncular).map(([id, { ad, son, engelli }]) => ({
+      id, ad, son: son ?? 0, engelli: !!engelli, seviye: Math.floor((veri.listeler.seviye?.[id]?.puan ?? 0) / 1000), sure: veri.listeler.sure?.[id]?.puan ?? 0,
+    })).sort((x, y) => y.son - x.son),
+  };
+}
+
+const istekler = new Map();
+setInterval(() => istekler.clear(), 60_000).unref();
+function cokMu(istek) {
+  const ip = String(istek.headers['x-forwarded-for'] ?? istek.socket.remoteAddress);
+  const n = (istekler.get(ip) ?? 0) + 1;
+  istekler.set(ip, n);
+  return n > DAKIKADA;
+}
+
+const govde = async (istek) => {
+  let metin = '';
+  for await (const parca of istek) {
+    metin += parca;
+    if (metin.length > GOVDE) return null;
+  }
+  try {
+    return JSON.parse(metin);
+  } catch {
+    return null;
+  }
+};
+const sunucu = createServer(async (istek, yanit) => {
+  const cevapla = (kod, icerik = {}) => {
+    yanit.writeHead(kod, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(kod === 413 && { connection: 'close' }) });
+    yanit.end(JSON.stringify(icerik));
+  };
+  try {
+    if (cokMu(istek)) return cevapla(429);
+    const { pathname, searchParams } = new URL(istek.url, 'http://x');
+    if (istek.method === 'GET' && pathname === '/api/liste') {
+      const l = liste(searchParams.get('ad'), searchParams.get('id'));
+      return cevapla(l ? 200 : 400, l ?? {});
+    }
+    if (istek.method === 'POST' && pathname === '/api/yonetim') {
+      const sonuc = yonet((await govde(istek)) ?? {});
+      return cevapla(sonuc ? 200 : 403, sonuc ?? {});
+    }
+    const is = istek.method === 'POST' && { '/api/isim': isim, '/api/skor': skor }[pathname];
+    if (!is) return cevapla(404);
+    const b = await govde(istek);
+    return cevapla(b ? is(b) : 413);
+  } catch (hata) {
+    console.error(hata);
+    if (!yanit.headersSent) cevapla(500);
+  }
+});
+sunucu.listen(KAPI, '127.0.0.1', () => console.log(`Sıralama açık: ${KAPI}, ${Object.keys(veri.oyuncular).length} oyuncu`));
+
+setInterval(kaydet, 5000);
+const kapan = () => {
+  kaydet();
+  process.exit(0);
+};
+process.on('SIGTERM', kapan);
+process.on('SIGINT', kapan);
+// Yeni sürüm yayınlanınca bu dosya değişirse kapanır, systemd yenisini açar
+watchFile(fileURLToPath(import.meta.url), { interval: 10_000 }, kapan);

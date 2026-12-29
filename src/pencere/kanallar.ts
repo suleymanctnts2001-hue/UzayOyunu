@@ -2,7 +2,7 @@ import type { YuklemeDurumu } from '../mantik/acilis';
 import type { Ayarlar, AyarIstegi, SeritYeri } from '../mantik/ayarlar';
 import type { EnvanterGoruntusu, Komut, KomutSonucu } from '../mantik/komut';
 import type { Goruntu, OyunOlayi } from '../mantik/oyun';
-import type { SiralamaCevabi, SiralamaIstegi } from '../mantik/siralama';
+import type { IsimSonucu, SiralamaCevabi, SiralamaIstegi } from '../mantik/siralama';
 import type { CalinacakSes } from '../mantik/sesler';
 
 export const KANAL = {
@@ -22,6 +22,7 @@ export const KANAL = {
   komut: 'envanter:komut',
   ayar: 'envanter:ayar',
   siralama: 'envanter:siralama',
+  isimSec: 'envanter:isim-sec',
   yedekAl: 'envanter:yedek-al',
   steamSayfasi: 'envanter:steam-sayfasi',
   kapat: 'envanter:kapat',
@@ -113,6 +114,8 @@ export interface EnvanterKoprusu {
   dugmeSesi(ses?: PencereSesi): void;
   /** İstek tanınmazsa null. */
   siralama(istek: SiralamaIstegi): Promise<SiralamaCevabi | null>;
+  /** Arkadaş denemesinde sıralamada görünecek ad. */
+  isimSec(ad: string): Promise<IsimSonucu>;
   /** Ana pencerede başka bölüme geçer. */
   sekmeAc(sekme: Sekme): void;
   kapat(): void;

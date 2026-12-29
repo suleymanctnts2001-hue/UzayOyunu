@@ -17,9 +17,13 @@ export interface SiralamaArayuzu {
   istenen: string;
   an: number;
   sinifMenusu: boolean;
+  /** Arkadaş denemesinde ad kutusu. Yazarken ekran yenilenirse yazı kaybolmasın diye saklanır. */
+  isimAcik: boolean;
+  isimAlani: HTMLInputElement | null;
+  isimHatasi: Anahtar | null;
 }
 export const yeniSiralamaArayuzu = (): SiralamaArayuzu => ({
-  istek: { tablo: 'seviye', hafta: false, arkadaslar: false, sinif: null }, cevap: null, gelen: '', istenen: '', an: 0, sinifMenusu: false,
+  istek: { tablo: 'seviye', hafta: false, arkadaslar: false, sinif: null }, cevap: null, gelen: '', istenen: '', an: 0, sinifMenusu: false, isimAcik: false, isimAlani: null, isimHatasi: null,
 });
 /** Açık kalan ekran bu kadar milisaniyede bir yenilenir. */
 const YENILEME = siralamaVerisi.onbellek * 1000 + 500;
@@ -50,6 +54,29 @@ export function degerYaz(tablo: Tablo, x: number, t: Cevir, dil: Dil): string {
     }
     default: return tam(x);
   }
+}
+
+const ISIM_HATASI = { alinmis: 'isim.alinmis', gecersiz: 'isim.kural', baglantiYok: 'siralama.sunucuYok' } as const satisfies Record<string, Anahtar>;
+/** Arkadaş denemesi: sıralamada görünecek adı sorar. `eski` boşsa ilk giriştir. */
+function isimKutusu(t: Cevir, a: SiralamaArayuzu, eski: string, ciz: () => void): HTMLElement {
+  const kaydet = async () => {
+    const { isimAlani } = a;
+    if (!isimAlani || isimAlani.disabled) return;
+    isimAlani.disabled = true;
+    const sonuc = await window.envanter.isimSec(isimAlani.value);
+    isimAlani.disabled = false;
+    if (sonuc === 'tamam') Object.assign(a, { isimAcik: false, isimAlani: null, isimHatasi: null, istenen: '', gelen: '' });
+    else a.isimHatasi = ISIM_HATASI[sonuc];
+    ciz();
+  };
+  a.isimAlani ??= el('input', { value: eski, maxLength: 16, spellcheck: false, placeholder: t('isim.ornek'), onkeydown: (olay) => { if (olay.key === 'Enter') void kaydet(); } });
+  const { isimAlani } = a;
+  requestAnimationFrame(() => isimAlani.focus());
+  return el('div', { className: 'sisim' }, el('section', { className: 'kutu' },
+    el('h2', {}, t('isim.baslik')), el('p', {}, t('isim.aciklama')), isimAlani,
+    el('small', { className: a.isimHatasi ? 'hata' : '' }, t(a.isimHatasi ?? 'isim.kural')),
+    el('div', {}, el('button', { className: 'dugme kutu', onclick: () => void kaydet() }, t('isim.kaydet')),
+      eski !== '' && el('button', { className: 'dugme kutu', onclick: () => { Object.assign(a, { isimAcik: false, isimAlani: null, isimHatasi: null }); ciz(); } }, t('isim.vazgec')))));
 }
 
 /** Sıralama ekranı (`dokuman/ARAYUZ.md` 10). */
@@ -124,7 +151,8 @@ export function siralamaPaneli(t: Cevir, dil: Dil, a: SiralamaArayuzu, ciz: () =
     el('b', { className: 'ssira' }, String(s.sira)), el('span', { className: 'sgemi' }, gemiResmi(s)),
     el('span', { className: 'sad' }, avatar(s), el('em', {}, adi(s))), ...rutbeVeSinif(s), el('b', { className: 'sdeger' }, ...deger(s)));
   const yok = cevap?.durum === 'baglantiYok';
-  const bosluk = !cevap ? t('siralama.yukleniyor') : yok ? t('siralama.baglantiYok') : satirlar.length === 0 ? t('siralama.bos') : null;
+  const yokYazisi = cevap?.isim === undefined ? 'siralama.baglantiYok' : cevap.isim === '' ? 'isim.baslik' : 'siralama.sunucuYok';
+  const bosluk = !cevap ? t('siralama.yukleniyor') : yok ? t(yokYazisi) : satirlar.length === 0 ? t('siralama.bos') : null;
 
   const ben = cevap?.ben ?? null;
   const degisim = cevap?.degisim ?? 0;
@@ -133,10 +161,12 @@ export function siralamaPaneli(t: Cevir, dil: Dil, a: SiralamaArayuzu, ciz: () =
     el('span', { className: 'sgemi' }, gemiResmi(ben)), el('span', { className: 'sad' }, avatar(ben), el('em', {}, adi(ben))), ...rutbeVeSinif(ben),
     el('div', { className: 'sdeger' }, el('b', {}, ...deger(ben)),
       degisim !== 0 && el('small', { className: degisim > 0 ? 'arti' : 'eksi' }, degisim > 0 ? t('siralama.yukseldin', { n: degisim }) : t('siralama.dustun', { n: -degisim }))),
-  ] : [el('p', {}, !cevap ? t('siralama.yukleniyor') : t(yok ? 'siralama.baglantiYok' : 'siralama.degilsin'))]));
+  ] : [el('p', {}, !cevap ? t('siralama.yukleniyor') : t(yok ? yokYazisi : 'siralama.degilsin'))]));
 
   return el('div', { className: 'siralamaEkrani' },
     el('nav', {}, ...kategoriler), kursu, suzgecler,
     el('div', { className: 'siraListe' }, ...(bosluk ? [el('p', {}, bosluk)] : satirlar.slice(3).map(satir))),
-    benimSiram);
+    benimSiram,
+    !!cevap?.isim && el('button', { className: 'dugme kutu sisimDugme', onclick: () => { a.isimAcik = true; ciz(); } }, t('isim.degistir', { ad: cevap.isim })),
+    cevap?.isim !== undefined && (cevap.isim === '' || a.isimAcik) && isimKutusu(t, a, cevap.isim, ciz));
 }

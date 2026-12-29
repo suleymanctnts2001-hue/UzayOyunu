@@ -1144,5 +1144,14 @@
   "ayar.acilisAnimasyonu.aciklama": "When off, only the logo and bar show briefly",
   "acilis.guncelleme": "Downloading the new version...",
   "tepsi.guncelle": "Update and restart",
-  "guncelleme.hazir": "Version {surum} is ready. It installs when you close the game. To install it now, right-click the tray icon."
+  "guncelleme.hazir": "Version {surum} is ready. It installs when you close the game. To install it now, right-click the tray icon.",
+  "siralama.sunucuYok": "Could not reach the server",
+  "isim.baslik": "Choose your name",
+  "isim.aciklama": "Your friends will see this name in the rankings. You can change it later.",
+  "isim.ornek": "Your name",
+  "isim.kural": "3-16 characters: letters, numbers, spaces, dots, dashes",
+  "isim.alinmis": "That name is taken, try another one",
+  "isim.kaydet": "Save",
+  "isim.vazgec": "Cancel",
+  "isim.degistir": "Name: {ad}"
 }

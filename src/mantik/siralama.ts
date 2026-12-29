@@ -183,11 +183,14 @@ export function kuyrukCoz(ham: unknown): KuyrukKaydi {
   };
 }
 
+export type GonderimSiniri = Pick<typeof veri, 'gonderAraligi' | 'turdaEnCok' | 'pencere' | 'pencerede'>;
+
 /** Skor kuyruğu: yalnızca değişeni, önce rekorları, Steam'in sınırlarını aşmadan gönderir. */
 export class SkorKuyrugu {
   private calisiyor = false;
 
-  constructor(private readonly yazici: SkorYazici, readonly kayit: KuyrukKaydi, private readonly saat: () => number, private readonly degisti: () => void = () => {}) {}
+  constructor(private readonly yazici: SkorYazici, readonly kayit: KuyrukKaydi, private readonly saat: () => number, private readonly degisti: () => void = () => {},
+    private readonly sinir: GonderimSiniri = veri) {}
 
   ekle(yeniler: readonly Skor[]): void {
     const { bekleyen, gonderilen } = this.kayit;
@@ -205,19 +208,19 @@ export class SkorKuyrugu {
 
   /** Sık çağrılabilir, zamanı gelmediyse bir şey yapmaz. Gönderilen skor sayısını döner. */
   async isle(): Promise<number> {
-    const { kayit, saat } = this;
+    const { kayit, saat, sinir } = this;
     const simdi = saat();
     if (this.calisiyor || !this.yazici.hazir()) return 0;
     // Saat geri alındıysa beklemeler baştan başlar, kuyruk sonsuza dek durmaz.
     if (kayit.sonTur > simdi) kayit.sonTur = simdi;
-    if (simdi - kayit.sonTur < veri.gonderAraligi * 1000 || Object.keys(kayit.bekleyen).length === 0) return 0;
+    if (simdi - kayit.sonTur < sinir.gonderAraligi * 1000 || Object.keys(kayit.bekleyen).length === 0) return 0;
     this.calisiyor = true;
     let giden = 0;
     try {
       kayit.sonTur = simdi;
-      for (const s of this.sirala().slice(0, veri.turdaEnCok)) {
-        kayit.zamanlar = kayit.zamanlar.filter((z) => z <= saat() && saat() - z < veri.pencere * 1000);
-        if (kayit.zamanlar.length >= veri.pencerede) break;
+      for (const s of this.sirala().slice(0, sinir.turdaEnCok)) {
+        kayit.zamanlar = kayit.zamanlar.filter((z) => z <= saat() && saat() - z < sinir.pencere * 1000);
+        if (kayit.zamanlar.length >= sinir.pencerede) break;
         kayit.zamanlar.push(saat()); // Başarısız istek de Steam'in sınırına sayılır
         if (!(await this.yazici.yaz(s, artanMi(s.tablo)).catch(() => false))) break; // Bağlantı gitti, sonraki turda yeniden
         kayit.gonderilen[s.liste] = { puan: s.puan, an: saat() };
@@ -232,6 +235,9 @@ export class SkorKuyrugu {
   }
 }
 
+/** Arkadaş denemesinde ad seçmenin sonucu. */
+export type IsimSonucu = 'tamam' | 'alinmis' | 'gecersiz' | 'baglantiYok';
+
 export interface SiralamaCevabi {
   durum: 'tamam' | 'baglantiYok';
   satirlar: Satir[];
@@ -239,6 +245,8 @@ export interface SiralamaCevabi {
   benimId: string;
   /** Son bakıştan beri kaç sıra yükseldi, düştüyse eksi. */
   degisim: number;
+  /** Yalnızca arkadaş denemesinde: oyuncunun seçtiği ad, seçmediyse boş. Steam'de yoktur. */
+  isim?: string;
 }
 const BAGLANTI_YOK: SiralamaCevabi = { durum: 'baglantiYok', satirlar: [], ben: null, benimId: '', degisim: 0 };
 
@@ -248,6 +256,11 @@ export class Siralama {
 
   /** `siralar`: listelerde en son görülen sıra. */
   constructor(private readonly kaynak: () => SiralamaKaynagi | null, private readonly saat: () => number, private readonly siralar: Record<string, number> = {}) {}
+
+  /** Oyuncunun adı değişince listeler yeniden istenir. */
+  temizle(): void {
+    this.saklanan.clear();
+  }
 
   getir(istek: SiralamaIstegi): Promise<SiralamaCevabi> {
     const kaynak = this.kaynak();

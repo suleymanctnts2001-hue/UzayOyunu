@@ -65,7 +65,10 @@ if ! birlikte git ls-remote -q "$KAYNAK" "$DAL" >/dev/null 2>&1; then
     cat "$EV/.ssh/id_ed25519.pub"; exit 1
   fi
 fi
-if [ -d "$EV/oyun/.git" ]; then birlikte git -C "$EV/oyun" remote set-url origin "$KAYNAK"
+if [ -d "$EV/oyun/.git" ]; then
+  systemctl stop starbelt-yayin.timer starbelt-yayin.service 2>/dev/null || true
+  birlikte git -C "$EV/oyun" remote set-url origin "$KAYNAK"
+  birlikte git -C "$EV/oyun" fetch -q origin "$DAL" && birlikte git -C "$EV/oyun" reset -q --hard FETCH_HEAD
 else birlikte git clone -q --depth 1 --branch "$DAL" "$KAYNAK" "$EV/oyun"; fi
 
 echo "== Web sunucusu ayarlanıyor: https://$ALAN"
@@ -77,10 +80,11 @@ EOF
 cat > /etc/caddy/starbelt.caddy <<EOF
 $ALAN {
 	root * $SAYFA
-	@degisen path / /index.html /latest.yml /Starbelt-Kur.exe
+	@degisen path / /index.html /latest.yml /Starbelt-Kur.exe *.html *.webp
 	header @degisen Cache-Control "no-cache"
 	@gizli path */.*
 	respond @gizli 404
+	reverse_proxy /api/* 127.0.0.1:8090
 	file_server
 }
 EOF
@@ -116,16 +120,38 @@ OnUnitInactiveSec=2min
 [Install]
 WantedBy=timers.target
 EOF
+if [ ! -s /etc/starbelt-yonetici.conf ]; then
+  (umask 077; echo "SIRALAMA_YONETICI=$(node -p "require('crypto').randomBytes(12).toString('hex')")" > /etc/starbelt-yonetici.conf)
+fi
+cat > /etc/systemd/system/starbelt-siralama.service <<EOF
+[Unit]
+Description=Starbelt arkadaş denemesi sıralaması
+After=network.target
+[Service]
+User=starbelt
+Environment=SIRALAMA_DOSYASI=$EV/siralama.json
+EnvironmentFile=/etc/starbelt-yonetici.conf
+ExecStart=/usr/bin/env node $EV/oyun/sunucu/siralama.mjs
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target
+EOF
 systemctl daemon-reload
 echo "== İlk paket hazırlanıyor (sunucunun hızına göre birkaç dakika sürer)"
 if ! systemctl start starbelt-yayin.service; then
   journalctl -u starbelt-yayin -n 40 --no-pager; dur "Paketleme başarısız, yukarıdaki satırları gönder."
 fi
 systemctl enable -q --now starbelt-yayin.timer
+systemctl enable -q starbelt-siralama
+systemctl restart starbelt-siralama
 
 for _ in $(seq 20); do
   if curl -fsS --max-time 10 "https://$ALAN/latest.yml" >/dev/null 2>&1; then
-    echo; echo "HAZIR. Arkadaşlarına bu adresi gönder: https://$ALAN"; exit 0
+    curl -fsS --max-time 10 "https://$ALAN/api/liste?ad=seviye" >/dev/null || dur "İndirme sayfası açık ama sıralama çalışmıyor: journalctl -u starbelt-siralama -n 30"
+    echo; echo "HAZIR. Arkadaşlarına bu adresi gönder: https://$ALAN"
+    echo; echo "Yönetici sayfası (yalnızca senin için): https://$ALAN/yonetim.html"
+    echo "Yönetici şifresi: $(cut -d= -f2 /etc/starbelt-yonetici.conf)   (kimseyle paylaşma)"; exit 0
   fi
   sleep 3
 done

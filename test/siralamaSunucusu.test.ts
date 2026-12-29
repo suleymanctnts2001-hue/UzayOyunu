@@ -1,0 +1,77 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const klasor = mkdtempSync(join(tmpdir(), 'siralama-'));
+const dosya = join(klasor, 's.json');
+const KAPI = 18_090;
+const SIFRE = 'deneme-sifresi-1234';
+const kok = `http://127.0.0.1:${KAPI}/api`;
+let surec: ChildProcess;
+const ac = () => new Promise<void>((tamam, hata) => {
+  surec = spawn(process.execPath, ['sunucu/siralama.mjs'], { env: { ...process.env, SIRALAMA_DOSYASI: dosya, SIRALAMA_KAPISI: String(KAPI), SIRALAMA_YONETICI: SIFRE } });
+  surec.stdout!.once('data', () => tamam());
+  surec.once('error', hata);
+});
+const kapat = () => new Promise((tamam) => { surec.once('exit', tamam); surec.kill('SIGTERM'); });
+const oyuncu = (n: number) => ({ id: `00000000-0000-0000-0000-00000000000${n}`, anahtar: String(n).repeat(64) });
+const yolla = async (yol: string, b: object | string) => (await fetch(`${kok}/${yol}`, { method: 'POST', body: typeof b === 'string' ? b : JSON.stringify(b) })).status;
+const liste = async (ad: string, n = 1) => (await fetch(`${kok}/liste?ad=${ad}&id=${oyuncu(n).id}`)).json() as Promise<{ satirlar: { ad: string; puan: number; sira: number }[]; ben: { sira: number } | null }>;
+const skor = (n: number, ad: string, puan: unknown) => yolla('skor', { ...oyuncu(n), liste: ad, puan, ek: [1, 0, 5] });
+
+beforeAll(ac);
+afterAll(async () => { await kapat(); rmSync(klasor, { recursive: true }); });
+
+describe('deneme sıralama sunucusu', () => {
+  it('ad seçilir, aynı ad ikinci kişiye verilmez, sonradan değişir', async () => {
+    expect(await yolla('isim', { ...oyuncu(1), ad: 'Çılgın Pilot' })).toBe(200);
+    expect(await yolla('isim', { ...oyuncu(2), ad: 'çılgın_pilot' })).toBe(409);
+    expect(await yolla('isim', { ...oyuncu(2), ad: 'Ayşe' })).toBe(200);
+    expect(await yolla('isim', { ...oyuncu(2), ad: 'Ayşe 2' })).toBe(200);
+    for (const ad of ['ab', 'x'.repeat(17), '<b>ad</b>', '   ', 5]) expect(await yolla('isim', { ...oyuncu(3), ad })).toBe(400);
+  });
+  it('başkasının adına yazılamaz', async () => {
+    expect(await yolla('isim', { ...oyuncu(1), anahtar: '9'.repeat(64), ad: 'Hırsız' })).toBe(403);
+    expect(await yolla('skor', { ...oyuncu(1), anahtar: '9'.repeat(64), liste: 'seviye', puan: 99, ek: [] })).toBe(403);
+    expect(await skor(4, 'seviye', 5)).toBe(404);
+  });
+  it('en iyi skor kalır, hızlı bossta az olan üsttedir', async () => {
+    for (const [n, ad, puan] of [[1, 'seviye', 50], [1, 'seviye', 20], [2, 'seviye', 70], [1, 'hizli_boss_avci', 900], [1, 'hizli_boss_avci', 1200], [2, 'hizli_boss_avci', 1000]] as const) {
+      expect(await skor(n, ad, puan)).toBe(200);
+    }
+    const s = await liste('seviye');
+    expect(s.satirlar.map((x) => [x.sira, x.ad, x.puan])).toEqual([[1, 'Ayşe 2', 70], [2, 'Çılgın Pilot', 50]]);
+    expect(s.ben?.sira).toBe(2);
+    expect(JSON.stringify(s)).not.toContain('anahtar');
+    expect((await liste('hizli_boss_avci')).satirlar.map((x) => x.puan)).toEqual([900, 1000]);
+    expect((await liste('altin_h20261228')).satirlar).toEqual([]);
+  });
+  it('bozuk istekleri reddeder ve ayakta kalır', async () => {
+    for (const p of [-1, 1.5, '5', null, 3e9]) expect(await skor(1, 'seviye', p)).toBe(400);
+    for (const l of ['__proto__', 'seviye_yok', 'constructor', '../x']) expect(await skor(1, l, 5)).toBe(400);
+    expect(await yolla('isim', '{')).toBe(413);
+    expect(await yolla('isim', 'null')).toBe(413);
+    expect(await yolla('isim', { ad: 'x'.repeat(5000) })).toBe(413);
+    expect((await liste('seviye')).satirlar).toHaveLength(2);
+  });
+  it('yönetici şifresiz giremez, oyuncuyu gizler ve geri açar', async () => {
+    const yonet = async (b: object) => { const y = await fetch(`${kok}/yonetim`, { method: 'POST', body: JSON.stringify(b) }); return { kod: y.status, ...(await y.json()) as { oyuncular?: { ad: string; engelli: boolean }[] } }; };
+    for (const b of [{}, { sifre: '' }, { sifre: 'yanlis' }]) expect(await yonet(b)).toEqual({ kod: 403 });
+    expect((await yonet({ sifre: SIFRE })).oyuncular).toHaveLength(2);
+    await yonet({ sifre: SIFRE, is: 'engelle', id: oyuncu(2).id });
+    expect((await liste('seviye')).satirlar.map((x) => x.ad)).toEqual(['Çılgın Pilot']);
+    expect(await skor(2, 'seviye', 90)).toBe(403);
+    await yolla('isim', { ...oyuncu(2), ad: 'Kaçak' }); // Ad değiştirmek engeli kaldırmaz
+    expect((await liste('seviye')).satirlar).toHaveLength(1);
+    await yonet({ sifre: SIFRE, is: 'engelle', id: oyuncu(2).id });
+    expect((await liste('seviye')).satirlar).toHaveLength(2);
+  });
+  it('kapanıp açılınca kayıt durur, anahtar açık yazılmaz', async () => {
+    await kapat();
+    expect(readFileSync(dosya, 'utf8')).not.toContain(oyuncu(1).anahtar);
+    await ac();
+    expect((await liste('seviye')).satirlar).toHaveLength(2);
+  });
+});

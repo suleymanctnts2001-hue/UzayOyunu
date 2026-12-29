@@ -1144,5 +1144,14 @@
   "ayar.acilisAnimasyonu.aciklama": "Kapalıyken yalnızca logo ve bar kısa süre görünür",
   "acilis.guncelleme": "Yeni sürüm indiriliyor...",
   "tepsi.guncelle": "Güncelle ve yeniden başlat",
-  "guncelleme.hazir": "{surum} sürümü indi. Oyunu kapatınca kurulur, hemen kurmak için tepsi simgesine sağ tıkla."
+  "guncelleme.hazir": "{surum} sürümü indi. Oyunu kapatınca kurulur, hemen kurmak için tepsi simgesine sağ tıkla.",
+  "siralama.sunucuYok": "Sunucuya ulaşılamadı",
+  "isim.baslik": "Adını seç",
+  "isim.aciklama": "Sıralamada arkadaşların seni bu adla görecek. Sonradan değiştirebilirsin.",
+  "isim.ornek": "Adın",
+  "isim.kural": "3-16 karakter: harf, rakam, boşluk, nokta, tire",
+  "isim.alinmis": "Bu ad alınmış, başka bir ad dene",
+  "isim.kaydet": "Kaydet",
+  "isim.vazgec": "Vazgeç",
+  "isim.degistir": "Adın: {ad}"
 }

@@ -3,9 +3,11 @@ import type { Oyun } from '../mantik/oyun';
 import { OrnekSiralama } from '../mantik/ornekSiralama';
 // #son
 import {
-  istekCoz, kuyrukCoz, Siralama, SkorKuyrugu, skorlar, supheler, type KuyrukKaydi, type SiralamaCevabi, type SiralamaKaynagi, type SkorYazici,
+  istekCoz, kuyrukCoz, Siralama, SkorKuyrugu, skorlar, supheler, type IsimSonucu, type KuyrukKaydi, type SiralamaCevabi, type SiralamaKaynagi, type SkorYazici,
 } from '../mantik/siralama';
+import siralamaVerisi from '../veri/siralama.json';
 import steamAyari from '../veri/steam.json';
+import { denemeAdresi, DenemeSunucusu } from './denemeSunucusu';
 import { oku, yaz } from './kucukKayit';
 import { SteamBaglantisi } from './steam';
 
@@ -32,6 +34,8 @@ export class SiralamaServisi {
   private readonly steam: SteamBaglantisi;
   private readonly kuyruk: SkorKuyrugu;
   private readonly siralama: Siralama;
+  /** Yalnızca arkadaş denemesinde. */
+  private readonly deneme: DenemeSunucusu | null;
   private readonly sayac: NodeJS.Timeout;
 
   constructor(private readonly oyun: Oyun, private readonly yol: string, sdk: string) {
@@ -42,9 +46,16 @@ export class SiralamaServisi {
     kaynak = new OrnekSiralama(() => skorlar(oyun.durum));
     this.yol = `${yol}.ornek`;
     // #son
+    // Arkadaş denemesinde Steam yerine kendi sunucumuz
+    const adres = denemeAdresi();
+    this.deneme = adres === null ? null : new DenemeSunucusu(adres, `${yol}.kimlik`);
+    if (this.deneme) {
+      kaynak = this.deneme;
+      this.yol = `${yol}.deneme`;
+    }
     this.kaynak = kaynak;
     this.dosya = oku(this.yol, dosyaCoz);
-    this.kuyruk = new SkorKuyrugu(kaynak, this.dosya.kuyruk, Date.now, () => this.kaydet());
+    this.kuyruk = new SkorKuyrugu(kaynak, this.dosya.kuyruk, Date.now, () => this.kaydet(), this.deneme ? siralamaVerisi.deneme : undefined);
     this.siralama = new Siralama(() => this.kaynak, Date.now, this.dosya.siralar);
     if (kaynak === this.steam) this.steam.basla();
     this.sayac = setInterval(() => this.gonder(), ARALIK);
@@ -72,7 +83,21 @@ export class SiralamaServisi {
 
   async getir(istek: unknown): Promise<SiralamaCevabi | null> {
     const gecerli = istekCoz(istek);
-    return gecerli && this.siralama.getir(gecerli);
+    if (!gecerli) return null;
+    const cevap = await this.siralama.getir(gecerli);
+    return this.deneme ? { ...cevap, isim: this.deneme.ad } : cevap;
+  }
+  /** Oyuncu daha adını seçmedi mi? */
+  isimGerekli(): boolean {
+    return this.deneme?.ad === '';
+  }
+  async isimSec(ad: unknown): Promise<IsimSonucu> {
+    const sonuc = this.deneme ? await this.deneme.isimSec(ad) : 'gecersiz';
+    if (sonuc === 'tamam') {
+      this.siralama.temizle();
+      this.gonder();
+    }
+    return sonuc;
   }
   private kaydet(): void {
     yaz(this.yol, this.dosya);

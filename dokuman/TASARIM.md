@@ -846,7 +846,7 @@ Görseller `gorseller/siralama_ekrani/`, görünüş `ARAYUZ.md` 10 (kürsü `pe
 ### Giriş ve kaynak
 - Kayıt ve şifre yok. Oyuncu Steam kimliğiyle tanınır, adı ve resmi Steam'den gelir.
 - Steam kapalıysa ya da internet yoksa oyun sürer, sıralamada "Steam bağlantısı yok" yazar.
-- Oyun yalnızca `SiralamaKaynagi` arayüzünü bilir. İki kaynağı vardır: **Örnek** (sahte oyuncular, yalnız geliştirici sürümünde) ve **Steam**.
+- Oyun yalnızca `SiralamaKaynagi` arayüzünü bilir. Kaynakları: **Örnek** (sahte oyuncular, yalnız geliştirici sürümünde), **Steam** ve Steam gelene kadar arkadaş denemesinde **deneme sunucusu** (`SUNUCU.md`, oyuncu adını kendi seçer).
 - AppID `src/veri/steam.json` dosyasındadır, 0 iken Steam kapalıdır.
 - Kütüphane `steamworks-ffi-node`: bakımı sürüyor, sıralamaları ek veriyle destekliyor ve projede zaten kullanılan koffi ile çalışıyor. `steamworks.js` 2024'ten beri yenilenmiyor.
 

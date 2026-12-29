@@ -8,8 +8,9 @@ export interface Dlc {
 }
 export const DLC_SINIFLARI = SINIFLAR.filter((s) => siniflar[s].dlc);
 
-/** Oyundaki tek sahiplik denetimi. Steam gelince (13. adım) gerçek DLC denetimi buraya bağlanır. */
-export function sahipOlunanlar(ayarlar: Ayarlar): Dlc {
+/** Oyundaki tek sahiplik denetimi. Steam gelince (13. adım) gerçek DLC denetimi buraya bağlanır. Arkadaş denemesinde hepsi açıktır. */
+export function sahipOlunanlar(ayarlar: Ayarlar, arkadasDenemesi = false): Dlc {
+  if (arkadasDenemesi) return { ozelDepo: true, siniflar: DLC_SINIFLARI };
   const sahip: Dlc = { ozelDepo: false, siniflar: [] };
   // #gelistirici
   sahip.ozelDepo = ayarlar.ozelDepoDeneme;
