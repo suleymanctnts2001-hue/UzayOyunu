@@ -8,6 +8,7 @@ import { yetkiVer } from '../mantik/admin';
 import {
   istekCoz, kuyrukCoz, Siralama, SkorKuyrugu, skorlar, supheler, type IsimSonucu, type KuyrukKaydi, type SiralamaCevabi, type SiralamaKaynagi, type SkorYazici,
 } from '../mantik/siralama';
+import { SEZON } from '../mantik/kayit';
 import siralamaVerisi from '../veri/siralama.json';
 import steamAyari from '../veri/steam.json';
 import { denemeAdresi, DenemeSunucusu } from './denemeSunucusu';
@@ -15,6 +16,7 @@ import { oku, yaz } from './kucukKayit';
 import { SteamBaglantisi } from './steam';
 
 interface Dosya {
+  sezon: number;
   /** Skorların gönderildiği Steam hesabı. */
   hesap: string;
   kuyruk: KuyrukKaydi;
@@ -22,8 +24,10 @@ interface Dosya {
   siralar: Record<string, number>;
 }
 const dosyaCoz = (ham: unknown): Dosya => {
-  const h = (ham ?? {}) as Partial<Dosya>;
+  const okunan = (ham ?? {}) as Partial<Dosya>;
+  const h = okunan.sezon === SEZON ? okunan : { hesap: okunan.hesap }; // Yeni sezonda eski gönderilenler sayılmaz
   return {
+    sezon: SEZON,
     hesap: typeof h.hesap === 'string' ? h.hesap : '', kuyruk: kuyrukCoz(h.kuyruk),
     siralar: Object.fromEntries(Object.entries(h.siralar ?? {}).filter(([, x]) => Number.isInteger(x))),
   };

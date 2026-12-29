@@ -1,6 +1,6 @@
 import { closeSync, copyFileSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync, writeSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { KAYIT_SURUMU, kayitCoz, YeniSurumHatasi, type OyunDurumu } from '../mantik/kayit';
+import { KAYIT_SURUMU, kayitCoz, SEZON, yeniDurum, YeniSurumHatasi, type OyunDurumu } from '../mantik/kayit';
 
 /**
  * Kayıt önce geçici dosyaya yazılır, sonra yerine taşınır: elektrik kesilse de yarım kayıt kalmaz.
@@ -24,6 +24,12 @@ export class KayitDosyasi {
         }
         // Büyük arayüz güncellemesinden önceki kayıt bir kez saklanır, silinmez.
         if (!existsSync(`${this.yol}.arayuz-oncesi`)) copyFileSync(dosya, `${this.yol}.arayuz-oncesi`);
+        if (durum.sezon < SEZON) { // Yeni sezon: eski ilerleme yanında saklanır, oyun baştan başlar
+          copyFileSync(dosya, `${this.yol}.sezon${durum.sezon}`);
+          const yeni = yeniDurum(Date.now());
+          this.yaz(yeni);
+          return yeni;
+        }
         copyFileSync(dosya, `${this.yol}.acilis.gecici`);
         renameSync(`${this.yol}.acilis.gecici`, `${this.yol}.acilis`);
         return durum;

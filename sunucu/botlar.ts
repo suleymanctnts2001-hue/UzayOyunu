@@ -2,7 +2,7 @@
 // Gerçek oyuncular gibi ad alır ve skor gönderir. Oyun paketine girmez.
 import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { kayitCoz, type OyunDurumu } from '../src/mantik/kayit';
+import { kayitCoz, SEZON, type OyunDurumu } from '../src/mantik/kayit';
 import { skorlar, supheler } from '../src/mantik/siralama';
 import { Bot } from './bot';
 
@@ -23,9 +23,13 @@ interface Kayit {
   durum: OyunDurumu | null;
 }
 const yeniKayit = (ad: string): Kayit => ({ id: randomUUID(), anahtar: randomBytes(32).toString('hex'), ad, acik: true, degisim: Date.now() + (1 + Math.random() * 3) * SAAT, durum: null });
+const durumCoz = (ham: OyunDurumu | null) => {
+  const durum = ham && kayitCoz(JSON.stringify(ham));
+  return durum && durum.sezon === SEZON ? durum : null; // Yeni sezonda onlar da baştan başlar
+};
 function oku(): Kayit[] {
   try {
-    return (JSON.parse(readFileSync(DOSYA, 'utf8')) as Kayit[]).map((k) => ({ ...k, durum: k.durum && kayitCoz(JSON.stringify(k.durum)) }));
+    return (JSON.parse(readFileSync(DOSYA, 'utf8')) as Kayit[]).map((k) => ({ ...k, durum: durumCoz(k.durum) }));
   } catch (hata) {
     if ((hata as NodeJS.ErrnoException).code !== 'ENOENT') throw hata;
     return ADLAR.map(yeniKayit);
@@ -60,7 +64,7 @@ async function skorGonder(o: Oyuncu): Promise<void> {
   if (supheler(durum.istatistik, Date.now()).length > 0) return;
   for (const { liste, puan, ek } of skorlar(durum)) {
     if (o.gonderilen[liste] === puan) continue;
-    if ((await yolla(o, 'skor', { liste, puan, ek })) !== 200) return;
+    if ((await yolla(o, 'skor', { liste, puan, ek, sezon: SEZON })) !== 200) return;
     o.gonderilen[liste] = puan;
   }
 }

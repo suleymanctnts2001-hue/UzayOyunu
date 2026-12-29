@@ -6,6 +6,7 @@ import {
 import { eskiTecrubeyiCevir, MATERYALLER, seviyeEsigi, surumSeviyesi, seviyeBul, type Materyaller } from './ekonomi';
 import { beklenenBolum } from './gelisimProfili';
 import ekonomi from '../veri/ekonomi.json';
+import siralamaVerisi from '../veri/siralama.json';
 import esyaVerisi from '../veri/esyalar.json';
 import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type SandikTuru } from './esya';
 import { eskiSektorSeviyesi, SEVIYELER } from './esyaSeviyesi';
@@ -14,12 +15,15 @@ import { bosRekor, istatistikCoz, yeniIstatistik, type Istatistik } from './ista
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
 export const KAYIT_SURUMU = 15;
+/** Artınca herkes sıfırdan başlar: kayıt ve sıralama yedeklenip boşaltılır, oyuncu adları kalır. */
+export const SEZON = siralamaVerisi.sezon;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 export const SINIFLAR = Object.keys(siniflar) as Sinif[];
 
 export interface OyunDurumu {
   surum: number;
+  sezon: number;
   /** Şimdiye kadar görülen en ileri saat (ms). Saat geri alınırsa kazanç verilmez. */
   sonZaman: number;
   sinif: Sinif;
@@ -76,6 +80,7 @@ const bosOzelDepo = (): (Esya | null)[] => Array.from({ length: esyaVerisi.ozelD
 
 export const yeniDurum = (simdi: number): OyunDurumu => ({
   surum: KAYIT_SURUMU,
+  sezon: SEZON,
   sonZaman: simdi,
   sinif: 'avci',
   tecrube: {},
@@ -305,6 +310,7 @@ export function kayitCoz(metin: string): OyunDurumu {
   if (sinif !== kayitli) sinifBolumu[kayitli] = n;
   return {
     surum: KAYIT_SURUMU,
+    sezon: Number.isInteger(k['sezon']) ? (k['sezon'] as number) : 1,
     sonZaman: sayi(k['sonZaman'], 'sonZaman'),
     sinif,
     tecrube,

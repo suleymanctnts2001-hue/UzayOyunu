@@ -3,13 +3,13 @@
 // Kimlik ve gizli anahtar oyunda üretilir. Sunucu anahtarın yalnızca özetini tutar.
 import { fork } from 'node:child_process';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { readFileSync, renameSync, rmSync, watchFile, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, renameSync, rmSync, watchFile, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
 const DOSYA = process.env.SIRALAMA_DOSYASI ?? 'siralama.json';
 const KAPI = Number(process.env.SIRALAMA_KAPISI ?? 8090);
-const { siniflar } = JSON.parse(readFileSync(new URL('../src/veri/siralama.json', import.meta.url), 'utf8'));
+const { siniflar, sezon: SEZON } = JSON.parse(readFileSync(new URL('../src/veri/siralama.json', import.meta.url), 'utf8'));
 const LISTE = new RegExp(`^(seviye|bolum|hasar|sure|rutbe|guc|boss|dusman|altin|efsanevi|hizli_boss|sandik)(_(${siniflar.join('|')}|h\\d{8}))?$`);
 const artanMi = (liste) => liste.startsWith('hizli_boss');
 const AD = /^[\p{L}\p{N}](?:[\p{L}\p{N} _.-]{1,14})[\p{L}\p{N}]$/u;
@@ -24,6 +24,13 @@ try {
   if (hata.code !== 'ENOENT') throw hata; // Bozuk dosyanın üstüne yazılmasın
 }
 let degisti = false;
+// Yeni sezon: eski listeler yedeklenir, herkes sıfırdan başlar. Adlar, adminler ve engeller kalır
+if ((veri.sezon ?? 1) < SEZON) {
+  if (Object.keys(veri.oyuncular).length) copyFileSync(DOSYA, `${DOSYA}.sezon${veri.sezon ?? 1}`);
+  veri.listeler = {};
+  veri.sezon = SEZON;
+  degisti = true;
+}
 function kaydet() {
   if (!degisti) return;
   degisti = false;
@@ -112,6 +119,7 @@ function skor(b) {
   if (!Object.hasOwn(veri.oyuncular, b.id)) return 404; // Oyun adını yeniden gönderir
   const o = kendisi(b);
   if (!o || o.engelli) return 403;
+  if (b.sezon !== SEZON) return 409; // Güncellenmemiş oyun eski ilerlemesini yollayamaz
   o.son = Date.now();
   const liste = (veri.listeler[b.liste] ??= {});
   const eski = liste[b.id];

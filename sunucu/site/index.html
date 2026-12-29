@@ -35,7 +35,9 @@
       li svg { display: block; width: 2.4em; height: 2.4em; margin: 0 auto .5em; fill: none; stroke: #4fc0ff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px #2f9cf0); }
       footer { margin-top: calc(var(--b) * 1.5); max-width: 540px; font: 12.5px/1.5 'Segoe UI', system-ui, sans-serif; color: #a3b8d8; text-shadow: 0 1px 4px #000; }
       @media (max-width: 640px) { #arka div { background-position: 78% center; } .slogan { gap: 12px; letter-spacing: .14em; } .slogan::before, .slogan::after { width: 26px; } }
-      @media (prefers-reduced-motion: reduce) { #arka div { animation: none; } }
+      .sakin #arka div { animation: none; }
+      .hareket { position: fixed; right: 12px; bottom: 12px; padding: 7px 12px; background: #071531c0; border: 1px solid #2a78b8; color: #cfe6ff; font: 12px 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+      .hareket:hover, .hareket:focus-visible { background: #0d2a56; }
     </style>
   </head>
   <body>
@@ -82,13 +84,24 @@
       // Hareketli arka plan: kuşakta süzülen meteorlar, akan yıldızlar, kayan yıldızlar ve arada geçen gemiler
       const tuval = document.querySelector('#gok'), c = tuval.getContext('2d');
       const tasTuvali = document.querySelector('#tas'), tc = tasTuvali.getContext('2d');
-      const az = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Windows'ta animasyon efektleri kapalıysa arka plan sakin akar: meteorlar ve yıldızlar yavaş süzülür, gemi ve kayan yıldız geçmez. Düğme tam hareketi açar
+      const azIste = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const sakla = (deger) => { try { return deger === undefined ? localStorage.getItem('hareket') : localStorage.setItem('hareket', deger); } catch { return null; } };
+      let az = azIste && sakla() !== 'tam';
+      document.documentElement.classList.toggle('sakin', az);
+      if (azIste) {
+        const dugme = Object.assign(document.createElement('button'), { className: 'hareket', type: 'button' });
+        const yaz = () => (dugme.textContent = az ? 'Hareketi aç' : 'Hareketi azalt');
+        dugme.onclick = () => { az = !az; sakla(az ? 'az' : 'tam'); document.documentElement.classList.toggle('sakin', az); if (az) gemiler = mermiler = kayanlar = []; yaz(); };
+        yaz();
+        document.body.append(dugme);
+      }
       const rast = (a, b) => a + Math.random() * (b - a);
       let G, Y, yildizlar;
       // Kuşağın eğrisi ve taşların kesimleri uzay.webp ile asteroitler.webp içindir. Taş tuvali resimle birlikte süzülür.
       const RE = 1672, RB = 941, KESIM = [[2, 2, 88], [94, 2, 88], [186, 2, 68], [258, 2, 80], [342, 2, 152], [498, 2, 58], [560, 2, 48], [612, 2, 48]];
       const kusak = (x) => { const u = x / RE; return ((-351.98 * u + 615) * u - 672.2) * u + 428.24; };
-      const tasResmi = Object.assign(new Image(), { src: 'asteroitler.webp', onload: () => az && taslariCiz(0, 0) });
+      const tasResmi = Object.assign(new Image(), { src: 'asteroitler.webp' });
       const sapma = (z) => rast(-1, 1) * rast(0.2, 1) * (34 + z * 40);
       const taslar = Array.from({ length: Math.min(innerWidth, innerHeight) < 600 ? 60 : 95 }, (_, i) => {
         const z = Math.random() ** 3.2;
@@ -116,7 +129,6 @@
         c.setTransform(o, 0, 0, o, 0, 0);
         [tasTuvali.width, tasTuvali.height] = [G * 1.1 * Math.min(o, 1.5), Y * 1.1 * Math.min(o, 1.5)];
         yildizlar = Array.from({ length: Math.min(230, Math.round((G * Y) / 6500)) }, () => { const z = Math.random() ** 2; return { x: rast(0, G), y: rast(0, Y), z, r: 0.5 + z * 1.4, f: rast(0, 6.3) }; });
-        if (az) ciz(0);
       }
       const resimler = ['avci', 'hayalet', 'bombaci', 'firtina'].map((ad) => Object.assign(new Image(), { src: `gemi_${ad}.webp` }));
       const renkler = ['#6fd0ff', '#7dff9a', '#ffa850', '#ffe066'];
@@ -179,12 +191,16 @@
       function kare(an) {
         const t = an / 1000, dt = Math.min(0.05, t - onceki); // Sekme arkadayken geçen süre atlanır
         onceki = t;
+        if (az) {
+          ciz(dt * 0.5, t * 0.5);
+          return requestAnimationFrame(kare);
+        }
         if ((gemiAni -= dt) < 0 && gemiler.length < 5) { gemiYolla(); gemiAni = rast(2.5, 6); }
         if ((kayanAni -= dt) < 0) { kayanlar.push({ x: rast(0.2, 1) * G, y: rast(0, 0.35) * Y, vx: -rast(500, 850), vy: rast(160, 330), omur: rast(0.6, 1.1) }); kayanAni = rast(3, 8); }
         ciz(dt, t);
         requestAnimationFrame(kare);
       }
-      if (!az) requestAnimationFrame(kare);
+      requestAnimationFrame(kare);
     </script>
   </body>
 </html>

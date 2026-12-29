@@ -78,3 +78,6 @@ journalctl -u starbelt-siralama -n 30 --no-pager
 - Kurulum sessizdir, Windows penceresi çıkmaz: oyunun geçici klasördeki kopyası açılış ekranında "Yeni sürüm kuruluyor" gösterir, yeni sürüm açılınca kapanır (`src/pencere/kurulumEkrani.ts`).
 - Güncelleme yalnızca `resources/app-update.yml` varken çalışır. Zip ve Steam paketlerinde bu dosya yoktur.
 - Sunucuda son 5 sürüm kalır. Dosyalar: `sunucu/kur.sh` kurulum, `sunucu/yayinla.sh` paketleme, `sunucu/kurulumPaketi.mjs` kurulum dosyası, `sunucu/site/` indirme sayfası, `sunucu/arac/wine` wine'sız paketleme.
+
+- **Sezon:** `src/veri/siralama.json` içindeki `sezon` artırılınca herkes sıfırdan başlar. Sunucu eski listeleri `siralama.json.sezonN`, oyun eski kaydı `kayit.json.sezonN` olarak saklar. Oyuncu adları, adminler ve engeller kalır. Güncellenmemiş oyun yeni listeye skor yollayamaz. 0.41.0 ile 2. sezon başladı.
+- İndirme sayfası, Windows'ta animasyon efektleri kapalı olanlarda sakin hareketle açılır, sağ alttaki düğme tam hareketi açar.

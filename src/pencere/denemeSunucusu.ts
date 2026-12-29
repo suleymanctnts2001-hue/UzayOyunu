@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { app } from 'electron';
+import { SEZON } from '../mantik/kayit';
 import { ekOku, type HamListe, type IsimSonucu, type Satir, type SiralamaKaynagi, type Skor, type SkorYazici } from '../mantik/siralama';
 import { oku, saglamYaz } from './kucukKayit';
 
@@ -62,9 +63,10 @@ export class DenemeSunucusu implements SiralamaKaynagi, SkorYazici {
   }
 
   async yaz({ liste, puan, ek }: Skor): Promise<boolean> {
-    let kod = await this.gonder('skor', { liste, puan, ek });
+    const skor = { liste, puan, ek, sezon: SEZON };
+    let kod = await this.gonder('skor', skor);
     // Sunucu sıfırlanmışsa ad yeniden kaydedilir
-    if (kod === 404 && (await this.gonder('isim', { ad: this.kimlik.ad })) === 200) kod = await this.gonder('skor', { liste, puan, ek });
+    if (kod === 404 && (await this.gonder('isim', { ad: this.kimlik.ad })) === 200) kod = await this.gonder('skor', skor);
     return kod === 200;
   }
 

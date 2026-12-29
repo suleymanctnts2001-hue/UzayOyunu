@@ -1,8 +1,9 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sezon as SEZON } from '../src/veri/siralama.json';
 
 const klasor = mkdtempSync(join(tmpdir(), 'siralama-'));
 const dosya = join(klasor, 's.json');
@@ -19,7 +20,7 @@ const kapat = () => new Promise((tamam) => { surec.once('exit', tamam); surec.ki
 const oyuncu = (n: number) => ({ id: `00000000-0000-0000-0000-00000000000${n}`, anahtar: String(n).repeat(64) });
 const yolla = async (yol: string, b: object | string) => (await fetch(`${kok}/${yol}`, { method: 'POST', body: typeof b === 'string' ? b : JSON.stringify(b) })).status;
 const liste = async (ad: string, n = 1) => (await fetch(`${kok}/liste?ad=${ad}&id=${oyuncu(n).id}`)).json() as Promise<{ satirlar: { ad: string; puan: number; sira: number }[]; ben: { sira: number } | null }>;
-const skor = (n: number, ad: string, puan: unknown) => yolla('skor', { ...oyuncu(n), liste: ad, puan, ek: [1, 0, 5] });
+const skor = (n: number, ad: string, puan: unknown) => yolla('skor', { ...oyuncu(n), liste: ad, puan, ek: [1, 0, 5], sezon: SEZON });
 
 beforeAll(ac);
 afterAll(async () => { await kapat(); rmSync(klasor, { recursive: true }); });
@@ -92,5 +93,20 @@ describe('deneme sıralama sunucusu', () => {
     expect(readFileSync(dosya, 'utf8')).not.toContain(oyuncu(1).anahtar);
     await ac();
     expect((await liste('seviye')).satirlar).toHaveLength(2);
+  });
+  it('yeni sezonda skorlar yedeklenip silinir, adlar ve admin kalır, eski oyun skor yollayamaz', async () => {
+    await kapat();
+    const eski = JSON.parse(readFileSync(dosya, 'utf8'));
+    eski.oyuncular[oyuncu(1).id].yonetici = true;
+    writeFileSync(dosya, JSON.stringify({ ...eski, sezon: SEZON - 1, listeler: { seviye: { [oyuncu(1).id]: { puan: 13, ek: [] } } } }));
+    await ac();
+    expect((await liste('seviye')).satirlar).toEqual([]);
+    expect(JSON.parse(readFileSync(`${dosya}.sezon${SEZON - 1}`, 'utf8')).listeler.seviye).toBeTruthy();
+    expect(await yolla('skor', { ...oyuncu(1), liste: 'seviye', puan: 13, ek: [] })).toBe(409);
+    expect(await skor(1, 'seviye', 1)).toBe(200);
+    expect((await liste('seviye')).satirlar).toMatchObject([{ puan: 1, yonetici: true }]);
+    await kapat();
+    await ac(); // Aynı sezonda yeniden açılınca silinmez
+    expect((await liste('seviye')).satirlar).toHaveLength(1);
   });
 });

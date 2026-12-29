@@ -6,7 +6,7 @@ import { cevirici, sayiYaz, sureYaz } from '../src/dil';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { eskiSeviyeEsigi, eskiTecrubeyiCevir, surumSeviyesi, oldurmeAltini, sansliYuvarla, seviyeBul, seviyeEsigi, seviyeYolu } from '../src/mantik/ekonomi';
 import { kapaliKazancHesapla } from '../src/mantik/kapaliKazanc';
-import { kayitCoz, surumeTasi, yeniDurum, YeniSurumHatasi, type OyunDurumu } from '../src/mantik/kayit';
+import { kayitCoz, SEZON, surumeTasi, yeniDurum, YeniSurumHatasi, type OyunDurumu } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur, type Rastgele } from '../src/mantik/rastgele';
 import { KayitDosyasi } from '../src/pencere/kayitDosyasi';
@@ -111,6 +111,17 @@ describe('kayıt', () => {
     vi.restoreAllMocks();
   });
 
+  it('yeni sezonda eski kayıt saklanır, oyun 1. seviyeden başlar ve bir daha sıfırlanmaz', () => {
+    const yol = join(mkdtempSync(join(tmpdir(), 'sezon-')), 'kayit.json');
+    const { sezon: _, ...eski } = oynanmis();
+    writeFileSync(yol, JSON.stringify(eski));
+    const k = new KayitDosyasi(yol);
+    const yeni = k.oku()!;
+    expect([yeni.sezon, yeni.tecrube, yeni.canta, yeni.altin]).toEqual([SEZON, {}, [], 0]);
+    expect(JSON.parse(readFileSync(`${yol}.sezon1`, 'utf8')).tecrube).toEqual(eski.tecrube);
+    k.yaz({ ...yeni, altin: 77 });
+    expect(new KayitDosyasi(yol).oku()!.altin).toBe(77);
+  });
   it('yazılan aynen okunur, ilk açılışta kayıt yoktur', () => {
     const k = new KayitDosyasi(yol);
     expect(k.oku()).toBeNull();
