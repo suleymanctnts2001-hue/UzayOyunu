@@ -39,6 +39,7 @@ Steam gelene kadar sıralama bu sunucudadır (`sunucu/siralama.mjs`, oyunda `src
 - Skorlar 30 saniyede bir gönderilir, listeler 60 saniye önbellekte kalır. Herkes ile Arkadaşlar aynı listeyi gösterir.
 - Admin paneli ya da test düğmesi kullanılmış kayıtların skoru gönderilmez (admin hesapları hariç).
 - Skorlar oyuncunun bilgisayarından gelir, hileye karşı korumalı değildir. Yalnızca deneme içindir.
+- İndirme sayfasındaki Steam geri sayımının tarihi `sunucu/site/index.html` içindeki `data-cikis` değeridir (şimdi 12.02.2027 20.00).
 - **Yönetici sayfası** `/yonetim.html`: oyuncuları, son görülmelerini, seviyelerini gösterir, birini listeden gizler ya da skorlarını siler. Şifreyi `kur.sh` üretir (`/etc/starbelt-yonetici.conf`), depoda ve oyunda yoktur. Buradan hesap admin de yapılır.
 - Kayıtlar sunucuda `/home/starbelt/siralama.json` dosyasındadır.
 
