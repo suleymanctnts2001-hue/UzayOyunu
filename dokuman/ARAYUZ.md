@@ -115,3 +115,7 @@ Animasyon yaklaşık 3 sn: eşyalar borulardan reaktöre akar, `birlesme_8kare.p
 - Normal Güneş kilitliyken Sv 50 sandık nereden geldi? Yeni düştüyse hatayı düzelt.
 - Bölüm bitişlerinde oyuncu seviyesi tablosu: hedef Kolay 35, Normal 65, Zor 95. İlk tur yaklaşık 30 gün.
 - Birleştirmenin ilk tur süresine etkisi, günde kaç Epik ve üstü çıktığı.
+
+## Çanta eklemeleri
+- Tek eşyada **Parçala** her nadirlikte önce onay açar: eşya, kesin altın, materyal adedi ve türlerin gerçek şansı yazar. Vazgeç ve Esc hiçbir şeyi parçalamaz.
+- Çantadaki materyale basınca kartı açılır: adı, sayısı, ne işe yaradığı, nereden geldiği ve harcandığı ekrana giden düğme.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agirlikliSec, esyaBonuslari, esyaOzellikleri, esyaUret, parcalamaKazanci, YUVALAR, type Esya } from '../src/mantik/esya';
+import { agirlikliSec, esyaBonuslari, esyaOzellikleri, esyaUret, parcalamaKazanci, parcalamaSanslari, YUVALAR, type Esya } from '../src/mantik/esya';
 import { YerelKaynak, type EsyaKaynagi } from '../src/mantik/esyaKaynagi';
 import { bonuslariUygula } from '../src/mantik/formuller';
 import { kayitCoz, yeniDurum } from '../src/mantik/kayit';
@@ -166,5 +166,17 @@ describe('çantada yer değiştirme', () => {
     await komutUygula(o, { tur: 'kusan', id: 'c' });
     await komutUygula(o, { tur: 'cikar', yuva: takili!.yuva, goz: 1 });
     expect(yer()).toEqual({ a: 1, b: 2, c: 0 });
+  });
+});
+
+describe('parçalama onayındaki şanslar', () => {
+  it('toplamı 1 eder ve gerçek dağılıma uyar', () => {
+    for (let n = 0; n < veri.nadirlikler.length; n++) expect(parcalamaSanslari(n).reduce((a, [, x]) => a + x, 0)).toBeCloseTo(1);
+    let x = 7;
+    const rastgele = () => (x = (x * 16807) % 2147483647) / 2147483647;
+    const { materyal } = parcalamaKazanci({ nadirlik: 6, seviye: 1 } as Esya, rastgele);
+    const cok = Array.from({ length: 300 }, () => parcalamaKazanci({ nadirlik: 6, seviye: 1 } as Esya, rastgele).materyal);
+    expect(Object.values(materyal).reduce((a, b) => a + b, 0)).toBe(64);
+    for (const [ad, sans] of parcalamaSanslari(6)) expect(cok.reduce((a, m) => a + (m[ad] ?? 0), 0) / (300 * 64)).toBeCloseTo(sans, 1);
   });
 });

@@ -1,8 +1,8 @@
 import type { Anahtar } from '../../dil';
 import { sayiYaz } from '../../dil';
-import { cantadakiler, parcalamaTahmini, type Esya } from '../../mantik/esya';
+import { cantadakiler, parcalamaSanslari, parcalamaTahmini, type Esya } from '../../mantik/esya';
 import veri from '../../veri/esyalar.json';
-import { el, resim } from './el';
+import { el, materyalGorseli, resim } from './el';
 import type { EsyaOrtak } from './isleme';
 
 /** Seçim modu (`dokuman/STARBELT.md` 3). */
@@ -36,6 +36,28 @@ export function topluSurukleKur(al: () => TopluArayuzu | null, ciz: () => void):
   });
   const bitir = () => (ekle = null);
   for (const ad of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ad, bitir);
+}
+
+/** Onayda ne alınacağı: altın kesindir, materyalin yalnızca adedi bellidir. */
+function kazancYazisi({ d, t, dil }: EsyaOrtak, esyalar: readonly Esya[]): HTMLElement {
+  const { altin, materyal: [az, cok] } = parcalamaTahmini(esyalar, d.hayatBonusu);
+  return el('div', { className: 'pkazanc kutu' }, el('small', {}, t('toplu.alacaklar')),
+    el('b', {}, resim('materyal/altin.png'), `+${sayiYaz(altin, dil)} ${t('toplu.altin')}`),
+    el('span', {}, t('toplu.materyal', { adet: az === cok ? az : `${az}-${cok}` })));
+}
+
+/** Tek eşyanın parçalama onayı. */
+export function parcalaOnayi(o: EsyaOrtak, e: Esya, { vazgec, parcala }: { vazgec(): void; parcala(): void }): HTMLElement {
+  const { t, yuzde, renk, esyaStili, esyaIci, esyaAdi } = o;
+  return el('div', { className: 'operde' }, el('div', { className: 'okutu kutu tehlike' },
+    el('h3', {}, t('parcala.baslik')),
+    el('div', { className: 'hucre kutu ekutu', stil: esyaStili(e) }, ...esyaIci(e)),
+    el('b', { stil: `color:${renk(e)}` }, esyaAdi(e)),
+    kazancYazisi(o, [e]),
+    el('div', { className: 'psans' }, ...parcalamaSanslari(e.nadirlik).map(([ad, x]) => el('span', {}, resim(materyalGorseli(ad)), `${t(`materyal.${ad}`)} ${yuzde(x)}`))),
+    el('p', {}, t('parcala.geriAlinamaz')),
+    el('div', { className: 'oalt' }, el('button', { className: 'dugme kutu', onclick: vazgec }, t('dugme.vazgec')),
+      el('button', { className: 'dugme uyari kutu', onclick: parcala }, t('toplu.evet')))));
 }
 
 export function topluPaneli(o: EsyaOrtak, a: TopluArayuzu, { kapat, parcala }: { kapat(): void; parcala(idler: string[]): void }): HTMLElement[] {
@@ -94,7 +116,7 @@ export function topluPaneli(o: EsyaOrtak, a: TopluArayuzu, { kapat, parcala }: {
   return [panel, el('div', { className: 'operde' }, el('div', { className: 'okutu kutu tehlike' },
     el('h3', {}, t('toplu.onay', { adet })), el('p', {}, dagilim),
     degerli.length > 0 && el('div', { className: 'tdegerli' }, ...degerli.map((e) => el('div', {}, el('div', { className: 'hucre kutu ekutu', stil: esyaStili(e) }, ...esyaIci(e)), el('span', { stil: `color:${renk(e)}` }, esyaAdi(e), el('small', {}, nadirlikAdi(e.nadirlik)))))),
-    el('p', {}, `+${sayiYaz(altin, dil)} ${t('toplu.altin')}`),
+    kazancYazisi(o, secilen),
     el('div', { className: 'oalt' }, el('button', { className: 'dugme kutu', onclick: () => { a.onay = false; ciz(); } }, t('dugme.vazgec')),
       el('button', { className: 'dugme uyari kutu', onclick: () => parcala([...a.secilen]) }, t('toplu.evet')))))];
 }

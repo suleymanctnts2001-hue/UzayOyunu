@@ -13,7 +13,6 @@ export interface KartBilgisi {
   esya: Esya;
   takili: boolean;
   /** Parçalama ikinci basışı bekliyor. */
-  parcalaOnayi: boolean;
 }
 export interface KartEylemleri {
   sadeAd(e: Esya): string;
@@ -34,7 +33,7 @@ const sifirla = (o: object | null) => Object.fromEntries(Object.keys(o ?? {}).ma
 export const silahSinifi = (e: Esya) => (e.yuva.endsWith('Silah') ? (SINIFLAR.find((s) => takilabilir(e, siniflar[s])) ?? null) : null);
 
 /** Seçili eşyanın ayrıntısı (`dokuman/ARAYUZ.md` 4). */
-export function esyaKarti(o: EsyaOrtak, { esya: e, takili, parcalaOnayi }: KartBilgisi, y: KartEylemleri): HTMLElement {
+export function esyaKarti(o: EsyaOrtak, { esya: e, takili }: KartBilgisi, y: KartEylemleri): HTMLElement {
   const { d, t, dil, gonder, renk } = o;
   const uygun = takilabilir(e, siniflar[d.sinif]);
   const erken = e.seviye > d.seviye;
@@ -73,7 +72,7 @@ export function esyaKarti(o: EsyaOrtak, { esya: e, takili, parcalaOnayi }: KartB
       dugme(t(e.kilitli ? 'dugme.kilitAc' : 'dugme.kilitle'), { onclick: () => void gonder({ tur: 'kilitle', id: e.id, acik: !e.kilitli }) }, resim('menu/kilit.png')),
       !takili && d.ozelDepo.acik && dugme(t('ozelDepo.koy'), { disabled: !d.ozelDepo.esyalar.includes(null), onclick: () => void gonder({ tur: 'depoyaKoy', id: e.id }) }, resim('menu/depo.png')),
       !takili && e.nadirlik >= veri.satisEnAzNadirlik && steamDugmesi(''),
-      !takili && dugme(t(parcalaOnayi ? 'dugme.eminMisin' : 'dugme.parcala'), { className: 'uyari', disabled: !!e.kilitli, title: e.kilitli ? t('hata.kilitli') : '', onclick: () => y.parcala(e) }),
+      !takili && dugme(t('dugme.parcala'), { className: 'uyari', disabled: !!e.kilitli, title: e.kilitli ? t('hata.kilitli') : '', onclick: () => y.parcala(e) }),
     ];
 
   return el('div', { className: `ekart kutu${cok ? ' cok' : ''}`, stil: `--c:${renk(e)};--r:${renk(e)}` },

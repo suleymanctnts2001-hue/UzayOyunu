@@ -168,12 +168,21 @@ export function esyaYap(id: string, yuva: Yuva, seviye: number, nadirlik: number
   };
 }
 
+/** Çıkan kristallerin bu kadarı mordur. */
+const MOR_PAYI = 0.25;
+
+/** Parçalamadan çıkacak bir materyalin türü hangi şansla ne olur. */
+export function parcalamaSanslari(nadirlik: number): [Materyal, number][] {
+  const kristal = veri.parcala.kristalSansi[nadirlik]!;
+  return [['disli', 1 - kristal], ['kristalMavi', kristal * (1 - MOR_PAYI)], ['kristalMor', kristal * MOR_PAYI]];
+}
+
 export function rastgeleMateryal(adet: number, kristalSansi: number, rastgele: Rastgele): Materyaller {
   const sonuc: Materyaller = {};
   for (let i = 0; i < adet; i++) {
     const kristal = rastgele() < kristalSansi;
     const ad: Materyal = kristal
-      ? rastgele() < 0.25 ? 'kristalMor' : 'kristalMavi'
+      ? rastgele() < MOR_PAYI ? 'kristalMor' : 'kristalMavi'
       : 'disli';
     materyalEkle(sonuc, { [ad]: 1 });
   }
