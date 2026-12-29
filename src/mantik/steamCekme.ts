@@ -87,8 +87,8 @@ export interface SteamGoruntusu {
 }
 export const KAPALI_STEAM: SteamGoruntusu = { bagli: false, yuvalar: yeniDefter().yuvalar, dlc: false, sira: [], hatalar: {}, esyalar: [], haber: null, saatFarki: 0 };
 
-/** Steam'e çekilebilir mi? Yalnızca çantadaki, kart basılmamış, zincirsiz, üretilmemiş Epik ve üstü. */
-export const cekilebilir = (e: Esya) => e.satilabilir && !e.zincir && !e.ekler?.length && steamNo(e) !== null;
+/** Steam'e çekilebilir mi? Yalnızca çantadaki, kart basılmamış, zincirsiz ve kilitsiz Epik ve üstü. */
+export const cekilebilir = (e: Esya) => e.satilabilir && !e.zincir && !e.kilitli && !e.ekler?.length && steamNo(e) !== null;
 
 const hata = (anahtar: Anahtar): { tamam: false; hata: Anahtar } => ({ tamam: false, hata: anahtar });
 /** Kesin ret: Steam'de hiçbir şey değişmedi. */

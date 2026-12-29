@@ -1,7 +1,7 @@
 import { cevirici, dilSec, sayiYaz, yuzdeYaz, type Anahtar } from '../../dil';
 import { destekBedeli, DESTEKLER, type DestekSecimi } from '../../mantik/destek';
 import type { Materyal, Materyaller } from '../../mantik/ekonomi';
-import { esyaGucu, esyaOzellikleri, esyaSerisi, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
+import { esyaGucu, esyaSerisi, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
 // #gelistirici
 import { adminPaneli } from './admin';
 // #son
@@ -11,14 +11,14 @@ import { haritaPaneli, yeniHaritaArayuzu } from './harita';
 import { zorlukMenusunuKapat } from './zorlukMenusu';
 import { yetenekPaneli, yeniYetenekArayuzu } from './yetenekler';
 import { el, materyalGorseli, resim, type Cocuk } from './el';
-import { ekYaz, islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
-import { ekipmanRozetleri, setListesi } from './setler';
+import { islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
+import { ekipmanRozetleri } from './setler';
 import { uretilebilenler, uretimPaneli, yeniUretimArayuzu } from './uretim';
-import { ekYuvaSayisi } from '../../mantik/uretim';
 import { resetOnayiniTemizle, resetPaneli } from './reset';
 import { duzenPaneli, type DuzenArayuzu } from './duzen';
 import { rutbeAdi, rutbeGorseli, tebrikYazisi } from '../rutbe';
-import { statEkrani } from './statlar';
+import { esyaKarti, silahSinifi } from './kart';
+import { statEkrani, type StatSecimi } from './statlar';
 import { surukleKur } from './surukle';
 import { SIRALAMA_OLCUTLERI } from '../../mantik/depo';
 import type { Komut } from '../../mantik/komut';
@@ -29,7 +29,7 @@ import { cesittenEsya } from '../../mantik/steamTanim';
 import { cekilebilir } from '../../mantik/steamCekme';
 import { SEKME_IKONU } from '../sekmeler';
 import veri from '../../veri/esyalar.json';
-import { SINIFLAR, type Sinif } from '../../mantik/kayit';
+import type { Sinif } from '../../mantik/kayit';
 import siniflar from '../../veri/siniflar.json';
 import { gorselAdresi } from '../gorseller';
 
@@ -62,7 +62,9 @@ const duzenArayuzu: DuzenArayuzu = { bolum: 'ana', secim: null, incelenen: null,
 /** Envanterin büyüyen ekranları: ayrıntılı özellikler ve rütbe. */
 let buyukEkran: 'stat' | 'rutbe' | null = null;
 let ekranYeni = false;
+let statSecimi: StatSecimi | null = null;
 const ekranAc = (x: typeof buyukEkran) => {
+  statSecimi = null;
   buyukEkran = x;
   ekranYeni = true;
   resetOnayiniTemizle();
@@ -80,13 +82,16 @@ let bildirim: { metin: string; kotu: boolean } | null = null;
 let bildirimSayaci = 0;
 let mesgul = false;
 let suruklenen: Esya | null = null;
-/** Bir sayfadaki göz sayısı: 5 sıra, 8 sütun. Sayfa aşağı kayar. */
-const SAYFA = 40;
-let sayfa = 0;
-const sayfayaGit = (e: Esya) => (sayfa = Math.floor((e.goz ?? 0) / SAYFA));
-/** Sürüklerken üstünde beklenen sayfa düğmesi. */
+/** Çantanın sütunu ve boşken de görünen göz sayısı. */
+const SUTUN = 8;
+const EN_AZ_GOZ = 40;
 const basaSar = () => document.querySelector('.izgara')?.scrollTo(0, 0);
-let beklenenSayfa: { no: number; sayac: number } | null = null;
+/** Son seçilen sıralama, düğmesi parlak kalır. */
+let sonSiralama: (typeof SIRALAMA_OLCUTLERI)[number] | null = null;
+/** Toplu parçalama penceresi: seçili nadirlikler. */
+let toplu: Set<number> | null = null;
+/** Çift tıklamanın ilk basışı kartı açıp düzeni değiştirebilir, ikincisi altına ne gelirse gelsin bu eşyaya sayılır. */
+let sonTik: { id: string; an: number } | null = null;
 
 const renk = (e: Esya) => veri.nadirlikler[e.nadirlik]!.renk;
 /** Eşya kutusunun nadirlik rengindeki kenarı ve zemini. */
@@ -101,13 +106,13 @@ const esyaAdi = (e: Esya) => t('esya.seviyeliAd', { ad: sadeAd(e), seviye: e.sev
 const yuksek = (e: Esya) => e.seviye > d!.seviye;
 /** Ortak eşya kutusunun içi (`dokuman/ARAYUZ.md` 1): seviye, sınıf amblemi, güç oku, damga, zincir ve seçim çerçevesi. */
 const esyaIci = (e: Esya): Cocuk[] => {
-  const sinif = e.yuva.endsWith('Silah') ? (SINIFLAR.find((s) => takilabilir(e, siniflar[s])) ?? false) : false;
+  const sinif = silahSinifi(e);
   const fark = gucFarki(e);
   return [esyaResmi(e),
     el('span', { className: `sv${yuksek(e) ? ' yuksek' : ''}` }, String(e.seviye)),
     sinif && resim(`sembol/sinif_${sinif}.png`, 'amblem'),
     fark !== 0 && el('i', { className: `ok ${fark > 0 ? 'yukari' : 'asagi'}` }),
-    !e.zincir && e.satilabilir && resim('sembol/steam_damga.png', 'damga'),
+    !e.zincir && (e.kilitli ? resim('menu/kilit.png', 'damga') : e.satilabilir && resim('sembol/steam_damga.png', 'damga')),
     zincirCiz(e.id, !!e.zincir), el('i', { className: 'cer' })];
 };
 /** Takılı eşyaya göre güç farkı. Takılamayan ve takılı olan eşyada 0. */
@@ -142,7 +147,7 @@ async function gonder(komut: Komut) {
 }
 
 /** Her panele verilen durum ve yardımcılar. */
-const ortakKur = (): EsyaOrtak => ({ d: d!, t, dil, gonder, ciz, yuzde, renk, esyaStili, esyaResmi, esyaIci, esyaAdi });
+const ortakKur = (): EsyaOrtak => ({ d: d!, t, dil, gonder, ciz, yuzde, renk, esyaStili, esyaResmi, esyaIci, esyaAdi, sadeAd });
 
 const esyaBul = (id: string | null) => {
   if (!d || !id) return null;
@@ -153,18 +158,41 @@ const esyaBul = (id: string | null) => {
   return depodaki ? { esya: depodaki, takili: false, depoda: true } : null;
 };
 const sec = (id: string) => {
+  sonTik = { id, an: Date.now() };
   secili = id;
   parcalaOnayi = null;
   ciz();
+  gorunurYap(id); // Çanta 3 sıraya inince seçilen altta kalmasın
 };
+const secimiBirak = () => {
+  if (!secili) return;
+  secili = parcalaOnayi = null;
+  ciz();
+};
+const gorunurYap = (id: string) => document.querySelector(`.izgara [data-esya="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' });
+/** Eşyaya çift tıklama: çantadakini takar, depo açıkken taşır, takılıyı çıkarır. */
+function ciftTik(id: string): void {
+  const s = esyaBul(id);
+  if (!s) return;
+  if (s.depoda) void gonder({ tur: 'depodanAl', id });
+  else if (s.takili) void gonder({ tur: 'cikar', yuva: s.esya.yuva });
+  else if (suzgec === 'depo') void gonder({ tur: 'depoyaKoy', id });
+  else kusan(id);
+}
 const kusan = (id: string) => void gonder({ tur: 'kusan', id });
 
 const takabilir = (e: Esya) => takilabilir(e, siniflar[d!.sinif]) && !yuksek(e) && !e.zincir;
 
+/** Boş yuvada görünecek parçanın görseli. */
+const ornekParca = (yuva: Yuva) => {
+  const sinif = siniflar[d!.sinif];
+  const model = yuva === 'anaSilah' || yuva === 'yanSilah' ? sinif[yuva] : (veri.parcalar[yuva] as { model: string }).model;
+  return resim(`esyalar/${SILAH_KLASORU.get(model) ?? ESYA_KLASORU[0]}/${model}.png`);
+};
 function yuvaKutusu(yuva: Yuva): HTMLElement {
   const e = d!.kusanilan[yuva];
   const hedef = suruklenen?.yuva === yuva ? ' hedef' : '';
-  if (!e) return el('div', { className: `yuva kutu ekutu bos${hedef}` }, el('span', {}, t(`yuva.${yuva}`)));
+  if (!e) return el('div', { className: `yuva kutu ekutu bos${hedef}`, title: t(`yuva.${yuva}`) }, ornekParca(yuva), el('span', {}, t(`yuvaKisa.${yuva}`)));
   return el('button', {
     esya: e.id, className: `yuva kutu ekutu${hedef}${secili === e.id ? ' secili' : ''}`, stil: esyaStili(e), title: esyaAdi(e), onclick: () => sec(e.id),
   }, ...esyaIci(e));
@@ -172,150 +200,120 @@ function yuvaKutusu(yuva: Yuva): HTMLElement {
 
 function gemiPaneli(): HTMLElement {
   const o = d!.ozellikler;
+  const { acik } = d!.reset;
   const sayi = (ad: Anahtar, deger: string) => el('div', {}, el('span', {}, t(ad)), el('b', {}, deger));
   return el('section', { className: 'gemi kutu' },
+    el('div', { className: 'isik' }), el('div', { className: 'platform' }), resim(siniflar[d!.sinif].gorselUst, 'ust'),
+    el('div', { className: 'gad' }, resim(`sembol/sinif_${d!.sinif}.png`), t(`sinif.${d!.sinif}`), el('em', {}, t('esya.seviye', { seviye: d!.seviye }))),
+    el('button', { className: `rutbe kutu${acik ? ' acik' : ''}`, title: t(acik ? 'reset.acikIpucu' : 'reset.giris'), onclick: () => ekranAc('rutbe') },
+      resim(rutbeGorseli(d!.reset.sayi)), el('b', {}, rutbeAdi(d!.reset.sayi, t)), el('span', {}, t('reset.dugme')), el('i')),
+    ekipmanRozetleri(ortakKur()),
     el('div', { className: 'sutun' }, ...YUVALAR.slice(0, 5).map(yuvaKutusu)),
-    el('div', { className: 'orta' },
-      el('div', { className: 'platform' }),
-      resim(siniflar[d!.sinif].gorselUst, 'ust'),
-      el('div', { className: 'seviye' }, `${t(`sinif.${d!.sinif}`)} · ${t('serit.seviye', { seviye: d!.seviye })}`),
-      el('button', { className: `rutbe kutu${d!.reset.acik ? ' acik' : ''}`, title: t(d!.reset.acik ? 'reset.acikIpucu' : 'reset.giris'), onclick: () => ekranAc('rutbe') },
-        resim(rutbeGorseli(d!.reset.sayi)), el('b', {}, rutbeAdi(d!.reset.sayi, t)), d!.reset.acik && el('span', {}, t('reset.hazir'))),
-      ekipmanRozetleri(ortakKur())),
-    el('div', { className: 'sutun' }, ...YUVALAR.slice(5).map(yuvaKutusu)),
+    el('div', { className: 'sutun sagda' }, ...YUVALAR.slice(5).map(yuvaKutusu)),
     el('div', { className: 'ozellikler kutu' },
-      el('button', { className: 'buyutec kutu', title: t('stat.ac'), ariaLabel: t('stat.ac'), onclick: () => ekranAc('stat') }, el('i')),
       sayi('ozellik.saldiri', sayiYaz(o.saldiri, dil)), sayi('ozellik.can', sayiYaz(o.can, dil)),
       sayi('ozellik.savunma', sayiYaz(o.savunma, dil)),
-      sayi('ozellik.saldiriHizi', o.saldiriHizi.toLocaleString(dil, { maximumFractionDigits: 2 })),
-      sayi('ozellik.kritikSansi', yuzde(o.kritikSansi)), sayi('ozellik.kritikHasari', yuzde(o.kritikHasari))));
+      sayi('ozellikKisa.saldiriHizi', o.saldiriHizi.toLocaleString(dil, { maximumFractionDigits: 2 })),
+      sayi('ozellikKisa.kritikSansi', yuzde(o.kritikSansi)), sayi('ozellikKisa.kritikHasari', yuzde(o.kritikHasari)),
+      el('button', { className: 'buyutec kutu', title: t('stat.ac'), ariaLabel: t('stat.ac'), onclick: () => ekranAc('stat') }, el('i'))));
 }
 
-/** Resette silinmeyen 4 göz. DLC yoksa içindekiler yalnızca geri alınabilir. */
+const esyaHucresi = (e: Esya) => el('button', {
+  esya: e.id, className: `hucre kutu ekutu${secili === e.id ? ' secili' : ''}`, stil: esyaStili(e), title: esyaAdi(e), onclick: () => sec(e.id),
+}, ...esyaIci(e));
+
+/** Terfide silinmeyen 4 göz. DLC yoksa içindekiler yalnızca geri alınabilir. */
 function ozelDepo(): HTMLElement {
   const { acik, esyalar } = d!.ozelDepo;
-  return el('div', { className: 'izgaraKutusu odepo kutu' },
+  return el('div', { className: 'odepo kutu' },
+    el('h3', {}, resim('menu/depo.png'), t('ozelDepo.ad').toLocaleUpperCase(dil), el('b', {}, `${esyalar.filter((e) => e).length} / ${esyalar.length}`), el('span', {}, t('ozelDepo.silinmez'))),
     el('div', { className: 'ogozler' }, ...esyalar.map((e, i) => {
-      const hucre = e
-        ? el('button', { esya: e.id, className: `hucre kutu ekutu${secili === e.id ? ' secili' : ''}`, stil: esyaStili(e), title: esyaAdi(e), onclick: () => sec(e.id) },
-            ...esyaIci(e))
-        : el('div', { className: 'hucre kutu ekutu bos' }, !acik && resim('menu/kilit.png'));
+      const hucre = e ? esyaHucresi(e) : el('div', { className: 'hucre kutu ekutu bos' }, acik ? '+' : resim('menu/kilit.png'));
       hucre.dataset['depo'] = String(i);
       return hucre;
-    })),
-    el('p', {}, t(acik ? 'ozelDepo.aciklama' : 'ozelDepo.kilitli')));
+    })));
 }
 
-function izgara(): HTMLElement {
-  const materyaller = (Object.entries(d!.materyal) as [Materyal, number][]).filter(([, n]) => n > 0);
+/** Çanta. Eşya seçilmemişken 5, seçiliyken 3 sıra görünür, altında eşya kartı açılır. Özel Depo sekmesinde 3 sıra kalır. */
+function izgara(kartAcik: boolean): HTMLElement {
+  const depoda = suzgec === 'depo';
+  const hepsiMi = suzgec === 'tumu' || depoda;
   const silahMi = (e: Esya) => e.yuva.endsWith('Silah');
-  const esyalar = d!.canta.filter((e) => suzgec === 'tumu' || (suzgec === 'takilir' ? takabilir(e) : suzgec === 'silah' ? silahMi(e) : suzgec === 'modul' && !silahMi(e)));
+  const esyalar = d!.canta.filter((e) => hepsiMi || (suzgec === 'takilir' ? takabilir(e) : suzgec === 'silah' ? silahMi(e) : suzgec === 'modul' && !silahMi(e)));
   const bosHucre = () => el('div', { className: 'hucre kutu ekutu bos' });
   const hepsi: HTMLElement[] = suzgec === 'materyal'
-    ? materyaller.map(([ad, n]) => el('div', { className: 'hucre kutu ekutu', title: t(`materyal.${ad}`) },
+    ? (Object.entries(d!.materyal) as [Materyal, number][]).filter(([, n]) => n > 0).map(([ad, n]) => el('div', { className: 'hucre kutu ekutu', title: t(`materyal.${ad}`) },
         resim(materyalGorseli(ad)), el('span', { className: 'adet' }, sayiYaz(n, dil))))
-    : esyalar.map((e) => el('button', {
-        esya: e.id,
-        className: `hucre kutu ekutu${secili === e.id ? ' secili' : ''}`, stil: esyaStili(e), title: esyaAdi(e),
-        // İlk tıklama ızgarayı yeniden çizdiği için dblclick olayı gelmez, tıklama sayısına bakılır.
-        onclick: (olay: MouseEvent) => (olay.detail === 2 ? kusan(e.id) : sec(e.id)),
-      }, ...esyaIci(e)));
-  // Süzgeç açıkken eşyalar baştan dizilir, gerçek gözler yalnızca "Tümü"nde görünür ve değiştirilir.
-  const gozler = suzgec === 'tumu' ? Array.from({ length: Math.max(d!.cantaYeri, ...esyalar.map((e) => e.goz! + 1)) }, bosHucre) : hepsi;
-  if (suzgec === 'tumu') {
+    : esyalar.map(esyaHucresi);
+  // Süzgeç açıkken eşyalar baştan dizilir, gerçek gözler yalnızca bütün çantada görünür ve değiştirilir.
+  const gozler = hepsiMi ? Array.from({ length: Math.max(d!.cantaYeri, ...esyalar.map((e) => e.goz! + 1)) }, bosHucre) : hepsi;
+  if (hepsiMi) {
     esyalar.forEach((e, i) => (gozler[e.goz!] = hepsi[i]!));
     gozler.forEach((h, i) => (h.dataset['goz'] = String(i)));
   }
-  const sayfaSayisi = Math.max(1, Math.ceil(gozler.length / SAYFA));
-  sayfa = Math.min(sayfa, sayfaSayisi - 1);
-  const hucreler = gozler.slice(sayfa * SAYFA, (sayfa + 1) * SAYFA);
-  if (suzgec !== 'tumu') while (hucreler.length < SAYFA) hucreler.push(bosHucre());
-  const sayfalar = Array.from({ length: sayfaSayisi }, (_, i) => {
-    const dugme = el('button', { className: `kutu${i === sayfa ? ' secili' : ''}`, title: t('canta.sayfa', { no: i + 1 }), onclick: () => { sayfa = i; basaSar(); ciz(); } }, String(i + 1));
-    dugme.dataset['sayfa'] = String(i);
-    return dugme;
-  });
-  return el('div', { className: `izgaraKutusu kutu${suruklenen ? ' surukleniyor' : ''}` },
-    el('div', { className: 'izgara' }, ...hucreler), el('div', { className: 'altSatir' }, el('nav', { className: 'sayfalar' }, ...sayfalar),
-      suzgec === 'tumu' && el('div', { className: 'sirala' }, el('span', {}, t('sirala.baslik')), ...SIRALAMA_OLCUTLERI.map((olcut) =>
-        el('button', { className: 'kutu', onclick: () => void gonder({ tur: 'sirala', olcut }) }, t(`sirala.${olcut}`))))));
+  while (gozler.length < EN_AZ_GOZ || gozler.length % SUTUN) gozler.push(bosHucre());
+  const sirala = el('div', { className: 'sirala' }, el('span', {}, t('sirala.baslik')), ...SIRALAMA_OLCUTLERI.map((olcut) =>
+    el('button', { className: `kutu${sonSiralama === olcut ? ' secili' : ''}`, onclick: () => { sonSiralama = olcut; void gonder({ tur: 'sirala', olcut }); } }, t(`sirala.${olcut}`))),
+    el('button', { className: 'dugme kutu', title: t('canta.duzenleIpucu'), onclick: () => void gonder({ tur: 'duzenle' }) }, t('canta.duzenle')),
+    el('button', { className: 'dugme kutu', onclick: () => { toplu = new Set([0]); ciz(); } }, t('canta.topluParcala')));
+  const s = depoda ? esyaBul(secili) : null;
+  return el('div', { className: `izgaraKutusu kutu${kartAcik ? ' kisa' : ''}${depoda ? ' depolu' : ''}${suruklenen ? ' surukleniyor' : ''}` },
+    depoda && el('h3', {}, t('canta.baslik'), el('span', {}, t('ozelDepo.surukle'))),
+    el('div', { className: 'izgara' }, ...gozler),
+    !kartAcik && !depoda && sirala,
+    !kartAcik && el('p', {}, ...(s ? [el('b', { stil: `color:${renk(s.esya)}` }, esyaAdi(s.esya)), ` · ${t('kart.guc', { guc: sayiYaz(esyaGucu(s.esya), dil) })}`]
+      : [t(depoda ? (d!.ozelDepo.acik ? 'ozelDepo.geriAl' : 'ozelDepo.kilitli') : d!.canta.length ? 'kart.sec' : 'kart.bos')])));
 }
 
-/** Takılı eşyada olup yenisinde olmayan özellikler de farkıyla görünsün. */
-const sifirla = (o: object | null) => Object.fromEntries(Object.keys(o ?? {}).map((ad) => [ad, 0]));
-
-function kart(): HTMLElement {
-  const s = esyaBul(secili);
-  if (!s) return el('div', { className: 'kart kutu' }, el('div', { className: 'bosyazi' }, t(d!.canta.length ? 'kart.sec' : 'kart.bos')));
-  const { esya: e, takili, depoda } = s;
-  const erken = yuksek(e);
-  const guc = esyaGucu(e);
-  const takiliEsya = takili ? undefined : d!.kusanilan[e.yuva];
-  const kartFarki = takili || e.zincir || !takilabilir(e, siniflar[d!.sinif]) ? 0 : guc - (takiliEsya ? esyaGucu(takiliEsya) : 0);
-  const yeni = esyaOzellikleri(e);
-  const eski = takili ? null : d!.kusanilan[e.yuva] ? esyaOzellikleri(d!.kusanilan[e.yuva]!) : {};
-  const degerler = (Object.entries({ ...sifirla(eski), ...yeni }) as [EsyaOzelligi, number][])
-    .sort(([a], [b]) => Number(b in yeni) - Number(a in yeni)).map(([ad, x]) => {
-    const fark = eski ? x - (eski[ad] ?? 0) : 0;
-    const isaret = fark > 0 ? '+' : '−';
-    // Yalnızca birinde olan özellik tek sayıyla yazılır: gelen yeşil, giden kırmızı
-    if (eski && !(ad in eski && ad in yeni)) return el('div', { className: 'deger' }, `${t(`ozellik.${ad}`)} `, el('span', { className: fark > 0 ? 'arti' : 'eksi' }, `${isaret}${ozellikYaz(ad, Math.abs(fark))}`));
-    return el('div', { className: 'deger' }, `${t(`ozellik.${ad}`)} +${ozellikYaz(ad, x)} `,
-      Math.abs(fark) > 1e-9 && el('span', { className: fark > 0 ? 'arti' : 'eksi' }, `(${isaret}${ozellikYaz(ad, Math.abs(fark))})`));
-  });
-  const { ad: nadirlik } = veri.nadirlikler[e.nadirlik]!;
-  const ekYuva = ekYuvaSayisi(e);
-  const steameGec = () => {
-    if (cekilebilir(e) && !takili) yuvayaKoy(steamArayuzu, d!, e.id);
-    window.envanter.sekmeAc('steam');
-  };
-  const isle = () => {
-    islemeArayuzu.id = e.id;
-    islemeArayuzu.onay = false;
-    ciz();
-  };
-  const parcala = async () => {
-    if (e.nadirlik >= 3 && parcalaOnayi !== e.id) {
-      parcalaOnayi = e.id;
+function kart(s: NonNullable<ReturnType<typeof esyaBul>>): HTMLElement {
+  return esyaKarti(ortakKur(), { ...s, parcalaOnayi: parcalaOnayi === s.esya.id }, {
+    sadeAd, ozellikYaz, takabilir,
+    tak: (e) => kusan(e.id),
+    cikar: (e) => void gonder({ tur: 'cikar', yuva: e.yuva }),
+    isle: (e) => {
+      islemeArayuzu.id = e.id;
+      islemeArayuzu.onay = false;
       ciz();
-      return;
-    }
-    const sonuc = await gonder({ tur: 'parcala', id: e.id });
-    if (sonuc) bildir(t('bildirim.parcalandi', { altin: sayiYaz(sonuc.altin ?? 0, dil), adet: Object.values(sonuc.materyal ?? {}).reduce((a, b) => a + b, 0) }));
-    ciz();
-  };
-  return el('div', { className: 'kart kutu' },
-    el('div', { className: `resim kutu${erken ? ' yuksek' : ''}`, stil: `--c:${renk(e)}` }, esyaResmi(e)),
-    el('div', {}, el('h3', {}, sadeAd(e), el('b', { className: 'kguc' }, t('kart.guc', { guc: sayiYaz(guc, dil) }),
-      kartFarki !== 0 && el('i', { className: kartFarki > 0 ? 'arti' : 'eksi' }, `${kartFarki > 0 ? '▲' : '▼'} ${sayiYaz(Math.abs(kartFarki), dil)}`))),
-      !takilabilir(e, siniflar[d!.sinif]) && el('p', { className: 'erken' }, t('kart.sinifi', { sinif: silahSinifi(e) })),
-      el('span', { className: `etiket seviyesi${erken ? ' eksi' : ''}` }, t('esya.seviye', { seviye: e.seviye })), el('span', { className: 'etiket seriAdi' }, t('kart.seri', { seri: seriAdi(e) })),
-      el('span', { className: 'etiket', stil: `color:${renk(e)}` }, t(`nadirlik.${nadirlik}` as Anahtar)),
-      !!e.uretildi && e.nadirlik >= veri.satisEnAzNadirlik && el('span', { className: 'etiket uretildi' }, t('kart.uretildi')),
-      e.set && el('span', { className: 'etiket setli', stil: 'color:#8fd8ff' }, t('kart.set', { set: t(`set.${e.set}`) }), setListesi(ortakKur(), e.set)),
-      el('div', { className: `degerler${degerler.length > (e.uretildi && e.nadirlik >= veri.satisEnAzNadirlik ? 1 : 2) ? ' cok' : ''}` }, ...degerler)),
-    el('div', { className: `ekler${ekYuva > 4 ? ' cok' : ''}` }, ...Array.from({ length: ekYuva }, (_, i) => {
-      const ek = e.ekler?.[i];
-      return ek ? el('span', {}, ekYaz({ t, yuzde }, ek)) : el('span', { className: 'bos' }, t('isleme.bosYuva'));
-    })),
-    e.zincir ? el('div', { className: 'dugmeler zincirDugme' }, el('p', {}, t(e.zincir.no ? 'kart.steamde' : 'kart.belirsiz')),
-      el('button', { className: 'dugme ana kutu', onclick: steameGec }, resim('sembol/steam_damga.png'), t('kart.steamAc')))
-    : depoda ? el('div', { className: 'dugmeler' },
-      el('button', { className: 'dugme ana kutu', onclick: () => void gonder({ tur: 'depodanAl', id: e.id }) }, t('ozelDepo.al'))) : el('div', { className: 'dugmeler' },
-      takili
-        ? el('button', { className: 'dugme kutu', onclick: () => void gonder({ tur: 'cikar', yuva: e.yuva }) }, t('dugme.cikar'))
-        : el('button', { className: `dugme ana kutu${erken ? ' erkenDugme' : ''}`, disabled: !takabilir(e), onclick: () => kusan(e.id) }, erken ? t('kart.seviyede', { seviye: e.seviye }) : t('dugme.kusan')),
-      !takili && d!.ozelDepo.acik && el('button', { className: 'dugme kutu isle', disabled: !d!.ozelDepo.esyalar.includes(null), onclick: () => void gonder({ tur: 'depoyaKoy', id: e.id }) },
-        resim('menu/depo.png'), t('ozelDepo.koy')),
-      ekYuva > 0 && el('button', { className: 'dugme kutu isle', onclick: isle },
-        resim('materyal/veri_karti.png'), t(e.bekleyenEk ? 'isleme.secimBekliyor' : 'dugme.isle')),
-      !takili && cekilebilir(e) && el('button', { className: 'dugme kutu steamKisa', title: t('sekme.steam'), ariaLabel: t('sekme.steam'), onclick: steameGec }, resim('sembol/steam_damga.png')),
-      !takili && el('button', { className: `dugme kutu${parcalaOnayi === e.id ? ' uyari' : ''}`, onclick: () => void parcala() },
-        t(parcalaOnayi === e.id ? 'dugme.parcalaOnay' : 'dugme.parcala'))));
+    },
+    steam: (e) => {
+      if (cekilebilir(e)) yuvayaKoy(steamArayuzu, d!, e.id);
+      window.envanter.sekmeAc('steam');
+    },
+    parcala: (e) => void parcala(e),
+  });
 }
 
-/** Silahı takabilen sınıfın adı. */
-const silahSinifi = (e: Esya) => t(`sinif.${SINIFLAR.find((s) => takilabilir(e, siniflar[s])) ?? d!.sinif}`);
+const materyalAdedi = (m: Materyaller = {}) => Object.values(m).reduce((a, b) => a + b, 0);
+async function parcala(e: Esya): Promise<void> {
+  if (e.nadirlik >= veri.satisEnAzNadirlik && parcalaOnayi !== e.id) {
+    parcalaOnayi = e.id;
+    return ciz();
+  }
+  const sonuc = await gonder({ tur: 'parcala', id: e.id });
+  if (sonuc) bildir(t('bildirim.parcalandi', { altin: sayiYaz(sonuc.altin ?? 0, dil), adet: materyalAdedi(sonuc.materyal) }));
+  ciz();
+}
+
+/** Toplu parçalama: yalnızca Epik'in altı. Kilitli, zincirli ve kart basılmış eşya korunur. */
+function topluPenceresi(secilen: Set<number>): HTMLElement {
+  const uygun = (n: number) => d!.canta.filter((e) => e.nadirlik === n && !e.kilitli && !e.zincir && !e.ekler?.length);
+  const idler = [...secilen].flatMap((n) => uygun(n).map((e) => e.id));
+  const kapat = () => { toplu = null; ciz(); };
+  const yap = async () => {
+    toplu = null;
+    const sonuc = await gonder({ tur: 'topluParcala', idler });
+    if (sonuc) bildir(t('bildirim.topluParcalandi', { adet: sonuc.adet ?? 0, altin: sayiYaz(sonuc.altin ?? 0, dil), materyal: materyalAdedi(sonuc.materyal) }));
+    ciz();
+  };
+  const perde = el('div', { className: 'operde' }, el('div', { className: 'okutu kutu' }, el('h3', {}, t('toplu.baslik')), el('p', {}, t('toplu.aciklama')),
+    el('div', { className: 'onadirlik' }, ...veri.nadirlikler.slice(0, veri.satisEnAzNadirlik).map((n, i) =>
+      el('button', { className: `kutu${secilen.has(i) ? ' secili' : ''}`, stil: `--r:${n.renk}`, ariaPressed: String(secilen.has(i)), onclick: () => { if (!secilen.delete(i)) secilen.add(i); ciz(); } },
+        el('b', {}, t(`nadirlik.${n.ad}` as Anahtar)), el('span', {}, String(uygun(i).length))))),
+    el('div', { className: 'oalt' }, el('button', { className: 'dugme kutu', onclick: kapat }, t('dugme.vazgec')),
+      el('button', { className: 'dugme uyari kutu', disabled: idler.length === 0, onclick: () => void yap() }, t('toplu.dugme', { adet: idler.length })))));
+  perde.onclick = (olay) => { if (olay.target === perde) kapat(); };
+  return perde;
+}
 
 async function sinifaGec(sinif: Sinif): Promise<void> {
   if (!(await gonder({ tur: 'sinifSec', sinif }))) return;
@@ -344,7 +342,6 @@ async function sandikAc(tur: SandikTuru): Promise<void> {
 function esyaGoster(e: Esya, materyal: Materyaller = {}, tur?: SandikTuru): void {
   secili = e.id;
   suzgec = 'tumu';
-  sayfayaGit(e);
   const ac = Date.now();
   const perde = el('div', { className: `acilis${tur ? '' : ' uretilen'}` },
     !!tur && el('div', { className: 'kareler', stil: `background-image:url("${gorselAdresi(SANDIK[tur].acilis)}")` }),
@@ -360,7 +357,7 @@ function esyaGoster(e: Esya, materyal: Materyaller = {}, tur?: SandikTuru): void
   document.querySelector('.acilis')?.remove();
   kok.append(perde);
   ciz();
-  document.querySelector(`[data-esya="${e.id}"]`)?.scrollIntoView({ block: 'nearest' });
+  gorunurYap(e.id);
 }
 
 const bildirimYazisi = () => el('div', { className: `bildirim ${bildirim?.kotu ? 'eksi' : 'arti'}`, role: 'status' }, bildirim?.metin ?? '');
@@ -396,7 +393,6 @@ function altBar(): HTMLElement {
 function resetBitti(yeniRutbe: number, altin: number, oz: number): void {
   buyukEkran = null;
   secili = null;
-  sayfa = 0;
   Object.assign(uretimArayuzu, yeniUretimArayuzu());
   terfiGoster(yeniRutbe, t('bildirim.reset', { altin: sayiYaz(altin, dil), oz }));
   ciz();
@@ -417,7 +413,7 @@ function terfiGoster(reset: number, odul: string): void {
 }
 
 /** Yeniden çizimde kaydırması korunan bölüm. */
-const kayanlar = ['.izgara', '.bliste', '.ayarlar', '.yliste', '.sliste', '.kizgara', '.ksteamListe'];
+const kayanlar = ['.izgara', '.bliste', '.ayarlar', '.yliste', '.sliste', '.sizgara', '.skartlar'];
 // #gelistirici
 kayanlar.push('.admin');
 // #son
@@ -428,6 +424,7 @@ function ciz(): void {
   const kaydirma = document.querySelector(KAYAN)?.scrollTop ?? 0;
   const ortak = ortakKur();
   const yeniRutbe = d.reset.sayi + 1;
+  const seciliEsya = esyaBul(secili);
   const icerik = sekme === 'duzen' ? [duzenPaneli({ ...ortak, sinifaGec: (x) => void sinifaGec(x), duzenKaydet: (x) => void duzenKaydet(x) }, duzenArayuzu)]
     : sekme === 'yetenek' ? [yetenekPaneli(ortak, yetenekArayuzu)]
     : sekme === 'hayat' ? [hayatPaneli(ortak, hayatArayuzu)]
@@ -439,24 +436,26 @@ function ciz(): void {
     // #gelistirici
     : sekme === 'admin' ? [adminPaneli(ortak, d.admin)]
     // #son
-    : buyukEkran === 'stat' ? [statEkrani(ortak, ekranYeni, () => ekranAc(null))]
+    : buyukEkran === 'stat' ? [statEkrani(ortak, ekranYeni, () => ekranAc(null), statSecimi, (x) => { statSecimi = x; ciz(); })]
     : buyukEkran === 'rutbe' ? [resetPaneli(ortak, () => ekranAc(null), (altin, oz) => resetBitti(yeniRutbe, altin, oz))] : [
     gemiPaneli(),
-    el('section', { className: 'sag' },
-      el('div', { className: `suzgec${suruklenen ? ' surukleniyor' : ''}` }, ...SUZGECLER.map((s) => {
-        const dugme = el('button', { className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; sayfa = 0; basaSar(); ciz(); } }, t(`suzgec.${s}`));
-        if (s === 'depo') dugme.dataset['depo'] = '';
-        return dugme;
-      }), el('span', { className: 'yer' }, t('canta.yer', { dolu: d.canta.length, yer: d.cantaYeri }))),
-      suzgec === 'depo' ? ozelDepo() : izgara(), kart()),
+    el('div', { className: `suzgec${suruklenen ? ' surukleniyor' : ''}` }, ...SUZGECLER.map((s) => {
+      const dugme = el('button', { className: `kutu${suzgec === s ? ' secili' : ''}`, onclick: () => { suzgec = s; secili = parcalaOnayi = null; basaSar(); ciz(); } }, t(`suzgec.${s}`));
+      if (s === 'depo') dugme.dataset['depo'] = '';
+      return dugme;
+    }), el('span', { className: 'yer' }, t('canta.yer', { dolu: d.canta.length, yer: d.cantaYeri }))),
+    ...(suzgec === 'depo' ? [ozelDepo(), izgara(false)] : seciliEsya ? [izgara(true), kart(seciliEsya)] : [izgara(false)]),
+    ...(toplu ? [topluPenceresi(toplu)] : []),
   ];
   ekranYeni = false;
   const perde = document.querySelector('.acilis');
   const kapat = el('button', { className: 'kapat kutu', title: t('dugme.kapat'), ariaLabel: t('dugme.kapat'), onclick: () => window.envanter.kapat() });
   const steam = sekme === 'envanter' && !buyukEkran && el('button', { className: 'dugme kutu basDugme', onclick: () => window.envanter.sekmeAc('steam') }, resim('sembol/steam_damga.png'), t('sekme.steam'));
-  // Yetenek, Sıralama ve Steam ekranlarının kendi başlığı, son ikisinin çerçevesi de vardır.
-  const cerceveli = sekme === 'yetenek' || sekme === 'siralama' || sekme === 'steam';
-  kok.className = sekme === 'siralama' || sekme === 'steam' ? 'cerceveli' : cerceveli ? 'cerceveli kutu' : 'kutu';
+  // GEÇİCİ: Yetenek ve Sıralama ekranlarının kendi başlığı, Sıralama'nın çerçevesi de vardır.
+  const cerceveli = sekme === 'yetenek' || sekme === 'siralama';
+  // `yeni`: içi 944×532 ölçüsüyle çizilen ekranlar
+  const yeniOlcu = sekme === 'steam' || (sekme === 'envanter' && buyukEkran !== 'rutbe');
+  kok.className = sekme === 'siralama' ? 'cerceveli' : cerceveli ? 'cerceveli kutu' : yeniOlcu ? 'kutu yeni' : 'kutu';
   if (cerceveli) kok.replaceChildren(...icerik, kapat, bildirimYazisi());
   else kok.replaceChildren(el('header', {}, resim(SEKME_IKONU[sekme]), el('h1', {}, t(`sekme.${sekme}`))), ...(steam ? [steam] : []), kapat, el('main', {}, ...icerik), altBar());
   const islenen = esyaBul(islemeArayuzu.id);
@@ -474,6 +473,12 @@ window.addEventListener('keydown', (olay) => {
   else if (yetenekArayuzu.sifirlaOnayi) {
     yetenekArayuzu.sifirlaOnayi = false;
     ciz();
+  } else if (toplu) {
+    toplu = null;
+    ciz();
+  } else if (statSecimi) {
+    statSecimi = null;
+    ciz();
   } else if (sekme === 'steam' && steamArayuzu.onay) {
     steamArayuzu.onay = false;
     ciz();
@@ -482,45 +487,28 @@ window.addEventListener('keydown', (olay) => {
     ciz();
   } else window.envanter.kapat();
 });
-function sayfaBeklemesiniBitir(): void {
-  clearTimeout(beklenenSayfa?.sayac);
-  beklenenSayfa = null;
-}
-const sayfaNo = (hedef: Element | null) => {
-  const no = hedef?.closest<HTMLElement>('[data-sayfa]')?.dataset['sayfa'];
-  return no === undefined ? null : Number(no);
-};
-/** Bir göze bırakıldıysa o göz, sayfa düğmesine bırakıldıysa o sayfanın ilk boş gözü. */
-function birakilanGoz(hedef: Element | null): number | 'dolu' | null {
-  const goz = hedef?.closest<HTMLElement>('[data-goz]')?.dataset['goz'];
-  if (goz !== undefined) return Number(goz);
-  const no = sayfaNo(hedef);
-  if (no === null || suzgec !== 'tumu') return null;
-  const dolu = new Set(d!.canta.map((e) => e.goz));
-  for (let i = no * SAYFA; i < Math.min((no + 1) * SAYFA, d!.cantaYeri); i++) if (!dolu.has(i)) return i;
-  return 'dolu';
-}
+/** Sürüklerken çantanın alt ya da üst kenarında durunca kaydırır. */
+let kaydirma = 0;
+const kaydirmayiDurdur = () => { clearInterval(kaydirma); kaydirma = 0; };
 surukleKur({
   basla: (id) => {
     if (!d) return;
     suruklenen = esyaBul(id)?.esya ?? null;
-    secili = id;
     parcalaOnayi = null;
     ciz();
   },
-  // Sayfa düğmesinin üstünde biraz bekleyince o sayfa açılır.
-  uzerinde: (hedef) => {
-    const no = sayfaNo(hedef);
-    if (no === (beklenenSayfa?.no ?? null)) return;
-    sayfaBeklemesiniBitir();
-    if (no === null || no === sayfa) return;
-    beklenenSayfa = { no, sayac: window.setTimeout(() => { sayfa = no; basaSar(); ciz(); }, 350) };
+  uzerinde: (hedef, y) => {
+    kaydirmayiDurdur();
+    const kutu = hedef?.closest('.izgara')?.getBoundingClientRect();
+    const yon = !kutu ? 0 : y < kutu.top + 18 ? -1 : y > kutu.bottom - 18 ? 1 : 0;
+    if (yon) kaydirma = window.setInterval(() => document.querySelector('.izgara')?.scrollBy(0, yon * 9), 30);
   },
   birak: (id, hedef) => {
     const e = suruklenen;
     suruklenen = null;
+    kaydirmayiDurdur();
     if (sekme === 'steam') {
-      if (hedef?.closest('.kgonder')) yuvayaKoy(steamArayuzu, d!, id);
+      if (hedef?.closest('.sgonder')) yuvayaKoy(steamArayuzu, d!, id);
       return ciz();
     }
     // Özel Depo düğmesine ya da gözüne bırakılan çanta eşyası oraya girer.
@@ -529,14 +517,18 @@ surukleKur({
       void gonder({ tur: 'depoyaKoy', id, ...(depoGozu !== '' && { yer: Number(depoGozu) }) });
       return;
     }
-    if (esyaBul(id)?.depoda) return ciz();
-    const takili = !!e && d?.kusanilan[e.yuva]?.id === id;
-    sayfaBeklemesiniBitir();
-    const goz = birakilanGoz(hedef);
-    if (goz === 'dolu') bildir(t('hata.sayfaDolu'), true);
+    const s = esyaBul(id);
+    const goz = hedef?.closest<HTMLElement>('[data-goz]')?.dataset['goz'];
+    if (s?.depoda) {
+      if (hedef?.closest('.izgaraKutusu')) void gonder({ tur: 'depodanAl', id, ...(goz && { goz: Number(goz) }) });
+      else ciz();
+      return;
+    }
+    const takili = !!s?.takili;
+    if (takili && depoGozu !== undefined) bildir(t('hata.takiliDepo'), true);
     if (e && !takili && hedef?.closest('.gemi')) kusan(id);
-    else if (e && takili && hedef?.closest('.izgaraKutusu')) void gonder({ tur: 'cikar', yuva: e.yuva, ...(typeof goz === 'number' && { goz }) });
-    else if (e && !takili && typeof goz === 'number') void gonder({ tur: 'tasi', id, goz });
+    else if (e && takili && hedef?.closest('.izgaraKutusu')) void gonder({ tur: 'cikar', yuva: e.yuva, ...(goz && { goz: Number(goz) }) });
+    else if (e && !takili && goz) void gonder({ tur: 'tasi', id, goz: Number(goz) });
     else ciz();
   },
 });
@@ -548,6 +540,14 @@ window.addEventListener('resize', () => {
   if (sekme === 'yetenek') ciz(); // Dar pencerede listesi kayar
 });
 window.addEventListener('click', (olay) => {
+  if (olay.detail === 2 && sekme === 'envanter' && sonTik && Date.now() - sonTik.an < 600) {
+    olay.stopImmediatePropagation();
+    const { id } = sonTik;
+    sonTik = null;
+    return ciftTik(id);
+  }
+  // Boş yere basınca eşya kartı kapanır
+  if (secili && sekme === 'envanter' && !buyukEkran && !(olay.target as Element).closest('button, .ekart, .operde, .acilis, .ipencere')) secimiBirak();
   if ((olay.target as Element).closest('button:not(:disabled), input')) window.envanter.dugmeSesi();
 }, true);
 // Açık kalan sıralama kendini tazeler

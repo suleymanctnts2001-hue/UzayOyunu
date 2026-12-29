@@ -23,14 +23,17 @@ export type Komut =
   | { tur: 'cikar'; yuva: Yuva; goz?: number }
   | { tur: 'tasi'; id: string; goz: number }
   | { tur: 'sirala'; olcut: SiralamaOlcutu }
+  | { tur: 'duzenle' }
+  | { tur: 'kilitle'; id: string; acik: boolean }
   | { tur: 'parcala'; id: string }
+  | { tur: 'topluParcala'; idler: string[] }
   | { tur: 'kartBas'; id: string; onay: boolean }
   | { tur: 'yenidenIsle'; id: string; yuva: number }
   | { tur: 'islemeSec'; id: string; yeni: boolean }
   | { tur: 'uret'; tarif: Tarif; seviye: number }
   | { tur: 'birlestir'; idler: string[] }
   | { tur: 'depoyaKoy'; id: string; yer?: number }
-  | { tur: 'depodanAl'; id: string }
+  | { tur: 'depodanAl'; id: string; goz?: number }
   | { tur: 'steamCek'; idler: string[] }
   | { tur: 'steamIptal'; id: string }
   | { tur: 'oyunaAl'; no: string }
@@ -54,7 +57,7 @@ export type Komut =
   | { tur: 'sinifSec'; sinif: Sinif };
 
 export type KomutSonucu =
-  | { tamam: true; esya?: Esya; altin?: number; materyal?: Materyaller }
+  | { tamam: true; esya?: Esya; altin?: number; materyal?: Materyaller; adet?: number }
   | { tamam: false; hata: Anahtar };
 
 /** Envanter penceresinin gösterdiği durum. */
@@ -66,7 +69,8 @@ export interface EnvanterGoruntusu {
   /** Sahip olunan ve seçilebilen sınıflar. */
   oynanabilir: Sinif[];
   ozellikler: Ozellikler;
-  dokum: Oyun['dokum'];
+  /** Özelliklerin gemi, eşya, yetenek ve hayat ağacı payları. */
+  kaynaklar: Oyun['kaynaklar'];
   altin: number;
   canta: Esya[];
   kusanilan: Kusanilan;
@@ -108,7 +112,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     sinifSeviyeleri: Object.fromEntries(SINIFLAR.map((s) => [s, seviyeBul(durum.tecrube[s] ?? 0)])) as Record<Sinif, number>,
     oynanabilir: SINIFLAR.filter((s) => oyun.oynanabilir(s)),
     ozellikler: oyun.ozellikler,
-    dokum: oyun.dokum,
+    kaynaklar: oyun.kaynaklar,
     altin: durum.altin,
     canta: durum.canta,
     kusanilan: durum.kusanilan[durum.sinif] ?? {},
@@ -153,10 +157,16 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       return SIRALAMA_OLCUTLERI.includes(k.olcut) ? depo.sirala(k.olcut) : gecersiz;
     case 'parcala':
       return depo.parcala(String(k.id));
+    case 'topluParcala':
+      return Array.isArray(k.idler) ? depo.parcala(...k.idler.map(String)) : gecersiz;
+    case 'duzenle':
+      return depo.duzenle();
+    case 'kilitle':
+      return depo.kilitle(String(k.id), k.acik === true);
     case 'depoyaKoy':
       return depo.depoyaKoy(String(k.id), k.yer);
     case 'depodanAl':
-      return depo.depodanAl(String(k.id));
+      return depo.depodanAl(String(k.id), k.goz);
     case 'steamCek':
       if (!Array.isArray(k.idler)) return gecersiz;
       return oyun.steam ? oyun.steam.cek(k.idler.map(String)) : { tamam: false, hata: 'hata.steamYok' };

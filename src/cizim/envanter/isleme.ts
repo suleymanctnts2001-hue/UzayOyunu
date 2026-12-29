@@ -15,6 +15,8 @@ export interface EsyaOrtak extends PanelOrtak {
   /** Kutunun nadirlik renkleri. */
   esyaStili(e: Esya): string;
   esyaAdi(e: Esya): string;
+  /** Seviyesiz adı. */
+  sadeAd(e: Esya): string;
 }
 export interface IslemeArayuzu {
   id: string | null;

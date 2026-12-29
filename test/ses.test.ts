@@ -105,11 +105,8 @@ describe('rütbe', () => {
     expect(['Er', 'Onbaşı', 'Çavuş', 'Albay', 'Orgeneral', 'Galaksi Mareşali', 'Galaksi Mareşali 3', 'Galaksi Mareşali 6', 'Galaksi Mareşali 10'].map(sinEki))
       .toEqual(['sin', 'sın', 'sun', 'sın', 'sin', 'sin', 'sün', 'sın', 'sun']);
   });
-  it('özellik dökümü ayrıntı ekranındaki toplamı verir', () => {
+  it('özelliğin dört kaynağı toplanınca kendisini verir', () => {
     const o = oyunKur();
-    for (const ad of ['saldiri', 'can', 'savunma'] as const) {
-      const { temel, sabit, oran, genel } = o.dokum[ad];
-      expect((temel + sabit) * (1 + oran) * (1 + genel)).toBeCloseTo(o.ozellikler[ad]);
-    }
+    for (const [ad, x] of Object.entries(o.ozellikler)) expect(o.kaynaklar[ad as keyof typeof o.ozellikler].reduce((a, b) => a + b, 0), ad).toBeCloseTo(x);
   });
 });

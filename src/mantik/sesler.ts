@@ -75,7 +75,7 @@ export function komutSesleri(komut: Komut, sonuc: KomutSonucu, eskiNadirlik = 0)
     case 'uret': return [{ ad: 'uret' }, ...kutlama(0.6)];
     case 'birlestir': return nadirlik > eskiNadirlik ? [{ ad: 'uret' }, ...kutlama(0.6)] : [{ ad: 'uret' }, { ad: 'parcala', gecikme: 0.6 }];
     case 'kusan': case 'cikar': case 'yetenekKusan': case 'duzenKaydet': case 'sinifSec': return [{ ad: 'kusan' }];
-    case 'parcala': return [{ ad: 'parcala' }];
+    case 'parcala': case 'topluParcala': return [{ ad: 'parcala' }];
     case 'kartBas': case 'yenidenIsle': return [{ ad: 'kartBas' }];
     case 'dugumAl': case 'yetenekArtir': case 'destekGelistir': return [{ ad: 'dugum' }];
     case 'reset': return [{ ad: 'reset' }];

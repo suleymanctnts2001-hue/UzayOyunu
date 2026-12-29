@@ -32,7 +32,7 @@ export interface Esya {
   /** 0 Sıradan, 4 Efsanevi. */
   nadirlik: number;
   set: SetAdi | null;
-  /** Sandıktan ya da birleştirmeden çıkan, kart basılmamış Epik ve üstü Steam'e çekilebilir. */
+  /** Kart basılmamış Epik ve üstü Steam'e çekilebilir. */
   satilabilir: boolean;
   /** Veri Kartı ile basılan ek özellikler, yuva sırasıyla. */
   ekler?: EkOzellik[];
@@ -40,8 +40,8 @@ export interface Esya {
   islemeYuvalari?: number[];
   /** Yeniden İşle sonucu, oyuncu eskisiyle arasında seçim yapana kadar bekler. */
   bekleyenEk?: { yuva: number; ek: EkOzellik };
-  /** Üretim tezgâhından çıktı, Steam'e çekilemez. */
-  uretildi?: true;
+  /** Oyuncu kilitledi: parçalanamaz, birleştirilemez, Steam'e çekilemez. */
+  kilitli?: true;
   /** Steam'e çekildi: satılana ya da geri alınana kadar oyunda kullanılamaz. `no` boşsa cevap bekleniyor. */
   zincir?: { no: string };
   /** Çantadaki gözü, 0'dan başlar. Kuşanılan eşyada yoktur. */

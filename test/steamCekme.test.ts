@@ -284,9 +284,11 @@ describe('satış ve pazar', () => {
 });
 
 describe('üretim ve birleştirme', () => {
-  it('eski kayıtta üretilen işaretlenir, birleştirilen çekilebilir olur', () => {
-    const d = { ...yeniDurum(0), surum: 11, canta: [esya('u12-a', { satilabilir: false }), esya('b12-a', { satilabilir: false, nadirlik: 6 }), esya('b13-a', { satilabilir: false, nadirlik: 2 })] };
+  it('eski kayıtta üretilen ve birleştirilen Epik ve üstü çekilebilir olur', () => {
+    const d = { ...yeniDurum(0), surum: 11, canta: [esya('u12-a', { satilabilir: false }), esya('b12-a', { satilabilir: false, nadirlik: 6 }), esya('b13-a', { satilabilir: false, nadirlik: 2 }), esya('u14-a', { satilabilir: false, ekler: [{ ad: 'altin', deger: 0.02 }] })] };
     const { canta } = kayitCoz(JSON.stringify(d));
-    expect(canta.map((e) => [!!e.uretildi, cekilebilir(e)])).toEqual([[true, false], [false, true], [false, false]]);
+    expect(canta.map((e) => cekilebilir(e))).toEqual([true, true, false, false]);
+    const isaretli = { ...d, surum: 12, canta: [{ ...esya('u15-a', { satilabilir: false }), uretildi: true }, { ...esya('u16-a', { satilabilir: false }), kilitli: true }] };
+    expect(kayitCoz(JSON.stringify(isaretli)).canta.map((e) => [e.satilabilir, !!e.kilitli])).toEqual([[true, false], [false, true]]);
   });
 });

@@ -17,7 +17,7 @@ import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type 
 import { ekipmanEtkisi, genelBonus, setBonuslari } from './ekipman';
 import { esyaBonuslari, type Kusanilan, type SandikTuru } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
-import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type DusmanTipi, type Ozellikler, type Bonus } from './formuller';
+import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type DusmanTipi, type Ozellikler } from './formuller';
 import { DUGUMLER, dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import { beklenenBolum } from './gelisimProfili';
@@ -96,14 +96,6 @@ export type OyunOlayi =
   /** Zorluğun son bossu ilk kez yenildi. */
   | { tur: 'zorlukAcildi'; zorluk: number };
 
-/** Özellik = (temel + sabit) × (1 + oran) × (1 + genel). */
-export interface OzellikDokumu {
-  temel: number;
-  sabit: number;
-  oran: number;
-  genel: number;
-}
-
 /** Savaşları arka arkaya yürütür, kazancı ve ilerlemeyi `durum` içinde tutar. */
 export class Oyun {
   savas!: Savas;
@@ -145,26 +137,24 @@ export class Oyun {
     return seviyeBul(this.durum.tecrube[this.durum.sinif] ?? 0);
   }
 
-  private gucKaynaklari(): { temel: Ozellikler; bonus: Bonus } {
-    return {
-      temel: seviyeOzellikleri(siniflar[this.durum.sinif], this.seviye),
-      bonus: bonuslariTopla(esyaBonuslari(this.takili), setBonuslari(this.takili), pasifBonuslari(this.yetenek), hayatOzellikleri(this.hayat)),
-    };
+  /** Özellikler, kaynaklar tek tek eklenerek: gemi, +eşya, +yetenek, +hayat ağacı. */
+  private get basamaklar(): Ozellikler[] {
+    const { hayat, takili } = this;
+    const temel = seviyeOzellikleri(siniflar[this.durum.sinif], this.seviye);
+    const esya = bonuslariTopla(esyaBonuslari(takili), setBonuslari(takili));
+    const yetenek = bonuslariTopla(esya, pasifBonuslari(this.yetenek));
+    const hepsi = bonuslariUygula(temel, bonuslariTopla(yetenek, hayatOzellikleri(hayat)));
+    return [temel, bonuslariUygula(temel, esya), bonuslariUygula(temel, yetenek), hepsiniArtir(hepsi, hayat.tumOzellikler, hayat.guc)];
   }
 
-  /** Ana özelliklerin nereden geldiği, ayrıntı ekranı için. */
-  get dokum(): Record<'saldiri' | 'can' | 'savunma', OzellikDokumu> {
-    const { temel, bonus } = this.gucKaynaklari();
-    const genel = (1 + this.hayat.tumOzellikler) * (1 + this.hayat.guc) - 1;
-    const bul = (ad: 'saldiri' | 'can' | 'savunma') => ({ temel: temel[ad], sabit: bonus[ad] ?? 0, oran: bonus[`${ad}Orani`] ?? 0, genel });
-    return { saldiri: bul('saldiri'), can: bul('can'), savunma: bul('savunma') };
+  /** Her özelliğin dört kaynaktan aldığı pay, toplamları özelliğin kendisidir. */
+  get kaynaklar(): Record<keyof Ozellikler, number[]> {
+    const b = this.basamaklar;
+    return Object.fromEntries((Object.keys(b[0]!) as (keyof Ozellikler)[]).map((ad) => [ad, b.map((o, i) => o[ad] - (i ? b[i - 1]![ad] : 0))])) as Record<keyof Ozellikler, number[]>;
   }
 
   get ozellikler(): Ozellikler {
-    const { hayat } = this;
-    const { temel, bonus } = this.gucKaynaklari();
-    const o = bonuslariUygula(temel, bonus);
-    return hepsiniArtir(o, hayat.tumOzellikler, hayat.guc);
+    return this.basamaklar[3]!;
   }
 
   get yetenek(): YetenekDurumu {

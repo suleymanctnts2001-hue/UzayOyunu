@@ -640,10 +640,12 @@ Yalnızca 8 ortak parçada, Nadir ve üstünde. Set, eşya çıkarken rastgele b
 | Korsan | Altın +%15 | Materyal +%15 | Bosslar 2 kat materyal bırakır |
 
 ### Parçala
-Nadirliğe göre altın ve 1 / 2 / 4 / 8 / 16 / 32 / 64 rastgele materyal. İyi eşyada kristal çıkma şansı yüksektir.
+Nadirliğe göre altın ve 1 / 2 / 4 / 8 / 16 / 32 / 64 rastgele materyal. İyi eşyada kristal çıkma şansı yüksektir. **Kilitli** eşya parçalanamaz, birleştirilemez, Steam'e çekilemez.
+
+**Toplu parçala:** Seçilen nadirliklerin çantadaki hepsini parçalar. Yalnızca Sıradan, Sıra dışı ve Nadir seçilebilir; kilitli, zincirli ve kart basılmış eşya atlanır.
 
 ### Üretim
-Oyuncu yalnızca ulaştığı **seviyelerden** birini seçer. O seviyenin serisinin cevheri gerekir, miktarı seviyeyle artar. Parça, nadirlik ve set rastgele gelir. Üretim bilerek zordur. Üretilen eşya **Steam'e çekilemez**, Epik ve üstünün kartında "Üretildi, Steam'e çekilemez" yazar.
+Oyuncu yalnızca ulaştığı **seviyelerden** birini seçer. O seviyenin serisinin cevheri gerekir, miktarı seviyeyle artar. Parça, nadirlik ve set rastgele gelir. Üretim bilerek zordur. Üretilen eşya da Steam'e çekilebilir (29.12.2026).
 
 | Tarif | Maliyet (DENEME) | Sıradan | Sıra dışı | Nadir | Epik | Efsanevi |
 |---|---|---|---|---|---|---|
@@ -674,7 +676,7 @@ Eşya düşmanlardan doğrudan düşmez, **sandıktan** çıkar.
 - Normal sandık: %70 bölümün seviyesi, %30 bir alt seviye (Sv 1'de hep Sv 1). Boss sandığı her zaman bölümün seviyesini düşürür.
 - **Elle açma** her an yapılabilir. **Otomatik açma** açılıp kapatılır, 15 dakikada 1 sandık açar, boss sandığına öncelik verir.
 - Stok doluyken yeni sandık düşmez.
-- Çanta 120 yer, hayat ağacıyla 200. Sayfa başına 40 göz vardır (120 yer 3 sayfa) ve sayfa aşağı kayar. Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer.
+- Çanta 120 yer, hayat ağacıyla 200. Sayfa yoktur, tek liste aşağı kayar. **Düzenle** sırayı bozmadan boşlukları kapatır. Eşya sürüklenip bırakıldığı gözde kalır, dolu göze bırakılırsa yer değiştirirler. Yeni eşya ilk boş göze girer.
 - Bütün eşyalar oyun içinde üretilir. Steam yalnızca oyuncunun kendi seçtiği eşyayı alır (13. bölüm).
 - Zincirli eşya çantada yer tutar, sıralamada yerinde kalır.
 - Sandık ve anahtar **gerçek parayla satılmaz**.
@@ -775,7 +777,7 @@ Zor'daki Boşluk Efendisi (Z5-10) yenilince isteğe bağlı açılır.
 - Altın karşılığı bilerek düşük tutulur, pazardan ucuz eşya toplayıp ağacı doldurmak kârlı olmamalı.
 - **Zincirli eşya altına çevrilmez**, zincirli kalır.
 - Reset ekranı Steam'e çekilebilecek eşyaları listeler, "Steam'e Çek ekranına git" seçeneği sunar ve **yazarak onay** ister.
-- **Özel Depo (DLC, 4 yuva):** İçindekiler resette silinmez. Terfide sınıf seviyeleri sıfırlandığı için saklanan eşya, geminin seviyesi yetene kadar takılamaz.
+- **Özel Depo (DLC, 4 yuva):** İçindekiler resette silinmez. Terfide sınıf seviyeleri sıfırlandığı için saklanan eşya, geminin seviyesi yetene kadar takılamaz. Depodaki eşya çantadan tamamen çıkar; takılamaz, parçalanamaz, üretime girmez. Çanta doluyken geri alınamaz.
 - Her resette düşman gücü ve altın/tecrübe ödülü +%5.
 
 ### Rütbe (KURAL)
@@ -807,9 +809,9 @@ Uygulama (DENEME):
 
 ### Steam'e Çek
 - Bütün eşyalar oyunda üretilir. Oyuncu **Epik, Efsanevi, Kadim ve Kozmik** eşyasını Steam envanterine çekip pazarda satabilir. Nadirlik başına ayrı sınır yoktur, isteyen 4 Kozmik çeker.
-- Çekilemeyenler: kart basılmış, kuşanılı, Özel Depo'daki, zincirli ve **üretimden çıkan** eşya. Birleştirmeden çıkan çekilir, çünkü Kadim ve Kozmik yalnızca oradan gelir.
+- Çekilemeyenler: kart basılmış, kuşanılı, Özel Depo'daki, kilitli ve zincirli eşya. Üretilen ve birleştirilen eşya çekilir (29.12.2026).
 - **4 yuva herkese, 2 yuva Özel Depo DLC'sine.** Eşya çekilince yuva **7 gün** kilitlenir. Satılsa, ilana konsa ya da geri alınsa da süre bitmeden açılmaz, bitince eşya satılmamış olsa da açılır.
-- Ana menüde "Steam'e Çek" sekmesi (`gorseller/steam_ekrani/`, örnek `referans/steam_cek_onizleme.png`). Eşya yuvaya sürüklenir ya da çift tıklanır, düğmeye basıp onaylayana kadar hiçbir şey değişmez. Eşya kartında bu sekmeyi açan kısa yol vardır.
+- Ekran Envanter'in sağ üstündeki "Steam'e Çek" düğmesiyle açılır (örnek `referans/arayuz/steam_cek.png`). Üstte boş yuva sayısı ve sıradaki yuvanın açılışına kalan süre yazar. Eşyaya basınca ya da sürükleyince yuvaya girer, düğmeye basıp onaylayana kadar hiçbir şey değişmez.
 - Eşyalar sırayla işlenir, biri başarısız olursa ötekiler etkilenmez. Steam'in hakkı gelmediyse eşya "Sırada" bekler ve kendiliğinden gider.
 
 ### Zincir
@@ -885,7 +887,7 @@ Görseller `gorseller/siralama_ekrani/`, örnek `referans/siralama_onizleme.png`
 ## 15. Ekranlar
 
 1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Şeridin altında **menü çubuğu** vardır (Envanter, Yetenekler, Hayat Ağacı, Düzen, Üretim, Harita, Sıralama, Ayarlar; Steam'e Çek, Envanter'den açılır). İlk üçünde ve Üretim'de kırmızı bildirim sayısı çıkar, Ayarlar'dan kapatılır. Düğmeye basınca ana pencere **savaş alanının hemen üstüne bitişik** ve şeritle aynı katmanda açılır, aynı düğmeye yeniden basınca kapanır.
-2. **Envanter:** Ortada geminin üstten görünümü, solda 5 ve sağda 5 yuva, eşya ızgarası, eşya kartı, sandıklar. Kartta kuşanılan eşyayla karşılaştırma. Özelliklerin yanındaki büyüteç ayrıntılı özellik ekranını açar. Rütbe düğmesi terfi ekranını açar.
+2. **Envanter** (`ARAYUZ.md` 4): Solda geminin üstten görünümü ve 10 yuva, sağda çanta. Eşya seçilmemişken 5 sıra, seçilince 3 sıra ve altında eşya kartı görünür, boş yere basınca kart kapanır. Kartta takılı eşyayla karşılaştırma ve düğmeler vardır. Büyüteç ayrıntılı değerleri açar: her değerin gemi, eşya, yetenek ve hayat ağacından gelen payı, değere basınca tek tek kaynakları. Özel Depo sekmesinde 4 göz ve çanta birlikte görünür.
 3. **Yetenekler:** 3 pasif dalı, aktif skiller ve bilgi paneli tek ekranda (6. bölüm).
 4. **Hayat Ağacı:** Gezilen harita.
 5. **Harita:** Zorluk (Kolay, Normal, Zor), sektör ve bölüm seçimi.

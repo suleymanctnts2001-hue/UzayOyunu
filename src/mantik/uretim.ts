@@ -66,14 +66,14 @@ export const birlestirmeSansi = (nadirlik: number) => veri.birlestirmeSansi[nadi
 /** Çantada birleştirilebilecek eşyalar. En değersizi (kart basılmamış, satılamaz) başta gelir. */
 export function birlestirmeAdaylari(canta: readonly Esya[], seviye: number, nadirlik: number): Esya[] {
   const deger = (e: Esya) => (e.ekler?.length ?? 0) * 2 + Number(e.satilabilir);
-  return canta.filter((e) => e.seviye === seviye && e.nadirlik === nadirlik && !e.bekleyenEk && !e.zincir).sort((a, b) => deger(a) - deger(b));
+  return canta.filter((e) => e.seviye === seviye && e.nadirlik === nadirlik && !e.bekleyenEk && !e.zincir && !e.kilitli).sort((a, b) => deger(a) - deger(b));
 }
 
 /** Çantadaki eşyalarla şu an kaç birleştirme yapılabilir? */
 export function birlestirmeSayisi(canta: readonly Esya[]): number {
   const adet = new Map<string, number>();
   for (const e of canta) {
-    if (e.zincir || e.bekleyenEk || e.nadirlik >= veri.nadirlikler.length - 1) continue;
+    if (e.zincir || e.kilitli || e.bekleyenEk || e.nadirlik >= veri.nadirlikler.length - 1) continue;
     const ad = `${e.seviye}.${e.nadirlik}`;
     adet.set(ad, (adet.get(ad) ?? 0) + 1);
   }
@@ -84,5 +84,5 @@ export function birlestirmeSayisi(canta: readonly Esya[]): number {
 export const birlestirilir = (esyalar: readonly Esya[]) => {
   const ilk = esyalar[0];
   return !!ilk && new Set(esyalar).size === BIRLESTIRME_ADEDI && ilk.nadirlik < veri.nadirlikler.length - 1 &&
-    esyalar.every((e) => e.seviye === ilk.seviye && e.nadirlik === ilk.nadirlik && !e.bekleyenEk && !e.zincir);
+    esyalar.every((e) => e.seviye === ilk.seviye && e.nadirlik === ilk.nadirlik && !e.bekleyenEk && !e.zincir && !e.kilitli);
 };

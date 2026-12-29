@@ -140,7 +140,21 @@ export class Depo {
     const olcutler = [olcut, ...SIRALAMA_OLCUTLERI.filter((x) => x !== olcut)].map((x) => SIRALAMA[x]);
     const { canta } = this.durum;
     canta.sort((a, b) => olcutler.reduce((f, deger) => f || deger(b) - deger(a), 0));
-    // Zincirli eşya yerinde kalır, ötekiler çevresine dizilir
+    this.diz();
+    return { tamam: true };
+  }
+
+  /** Sırayı bozmadan aradaki boş gözleri kapatır. */
+  duzenle(): Sonuc {
+    if (this.islem) return hata('hata.bekle');
+    this.durum.canta.sort((a, b) => a.goz! - b.goz!);
+    this.diz();
+    return { tamam: true };
+  }
+
+  /** Eşyaları listedeki sırayla gözlere koyar. Zincirli eşya yerinde kalır, ötekiler çevresine dizilir. */
+  private diz(): void {
+    const { canta } = this.durum;
     const dolu = new Set(canta.filter((e) => e.zincir).map((e) => e.goz));
     let goz = 0;
     for (const e of canta) {
@@ -148,6 +162,16 @@ export class Depo {
       while (dolu.has(goz)) goz++;
       e.goz = goz++;
     }
+  }
+
+  /** Çantadaki ya da takılı eşyayı kilitler, kilidini açar. */
+  kilitle(id: string, acik: boolean): Sonuc {
+    if (this.islem) return hata('hata.bekle');
+    const esya = this.bul(id);
+    if (!esya) return hata('hata.esyaYok');
+    if (esya.zincir) return hata('hata.zincirli');
+    if (acik) esya.kilitli = true;
+    else delete esya.kilitli;
     return { tamam: true };
   }
 
@@ -196,15 +220,16 @@ export class Depo {
     return { tamam: true };
   }
 
-  depodanAl(id: string): Sonuc {
+  /** Çantaya geri alır. `goz` boşsa oraya, yoksa ilk boş göze. */
+  depodanAl(id: string, goz?: number): Sonuc {
     const { durum } = this;
     if (this.islem) return hata('hata.bekle');
     const i = durum.ozelDepo.findIndex((e) => e?.id === id);
     const esya = durum.ozelDepo[i];
     if (!esya) return hata('hata.esyaYok');
-    if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaDolu');
+    if (durum.canta.length >= this.cantaYeri) return hata('hata.cantaYerYok');
     durum.ozelDepo[i] = null;
-    durum.canta.push(esya);
+    durum.canta.push(goz === undefined ? esya : { ...esya, goz });
     this.duzelt();
     return { tamam: true };
   }
@@ -245,19 +270,28 @@ export class Depo {
     });
   }
 
-  async parcala(id: string): Promise<Sonuc<{ altin: number; materyal: Materyaller }>> {
+  /** Bir ya da daha çok çanta eşyasını parçalar. Biri olmazsa durulur, kalanlar yerinde kalır. */
+  async parcala(...idler: string[]): Promise<Sonuc<{ altin: number; materyal: Materyaller; adet: number }>> {
     const { durum } = this;
     return this.sirayla(async () => {
-      const esya = durum.canta.find((e) => e.id === id);
-      if (!esya) return hata('hata.esyaYok');
-      if (esya.zincir) return hata('hata.zincirli');
-      if (!(await this.kaynak.tuket(esya))) return hata('hata.islemOlmadi'); // Önce tüketim, sonra ödül
-      durum.canta = durum.canta.filter((e) => e !== esya);
-      const kazanc = parcalamaKazanci(esya, this.rastgele, this.hayat);
-      durum.altin += kazanc.altin;
-      ekle(durum.istatistik, 'altin', kazanc.altin);
-      materyalEkle(durum.materyal, kazanc.materyal);
-      return { tamam: true, ...kazanc };
+      const esyalar = [...new Set(idler)].map((id) => durum.canta.find((e) => e.id === id));
+      const hepsi = esyalar.filter((e) => e !== undefined);
+      if (hepsi.length === 0 || hepsi.length < esyalar.length) return hata('hata.esyaYok');
+      if (hepsi.some((e) => e.zincir)) return hata('hata.zincirli');
+      if (hepsi.some((e) => e.kilitli)) return hata('hata.kilitli');
+      const toplam = { altin: 0, materyal: {} as Materyaller, adet: 0 };
+      for (const esya of hepsi) {
+        if (!(await this.kaynak.tuket(esya))) break; // Önce tüketim, sonra ödül
+        durum.canta = durum.canta.filter((e) => e !== esya);
+        const { altin, materyal } = parcalamaKazanci(esya, this.rastgele, this.hayat);
+        durum.altin += altin;
+        ekle(durum.istatistik, 'altin', altin);
+        materyalEkle(durum.materyal, materyal);
+        toplam.altin += altin;
+        materyalEkle(toplam.materyal, materyal);
+        toplam.adet++;
+      }
+      return toplam.adet > 0 ? { tamam: true, ...toplam } : hata('hata.islemOlmadi');
     });
   }
 
@@ -340,7 +374,7 @@ export class Depo {
     if (engel) return hata(engel);
     this.ode(bedel);
     const esya = this.yeniEsya('u', seviye, agirlikliSec(uretimOranlari(tarif, this.hayat), this.rastgele));
-    esya.uretildi = true;
+    esya.satilabilir = esya.nadirlik >= veri.satisEnAzNadirlik;
     esyaGeldi(durum.istatistik, esya);
     return { tamam: true, esya };
   }

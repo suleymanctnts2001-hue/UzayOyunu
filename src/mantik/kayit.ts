@@ -151,12 +151,10 @@ const GOCLER: Gocler = {
       sandiklar: Object.fromEntries(Object.entries(sandiklar).map(([tur, liste]) => [tur, liste.map(eskiSektorSeviyesi)])),
     };
   },
-  // 12. sürüm: Steam'e Çek. Üretilen (u…) çekilemez, birleştirmeden çıkan (b…) Epik ve üstü çekilir.
+  // 12. sürüm: Steam'e Çek. Üretilen (u…) ve birleştirmeden çıkan (b…) Epik ve üstü çekilir.
   11: (eski) => {
-    const cevir = (e: Esya | null) => {
-      if (/^u\d/.test(e?.id ?? '')) return { ...e, uretildi: true };
-      return e && /^b\d/.test(e.id) ? { ...e, satilabilir: e.nadirlik >= esyaVerisi.satisEnAzNadirlik && !e.ekler?.length } : e;
-    };
+    const cevir = (e: Esya | null) =>
+      (e && /^[ub]\d/.test(e.id) ? { ...e, satilabilir: e.nadirlik >= esyaVerisi.satisEnAzNadirlik && !e.ekler?.length } : e);
     const { canta, kusanilan, ozelDepo } = eski as unknown as OyunDurumu;
     return {
       ...eski, canta: canta.map(cevir), ozelDepo: (ozelDepo ?? []).map(cevir),
@@ -234,8 +232,9 @@ export function kayitCoz(metin: string): OyunDurumu {
       seviye: esyaSeviyesi(e.seviye),
       nadirlik: tamSayi(e.nadirlik, 0, esyaVerisi.nadirlikler.length - 1, 'esya'),
       set: e.set !== null && SETLER.includes(e.set) ? e.set : null,
-      satilabilir: e.satilabilir === true,
-      ...(e.uretildi === true && { uretildi: true as const }),
+      // `uretildi`: tezgâhtan çıkanın çekilemediği eski sürümlerin işareti, o kural kalktı
+      satilabilir: e.satilabilir === true || ('uretildi' in e && e.nadirlik >= esyaVerisi.satisEnAzNadirlik),
+      ...(e.kilitli === true && { kilitli: true as const }),
       ...(typeof e.zincir?.no === 'string' && { zincir: { no: e.zincir.no } }),
       ...(Number.isInteger(e.goz) && { goz: e.goz! }),
       ...ekleriCoz(e),
