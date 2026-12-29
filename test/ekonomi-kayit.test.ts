@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cevirici, sayiYaz, sureYaz } from '../src/dil';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
-import { oldurmeAltini, sansliYuvarla, seviyeBul, seviyeEsigi, seviyeYolu } from '../src/mantik/ekonomi';
+import { eskiSeviyeEsigi, eskiTecrubeyiCevir, oldurmeAltini, sansliYuvarla, seviyeBul, seviyeEsigi, seviyeYolu } from '../src/mantik/ekonomi';
 import { kapaliKazancHesapla } from '../src/mantik/kapaliKazanc';
 import { kayitCoz, surumeTasi, yeniDurum, YeniSurumHatasi, type OyunDurumu } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
@@ -59,6 +59,7 @@ describe('kazanç', () => {
     while (o.durum.n === 0) o.ilerle(0.05);
     expect(o.durum.altin).toBeCloseTo(18 * 5 + 5 * 5);
     expect(o.durum.kararli).toMatchObject({ n: 0 });
+    while (o.durum.n < 2) o.ilerle(0.05);
     expect(o.seviye).toBeGreaterThan(1);
   });
 });
@@ -147,9 +148,20 @@ describe('kayıt', () => {
   });
   it('1. sürüm kaydı eşyasız ve yeteneksiz olarak yeni sürüme taşınır', () => {
     const { canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, hayat, destekSeviye, kal, istatistik, ...eski } = oynanmis();
-    const tecrube = Object.fromEntries(Object.entries(oynanmis().tecrube).map(([s, x]) => [s, Math.ceil((x * 0.31) / 0.24)]));
+    const tecrube = { avci: eskiTecrubeyiCevir(Math.ceil((1234 * 0.31) / 0.24)) };
     expect(kayitCoz(JSON.stringify({ ...eski, surum: 1 }))).toEqual({ ...oynanmis(), tecrube, canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, hayat, destekSeviye, kal,
       istatistik: { ...istatistik, sinif: { avci: { seviye: 11, bolum: 8, hasar: 0, guc: 0, hizliBoss: null } } } });
+  });
+  it('12. sürümden taşınınca seviye ve yolu aynı kalır, seviyesinden ilerideki gemi geri çekilir', () => {
+    for (const s of [1, 2, 15, 50, 98]) expect(seviyeBul(eskiTecrubeyiCevir(eskiSeviyeEsigi(s)))).toBe(s);
+    expect(seviyeYolu(eskiTecrubeyiCevir((eskiSeviyeEsigi(40) + eskiSeviyeEsigi(41)) / 2))).toBeCloseTo(0.5, 2);
+    expect(eskiTecrubeyiCevir(eskiSeviyeEsigi(99) * 2)).toBe(seviyeEsigi(99));
+    const tasi = (seviye: number, n: number) => {
+      const d = kayitCoz(JSON.stringify({ ...oynanmis(), surum: 12, tecrube: { avci: eskiSeviyeEsigi(seviye) }, n, enYuksek: 120, kararli: { n, sure: 60 } }));
+      return [d.n, d.enYuksek, d.kararli];
+    };
+    expect(tasi(35, 110)).toEqual([29, 120, null]);
+    expect(tasi(35, 12)).toEqual([12, 120, { n: 12, sure: 60 }]);
   });
   it('eski sürüm adım adım taşınır, yeni sürüm reddedilir ama saklanır', () => {
     const gocler = { 1: (e: object) => ({ ...e, a: 1 }), 2: (e: object) => ({ ...e, b: 2 }) };

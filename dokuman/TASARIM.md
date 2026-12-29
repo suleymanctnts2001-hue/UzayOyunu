@@ -57,7 +57,8 @@ Saldırı, Can, Savunma, Saldırı Hızı, Kritik Şansı, Kritik Hasarı, Can Y
 
 ```
 dusmanCan(n)     = 52  * 1.030^n * (1 + 0.05*r) * tip.can
-dusmanSaldiri(n) = 3.0 * 1.022^n * (1 + 0.05*r) * tip.saldiri
+dusmanSaldiri(n) = 17 * acemi(n) * 1.022^n * (1 + 0.05*r) * tip.saldiri
+acemi(n)         = 0.18'den başlar, 40. bölümde 1 olur (ilk bölümler yumuşak)
 K(n)             = 10  * 1.022^n
 alinanHasar      = saldiri * K / (K + savunma)
 kritik           = hasar * kritikHasari

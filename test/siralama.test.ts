@@ -5,7 +5,7 @@ import { BOLUM_SAYISI } from '../src/mantik/bolum';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { bosRekor, ekle, haftaBul, istatistikCoz, vurusIsle, yeniIstatistik } from '../src/mantik/istatistik';
 import { KAYIT_SURUMU, kayitCoz, yeniDurum } from '../src/mantik/kayit';
-import { seviyeEsigi } from '../src/mantik/ekonomi';
+import { eskiSeviyeEsigi } from '../src/mantik/ekonomi';
 import { ORNEK_BEN, OrnekSiralama } from '../src/mantik/ornekSiralama';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
@@ -265,7 +265,7 @@ describe('sayaçlar', () => {
   });
   it('9. sürüm kaydı taşınır', () => {
     const { istatistik: _, ...eski } = yeniDurum(PAZARTESI);
-    const k = kayitCoz(JSON.stringify({ ...eski, surum: 9, tecrube: { avci: seviyeEsigi(30) }, enYuksek: 41, n: 3, sayac: { ...eski.sayac, oynanan: 7200 } }));
+    const k = kayitCoz(JSON.stringify({ ...eski, surum: 9, tecrube: { avci: eskiSeviyeEsigi(30) }, enYuksek: 41, n: 3, sayac: { ...eski.sayac, oynanan: 7200 } }));
     expect(k.surum).toBe(KAYIT_SURUMU);
     expect(k.istatistik.sinif).toEqual({ avci: { ...bosRekor(), seviye: 30, bolum: 42 } });
     expect(k.istatistik.tum.sure).toBe(7200);

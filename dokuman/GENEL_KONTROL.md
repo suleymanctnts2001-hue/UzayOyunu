@@ -18,14 +18,15 @@ Hedef arka planda %2'nin altıdır: gizliyken tutuyor, açıkken ekran kartı ol
 Bellek: sektör değiştikçe 1057 MB'a çıkıyordu, artık 450-470 MB'ta kalıyor (`src/pencere/bellek.ts`).
 
 ## Bölüm bitişindeki seviye ve süre
-Simülasyon oyuncusu, Şifacı + Bozucu, günde 12 saatlik kazanç. Öneri: `saldiriTaban` 12, tecrübe `saat` 110 ve `us` 1,75. Oyuna uygulanmadı, onay bekliyor.
+Simülasyon oyuncusu, Şifacı + Bozucu, günde 12 saatlik kazanç. 0.34.0'da uygulandı: `saldiriTaban` 17 (ilk 40 bölümde %18'den yükselir), tecrübe `saat` 130 ve `us` 1,7.
 
-| | Hedef | Şu an (4 deneme, 3 sınıf) | Öneri (2 deneme, Avcı) |
+| | Hedef | Önce | 0.34.0 (8 deneme, 3 sınıf) |
 |---|---|---|---|
-| Kolay biter | Sv 35 | Sv 19-26, 0,5-1,1. gün | Sv 32-33, 6. gün |
-| Normal biter | Sv 65 | Sv 49-55, 3. gün | Sv 58-62, 11-12. gün |
-| Zor biter | Sv 95, 30. gün | Sv 80-84, 8-11. gün | Sv 93-97, 25-27. gün |
-| Düştüğü an takılabilen eşya | | %2-7 | %59-61 |
+| Kolay biter | Sv 35 | Sv 19-26, 0,5-1,1. gün | Sv 31-37, 6-10. gün |
+| Normal biter | Sv 65 | Sv 49-55, 3. gün | Sv 61-67, 13-18. gün |
+| Zor biter | Sv 95 | Sv 80-84, 8-11. gün | Sv 94-98, 28-35. gün |
+| 30. gündeki seviye | ortalama 95, şanslı 99, şanssız 90 | | ortalama 94, en iyi 98, en kötü 91 |
+| Düştüğü an takılabilen eşya | | %2-7 | %53-85 |
 
 ## Epik ve üstü eşya, birleştirme
 - Günde sandıktan 2,9-3,3, birleştirmeden 0,4-1,1 (öneride 3,3-3,9 ve 1,3).

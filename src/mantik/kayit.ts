@@ -3,7 +3,8 @@ import { BOLUM_SAYISI } from './bolum';
 import {
   DESTEK_EN_YUKSEK, DESTEKLER, destekSecimiCoz, ilkDestekSeviyeleri, type DestekSecimi, type DestekSeviyeleri,
 } from './destek';
-import { seviyeBul, type Materyaller } from './ekonomi';
+import { eskiTecrubeyiCevir, seviyeBul, type Materyaller } from './ekonomi';
+import { beklenenBolum } from './gelisimProfili';
 import esyaVerisi from '../veri/esyalar.json';
 import { SETLER, YUVALAR, type EkOzellik, type Esya, type Kusanilan, type SandikTuru } from './esya';
 import { eskiSektorSeviyesi, SEVIYELER } from './esyaSeviyesi';
@@ -11,7 +12,7 @@ import { hayatCoz, type HayatDurumu } from './hayat';
 import { bosRekor, istatistikCoz, yeniIstatistik, type Istatistik } from './istatistik';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 12;
+export const KAYIT_SURUMU = 13;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
 export type Sinif = keyof typeof siniflar;
 export const SINIFLAR = Object.keys(siniflar) as Sinif[];
@@ -126,7 +127,7 @@ const GOCLER: Gocler = {
     const i = yeniIstatistik(simdi);
     i.baslangic = simdi - sure * 1000;
     i.tum.sure = sure;
-    i.sinif = Object.fromEntries(tecrube.map(([s, t]) => [s, { ...bosRekor(), seviye: seviyeBul(t), ...(s === eski['sinif'] && { bolum: (Number(eski['enYuksek']) || 0) + 1 }) }]));
+    i.sinif = Object.fromEntries(tecrube.map(([s, t]) => [s, { ...bosRekor(), seviye: seviyeBul(eskiTecrubeyiCevir(t)), ...(s === eski['sinif'] && { bolum: (Number(eski['enYuksek']) || 0) + 1 }) }]));
     return { ...eski, istatistik: i };
   },
   // 11. sürüm: eşya seviyesi ve yeni bölüm sırası. 1-150 bölüm numarası aynı kalır.
@@ -141,7 +142,7 @@ const GOCLER: Gocler = {
     const yeniCanta = canta.map(cevir);
     // Seviyesi yetmeyen takılı eşya çantaya döner. Çanta doluysa fazlası boşalana kadar sonda durur.
     const yeniTakili = Object.fromEntries(Object.entries(kusanilan ?? {}).map(([sinif, takili]) => {
-      const seviye = seviyeBul(tecrube?.[sinif] ?? 0);
+      const seviye = seviyeBul(eskiTecrubeyiCevir(tecrube?.[sinif] ?? 0));
       const hepsi = Object.entries(takili).map(([yuva, e]) => [yuva, cevir(e) as Esya] as const);
       yeniCanta.push(...hepsi.filter(([, e]) => e.seviye > seviye).map(([, e]) => e));
       return [sinif, Object.fromEntries(hepsi.filter(([, e]) => e.seviye <= seviye))];
@@ -150,6 +151,13 @@ const GOCLER: Gocler = {
       ...eski, canta: yeniCanta, kusanilan: yeniTakili, ozelDepo: (ozelDepo ?? []).map(cevir),
       sandiklar: Object.fromEntries(Object.entries(sandiklar).map(([tur, liste]) => [tur, liste.map(eskiSektorSeviyesi)])),
     };
+  },
+  // 13. sürüm: 30 günlük tempo. Seviyeler korunur. Düşmanlar güçlendiği için gemi, seviyesine göre ilerideyse geri çekilir.
+  12: (eski) => {
+    const { tecrube, sinif, n, kararli } = eski as unknown as OyunDurumu;
+    const yeni = Object.fromEntries(Object.entries(tecrube ?? {}).map(([s, t]) => [s, typeof t === 'number' ? eskiTecrubeyiCevir(t) : t]));
+    const yer = Math.min(n, Math.floor(beklenenBolum(seviyeBul(yeni[sinif] ?? 0))));
+    return { ...eski, tecrube: yeni, n: yer, kararli: kararli && kararli.n > yer ? null : kararli };
   },
   // 12. sürüm: Steam'e Çek. Üretilen (u…) ve birleştirmeden çıkan (b…) Epik ve üstü çekilir.
   11: (eski) => {

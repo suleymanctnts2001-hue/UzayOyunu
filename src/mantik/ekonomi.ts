@@ -77,17 +77,28 @@ export function bolumKazanci(n: number, dalgalar: readonly (readonly DusmanTipi[
   return toplam;
 }
 
-/** `esikler[i]`: i+1. seviyeye ulaşmak için gereken toplam tecrübe. */
-const esikler: number[] = (() => {
-  const { saat, seviye, us, saniyedeBirim } = veri.tecrube;
-  const sure = (l: number) => saat * 3600 * ((l - 1) / (seviye - 1)) ** us;
+/** `[i]`: i+1. seviyeye ulaşmak için gereken toplam tecrübe. */
+function esikTablosu({ saat, seviye, us, acemiSeviye, saniyedeBirim }: Record<'saat' | 'seviye' | 'us' | 'acemiSeviye' | 'saniyedeBirim', number>): number[] {
+  const sure = (l: number) => saat * 3600 * ((l - 1) / (seviye - 1)) ** us * Math.min(1, (l - 1) / acemiSeviye); // İlk seviyeler hızlı gelir
   const liste = [0];
   for (let l = 1; l < veri.enYuksekSeviye; l++) {
     const hiz = saniyedeBirim * kazancArtisi(beklenenBolum(l), 0);
     liste.push(liste[l - 1]! + Math.max(1, Math.round((sure(l + 1) - sure(l)) * hiz)));
   }
   return liste;
-})();
+}
+const esikler = esikTablosu(veri.tecrube);
+const eskiEsikler = esikTablosu({ ...veri.tecrube, saat: 24, us: 2.56, acemiSeviye: 1 });
+/** 13. kayıt sürümünden önceki eşik, yalnızca eski kayıtlar için. */
+export const eskiSeviyeEsigi = (seviye: number): number => eskiEsikler[seviye - 1]!;
+/** 0.34.0 öncesinin eşiğindeki tecrübeyi bugünküne çevirir, seviye ve sonraki seviyeye giden yol aynı kalır. */
+export function eskiTecrubeyiCevir(tecrube: number): number {
+  const eski = eskiEsikler;
+  const i = Math.max(0, eski.findLastIndex((x) => x <= tecrube));
+  if (i >= eski.length - 1) return esikler[i]!;
+  const yol = Math.max(0, (tecrube - eski[i]!) / (eski[i + 1]! - eski[i]!));
+  return esikler[i]! + Math.floor(yol * (esikler[i + 1]! - esikler[i]!));
+}
 
 export const seviyeEsigi = (seviye: number): number => esikler[seviye - 1]!;
 

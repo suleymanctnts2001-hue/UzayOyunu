@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { adminUygula } from '../src/mantik/admin';
-import { seviyeEsigi } from '../src/mantik/ekonomi';
+import { eskiSeviyeEsigi, seviyeEsigi } from '../src/mantik/ekonomi';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import type { Ozellikler } from '../src/mantik/formuller';
 import { kayitCoz, SINIFLAR, yeniDurum } from '../src/mantik/kayit';
@@ -115,7 +115,7 @@ describe('ağaç', () => {
     expect([puan, yuvalar]).toEqual([{ can_1: 5, savunma_1: 2, seri_atis: 3 }, [null, 'seri_atis']]);
   });
   it('eski kayıtta verilmiş puanlar ücretsiz geri döner', () => {
-    const eski = { ...yeniDurum(0), surum: 8, altin: 77, tecrube: { avci: seviyeEsigi(30) }, yetenek: { avci: { puan: { seri_atis: 10, saldiri: 10 }, yuvalar: ['seri_atis', null] } } };
+    const eski = { ...yeniDurum(0), surum: 8, altin: 77, tecrube: { avci: eskiSeviyeEsigi(30) }, yetenek: { avci: { puan: { seri_atis: 10, saldiri: 10 }, yuvalar: ['seri_atis', null] } } };
     const yeni = kayitCoz(JSON.stringify(eski));
     const o = new Oyun(yeni, rastgeleKur(1), new YerelKaynak(rastgeleKur(2), () => 'x'));
     expect([yeni.altin, bosPuan(o.yetenek, o.seviye), o.yetenek.yuvalar]).toEqual([77, 30, [null, null]]);

@@ -2,7 +2,8 @@
   "enYuksekSeviye": 99,
   "tecrube": {
     "aciklama": "Seviye L'ye toplam süre = saat * ((L-1)/(seviye-1))^us. TASARIM.md 1. bölümdeki gün tablosuna uyar: günde 8 saat açık, kalanında en çok 8 saat %50 kazanç, yani günde 12 saatlik kazanç.",
-    "saat": 24, "seviye": 35, "us": 2.56,
+    "saat": 130, "seviye": 35, "us": 1.7,
+    "acemiSeviye": 14,
     "saniyedeBirim": 0.31
   },
   "altin": { "taban": 5, "artis": 1.03 },

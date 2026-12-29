@@ -49,8 +49,11 @@ const resetCarpani = (reset: number) => 1 + f.resetArtisi * reset;
 export const dusmanCan = (n: number, tip: DusmanTipi, reset = 0) =>
   f.canTaban * f.canArtis ** n * resetCarpani(reset) * carpan(n, tip).can;
 
+/** İlk bölümlerde düşman yumuşak vurur, `acemiBolumu`nda tam gücüne ulaşır. */
+const acemilik = (n: number) => f.acemiPayi + (1 - f.acemiPayi) * Math.min(1, n / f.acemiBolumu);
+
 export const dusmanSaldiri = (n: number, tip: DusmanTipi, reset = 0) =>
-  f.saldiriTaban * f.saldiriArtis ** n * resetCarpani(reset) * carpan(n, tip).saldiri;
+  f.saldiriTaban * acemilik(n) * f.saldiriArtis ** n * resetCarpani(reset) * carpan(n, tip).saldiri;
 
 export const alinanHasar = (saldiri: number, savunma: number, n: number) => {
   const k = f.kTaban * f.kArtis ** n;

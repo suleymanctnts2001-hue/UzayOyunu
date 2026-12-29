@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { adminUygula } from '../src/mantik/admin';
 import { zorlukDurumlari, BOLUM_SAYISI, bolumBul } from '../src/mantik/bolum';
-import { seviyeEsigi } from '../src/mantik/ekonomi';
+import savas from '../src/veri/savas.json';
+import { eskiSeviyeEsigi, seviyeEsigi } from '../src/mantik/ekonomi';
 import { esyaGucu, esyaSerisi, type Esya } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { bolumSeviyesi, sandikSeviyesi, SEVIYELER, ulasilanSeviyeler } from '../src/mantik/esyaSeviyesi';
@@ -32,7 +33,9 @@ describe('yeni sıra', () => {
   it('düşman gücü bölüm numarasıyla artar, zorluk ayrıca çarpan eklemez', () => {
     for (const n of N.slice(1)) {
       expect(dusmanCan(n, 'suru') / dusmanCan(n - 1, 'suru')).toBeCloseTo(1.03);
-      expect(dusmanSaldiri(n, 'suru') / dusmanSaldiri(n - 1, 'suru')).toBeCloseTo(1.022);
+      const artis = dusmanSaldiri(n, 'suru') / dusmanSaldiri(n - 1, 'suru');
+      if (n > savas.formul.acemiBolumu) expect(artis).toBeCloseTo(1.022);
+      else expect(artis).toBeGreaterThan(1.022); // İlk bölümler yumuşak başlar
     }
   });
   it('Boşluk bossu ilk kez yenilince yeni zorluk açılır, ikinci kez kutlanmaz', () => {
@@ -132,7 +135,7 @@ describe('eski kayıt', () => {
   const eski = (dolu = 3) => {
     const { surum: _, ...durum } = yeniDurum(0);
     return {
-      ...durum, surum: 10, n: 29, enYuksek: 29, tecrube: { avci: seviyeEsigi(40) },
+      ...durum, surum: 10, n: 29, enYuksek: 29, tecrube: { avci: eskiSeviyeEsigi(40) },
       canta: Array.from({ length: dolu }, (_, i) => eskiEsya(`c${i}`, (i % 5) + 1, { goz: i })),
       kusanilan: { avci: { zirh: eskiEsya('z', 2), motor: eskiEsya('m', 3, { yuva: 'motor', model: 'motor' }) } },
       sandiklar: { normal: [1, 2], boss: [5] }, ozelDepo: [eskiEsya('d', 4), null, null, null],

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import tr from '../src/dil/tr.json';
 import { adminUygula } from '../src/mantik/admin';
-import { bolumKazanci, oldurmeKazanci, seviyeBul, seviyeEsigi } from '../src/mantik/ekonomi';
+import { bolumKazanci, eskiSeviyeEsigi, oldurmeKazanci, seviyeBul, seviyeEsigi } from '../src/mantik/ekonomi';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import type { Ozellikler } from '../src/mantik/formuller';
 import {
@@ -177,7 +177,7 @@ describe('savaştaki etkiler', () => {
 describe('kayıt', () => {
   it('4. sürümden taşınınca seviye düşmez', () => {
     const { hayat: _, ...eski } = yeniDurum(5);
-    const yeni = kayitCoz(JSON.stringify({ ...eski, surum: 4, tecrube: { avci: Math.round((seviyeEsigi(30) * 1.02 * 0.24) / 0.31) } }));
+    const yeni = kayitCoz(JSON.stringify({ ...eski, surum: 4, tecrube: { avci: Math.round((eskiSeviyeEsigi(30) * 1.02 * 0.24) / 0.31) } }));
     expect(seviyeBul(yeni.tecrube.avci!)).toBe(30);
   });
   it('4. sürüm taşınır, ağaç saklanır, bozuk düğüm atılır', () => {
