@@ -12,7 +12,7 @@
       * { box-sizing: border-box; }
       body { --b: min(1vw, 1.78vh); margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 20px; background: #02050f; color: #dbeaff; font-family: Michroma, 'Segoe UI', sans-serif; text-align: center; }
       #arka { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
-      #arka div { position: absolute; inset: -5%; background: url(arka.webp) center / cover no-repeat; animation: suzul 48s ease-in-out infinite alternate; }
+      #arka div { position: absolute; inset: -5%; background: url(uzay.webp) center / cover no-repeat; animation: suzul 48s ease-in-out infinite alternate; }
       #arka canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
       @keyframes suzul { from { transform: translate(-2.2%, 1.4%) scale(1); } to { transform: translate(2.2%, -1.6%) scale(1.09); } }
       .sayac { margin: calc(var(--b) * 1.9) 0 0; }
@@ -39,7 +39,7 @@
     </style>
   </head>
   <body>
-    <div id="arka" aria-hidden="true"><div></div><canvas></canvas></div>
+    <div id="arka" aria-hidden="true"><div><canvas id="tas"></canvas></div><canvas id="gok"></canvas></div>
     <img class="logo" src="logo.webp" alt="Starbelt" width="1407" height="605" />
     <p class="slogan">UZAYDA GÜÇ SAVAŞI BAŞLIYOR</p>
     <!-- Steam çıkışı: 29.12.2026'dan 45 gün sonra, Türkiye saatiyle 20.00. Tarih değişirse yalnızca burası değişir -->
@@ -79,16 +79,42 @@
       const saat = setInterval(say, 1000);
       say();
 
-      // Hareketli arka plan: akan yıldızlar, kayan yıldızlar ve arada geçen gemiler
-      const tuval = document.querySelector('canvas'), c = tuval.getContext('2d');
+      // Hareketli arka plan: kuşakta süzülen meteorlar, akan yıldızlar, kayan yıldızlar ve arada geçen gemiler
+      const tuval = document.querySelector('#gok'), c = tuval.getContext('2d');
+      const tasTuvali = document.querySelector('#tas'), tc = tasTuvali.getContext('2d');
       const az = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const rast = (a, b) => a + Math.random() * (b - a);
       let G, Y, yildizlar;
+      // Kuşağın eğrisi ve taşların kesimleri uzay.webp ile asteroitler.webp içindir. Taş tuvali resimle birlikte süzülür.
+      const RE = 1672, RB = 941, KESIM = [[2, 2, 88], [94, 2, 88], [186, 2, 68], [258, 2, 80], [342, 2, 152], [498, 2, 58], [560, 2, 48], [612, 2, 48]];
+      const kusak = (x) => { const u = x / RE; return ((-351.98 * u + 615) * u - 672.2) * u + 428.24; };
+      const tasResmi = Object.assign(new Image(), { src: 'asteroitler.webp', onload: () => az && taslariCiz(0, 0) });
+      const sapma = (z) => rast(-1, 1) * rast(0.2, 1) * (34 + z * 40);
+      const taslar = Array.from({ length: Math.min(innerWidth, innerHeight) < 600 ? 60 : 95 }, (_, i) => {
+        const z = Math.random() ** 3.2;
+        return { x: rast(-120, RE + 120), y: sapma(z), z, en: 7 + z * 74, v: 9 + z * 26 + rast(0, 5), k: z > 0.55 ? [0, 1, 3, 4][i % 4] : i % 8, a: rast(0, 6.3), don: rast(0.04, 0.2) * (Math.random() < 0.5 ? -1 : 1), f: rast(0, 6.3) };
+      }).sort((p, q) => p.z - q.z);
+      function taslariCiz(dt, t) {
+        if (!tasResmi.complete || !tasResmi.naturalWidth) return;
+        const g = tasTuvali.width, y = tasTuvali.height, o = Math.max(g / RE, y / RB), solda = (g - RE * o) * (innerWidth <= 640 ? 0.78 : 0.5), ustte = (y - RB * o) / 2;
+        tc.setTransform(1, 0, 0, 1, 0, 0);
+        tc.clearRect(0, 0, g, y);
+        for (const m of taslar) {
+          m.x -= m.v * dt; m.a += m.don * dt;
+          if (m.x < -130) { m.x = RE + 130; m.y = sapma(m.z); }
+          const b = 0.55 + 0.75 * Math.min(1, Math.abs(m.x - 930) / 740), en = m.en * b * o, [kx, ky, k] = KESIM[m.k]; // Kuşağın ortası uzaktadır
+          const x = solda + m.x * o, yy = ustte + (kusak(m.x) + m.y * b + Math.sin(t * 0.4 + m.f) * 3) * o;
+          if (x < -en || x > g + en) continue;
+          tc.setTransform(1, 0, 0, 1, x, yy); tc.rotate(m.a); tc.globalAlpha = 0.7 + 0.3 * m.z;
+          tc.drawImage(tasResmi, kx, ky, k, k, -en / 2, -en / 2, en, en);
+        }
+      }
       function boyutla() {
         const o = Math.min(2, devicePixelRatio);
         [G, Y] = [innerWidth, innerHeight];
         [tuval.width, tuval.height] = [G * o, Y * o];
         c.setTransform(o, 0, 0, o, 0, 0);
+        [tasTuvali.width, tasTuvali.height] = [G * 1.1 * Math.min(o, 1.5), Y * 1.1 * Math.min(o, 1.5)];
         yildizlar = Array.from({ length: Math.min(230, Math.round((G * Y) / 6500)) }, () => { const z = Math.random() ** 2; return { x: rast(0, G), y: rast(0, Y), z, r: 0.5 + z * 1.4, f: rast(0, 6.3) }; });
         if (az) ciz(0);
       }
@@ -101,6 +127,7 @@
         for (let i = 0; i < filo; i++) gemiler.push({ no, en, yon: sag ? 1 : -1, x: (sag ? -en : G + en) - (sag ? 1 : -1) * (i ? en * 1.1 : 0), y: Y * y + (i ? (i === 1 ? -1 : 1) * en * 0.45 : 0), hiz: (110 + 190 * yakin) * (sag ? 1 : -1), f: rast(0, 6), ates: rast(0.6, 2.5) });
       }
       function ciz(dt, t = 0) {
+        taslariCiz(dt, t);
         c.clearRect(0, 0, G, Y);
         for (const s of yildizlar) {
           s.x -= (5 + s.z * 46) * dt;
