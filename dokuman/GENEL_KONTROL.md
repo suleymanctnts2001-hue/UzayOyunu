@@ -67,3 +67,14 @@ Alev Titanı ve Kırağı Muhafızı savaşı, ekran ölçeği 1, ekran kartı o
 | Boss gelirken ilk 7 sn (döngü belleğe çizilir) | %5,0-7,5 | %10,0-12,5 |
 
 Bu ölçüm bellekteki döngü yoludur. Ekran kartı yolu yalnızca yazılımla taklit edilerek denendi (62,5 → 61 kare/sn), gerçek ekran kartında ölçülmedi.
+
+## 0.42.0: ilk 20 seviyede hızlı kesim, derinlik
+Her sınıfta 4 deneme. `hizliKesim`: `kat` 3, `can` 0,93. Ödül 1,12 ve 1,20 ile denendi, ikisinin arasında 1,15 seçildi (1,15'in kendisi ayrıca ölçülmedi).
+
+| Avcı / Muhafız / Bombacı | Eski | Ödül 1,12 | Ödül 1,20 |
+|---|---|---|---|
+| Dakikada kesim, başlangıç | 14 / 8 / 13 | 32 / 18 / 33 | |
+| 12 saatte seviye | 22 / 19 / 20 | 22 / 18 / 19 | 23 / 20 / 20 |
+| 24 saatte seviye | 34 / 30 / 29 | 34 / 30 / 28 | 34 / 32 / 29 |
+
+Art arda boss nihaisi atılırken (Kor Akrep, Hurda Yiyen): 30,3 kare/sn aynı, işlemci %3,0-3,2 → %3,8-3,9.

@@ -99,6 +99,7 @@ Kovan sektöründe nadir çıkan **Dikenli Av** (`dusmanlar/ozel/dikenli_av.png`
 - Bütün düşmanların çevresinde ince kırmızı, bizim gemilerin çevresinde ince mavi ışık vardır. Haritalar %70-80 parlaklıktadır, Zor'da biraz daha koyudur (`ilerleme.json`).
 - Düşman sayısı değişmez, yeniler eskilerin yerine geçer (`savas.json`: `dalgalar` eski, `yeniDalgalar` oynanan).
 - Dalganın toplam gücü eskisiyle aynı tutulur: yeni dizilişin toplam canı ve saldırısı eski dizilişinkine bölünür, dalgadaki herkes bu oranda güçlenir ya da zayıflar. Hesapta kalkan cana, çıkacak sürüler (ortalama 1,5) yuvaya, kamikazenin tek vuruşu uçuş süresine yayılarak sayılır.
+- **İlk bölümlerde hızlı kesim** (30.12.2026, DENEME, `savas.json`: `hizliKesim`): yaklaşık ilk 20 seviyede her küçük düşman 3'e bölünür, ölenin yerine 0,45 sn'de yenisi gelir. Can ve ödül parçalara paylaşılır, seviye atlama süresi değişmez. 27. bölümden sonra azalır, 39. bölümde biter. Bosslar, yuva, kalkancı ve Dikenli Av bölünmez.
 - Kamikaze çarpıp patlasa da ödülünü verir, kazanç dalganın nasıl bittiğine bağlı olmasın.
 - Oyuncunun gemisi önce gelen kamikazeye ateş eder.
 
@@ -442,8 +443,10 @@ Uygulama kararları (DENEME):
 ### Skill efektleri
 Örnek `referans/skill_onizleme.gif`. Eşleşmeler `src/veri/skillEfektleri.json`, yeni görseller `gorseller/skill_efektleri/`.
 - Efektler barların ve panelin altında çizilir, şeridin dışına taşan kısım kırpılır. Hasarı oyun mantığı verir.
-- **Derinlik** (29.12.2026), arkadan öne: şeridi kaplayan boss skili → boss → alan efektleri ve Kara Delik → küçük düşmanlar → filonun attıkları ve boss ışını → destekler ve gemi → öndeki efektler. Yukarıdaki düşman uzakta, aşağıdaki yakındadır, yakındaki uzaktakini örter.
-- Gemiyi ya da düşmanı saran efektin bütünü arkada, alt yarısı soluk olarak önde çizilir: içindeki gemi hep seçilir. Vuruş efekti vurduğu düşmanla aynı derinliktedir.
+- **Derinlik** (29.12.2026), arkadan öne: şeridi kaplayan boss skili → boss → alan efektleri ve Kara Delik → küçük düşmanlar → filonun attıkları → boss skillerinin bütünü → filo (yukarıdaki gemi uzakta, aşağıdaki yakında) → boss skillerinin yakın yüzü → öndeki efektler. Yukarıdaki düşman uzakta, aşağıdaki yakındadır, yakındaki uzaktakini örter.
+- Gemiyi ya da düşmanı saran efektin bütünü arkada, alt yarısı soluk olarak önde çizilir: içindeki gemi hep seçilir. Vuruş efekti vurduğu düşmanla ya da gemiyle aynı derinliktedir.
+- **Çarpma** (30.12.2026): mermi gövdenin içine girmez, atıcıya bakan yüzünde kesilir. Orada skilin kendi renginde parlama açılır, halkanın ve kıvılcımların yarısı gövdenin arkasından, yarısı önünden geçer, ışığı gövdenin o yanını aydınlatır. Boss skili çarpınca parçalanır, parçalar da iki yana ayrılır.
+- Merminin çıkış noktası atıldığı anda sabittir ve yol hiç geri gitmez. Savaş bitince yoldakiler gemiyi kovalamaz, son yerine uçup söner.
 - Aynı düşmanda art arda patlayanlar yan yana dağılır, sonrakiler küçüktür. Küçük düşmanda 3, bossta 5'ten fazlası çizilmez. Hasar sayıları da üst üste yazılmaz.
 - Üstten dolanan füze küçülüp düşmanların arkasından, alttan dolanan büyüyüp önünden geçer. Kara Delik'in ve Manyetik Çekim'in çektiği düşman küçülür.
 - Gemiyi etkileyen güçlendirmeler görsel değil, geminin kenarını saran ince renkli çizgidir (Bölüm 15).

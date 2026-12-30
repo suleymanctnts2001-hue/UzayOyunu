@@ -64,7 +64,7 @@ export class Filo {
     this.cikis = { an: saniye, sonuc };
   }
 
-  ciz(c: CanvasRenderingContext2D, saniye: number, secim: readonly Destek[], canlar: readonly number[], anaGemi: boolean, enkaz: (d: Destek) => void): void {
+  ciz(c: CanvasRenderingContext2D, saniye: number, secim: readonly Destek[], canlar: readonly number[], anaGemi: boolean, enkaz: (d: Destek) => void, katman: (d: Destek | null, kat: 'arka' | 'on') => void = () => {}): void {
     const gecen = saniye - this.girisAni;
     let kayma = -GERI * (1 - yumusak(sinirla(gecen / GIRIS)));
     let one = yumusak(sinirla((gecen - GIRIS * 0.7) / 0.7)); // Tankın öne geçişi
@@ -90,8 +90,13 @@ export class Filo {
     this.ana.kayma = { x: this.kayma + this.isin.x, y: this.isin.y };
     // Canı biten destek yerinde enkaz olarak kalır, süresi dolunca döner
     const destekCiz = (d: Destek) => (canlar[secim.indexOf(d)]! > 0 ? this.gemiler[d].ciz(c, saniye) : enkaz(d));
-    for (const d of secim) if (d !== 'tank') destekCiz(d);
-    if (anaGemi) this.ana.ciz(c, saniye);
-    if (secim.includes('tank')) destekCiz('tank');
+    // Yukarıdaki uzakta, aşağıdaki yakındadır. Her geminin efektleri kendi derinliğinde kalır.
+    const derinlik = (d: Destek | null) => (d === null ? this.yerlesim.oyuncu.y : ilk!.y + this.gemiler[d].kayma.y);
+    for (const d of [...secim, null].sort((a, b) => derinlik(a) - derinlik(b))) {
+      katman(d, 'arka');
+      if (d !== null) destekCiz(d);
+      else if (anaGemi) this.ana.ciz(c, saniye);
+      katman(d, 'on');
+    }
   }
 }

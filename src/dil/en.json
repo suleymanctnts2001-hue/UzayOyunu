@@ -1148,6 +1148,7 @@
   "isim.vazgec": "Cancel",
   "isim.degistir": "Name: {ad}",
   "acilis.kuruluyor": "Installing the new version...",
+  "acilis.kurulumSuruyor": "Still installing, this can take a few minutes. Keep your PC on.",
   "admin.etiket": "ADMIN",
   "admin.kaliciUyari": "This is an admin account. What you do here is permanent and your scores show an ADMIN tag in the rankings.",
   "admin.hesap": "Account",

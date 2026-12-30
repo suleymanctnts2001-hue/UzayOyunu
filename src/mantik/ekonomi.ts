@@ -1,3 +1,5 @@
+import savas from '../veri/savas.json';
+import { parcaSayisi } from './dalga';
 import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/ekonomi.json';
 import savasVerisi from '../veri/savas.json';
@@ -59,23 +61,25 @@ function kazancCarpanlari(tip: DusmanTipi, b: HayatBonusu | undefined, yagma: nu
   };
 }
 
-export function oldurmeKazanci(n: number, tip: DusmanTipi, rastgele: Rastgele, reset = 0, hayat?: HayatBonusu, yagma = 0): Kazanc {
+export function oldurmeKazanci(n: number, tip: DusmanTipi, rastgele: Rastgele, reset = 0, hayat?: HayatBonusu, yagma = 0, pay = 1): Kazanc {
   const materyal: Materyaller = {};
   const kat = kazancCarpanlari(tip, hayat, yagma);
-  for (const [ad, oran] of materyalOranlari(n, tip)) materyalEkle(materyal, { [ad]: sansliYuvarla(oran * kat.materyal(ad), rastgele) });
+  for (const [ad, oran] of materyalOranlari(n, tip)) materyalEkle(materyal, { [ad]: sansliYuvarla(oran * kat.materyal(ad) * pay, rastgele) });
   const cift = hayat?.ciftAltin && rastgele() < hayat.ciftAltin ? 2 : 1;
-  return { altin: oldurmeAltini(n, tip, reset) * kat.altin * cift, tecrube: oldurmeTecrubesi(n, tip, reset) * kat.tecrube, materyal };
+  return { altin: oldurmeAltini(n, tip, reset) * kat.altin * cift * pay, tecrube: oldurmeTecrubesi(n, tip, reset) * kat.tecrube * pay, materyal };
 }
 
 /** Bölümün tamamından beklenen ortalama kazanç. Kapalıyken kazanç bununla hesaplanır. */
 export function bolumKazanci(n: number, dalgalar: readonly (readonly DusmanTipi[])[], reset = 0, hayat?: HayatBonusu, yagma = 0): Kazanc {
   const toplam: Kazanc = { altin: 0, tecrube: 0, materyal: {} };
-  for (const tip of dalgalar.flat()) {
-    const kat = kazancCarpanlari(tip, hayat, yagma);
+  dalgalar.forEach((dalga, d) => dalga.forEach((tip, i) => {
+    const k = kazancCarpanlari(tip, hayat, yagma);
+    const pay = parcaSayisi(n, d, i, tip) > 1 ? savas.hizliKesim.odul : 1; // İlk bölümlerde bölünen düşmanın toplam ödülü
+    const kat = { altin: k.altin * pay, tecrube: k.tecrube * pay, materyal: (ad: Materyal) => k.materyal(ad) * pay };
     toplam.altin += oldurmeAltini(n, tip, reset) * kat.altin * (1 + (hayat?.ciftAltin ?? 0));
     toplam.tecrube += oldurmeTecrubesi(n, tip, reset) * kat.tecrube;
     materyalEkle(toplam.materyal, Object.fromEntries(materyalOranlari(n, tip).map(([ad, m]) => [ad, m * kat.materyal(ad)])));
-  }
+  }));
   return toplam;
 }
 

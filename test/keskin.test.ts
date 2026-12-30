@@ -54,6 +54,7 @@ describe('Keskin', () => {
     expect(s.isaretli).toBe(ilk.id);
     expect(vuruslar(yurut(s, 1))[0]!.hasar).toBeCloseTo(1.25);
     ilk.can = 0.1;
+    ilk.yedek = 0;
     yurut(s, 2);
     expect(s.isaretli).toBe(s.dusmanlar[0]!.id);
     expect(s.isaretli).not.toBe(ilk.id);

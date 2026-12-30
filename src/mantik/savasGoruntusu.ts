@@ -14,7 +14,7 @@ export function savasGoruntusu(s: Savas, destekler: readonly Destek[]) {
     can: s.can,
     enCokCan: s.oyuncu.can,
     kalkan: s.kalkan,
-    dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, zehir, kalkan, enCokKalkan, ucus, nisan, atisaKalan }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, ucus, nisan, atisaKalan, yanik: { ...yanik }, zehir: { ...zehir } })),
+    dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, zehir, kalkan, enCokKalkan, cabuk, ucus, nisan, atisaKalan }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, cabuk, ucus, nisan, atisaKalan, yanik: { ...yanik }, zehir: { ...zehir } })),
     mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek, dron }) => ({ id, kaynak, hedef, yol, yetenek, dron })),
     bossDurumlari: s.bossDurumlari,
     boss: s.bossGoruntusu,

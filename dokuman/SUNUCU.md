@@ -81,3 +81,7 @@ journalctl -u starbelt-siralama -n 30 --no-pager
 
 - **Sezon:** `src/veri/siralama.json` içindeki `sezon` artırılınca herkes sıfırdan başlar. Sunucu eski listeleri `siralama.json.sezonN`, oyun eski kaydı `kayit.json.sezonN` olarak saklar. Oyuncu adları, adminler ve engeller kalır. Güncellenmemiş oyun yeni listeye skor yollayamaz. 0.41.0 ile 2. sezon başladı.
 - İndirme sayfası, Windows'ta animasyon efektleri kapalı olanlarda sakin hareketle açılır, sağ alttaki düğme tam hareketi açar.
+
+## Kurulumun beklemesi
+`sunucu/kurulum.nsh` açık kalan oyunu `taskkill` ile kapatır, her komut en çok 5 sn sürer. electron-builder'ın kendi adımı PowerShell ve WMI kullanır, bazı bilgisayarlarda çok bekletir. Kurulum ekranı yüzde yerine geçen süreyi yazar, 20 sn'den sonra birkaç dakika sürebileceğini söyler.
+Güncellemede eski sürümün kaldırıcısı ve ekranı çalışır: bu değişiklik 0.42.0'dan sonraki güncellemelerde görünür.

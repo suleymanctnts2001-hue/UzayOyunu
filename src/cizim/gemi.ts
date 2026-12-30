@@ -1,4 +1,5 @@
 import { alevBoyu, salinim } from '../mantik/hareket';
+import { govdeIsigi } from './carpisma';
 import { boyutlandir, gorselYukle, kenarCizgisi, siluet, tuvalAc } from './gorseller';
 
 export interface GemiVerisi {
@@ -108,6 +109,14 @@ export class Gemi {
 
   get boyut(): { en: number; boy: number } {
     return { en: this.resim.width, boy: this.resim.height };
+  }
+
+  /** Yakındaki patlama gövdeyi aydınlatır. `yer` tuvaldedir. */
+  isikla(c: CanvasRenderingContext2D, saniye: number, yer: { x: number; y: number }, renk: string, alfa: number, yaricap: number): void {
+    const m = this.merkez(saniye);
+    const sol = Math.round(m.x - this.resim.width / 2 - this.tepme * 4 * this.olcek);
+    const ust = Math.round(m.y - this.resim.height / 2);
+    govdeIsigi(c, this.beyaz, sol, ust, { x: yer.x - sol, y: yer.y - ust }, renk, alfa * this.alfa, yaricap);
   }
 
   /** Kararmış enkaz. Soldan `oran` kadarı yeniden renklidir. */

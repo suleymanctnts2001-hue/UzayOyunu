@@ -1,7 +1,7 @@
 import type { Anahtar, Cevir } from '../dil';
 import type { Bolum } from '../mantik/bolum';
-import { bossKunyesi, type BossKunyesi, type BossOlayi } from '../mantik/bossSavasi';
-import { ALAN, BossSkilleri, ofkeKenari, type BossKati } from './bossSkilleri';
+import { bossKunyesi, type BossKunyesi, type BossOlayi, type Kademe } from '../mantik/bossSavasi';
+import { ALAN, BossSkilleri, ofkeKenari, type BossKati, type SkilIsigi } from './bossSkilleri';
 import {
   cikisHareketi, EVRE, GERILME, ATILMA, hazirlikHareketi, Itilme, kukreme, KUKREME, OLUM_TITREMESI, PARCACIK, suzulme, TUM_HAREKETLER,
 } from '../mantik/bossHareketi';
@@ -144,6 +144,13 @@ export class BossCizimi {
     this.r?.skiller.atis(olay, saniye);
   }
 
+  /** Boss skillerinin gemilere vuran ışığı. */
+  get isiklar(): readonly SkilIsigi[] {
+    return this.r?.skiller.isiklar ?? [];
+  }
+  skilRengi(kademe: Kademe): string {
+    return this.r?.skiller.renk(kademe) ?? '#ffb060';
+  }
   get hazir(): boolean {
     return this.r !== null && this.r.gorsel === this.istenen;
   }

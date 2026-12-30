@@ -12,6 +12,7 @@ import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
 import bosslar from '../src/veri/bosslar.json';
 import sektorler from '../src/veri/sektorler.json';
+import { hizliKesim } from '../src/veri/savas.json';
 import siniflar from '../src/veri/siniflar.json';
 
 const t = cevirici('tr');
@@ -80,7 +81,7 @@ describe('savaş', () => {
   });
   it('bütün dalgalar ölünce kazanılır', () => {
     const s = new Savas(0, olumsuz, rastgeleKur(1));
-    expect(yurut(s, 300).filter((o) => o.tur === 'olum')).toHaveLength(19);
+    expect(yurut(s, 300).filter((o) => o.tur === 'olum')).toHaveLength(18 * hizliKesim.kat + 1);
     expect(s.sonuc).toBe('kazandi');
   });
   it('can bitince yenilir ve can eksiye düşmez', () => {

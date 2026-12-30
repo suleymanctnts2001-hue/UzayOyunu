@@ -103,7 +103,7 @@ export class Onizleme {
       const can = oyuncu.saldiri * (kirilgan && i < 2 ? veri.kirilganCani : veri.dusmanCani) * (1 + oyuncu.yetenekHasari);
       return {
         ...kendine(kalip!), id: ILK_KIMLIK + i, tip: tip as DusmanTipi, yuva: boss ? BOSS_YUVASI : i, can, enCokCan: can, saldiri,
-        giris: 1, atisaKalan: vurulur ? 0.5 + 0.35 * i : ATES_YOK, kalkan: 0, enCokKalkan: 0,
+        giris: 1, atisaKalan: vurulur ? 0.5 + 0.35 * i : ATES_YOK, kalkan: 0, enCokKalkan: 0, cabuk: false,
       };
     });
     this.savas.can = oyuncu.can * canOrani;

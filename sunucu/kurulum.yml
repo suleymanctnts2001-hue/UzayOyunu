@@ -5,6 +5,7 @@ directories:
 nsisWeb:
   artifactName: Starbelt-Kur-${version}.${ext}
   oneClick: true
+  include: sunucu/kurulum.nsh
   perMachine: false
   deleteAppDataOnUninstall: false
   createDesktopShortcut: true

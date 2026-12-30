@@ -81,6 +81,7 @@ describe('Hayalet', () => {
     expect(kacan / 2000).toBeCloseTo(0.1, 1);
     const y = kur('hayalet', [], {}, 'salgin');
     y.dusmanlar[0]!.zehir = { kat: 4, kalan: 2, hasar: 0.1 };
+    y.dusmanlar[0]!.yedek = 0;
     y['oldur']([y.dusmanlar[0]!]);
     expect(y.dusmanlar.map((d) => d.zehir.kat)).toEqual(y.dusmanlar.map(() => 4));
   });
