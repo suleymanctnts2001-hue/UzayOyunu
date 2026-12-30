@@ -28,3 +28,17 @@ Kaynak `referans/organix/PROMPT.md` ve `galaksi2.json`. Yalnızca 2. galaksi iç
 | Testler | 99 ve 150 | yeni sınırlar |
 
 Sunucuda (`sunucu/`) 99 ya da 150 sınırı yoktur. Destek gemilerinin en yüksek seviyesi de 99'dur, PROMPT ondan söz etmediği için 99 kalır.
+
+## 5 gezegene göre kurulum (KURAL, kullanıcı kararı 30.12.2026)
+
+Buz, Mantar, Lav ve Hiçlik henüz hazır değil ama yapı onlar gelecekmiş gibi kurulur:
+
+- Gezegenler veri dosyasındaki bir listedir. Yeni gezegen eklemek yaratıklarını, sahnelerini, savaşını ve metinlerini ekleyip `acik: true` yapmaktır, oyunun akışını yazan kod değişmez.
+- Sıra ve düşman gücü açık gezegenlerden hesaplanır: önce hepsinin Yüzey'i, sonra Tüneller'i, sonra Çekirdek'i. Kod hiçbir yerde "30 bölüm" ya da "Organix sonuncudur" demez.
+- Kayıt `gezegen + aşama + geçilen bölüm` tutar. Yeni gezegen araya girince eski ilerleme, açılmış aşamalar ve kazanılmış gezegen savaşları kalır.
+- En yüksek gemi seviyesi açık gezegenlerden hesaplanır: Organix ile 114, sonraki her gezegen 9 ekler, beşi birden 150.
+- Her gezegenin kendi eşya serisi, direnci, sahneleri ve gezegen savaşı olabilir. Bunlar gezegenin kaydından okunur.
+- Bellekte yalnızca oynanan gezegenin oynanan aşaması durur, gezegen sayısı oyunu ağırlaştırmaz.
+- Sıralama 2. galaksinin yerini gezegen eklenince bozulmayacak biçimde tutar.
+- Kapalı gezegen haritada karartılmış, kilitli ve "Yakında" yazılıdır, ilerleme onu beklemez.
+- Testler deneme verisiyle 2 ve 5 açık gezegeni de dener.
