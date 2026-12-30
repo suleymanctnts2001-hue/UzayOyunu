@@ -99,7 +99,7 @@ Kovan sektöründe nadir çıkan **Dikenli Av** (`dusmanlar/ozel/dikenli_av.png`
 - Bütün düşmanların çevresinde ince kırmızı, bizim gemilerin çevresinde ince mavi ışık vardır. Haritalar %70-80 parlaklıktadır, Zor'da biraz daha koyudur (`ilerleme.json`).
 - Düşman sayısı değişmez, yeniler eskilerin yerine geçer (`savas.json`: `dalgalar` eski, `yeniDalgalar` oynanan).
 - Dalganın toplam gücü eskisiyle aynı tutulur: yeni dizilişin toplam canı ve saldırısı eski dizilişinkine bölünür, dalgadaki herkes bu oranda güçlenir ya da zayıflar. Hesapta kalkan cana, çıkacak sürüler (ortalama 1,5) yuvaya, kamikazenin tek vuruşu uçuş süresine yayılarak sayılır.
-- **İlk bölümlerde hızlı kesim** (30.12.2026, DENEME, `savas.json`: `hizliKesim`): yaklaşık ilk 20 seviyede her küçük düşman 3'e bölünür, ölenin yerine 0,45 sn'de yenisi gelir. Can ve ödül parçalara paylaşılır, seviye atlama süresi değişmez. 27. bölümden sonra azalır, 39. bölümde biter. Bosslar, yuva, kalkancı ve Dikenli Av bölünmez.
+- **İlk bölümlerde hızlı kesim** (30.12.2026, DENEME, `savas.json`: `hizliKesim`): yaklaşık ilk 20 seviyede canı çok vuruş isteyen küçük düşman en çok 4 parçaya bölünür, ölenin yerine 0,45 sn'de yenisi gelir. Hiçbir parça geminin 1,55 vuruşundan küçük olmaz: düşman çoğunlukla 2-3 vuruşta ölür, tek yemez. Toplam can %10 azdır, toplam ödül ve seviye süresi değişmez. 27. bölümden sonra azalır, 39. bölümde biter. Bosslar, yuva, kalkancı ve Dikenli Av bölünmez.
 - Kamikaze çarpıp patlasa da ödülünü verir, kazanç dalganın nasıl bittiğine bağlı olmasın.
 - Oyuncunun gemisi önce gelen kamikazeye ateş eder.
 

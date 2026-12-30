@@ -1,4 +1,3 @@
-import { hizliKesim } from '../src/veri/savas.json';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -58,7 +57,7 @@ describe('kazanç', () => {
   it('savaşarak altın, tecrübe ve kararlı bölüm kazanılır', () => {
     const o = oyunKur(yeniDurum(0), rastgeleKur(1));
     while (o.durum.n === 0) o.ilerle(0.05);
-    expect(o.durum.altin).toBeCloseTo(18 * 5 * hizliKesim.odul + 5 * 5);
+    expect(o.durum.altin).toBeCloseTo(18 * 5 + 5 * 5);
     expect(o.durum.kararli).toMatchObject({ n: 0 });
     while (o.durum.n < 2) o.ilerle(0.05);
     expect(o.seviye).toBeGreaterThan(1);

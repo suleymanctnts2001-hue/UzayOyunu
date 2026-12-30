@@ -29,13 +29,17 @@ export function bolumDalgalari(n: number): DusmanTipi[][] {
   return [...dalgaMetinleri(n).map(oku), [BOSS_TURU[bolumBul(n).tur]]];
 }
 
-/** İlk bölümlerde düşmanın kaç parçaya bölündüğü: canı ve ödülü paylaşılır, süre değişmez, kesim hızlanır. */
+/** İlk bölümlerde bölünmeyenler. */
 const BOLUNMEZ = new Set<DusmanTipi>(['yuva', 'kalkanci', 'dikenliAv', 'miniboss', 'ortaboss', 'boss']);
-export function parcaSayisi(n: number, dalga: number, sira: number, tip: DusmanTipi): number {
-  if (BOLUNMEZ.has(tip)) return 1;
-  const { kat, tam, bitis } = veri.hizliKesim;
-  const pay = Math.max(0, Math.min(1, (bitis - n) / (bitis - tam)));
-  return Math.floor(1 + (kat - 1) * pay + ((dalga * 3 + sira) % 4) / 4); // Ara değerde bazıları bölünür
+/**
+ * İlk bölümlerde hızlı kesim: canı çok vuruş isteyen düşman parçalara bölünür, ödülü paylaşılır.
+ * `vurus`: düşmanın canı, oyuncunun kaç vuruşu eder. Hiçbir parça `enAzVurus`tan küçük olmaz, düşman tek yemez.
+ */
+export function hizliKesim(n: number, tip: DusmanTipi, vurus: number): { parca: number; can: number } {
+  const { kat, tam, bitis, can, enAzVurus } = veri.hizliKesim;
+  const pay = BOLUNMEZ.has(tip) ? 0 : Math.max(0, Math.min(1, (bitis - n) / (bitis - tam)));
+  const canKati = 1 - (1 - can) * pay;
+  return { parca: Math.max(1, Math.min(Math.round(1 + (kat - 1) * pay), Math.floor((vurus * canKati) / enAzVurus))), can: canKati };
 }
 
 export interface Guc {

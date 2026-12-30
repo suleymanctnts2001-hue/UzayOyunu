@@ -78,3 +78,15 @@ Her sınıfta 4 deneme. `hizliKesim`: `kat` 3, `can` 0,93. Ödül 1,12 ve 1,20 i
 | 24 saatte seviye | 34 / 30 / 29 | 34 / 30 / 28 | 34 / 32 / 29 |
 
 Art arda boss nihaisi atılırken (Kor Akrep, Hurda Yiyen): 30,3 kare/sn aynı, işlemci %3,0-3,2 → %3,8-3,9.
+
+## 0.42.1: tek vuruşta ölmesin
+Sabit 3 parça yerine parça sayısı geminin saldırısına bağlı. Avcı / Muhafız / Bombacı:
+
+| | 0.41.0 | 0.42.0 | 0.42.1 |
+|---|---|---|---|
+| Tek vuruşta ölen küçük düşman (Sv 20'ye kadar, 1 deneme) | %6 / 16 / 4 | %91 / 76 / 61 | %13 / 20 / 4 |
+| Dakikada kesim, 1. saat (4 deneme) | 14 / 9 / 13 | 34 / 22 / 33 | 18 / 13 / 17 |
+| 12 saatte seviye | 22 / 19 / 20 | 22 / 18 / 19 | 24 / 20 / 20 |
+| 24 saatte seviye | 34 / 30 / 29 | 34 / 30 / 28 | 35 / 31 / 29 |
+
+0.42.0 sütunundaki sayılar ödül 1,12 ile ölçüldü.

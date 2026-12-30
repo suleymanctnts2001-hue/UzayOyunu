@@ -6,7 +6,7 @@ import yetenekVerisi from '../veri/yetenekler.json';
 import sektorler from '../veri/sektorler.json';
 import { BOSS_GIRISI, bossKunyesi, BossSavasi, type BossGoruntusu, type BossOlayi, type GemiEtkisi, type Kademe } from './bossSavasi';
 import { bolumBul, type Bolum } from './bolum';
-import { bolumDalgalari, dalgaOlcegi, dalgaYerleri, parcaSayisi, type Guc } from './dalga';
+import { bolumDalgalari, dalgaOlcegi, dalgaYerleri, hizliKesim, type Guc } from './dalga';
 import { alinanHasar, dusmanCan, dusmanSaldiri, type DusmanTipi, type Ozellikler } from './formuller';
 import { bozmaOrani, destekGucu, ilkDestekSeviyeleri, yagmaOrani, type Destek } from './destek';
 import {
@@ -80,8 +80,10 @@ export interface Dusman {
   odulsuz: boolean;
   /** Ölünce yerine gelecek düşman sayısı, ilk bölümlerde. */
   yedek: number;
-  /** Bölünen düşmanın can ve ödül payı, bölünmediyse 1. */
+  /** Bölünen düşmanın ödül payı, bölünmediyse 1. */
   pay: number;
+  /** Bölünen düşmanın can payı. */
+  canPayi: number;
   /** Ölenin yerine geldi, sahneye daha çabuk girer. */
   cabuk: boolean;
 }
@@ -447,8 +449,8 @@ export class Savas {
     this.ana = dalga[0] === 'boss' ? this.bossKur() : null;
     const yerler = dalgaYerleri(dalga);
     dalga.forEach((tip, i) => {
-      const parca = parcaSayisi(this.bolum.n, this.dalga, i, tip);
-      this.dusmanEkle(tip, tipler[tip].boss ? BOSS_YUVASI : yerler[i]!, false, { yedek: parca - 1, pay: 1 / parca, cabuk: false });
+      const { parca, can } = hizliKesim(this.bolum.n, tip, (dusmanCan(this.bolum.n, tip, this.reset) * this.olcek.can) / this.oyuncu.saldiri);
+      this.dusmanEkle(tip, tipler[tip].boss ? BOSS_YUVASI : yerler[i]!, false, { yedek: parca - 1, pay: 1 / parca, canPayi: can / parca, cabuk: false });
     });
   }
 
@@ -486,8 +488,8 @@ export class Savas {
     return bos.length;
   }
 
-  private dusmanEkle(tip: DusmanTipi, yuva: number, odulsuz = false, bolunme: Pick<Dusman, 'yedek' | 'pay' | 'cabuk'> = { yedek: 0, pay: 1, cabuk: false }): void {
-    const can = dusmanCan(this.bolum.n, tip, this.reset) * bolunme.pay * (bolunme.pay < 1 ? veri.hizliKesim.can : 1) * (tipler[tip].boss ? this.bossCani : this.olcek.can);
+  private dusmanEkle(tip: DusmanTipi, yuva: number, odulsuz = false, bolunme: Pick<Dusman, 'yedek' | 'pay' | 'canPayi' | 'cabuk'> = { yedek: 0, pay: 1, canPayi: 1, cabuk: false }): void {
+    const can = dusmanCan(this.bolum.n, tip, this.reset) * bolunme.canPayi * (tipler[tip].boss ? this.bossCani : this.olcek.can);
     const kalkan = tip === 'kalkanci' ? can * dusmanVerisi.kalkanci.kalkan : 0;
     const { hiz } = tipler[tip];
     this.dusmanlar.push({
@@ -1324,9 +1326,9 @@ export class Savas {
   }
 
   private oldur(olenler: readonly Dusman[]): void {
-    for (const e of olenler) this.olaylar.push({ tur: 'olum', hedef: e.id, tip: e.tip, ...(e.odulsuz && { odulsuz: true }), ...(e.pay < 1 && { pay: e.pay * veri.hizliKesim.odul }) });
+    for (const e of olenler) this.olaylar.push({ tur: 'olum', hedef: e.id, tip: e.tip, ...(e.odulsuz && { odulsuz: true }), ...(e.pay < 1 && { pay: e.pay }) });
     this.dusmanlar = this.dusmanlar.filter((e) => !olenler.includes(e));
-    for (const e of olenler) if (e.yedek > 0) this.dusmanEkle(e.tip, e.yuva, false, { yedek: e.yedek - 1, pay: e.pay, cabuk: true });
+    for (const e of olenler) if (e.yedek > 0) this.dusmanEkle(e.tip, e.yuva, false, { yedek: e.yedek - 1, pay: e.pay, canPayi: e.canPayi, cabuk: true });
     if (this.usta === 'geri_donusum') this.can = Math.min(this.oyuncu.can, this.can + this.oyuncu.can * yetenekVerisi.ustalar.geri_donusum.can * olenler.length * this.iyilestirme);
     if (this.usta === 'salgin') {
       for (const e of olenler) if (e.zehir.kat > 0) for (const d of this.sahnedekiler) d.zehir = { ...e.zehir, kat: Math.max(e.zehir.kat, d.zehir.kat), kalan: this.kurallar.zehir?.sure ?? e.zehir.kalan };

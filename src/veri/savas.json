@@ -12,10 +12,7 @@
   },
   "mermiSuresi": 0.35,
   "girisSuresi": 1.1,
-  "hizliKesim": {
-    "aciklama": "İlk bölümlerde düşman `kat` parçaya bölünür: canı ve ödülü paylaşılır, biri ölünce yerine hemen sıradaki gelir. `tam` bölümünden sonra azalır, `bitis`te kalkar. `can` ve `odul`, son vuruşta boşa giden hasarı dengeler.",
-    "kat": 3, "tam": 26, "bitis": 38, "girisSuresi": 0.45, "can": 0.93, "odul": 1.15
-  },
+  "hizliKesim": { "aciklama": "İlk bölümlerde küçük düşmanlar parçalara bölünür. kat: en çok parça, tam: bu bölüme kadar tam etkili, bitis: bu bölümde biter, can: toplam can, enAzVurus: bir parçanın canı en az kaç vuruş", "kat": 4, "tam": 26, "bitis": 38, "girisSuresi": 0.45, "can": 0.9, "enAzVurus": 1.55 },
   "dalgaArasi": 0.5,
   "bolumArasi": 2.8,
   "destekDonusu": 30,
