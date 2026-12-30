@@ -234,7 +234,7 @@ async function avaCik(oyun: Oyun, saat: number, tohum: number, r: () => number):
 }
 
 /** AVGEMI için gemiler. */
-const AV_SEVIYELERI = [1, 5, 10, 25, 50, 75, 95, 99];
+const AV_SEVIYELERI = [1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 85, 95, 99];
 const avGemileri: AvGemisi[] = [];
 
 /** O günkü gemiyle Yıldız Yiyen'e saldırıların ortalaması. */
