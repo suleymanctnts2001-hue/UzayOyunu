@@ -6,7 +6,7 @@ import type { Ozellikler } from './formuller';
 
 export type KapiGucu = keyof typeof veri.gucler;
 export type KapiKurali = keyof typeof veri.kurallar;
-/** Girişin seçilen gücü ve hafta sonunun kuralı. */
+/** Girişin seçilen gücü ve haftanın kuralı. */
 export interface KapiEkleri {
   guc: KapiGucu | null;
   kural: KapiKurali | null;
@@ -29,25 +29,22 @@ export function kapiOzellikleri(o: Ozellikler, { guc, kural }: KapiEkleri): Ozel
 /** Sunucunun bildirdiği her şey. Saatler sunucunundur (ms). */
 export interface KapiDurumu {
   simdi: number;
-  /** Hafta sonunun numarası. */
   hafta: number;
-  acik: boolean;
+  /** Haftanın sonu: kural ve rekorlar yenilenir. */
   bitis: number;
-  /** Sıradaki hafta sonunun başı. */
-  acilis: number;
-  /** Bugün pazar: hak yarın yenilenmez. Pazartesi 08.00'e kadar pazar sayılır. */
-  pazar: boolean;
   hak: number;
+  /** Günde kaç giriş, DLC'nin ek hakkı içinde. */
+  enCok: number;
   gucler: KapiGucu[];
   kural: KapiKurali;
   baslangic: number;
-  /** Bu hafta sonu geçilen en iyi dalga. */
+  /** Bu hafta geçilen en iyi dalga. */
   dalga: number;
-  /** Bu hafta sonu ulaşılan rekor dalgaları. */
+  /** Bu hafta ulaşılan rekor dalgaları. */
   rekorlar: number[];
-  /** Oyuncunun en iyi hafta sonları, `once` hafta önce. */
+  /** Oyuncunun en iyi haftaları, `once` hafta önce. */
   enler: { once: number; dalga: number }[];
-  /** Filodakilerin bu hafta sonu en iyileri, filosu yoksa null. */
+  /** Filodakilerin bu hafta en iyileri, filosu yoksa null. */
   filo: { ad: string; sinif: Sinif; dalga: number; ben?: true }[] | null;
   /** Son giriş: geçilen dalga, önceki rekor ve bu girişte ulaşılan rekorlar. */
   giris: { no: number; dalga: number; eski: number; rekorlar: number[] } | null;
@@ -94,7 +91,7 @@ export interface KapiCevabi {
   durum: KapiDurumu | null;
   /** Dakikada kazanılan altın. */
   dakikalik: number;
-  /** Bu hafta sonu kazanılan altın. */
+  /** Bu hafta kazanılan altın. */
   kazanc: number;
   suruyor: boolean;
   /** Gösterilmeyi bekleyen giriş sonucu. */

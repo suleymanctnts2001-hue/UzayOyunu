@@ -40,12 +40,12 @@ export type AdminIslemi =
   /** Sunucusuz Kara Delik girişi, hak harcamaz, altın vermez. */
   | { is: 'kapi'; dalga: number }
   // #gelistirici
-  /** Örnek hafta sonu: ekranlar sunucusuz denenir, null kapatır. Uydurma oyuncular içerir, arkadaş denemesine girmez. */
+  /** Örnek Kara Delik: ekranlar sunucusuz denenir, null kapatır. Uydurma oyuncular içerir, arkadaş denemesine girmez. */
   | { is: 'kapiGunu'; gun: KapiGunu | null }
   // #son
   ;
 // #gelistirici
-export const KAPI_GUNLERI = ['cumartesi', 'pazar', 'kopuk'] as const;
+export const KAPI_GUNLERI = ['filolu', 'filosuz', 'kopuk'] as const;
 export type KapiGunu = (typeof KAPI_GUNLERI)[number];
 // #son
 

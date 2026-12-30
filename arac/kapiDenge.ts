@@ -1,6 +1,6 @@
 /**
- * Kara Delik dengesi: `npx tsx arac/kapiDenge.ts gemiler.json [aralık] [tekrar]`. Gemileri `KAPI=... npm run denge` yazar.
- * Her aralık günde bir, o günkü gemiyle bir hafta sonu (4 giriş) oynanır: ilk giriş geçen hafta sonunun en iyisinden,
+ * Kara Delik dengesi: `npx tsx arac/kapiDenge.ts gemiler.json [aralık] [tekrar] [günlük giriş]`. Gemileri `KAPI=... npm run denge` yazar.
+ * Her aralık günde bir, o günkü gemiyle bir hafta (günde 2 giriş, DLC ile 3) oynanır: ilk giriş geçen haftanın en iyisinden,
  * sonrakiler en iyi dalganın 10 gerisinden başlar. Kurallar sırayla döner, güç o günün üç gücünden rastgele seçilir.
  */
 import { readFileSync } from 'node:fs';
@@ -38,6 +38,7 @@ if (process.argv[1]?.endsWith('kapiDenge.ts')) {
   const gemiler = JSON.parse(readFileSync(process.argv[2]!, 'utf8')) as KapiGemisi[];
   const aralik = Number(process.argv[3] ?? 7);
   const tekrar = Number(process.argv[4] ?? 2);
+  const hak = Number(process.argv[5] ?? veri.zaman.gunlukHak);
   // Etkinliği gününde oynayan bir oyuncu: başlangıç son terfiden beri en iyisinin 10 gerisidir
   const enIyi = new Map<string, number>();
   const satirlar = [];
@@ -53,7 +54,7 @@ if (process.argv[1]?.endsWith('kapiDenge.ts')) {
         let en = enIyi.get(anahtar) ?? 0;
         let buHafta = 0;
         const zar = rastgeleKur(gun * 1000 + k * 10 + i);
-        for (let j = 0; j < 4; j++) {
+        for (let j = 0; j < 7 * hak; j++) {
           const r = gir(g, Math.max(1, en - veri.baslangicGeri), GUCLER[Math.floor(zar() * GUCLER.length)]!, kural, gun * 10_000 + k * 1000 + i * 100 + j);
           en = Math.max(en, r.dalga);
           buHafta = Math.max(buHafta, r.dalga);
@@ -73,7 +74,7 @@ if (process.argv[1]?.endsWith('kapiDenge.ts')) {
     satirlar.push({
       gün: gun, terfi: g.reset, seviye: g.seviye, bölüm: g.n + 1, saldırı: Math.round(g.guc.saldiri), can: Math.round(g.guc.can),
       ortalama: +(sonuclar.reduce((a, b) => a + b, 0) / hafta).toFixed(1), aralık: `${Math.min(...sonuclar)}-${Math.max(...sonuclar)}`, ...kurallar,
-      'giriş sn': Math.round(sure / giris), 'ölen %': Math.round((100 * oldu) / giris), 'altın sa': +((dakika / hafta + sonuclar.reduce((a, b) => a + rekor(b), 0) / hafta) / 60).toFixed(1),
+      'giriş sn': Math.round(sure / giris), 'ölen %': Math.round((100 * oldu) / giris), 'günde altın sa': +((dakika / hafta + sonuclar.reduce((a, b) => a + rekor(b), 0) / hafta) / 420).toFixed(1),
     });
   }
   console.table(satirlar);

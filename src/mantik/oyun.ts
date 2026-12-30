@@ -155,7 +155,7 @@ export class Oyun {
   sahteSteam: SahteSteam | null = null;
   // #son
   // #gelistirici
-  /** Örnek Kara Delik hafta sonunu açar, null kapatır. */
+  /** Örnek Kara Delik'i açar, null kapatır. */
   kapiGunuSec: (gun: KapiGunu | null) => void = () => {};
   // #son
   // #yonetici

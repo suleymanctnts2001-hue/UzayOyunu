@@ -127,6 +127,8 @@ const gorunus = (id) => {
   return { gemi: siniflar[ek[4]] ?? 'avci', rutbe: ek[3] ?? 0 };
 };
 const etkinlik = etkinlikKur(JSON.parse(readFileSync(ETKINLIK_AYARI, 'utf8')), veri, ortam);
+/** Arkadaş denemesinde bütün DLC'ler açıktır. Steam'e geçince sahiplik burada Steam'e sorulur, oyunun sözüne güvenilmez. */
+const dlc = (_b, _ad) => true;
 const filo = filoKur(JSON.parse(readFileSync(FILO_AYARI, 'utf8')), veri, {
   ...ortam,
   oyuncuBul: (ad) => Object.keys(veri.oyuncular).find((id) => sade(veri.oyuncular[id].ad) === sade(ad)) ?? null,
@@ -136,11 +138,11 @@ const filo = filoKur(JSON.parse(readFileSync(FILO_AYARI, 'utf8')), veri, {
   filoSiralari: () => etkinlik.filoSiralari(),
   cercevesi: (no) => etkinlik.cercevesi(no),
   hafta: () => etkinlik.hafta(),
-  /** Arkadaş denemesinde bütün DLC'ler açıktır. Steam'e geçince sahiplik burada Steam'e sorulur, oyunun sözüne güvenilmez. */
-  dlc: (_b, _ad) => true,
+  dlc,
 });
 const karaDelik = karaDelikKur(JSON.parse(readFileSync(KAPI_AYARI, 'utf8')), veri, {
   ...ortam,
+  dlc,
   filoDaslari: (id) => filo.uyeleri(id)?.filter((x) => ortam.oyuncu(x) && !ortam.oyuncu(x).engelli).map((x) => ({ id: x, ad: ortam.oyuncu(x).ad, sinif: gorunus(x).gemi })) ?? null,
 });
 /** Admin kendi hesabını sıfırlar, adı kalır. */

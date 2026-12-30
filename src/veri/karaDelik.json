@@ -2,7 +2,7 @@
   "aciklama": "Kara Delik Geçidi. Kaynağı referans/kara_delik/dalgalar.json. Yerler şerit pikselidir, ölçek kaynak kareye uygulanır. `kendi` ile başlayanlar kaynakta yoktur. Güç sayıları DENEME.",
   "dalgaSayisi": 60,
   "sure": 480,
-  "zaman": {"aciklama": "Cumartesi 09.00 - pazartesi 08.00, Türkiye saati.", "utcFarki": 3, "baslangicSaati": 9, "bitisSaati": 8, "gunlukHak": 2},
+  "zaman": {"aciklama": "Her gün açık. Haklar her gün, kural ve rekorlar pazartesi 09.00'da yenilenir, Türkiye saati. dlcHak: Giriş Hakkı DLC'sinin ek girişi.", "utcFarki": 3, "baslangicSaati": 9, "gunlukHak": 2, "dlcHak": 1},
   "gucSecenegi": 3,
   "gucler": {"yikim": 0.2, "dayaniklilik": 0.25, "onarim": 0.05, "seriAtis": 0.15, "keskinGoz": 0.1, "define": 0.2},
   "kurallar": {
@@ -12,7 +12,7 @@
     "suru": {"sayi": 2, "can": 0.5}
   },
   "odul": {
-    "aciklama": "Dakikalık altın. Geçilen her dalga temel + artis x dalga verir, rekorlar hafta sonunda bir kez.",
+    "aciklama": "Dakikalık altın. Geçilen her dalga temel + artis x dalga verir, rekorlar haftada bir kez.",
     "dalga": {"temel": 0.5, "artis": 0.05},
     "rekor": [{"dalga": 10, "dakika": 15}, {"dalga": 20, "dakika": 30}, {"dalga": 30, "dakika": 45}, {"dalga": 40, "dakika": 60}, {"dalga": 50, "dakika": 90}, {"dalga": 60, "dakika": 180}]
   },

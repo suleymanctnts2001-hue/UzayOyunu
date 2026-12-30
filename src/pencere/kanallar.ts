@@ -95,7 +95,7 @@ export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' 
   gorunur: boolean;
   /** Dünya Bossu ve Filo yalnızca arkadaş denemesinde vardır. */
   etkinlik: boolean;
-  /** Kara Delik hafta sonu açıktır. */
+  /** Kara Delik de öyle, geliştiricide örnekle açılır. */
   karaDelik: boolean;
   /** Yeni sürüm yoksa `null`. */
   guncelleme: YeniSurum | null;

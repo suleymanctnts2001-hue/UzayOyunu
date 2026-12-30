@@ -34,7 +34,7 @@ function dosyaCoz(ham: unknown): Dosya {
 }
 const YENILEME = 60_000;
 const TAZELEME = 1000;
-const HATA: Record<number, Anahtar> = { 0: 'etkinlik.baglantiYok', 404: 'isim.baslik', 423: 'kapi.kapali', 429: 'kapi.hakYok' };
+const HATA: Record<number, Anahtar> = { 0: 'etkinlik.baglantiYok', 404: 'isim.baslik', 429: 'kapi.hakYok' };
 
 /** Kara Delik Geçidi'nin oyundaki ucu: hakları sunucudan alır, geçilen dalgayı yollar, sonucu hazırlar. */
 export class KaraDelikServisi {
@@ -42,11 +42,8 @@ export class KaraDelikServisi {
   private durum: KapiDurumu | null = null;
   /** `durum` geldiğindeki süreölçer. */
   private alindi = 0;
-  /** Bilinen son kapanış, süreölçere göre: bağlantı kopunca düğme kaybolmaz. */
-  private kapanis = -Infinity;
   private suruyor = false;
   private basliyor = false;
-  private acikti = false;
   private readonly sayaclar: NodeJS.Timeout[];
   /** Menü düğmesi görünür ya da gizlenir. */
   acilinca: () => void = () => {};
@@ -59,7 +56,7 @@ export class KaraDelikServisi {
   constructor(
     private readonly oyun: Oyun,
     private kaynak: KapiKaynagi | null,
-    /** Kayıt dosyası. Örnek hafta sonunda null'dır, hiçbir şey diske yazılmaz. */
+    /** Kayıt dosyası. Örnekte null'dır, hiçbir şey diske yazılmaz. */
     private yol: string | null,
     /** Kaydı diske yazar, yazılamazsa false. */
     private readonly kaydet: () => boolean,
@@ -73,20 +70,21 @@ export class KaraDelikServisi {
     void this.yenile();
   }
 
-  /** Etkinlik sürüyor, menüde düğmesi var. */
+  /** Menüde düğmesi var: yalnızca arkadaş denemesinde. */
   get acik(): boolean {
-    return performance.now() < this.kapanis;
+    return this.kaynak !== null;
   }
   get bekleyenSonuc(): boolean {
     return this.dosya.sonuc !== null;
   }
   // #gelistirici
   private readonly asil: { kaynak: KapiKaynagi | null; yol: string | null };
-  /** Denemede örnek hafta sonuna geçer, kayıt dosyasına dokunulmaz. null gerçek sunucuya döner. */
+  /** Denemede örneğe geçer, kayıt dosyasına dokunulmaz. null gerçek sunucuya döner. */
   kaynakDegistir(ornek: KapiKaynagi | null): void {
     if (this.suruyor || this.basliyor) return;
     const { kaynak, yol } = ornek ? { kaynak: ornek, yol: null } : this.asil;
-    Object.assign(this, { kaynak, yol, dosya: yol ? oku(yol, dosyaCoz) : dosyaCoz(null), durum: null, kapanis: -Infinity });
+    Object.assign(this, { kaynak, yol, dosya: yol ? oku(yol, dosyaCoz) : dosyaCoz(null), durum: null });
+    this.acilinca();
     void this.yenile();
   }
   // #son
@@ -97,16 +95,12 @@ export class KaraDelikServisi {
     } else {
       this.durum = cevap;
       this.alindi = performance.now();
-      this.kapanis = cevap.acik ? this.alindi + cevap.bitis - cevap.simdi : -Infinity;
     }
     this.bildir();
     return typeof cevap !== 'number';
   }
   private bildir(): void {
-    this.oyun.kapiBilgisi.hak = this.acik ? (this.durum?.hak ?? 0) : 0;
-    if (this.acik === this.acikti) return;
-    this.acikti = this.acik;
-    this.acilinca();
+    this.oyun.kapiBilgisi.hak = this.durum?.hak ?? 0;
   }
   private dosyaYaz(yeni: Partial<Dosya>): void {
     Object.assign(this.dosya, yeni);

@@ -77,7 +77,7 @@ export function karaDelikPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: bo
 
   const an = cevap!.an + performance.now() - a.alindi;
   if (!a.guc || !e.gucler.includes(a.guc)) a.guc = e.gucler[0]!;
-  const yenilenme = t(e.acik && !e.pazar ? 'etkinlik.yarin' : 'kapi.cumartesi');
+  const yenilenme = t('etkinlik.yarin');
   const bas = (yazi: string, alt: string) => el('div', { className: 'kbas' }, el('h4', {}, yazi), el('small', {}, alt));
   const guc = (g: KapiGucu) => {
     const secili = a.guc === g;
@@ -111,13 +111,14 @@ export function karaDelikPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: bo
       el('span', { className: 'dad' }, el('em', {}, s.once === 0 ? t('kapi.buHafta') : s.once === 1 ? t('kapi.gecenHafta') : t('kapi.haftaOnce', { n: s.once }))), el('b', {}, t('kapi.nDalga', { n: s.dalga })))));
 
   return el('div', { className: 'dunya karaDelik' },
-    e.acik && el('div', { className: 'dbitis' }, el('span', {}, t('kapi.kapanisina')), el('b', {}, kalanYaz(e.bitis - an, t))),
+    el('div', { className: 'dbitis', title: t('kapi.yeniHafta.aciklama') }, el('span', {}, t('kapi.yeniHafta')), el('b', {}, kalanYaz(e.bitis - an, t))),
     el('section', { className: 'kafis kutu' }, el('div', { className: 'kafisArka', stil: `background-image:linear-gradient(90deg,#040314d0,#04031400 45%),url("${gorselAdresi('kara_delik/ekran/afis.png')}")` }),
       el('div', { className: 'dafisUst' }, el('h2', {}, t('kapi.slogan')), el('p', {}, t('kapi.sloganAlt'))),
       el('div', { className: 'kkural kutu' }, el('span', {}, t('kapi.haftaKurali')), el('b', {}, t(`kapi.kural.${e.kural}`)), el('small', {}, `· ${t(`kapi.kural.${e.kural}.etki`)}`))),
     el('section', { className: 'kgucler kutu' }, bas(t('kapi.gucSec'), t('kapi.gucNot')), el('div', {}, ...e.gucler.map(guc))),
     el('section', { className: 'dhak khak kutu' }, el('h3', {}, t('kapi.hakkin')),
-      el('div', { className: 'delmas' }, ...Array.from({ length: veri.zaman.gunlukHak }, (_, i) => el('i', { className: i < e.hak ? '' : 'yok' })), el('b', {}, `${e.hak} / ${veri.zaman.gunlukHak}`)),
+      el('div', { className: 'delmas' }, ...Array.from({ length: e.enCok }, (_, i) => el('i', { className: i < e.hak ? '' : 'yok' })),
+        e.enCok === veri.zaman.gunlukHak && el('span', { className: 'kdlc kutu', title: t('kapi.dlc.aciklama', { n: veri.zaman.gunlukHak + veri.zaman.dlcHak }) }, resim('menu/kilit.png'), t('kapi.dlc')), el('b', {}, `${e.hak} / ${e.enCok}`)),
       el('small', {}, yenilenme, t('kapi.birikmez')), el('div', { className: 'dbas' }, ...giris())),
     el('section', { className: 'krekor kutu' }, bas(t('kapi.rekorlar'), t('kapi.haftadaBir')), el('div', { className: 'ksatirlar' }, ...veri.odul.rekor.map(rekor)),
       el('div', { className: 'kkazanc' }, el('span', {}, t('kapi.kazandigin')), altin(cevap!.kazanc))),

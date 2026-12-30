@@ -10,36 +10,55 @@ import { Savas } from '../src/mantik/savas';
 import veri from '../src/veri/karaDelik.json';
 
 const SAAT = 3_600_000;
-const cumartesi = Date.UTC(2027, 0, 2, 6); // 09.00 Türkiye
+const pazartesi = Date.UTC(2027, 0, 4, 6); // 09.00 Türkiye
 function kur() {
-  const s = { an: cumartesi, reset: 0 };
-  const sunucu = karaDelikKur(veri, {}, { degisti: () => {}, kendisi: () => ({}), reset: () => s.reset }, () => s.an);
+  const s = { an: pazartesi, reset: 0, dlc: false };
+  const sunucu = karaDelikKur(veri, {}, { degisti: () => {}, kendisi: () => ({}), reset: () => s.reset, dlc: () => s.dlc }, () => s.an);
   const durum = () => sunucu.durum({ id: 'a' }) as KapiDurumu;
   const basla = () => sunucu.basla({ id: 'a', guc: durum().gucler[0] });
   const dalga = (d: number) => { const { hafta, giris } = durum(); return sunucu.dalga({ id: 'a', hafta, no: giris?.no, dalga: d }); };
   return { s, sunucu, durum, basla, dalga };
 }
 
-describe('Kara Delik: hafta sonu', () => {
-  it('cumartesi 09.00 açılır, pazartesi 08.00 kapanır', () => {
+describe('Kara Delik: haftalık düzen', () => {
+  it('her gün açık, kural ve rekorlar pazartesi 09.00\'da yenilenir', () => {
     const { s, durum } = kur();
-    const acik = (an: number) => ((s.an = an), durum().acik);
-    expect([acik(cumartesi - 1), acik(cumartesi), acik(cumartesi + 47 * SAAT - 1), acik(cumartesi + 47 * SAAT)]).toEqual([false, true, true, false]);
-    expect(durum().acilis).toBe(cumartesi + 168 * SAAT);
+    const { hafta, kural, bitis } = durum();
+    expect(bitis).toBe(pazartesi + 168 * SAAT);
+    for (let g = 0; g < 7; g++) {
+      s.an = pazartesi + g * 24 * SAAT;
+      expect(durum()).toMatchObject({ hak: 2, hafta, kural });
+    }
+    s.an = bitis;
+    expect(durum().hafta).toBe(hafta + 1);
+    expect(durum().kural).not.toBe(kural);
   });
-  it('günde 2 giriş, 09.00\'da yenilenir, birikmez, pazartesi sabahı pazar sayılır', () => {
+  it('günde 2 giriş, DLC ile 3, 09.00\'da yenilenir, birikmez', () => {
     const { s, durum, basla } = kur();
-    expect(durum().hak).toBe(2);
     basla(); basla();
-    expect(durum().hak).toBe(0);
+    expect(durum()).toMatchObject({ hak: 0, enCok: 2 });
     expect(basla()).toBe(429);
-    s.an = cumartesi + 24 * SAAT;
-    expect(durum()).toMatchObject({ hak: 2, pazar: true });
+    s.dlc = true;
+    expect(durum()).toMatchObject({ hak: 1, enCok: 3 });
     basla();
-    s.an = cumartesi + 46 * SAAT;
-    expect(durum().hak).toBe(1);
-    s.an = cumartesi + 47 * SAAT;
-    expect(basla()).toBe(423);
+    expect(basla()).toBe(429);
+    s.dlc = false; // Sahiplik gün içinde biterse hak eksiye düşmez
+    expect(durum().hak).toBe(0);
+    s.an = pazartesi + 24 * SAAT - 1;
+    expect(basla()).toBe(429);
+    s.an = pazartesi + 72 * SAAT;
+    expect(durum().hak).toBe(2);
+  });
+  it('hafta dönerken süren giriş geçen haftaya sayılır', () => {
+    const { s, sunucu, durum, basla } = kur();
+    s.an = pazartesi + 168 * SAAT - 100_000;
+    const { hafta } = basla() as KapiDurumu;
+    s.an += 200_000;
+    expect(sunucu.dalga({ id: 'a', hafta, no: 1, dalga: 12 })).toMatchObject({ hafta: hafta + 1, dalga: 0, rekorlar: [], hak: 2, giris: { no: 1, dalga: 12, rekorlar: [10] } });
+    expect(durum()).toMatchObject({ giris: null, enler: [{ once: 1, dalga: 12 }] });
+    s.an += 168 * SAAT;
+    durum();
+    expect(sunucu.dalga({ id: 'a', hafta, no: 1, dalga: 13 })).toBe(409);
   });
   it('üç güç o gün değişmez, kurallar sırayla döner, listede olmayan güç seçilemez', () => {
     const { s, sunucu, durum } = kur();
@@ -48,10 +67,10 @@ describe('Kara Delik: hafta sonu', () => {
     expect(durum().gucler).toEqual(ilk);
     expect(new Set(ilk).size).toBe(3);
     expect(sunucu.basla({ id: 'a', guc: Object.keys(veri.gucler).find((g) => !ilk.includes(g as KapiGucu)) })).toBe(400);
-    const kurallar = Array.from({ length: 5 }, (_, i) => ((s.an = cumartesi + i * 168 * SAAT), durum().kural));
+    const kurallar = Array.from({ length: 5 }, (_, i) => ((s.an = pazartesi + i * 168 * SAAT), durum().kural));
     expect(new Set(kurallar.slice(0, 4)).size).toBe(4);
     expect(kurallar[4]).toBe(kurallar[0]);
-    const gucler = Array.from({ length: 40 }, (_, i) => ((s.an = cumartesi + i * 168 * SAAT), durum().gucler)).flat();
+    const gucler = Array.from({ length: 40 }, (_, i) => ((s.an = pazartesi + i * 168 * SAAT), durum().gucler)).flat();
     expect(new Set(gucler).size).toBe(6);
   });
   it('olamayacak dalgayı reddeder, rekoru bir kez sayar, başlangıç 10 geriden, terfide baştan', () => {
@@ -71,7 +90,7 @@ describe('Kara Delik: hafta sonu', () => {
     s.reset = 1;
     expect(durum().baslangic).toBe(1);
     s.reset = 0;
-    s.an = cumartesi + 168 * SAAT;
+    s.an = pazartesi + 168 * SAAT;
     expect(durum()).toMatchObject({ dalga: 0, rekorlar: [], baslangic: 15, enler: [{ once: 1, dalga: 25 }] });
   });
 });

@@ -8,7 +8,7 @@ import type { KapiDurumu } from '../src/mantik/karaDelik';
 import { KaraDelikServisi } from '../src/pencere/karaDelikServisi';
 import veri from '../src/veri/karaDelik.json';
 
-const cumartesi = Date.UTC(2027, 0, 2, 6);
+const pazartesi = Date.UTC(2027, 0, 4, 6);
 const bekle = () => new Promise((r) => setTimeout(r, 5));
 
 describe('Kara Delik servisi', () => {
@@ -38,10 +38,10 @@ describe('Kara Delik servisi', () => {
   const basla = async () => servis.getir({ is: 'basla', guc: (await durum()).durum!.gucler[0]! });
   const bitir = async (dalga: number) => { const savas = { kapi: { sonGecilen: dalga } }; oyun.kapi = null; oyun.kapiBitti(savas); await bekle(); };
   beforeEach(async () => {
-    [an, kapali, cevapKayip, diskDolu] = [cumartesi, false, false, false];
+    [an, kapali, cevapKayip, diskDolu] = [pazartesi, false, false, false];
     kayitli = yeniDurum(0);
     yol = join(mkdtempSync(join(tmpdir(), 'kapi-')), 'karaDelik.json');
-    sunucu = karaDelikKur(veri, {}, { degisti: () => {}, kendisi: () => ({}), reset: () => 0 }, () => an);
+    sunucu = karaDelikKur(veri, {}, { degisti: () => {}, kendisi: () => ({}), reset: () => 0, dlc: () => false }, () => an);
     await ac();
   });
   afterEach(() => servis.kapat());
@@ -113,8 +113,8 @@ describe('Kara Delik servisi', () => {
   });
 });
 it('skorlar silinince rekor gider, hak ve alınmış rekor ödülü geri gelmez', () => {
-  let an = cumartesi;
-  const s = karaDelikKur(veri, {}, { degisti: () => {}, kendisi: () => ({}), reset: () => 0 }, () => an);
+  let an = pazartesi;
+  const s = karaDelikKur(veri, {}, { degisti: () => {}, kendisi: () => ({}), reset: () => 0, dlc: () => false }, () => an);
   const durum = () => s.durum({ id: 'a' }) as KapiDurumu;
   const d = s.basla({ id: 'a', guc: durum().gucler[0] }) as KapiDurumu;
   an += 200_000;

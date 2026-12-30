@@ -7,6 +7,7 @@ interface Ortam {
   degisti(): void;
   kendisi(b: Istek): object | number;
   reset(id: string): number;
+  dlc(b: Istek, ad: 'girisHakki'): boolean;
   /** Oyuncunun filosundakiler, kendisi de içinde. Filosu yoksa null. */
   filoDaslari?(id: string): { id: string; ad: string; sinif: Sinif }[] | null;
 }

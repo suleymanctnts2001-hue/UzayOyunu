@@ -27,3 +27,4 @@
 .ktoplam .kaltin { font-size: 18px; color: #ffcf66; } .ktoplam .kaltin img { height: 21px; }
 .dunya .ksonuc .dsaldir { left: 125px; top: 274px; width: 220px; height: 40px; --k: 12px; font-size: 16px; }
 #kok:has(.karaDelik) > header img { transform: scale(1.7); }
+.kdlc { --k: 6px; --c: #8f5cff; --z: #120a2e; height: 26px; padding: 0 9px 0 7px; margin: 0 -9px 0 -7px; display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #c9b3ff; } .kdlc img { height: 15px; }
