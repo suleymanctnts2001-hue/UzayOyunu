@@ -12,7 +12,10 @@ import { seviyeBul, type Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
 import { sandiginSeviyesi } from './dunyaEtkinligi';
 import type { HayatBonusu } from './hayat';
-import type { KorsanAlimi, KorsanGemisi, KorsanGoruntusu } from './korsan';
+import type { KorsanAlimi, KorsanGoruntusu } from './korsan';
+// #gelistirici
+import type { KorsanGemisi } from './korsan';
+// #son
 import type { Alim, HurdaciGoruntusu, Satis } from './hurdaci';
 import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';

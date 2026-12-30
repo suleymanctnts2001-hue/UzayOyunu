@@ -1218,4 +1218,5 @@ Tam kurallar `referans/korsan_avi/PROMPT.md`, sayılar `src/veri/korsan.json`.
 - Mağaza yalnızca korsan parasıyladır. Haftalık stok pazartesi 09.00'da (Türkiye) dolar, saat Hurdacı'nınkidir. Çıkan eşya satılamaz.
 - Yağma Kartı 4 saat altın ve tecrübeyi %50 artırır, yalnızca normal savaşta işler ve azalır.
 - Unvan, Ganimet izi ve Korsan kaplaması güç vermez, terfide kalır. İz ve kaplama Ayarlar'dan kapatılır. Kaplamayı `src/cizim/korsanKaplama.ts` geminin kendi resminden boyar.
-- Kalan iş: gemi canının dengesi. `korsan.json` içindeki `hasar` tablosu geçicidir.
+- Can = o sınıfın ve seviyenin ortalama hasarı × kaçış süresi × gemi katsayısı × 0,7-1,3. Oyuncunun kendi hasarına bakmaz. `arac/avDenge.ts` ile 7 sınıf, 14 seviyede ölçüldü.
+- Ölçülen patlama oranı (zayıf / orta / güçlü, hasarı ortalamanın %85, %100, %115'i): Mekik 58/85/98, Akıncı 37/64/88, Yük 21/45/69, Amiral 4/23/44. Ortalama oyuncu saatte yaklaşık 61 para kazanır, sınıflar arasında fark yoktur.

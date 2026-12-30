@@ -49,6 +49,15 @@ describe('deneme sıralama sunucusu', () => {
     expect((await liste('hizli_boss_avci')).satirlar.map((x) => x.puan)).toEqual([900, 1000]);
     expect((await liste('altin_h20261228')).satirlar).toEqual([]);
   });
+  it('Korsan Avcısı unvanı skorla gelir, başkaları da görür, geri alınmaz', async () => {
+    const yaz = (korsan: unknown) => yolla('skor', { ...oyuncu(1), liste: 'seviye', puan: 50, ek: [1, 0, 5], sezon: SEZON, korsan });
+    const gor = async () => ((await liste('seviye', 2)).satirlar as { ad: string; korsan?: boolean }[]).map((x) => [x.ad, x.korsan]);
+    await yaz('evet');
+    expect(await gor()).toEqual([['Ayşe 2', undefined], ['Çılgın Pilot', undefined]]);
+    await yaz(true);
+    await yaz(undefined);
+    expect(await gor()).toEqual([['Ayşe 2', undefined], ['Çılgın Pilot', true]]);
+  });
   it('bozuk istekleri reddeder ve ayakta kalır', async () => {
     for (const p of [-1, 1.5, '5', null, 3e9]) expect(await skor(1, 'seviye', p)).toBe(400);
     for (const l of ['__proto__', 'seviye_yok', 'constructor', '../x']) expect(await skor(1, l, 5)).toBe(400);
