@@ -30,6 +30,7 @@ import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
 import { steamPaneli, yeniSteamArayuzu, yuvayaKoy, zincirCiz } from './steamCek';
 import { dunyaPaneli, yeniDunyaArayuzu } from './dunya';
+import { filoPaneli, yeniFiloArayuzu } from './filoEkrani';
 import { siralamaPaneli, yeniSiralamaArayuzu } from './siralama';
 import { cesittenEsya } from '../../mantik/steamTanim';
 import { cekilebilir } from '../../mantik/steamCekme';
@@ -87,6 +88,7 @@ const uretimArayuzu = yeniUretimArayuzu();
 const uretimiKapat = () => { uretimArayuzu.oynayan?.canlandirma?.durdur(); Object.assign(uretimArayuzu, yeniUretimArayuzu()); };
 const siralamaArayuzu = yeniSiralamaArayuzu();
 const dunyaArayuzu = yeniDunyaArayuzu();
+const filoArayuzu = yeniFiloArayuzu();
 const steamArayuzu = yeniSteamArayuzu();
 const islemeArayuzu: IslemeArayuzu = { id: null, onay: false };
 let parcalaOnayi: string | null = null;
@@ -486,7 +488,7 @@ function terfiGoster(reset: number, odul: string): void {
 }
 
 /** Yeniden çizimde kaydırması korunan bölüm. */
-const kayanlar = ['.izgara', '.uizgara', '.agenel .asatirlar', '.tesyalar', '.siraListe', '.sizgara', '.skartlar'];
+const kayanlar = ['.izgara', '.uizgara', '.agenel .asatirlar', '.tesyalar', '.siraListe', '.sizgara', '.skartlar', '.fliste', '.ffilolar'];
 // #yonetici
 kayanlar.push('.admin');
 // #son
@@ -512,6 +514,7 @@ function ciz(): void {
     : sekme === 'ayarlar' ? [ayarPaneli({ ...ortak, yedekAl: () => void yedekAl() }, d.ayarlar)]
     : sekme === 'steam' ? [steamPaneli({ ...ortak, bildir }, steamArayuzu)]
     : sekme === 'dunya' ? [dunyaPaneli({ ...ortak, bildir }, dunyaArayuzu)]
+    : sekme === 'filo' ? [filoPaneli({ ...ortak, bildir }, filoArayuzu)]
     : sekme === 'siralama' ? [siralamaPaneli(t, dil, siralamaArayuzu, ciz)]
     // #yonetici
     : sekme === 'admin' ? [adminPaneli(ortak, d.admin)]
@@ -542,7 +545,7 @@ function ciz(): void {
   if (toplu) secili = null; // Bu sırada açılan sandığın eşyası
   kok.className = `kutu${yeniOlcu ? ' yeni' : ''}${toplu ? ' topluda' : ''}`;
   kok.replaceChildren(el('header', {}, resim(terfide ? 'menu/reset.png' : SEKME_IKONU[sekme]), el('h1', {}, t(terfide ? 'reset.ekran' : sekme === 'dunya' ? 'etkinlik.baslik' : `sekme.${sekme}`))), ...(basDugme ? [basDugme] : []), kapat, el('main', {}, ...icerik),
-    sekme === 'yetenek' || sekme === 'siralama' || sekme === 'dunya' ? bildirimYazisi() : altBar());
+    sekme === 'yetenek' || sekme === 'siralama' || sekme === 'dunya' || sekme === 'filo' ? bildirimYazisi() : altBar());
   const islenen = esyaBul(islemeArayuzu.id);
   if (islenen) kok.append(islemePenceresi(ortak, islenen.esya, islemeArayuzu));
   if (perde) kok.append(perde);
@@ -581,6 +584,9 @@ window.addEventListener('keydown', (olay) => {
   } else if (sekme === 'steam' && (steamArayuzu.onay || steamArayuzu.geri)) {
     steamArayuzu.onay = false;
     steamArayuzu.geri = null;
+    ciz();
+  } else if (sekme === 'filo' && filoArayuzu.onay) {
+    filoArayuzu.onay = null;
     ciz();
   } else if (islemeArayuzu.id) {
     islemeArayuzu.id = null;

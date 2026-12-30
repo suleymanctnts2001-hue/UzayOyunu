@@ -24,6 +24,8 @@ import { WINDOWS_ILE } from './baslatmaEki';
 import { BellekTemizligi } from './bellek';
 import type { EtkinlikIstegi } from '../mantik/dunyaEtkinligi';
 import { EtkinlikServisi } from './etkinlikServisi';
+import { FiloServisi } from './filoServisi';
+import type { FiloIstegi } from '../mantik/filo';
 import { EnvanterPenceresi } from './envanterPenceresi';
 import { SandikPenceresi } from './sandikPenceresi';
 import { Guncelleme } from './guncelleme';
@@ -83,6 +85,7 @@ async function baslat(): Promise<void> {
   const siralama = new SiralamaServisi(oyun, join(app.getPath('userData'), 'siralama.json'),
     join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'steamworks_sdk'));
   const etkinlik = siralama.deneme && new EtkinlikServisi(oyun, siralama.deneme, join(app.getPath('userData'), 'etkinlik.json'), kaydet);
+  const filo = siralama.deneme && new FiloServisi(oyun, siralama.deneme, kaydet);
   await acilisEkrani.adim('oyun');
   ipcMain.handle(KANAL.siralama, (_olay, istek: unknown) => siralama.getir(istek));
   ipcMain.handle(KANAL.isimSec, (_olay, ad: unknown) => siralama.isimSec(ad));
@@ -91,6 +94,7 @@ async function baslat(): Promise<void> {
     if (istek === 'saldir' && cevap && !cevap.hata) envanter.kapat(); // Savaş şeritte
     return cevap ?? null;
   });
+  ipcMain.handle(KANAL.filo, (_olay, istek: FiloIstegi) => filo?.getir(istek) ?? null);
   const tamBoyut = () => buyut(TAM_BOYUT, ayarlar.seritBoyutu);
   const kayitDosyasi = join(app.getPath('userData'), 'serit-konumu.json');
 
@@ -348,6 +352,7 @@ async function baslat(): Promise<void> {
   app.on('before-quit', () => {
     kaydet();
     etkinlik?.kapat();
+    filo?.kapat();
     siralama.kapat();
     envanter.yokEt();
     sandik.kapat();

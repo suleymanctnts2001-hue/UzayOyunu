@@ -1,0 +1,19 @@
+:root{--neon:#4eb0f0;--acik:#e8f2ff;--soluk:#96b4da;--altin:#ecb042;--kizil:#ff6e64}
+*{box-sizing:border-box;margin:0}body{background:#111;font:14px Inter;color:var(--acik);width:944px;height:532px;overflow:hidden}
+.k{--k:10px;--c:#2c68a4;--z:#071126;position:relative;isolation:isolate}
+.k:before,.k:after{content:'';position:absolute;z-index:-1;inset:0;background:var(--c);clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))}
+.k:after{inset:1.5px;background:var(--z)}
+#kok{width:944px;height:532px;--k:20px;--c:var(--neon);--z:linear-gradient(#09142c,#030710)}
+.a{position:absolute}.o{display:flex;align-items:center}
+h1{font-size:15px;font-weight:600}.sm{font-size:11.5px;color:var(--soluk)}.b{font-weight:700}.al{color:#ffcf66}
+.sek{height:30px;padding:0 16px;--k:7px;font-size:12.5px;color:var(--soluk);display:flex;align-items:center;font-weight:600}
+.sek.on{--c:#8fd0ff;--z:linear-gradient(#1c5fae,#134581);color:#fff}
+.x{width:30px;height:30px;--k:7px;--c:var(--neon);--z:#091830;display:grid;place-items:center;font-size:17px}
+.sat{height:31px;--k:7px;--c:#1c4470;--z:#0a1834;padding:0 10px;gap:9px;font-size:13px}
+.sat .no{width:26px;text-align:center;font-weight:700;color:#7cc4f5}.sat img.g{width:46px;height:22px;object-fit:contain}.sat .ad{flex:1;font-weight:600;white-space:nowrap}.sat .h{font-weight:700;font-variant-numeric:tabular-nums}
+.sen{--c:#8fd0ff;--z:linear-gradient(#1c5fae,#134581)}
+.bar{height:9px;background:#030814;border:1px solid #2c4d78;position:relative}.bar i{position:absolute;inset:1px auto 1px 1px;background:linear-gradient(#ffdf85,#e59a22)}
+.sald{--k:13px;--c:#ffe39a;--z:linear-gradient(#ffc44d,#c9761a 60%,#a85812);color:#2a1200;font-weight:800;font-size:21px;letter-spacing:1.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;filter:drop-shadow(0 0 9px #ffae3a88)}
+.sald small{font-size:11px;letter-spacing:0;font-weight:600}
+.hak{width:30px;height:30px;transform:rotate(45deg);border:2px solid #ffd980;background:radial-gradient(#fff3c4,#f0a02c 70%);box-shadow:0 0 9px #ffae3a99}.hak.yok{background:#0b1730;border-color:#37547d;box-shadow:none}
+.golge{text-shadow:0 1px 3px #000,0 0 8px #000}

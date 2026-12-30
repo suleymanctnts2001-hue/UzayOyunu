@@ -1,6 +1,7 @@
 import type { YuklemeDurumu } from '../mantik/acilis';
 import type { Ayarlar, AyarIstegi, SeritYeri } from '../mantik/ayarlar';
 import type { EtkinlikCevabi, EtkinlikIstegi, EtkinlikKarti } from '../mantik/dunyaEtkinligi';
+import type { FiloCevabi, FiloIstegi } from '../mantik/filo';
 import type { EnvanterGoruntusu, Komut, KomutSonucu } from '../mantik/komut';
 import type { Goruntu, OyunOlayi } from '../mantik/oyun';
 import type { IsimSonucu, SiralamaCevabi, SiralamaIstegi } from '../mantik/siralama';
@@ -31,6 +32,7 @@ export const KANAL = {
   ayar: 'envanter:ayar',
   siralama: 'envanter:siralama',
   etkinlik: 'envanter:etkinlik',
+  filo: 'envanter:filo',
   etkinlikKarti: 'serit:etkinlik-karti',
   etkinlikKartiKapat: 'serit:etkinlik-karti-kapat',
   isimSec: 'envanter:isim-sec',
@@ -53,7 +55,7 @@ export const KANAL = {
 
 /** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
 export const SEKMELER = [
-  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'dunya', 'siralama', 'ayarlar', 'steam',
+  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'dunya', 'filo', 'siralama', 'ayarlar', 'steam',
   // #yonetici
   'admin',
   // #son
@@ -89,7 +91,7 @@ export interface YeniSurum {
 /** Şeridin sayfa yenilenmeden değişen ayarları. */
 export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri' | 'oyunFaresi'> & {
   gorunur: boolean;
-  /** Dünya Bossu yalnızca arkadaş denemesinde vardır. */
+  /** Dünya Bossu ve Filo yalnızca arkadaş denemesinde vardır. */
   etkinlik: boolean;
   /** Yeni sürüm yoksa `null`. */
   guncelleme: YeniSurum | null;
@@ -166,6 +168,8 @@ export interface EnvanterKoprusu {
   siralama(istek: SiralamaIstegi): Promise<SiralamaCevabi | null>;
   /** Dünya Bossu. Bu sürümde yoksa null. */
   etkinlik(istek: EtkinlikIstegi): Promise<EtkinlikCevabi | null>;
+  /** Filo. Bu sürümde yoksa null. */
+  filo(istek: FiloIstegi): Promise<FiloCevabi | null>;
   /** Arkadaş denemesinde sıralamada görünecek ad. */
   isimSec(ad: string): Promise<IsimSonucu>;
   // #yonetici

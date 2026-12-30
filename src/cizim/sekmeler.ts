@@ -8,6 +8,7 @@ export const SEKME_IKONU: Record<Sekme, string> = {
   uretim: 'menu/uretim.png',
   harita: 'menu/harita.png',
   dunya: 'yildiz_yiyen/amblem.png',
+  filo: 'filo/simgeler/kartal.png',
   ayarlar: 'menu/ayarlar.png',
   siralama: 'menu/siralama.png',
   steam: 'sembol/steam_damga.png',

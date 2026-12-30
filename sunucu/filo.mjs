@@ -290,12 +290,13 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
   const ozet = (f) => ({ no: f.no, ad: f.ad, etiket: f.etiket, simge: f.simge, renk: f.renk, katilim: f.katilim, duyuru: f.duyuru, uye: uyeSayisi(f) });
   const kisi = (id) => ({ id, ad: adi(id), seviye: ortam.seviye(id), bolum: ortam.bolum(id), ...ortam.gorunus(id) });
   /** Oyuncunun gördüğü her şey. Yönetim bilgisi yalnızca yetkilisine gider. */
-  function durumu(id) {
-    const an = simdi();
+  function durumu(b) {
+    const { id } = b;
+    const [an, dlc] = [simdi(), ortam.dlc(b)];
     const f = filosu(id);
     if (!f) {
       return {
-        simdi: an, filo: null, bekleme: v.cezalar[id] ?? 0, kurabilir: ortam.bolum(id) > ayar.kurma.bolum,
+        simdi: an, dlc, filo: null, bekleme: v.cezalar[id] ?? 0, kurabilir: ortam.bolum(id) > ayar.kurma.bolum,
         davetler: Object.values(v.filolar).filter((x) => Object.hasOwn(x.davetler, id)).map(ozet),
         basvurular: Object.values(v.filolar).filter((x) => Object.hasOwn(x.basvurular, id)).map((x) => x.no),
       };
@@ -303,7 +304,7 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     const yetkiler = Object.keys(ayar.yetkiler).filter((is) => yetkili(f, id, is));
     const { rol } = f.uyeler[id];
     return {
-      simdi: an,
+      simdi: an, dlc,
       filo: {
         ...ozet(f), tecrube: f.tecrube, kuruldu: f.kuruldu, rol, yetkiler,
         uyeler: Object.entries(f.uyeler).map(([x, u]) => {
@@ -329,7 +330,7 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
   };
   function durum(b) {
     const o = giris(b);
-    return typeof o === 'number' ? o : durumu(b.id);
+    return typeof o === 'number' ? o : durumu(b);
   }
   function islem(b) {
     const o = giris(b);
@@ -350,7 +351,7 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     } else return 400;
     if (sonuc) return sonuc;
     ortam.degisti();
-    return durumu(id);
+    return durumu(b);
   }
   /** Ad, etiket ya da numarayla arama. Boş aramada üyesi çok olan üsttedir. */
   function ara(b) {

@@ -1,0 +1,486 @@
+{
+ "aciklama": "Konumlar 885x220 serit pikseli, olcek kaynak kareye uygulanir. Guc sayilari DENEME.",
+ "gemi": {
+  "merkez": [
+   132,
+   112
+  ],
+  "genislik": 117
+ },
+ "dusman_karisimi_yuzde": [
+  {
+   "dalga": [
+    1,
+    10
+   ],
+   "kurtcuk": 100,
+   "ari": 0,
+   "binici": 0,
+   "ari_zirhli_payi": 0,
+   "en_fazla_acik_delik": 2,
+   "ayni_anda_en_fazla_dusman": 8
+  },
+  {
+   "dalga": [
+    11,
+    15
+   ],
+   "kurtcuk": 100,
+   "ari": 0,
+   "binici": 0,
+   "ari_zirhli_payi": 0,
+   "en_fazla_acik_delik": 3,
+   "ayni_anda_en_fazla_dusman": 10
+  },
+  {
+   "dalga": [
+    16,
+    20
+   ],
+   "kurtcuk": 85,
+   "ari": 15,
+   "binici": 0,
+   "ari_zirhli_payi": 0,
+   "en_fazla_acik_delik": 3,
+   "ayni_anda_en_fazla_dusman": 12
+  },
+  {
+   "dalga": [
+    21,
+    25
+   ],
+   "kurtcuk": 70,
+   "ari": 30,
+   "binici": 0,
+   "ari_zirhli_payi": 0,
+   "en_fazla_acik_delik": 4,
+   "ayni_anda_en_fazla_dusman": 14
+  },
+  {
+   "dalga": [
+    26,
+    30
+   ],
+   "kurtcuk": 55,
+   "ari": 45,
+   "binici": 0,
+   "ari_zirhli_payi": 30,
+   "en_fazla_acik_delik": 5,
+   "ayni_anda_en_fazla_dusman": 16
+  },
+  {
+   "dalga": [
+    31,
+    35
+   ],
+   "kurtcuk": 45,
+   "ari": 55,
+   "binici": 0,
+   "ari_zirhli_payi": 30,
+   "en_fazla_acik_delik": 5,
+   "ayni_anda_en_fazla_dusman": 17
+  },
+  {
+   "dalga": [
+    36,
+    40
+   ],
+   "kurtcuk": 35,
+   "ari": 65,
+   "binici": 0,
+   "ari_zirhli_payi": 30,
+   "en_fazla_acik_delik": 6,
+   "ayni_anda_en_fazla_dusman": 18
+  },
+  {
+   "dalga": [
+    41,
+    45
+   ],
+   "kurtcuk": 30,
+   "ari": 70,
+   "binici": 0,
+   "ari_zirhli_payi": 30,
+   "en_fazla_acik_delik": 6,
+   "ayni_anda_en_fazla_dusman": 19
+  },
+  {
+   "dalga": [
+    46,
+    50
+   ],
+   "kurtcuk": 22,
+   "ari": 50,
+   "binici": 28,
+   "ari_zirhli_payi": 30,
+   "en_fazla_acik_delik": 5,
+   "ayni_anda_en_fazla_dusman": 13
+  },
+  {
+   "dalga": [
+    51,
+    55
+   ],
+   "kurtcuk": 18,
+   "ari": 40,
+   "binici": 42,
+   "ari_zirhli_payi": 30,
+   "en_fazla_acik_delik": 4,
+   "ayni_anda_en_fazla_dusman": 12
+  },
+  {
+   "dalga": [
+    56,
+    60
+   ],
+   "kurtcuk": 13,
+   "ari": 27,
+   "binici": 60,
+   "ari_zirhli_payi": 30,
+   "en_fazla_acik_delik": 4,
+   "ayni_anda_en_fazla_dusman": 11
+  }
+ ],
+ "ana_kurtcuk": {
+  "dalgalar": [
+   30,
+   60
+  ],
+  "adet": {
+   "30": 1,
+   "60": 2
+  },
+  "kareler": "kurtcuk/yuz_*",
+  "boy_carpani": 3,
+  "can": 1500,
+  "yakin": 300,
+  "uzak": 30,
+  "olunce_cikan_kurtcuk": 6
+ },
+ "guc_orani": {
+  "kurtcuk": {
+   "can": 100,
+   "yakin": 100,
+   "uzak": 10
+  },
+  "ari_normal": {
+   "can": 85,
+   "yakin": 100,
+   "uzak": 40
+  },
+  "ari_zirhli": {
+   "can": 170,
+   "yakin": 120,
+   "uzak": 50
+  },
+  "binici": {
+   "can": 300,
+   "yakin": 200,
+   "uzak": 80
+  }
+ },
+ "kara_delik": {
+  "kare": "efekt/kara_delik.png",
+  "olcek": 0.43,
+  "donus_sn": 2,
+  "donus": "kare 15 derece kadar yatik elips: elipsi daireye ac, dondur, geri yatir",
+  "acilma_sn": 0.42,
+  "kapanma_sn": 0.4,
+  "delik_basina_dusman": 1,
+  "x_araligi": [
+   505,
+   830
+  ],
+  "y_araligi": [
+   38,
+   182
+  ],
+  "delikler_arasi_en_az": 100,
+  "yeni_delik_araligi_sn": 0.22
+ },
+ "kurtcuk": {
+  "yuzme": {
+   "kare": "kurtcuk/yuz_*",
+   "sayi": 32,
+   "kare_sn": 30,
+   "olcek": 0.415,
+   "capa": [
+    0.17,
+    0.55
+   ]
+  },
+  "isirma": {
+   "kare": "kurtcuk/isir_*",
+   "sayi": 16,
+   "kare_sn": 20,
+   "olcek": 0.23,
+   "capa": [
+    0.27,
+    0.55
+   ],
+   "vurus_karesi": 9,
+   "tekrar_sn": 1.05,
+   "not_": "yuzme karesinin basinin ustune cizilir"
+  },
+  "tukurme": {
+   "kare": "kurtcuk/tukur_*",
+   "sayi": 8,
+   "kare_suresi": 0.07,
+   "olcek": 0.29,
+   "capa": [
+    0.27,
+    0.5
+   ],
+   "atis_aninda_sn": 0.27,
+   "bekleme_sn": 0.45
+  },
+  "olum": {
+   "kare": "kurtcuk/olum_*",
+   "sayi": 10,
+   "sure_sn": 0.62,
+   "olcek": 0.3,
+   "capa": [
+    0.27,
+    0.52
+   ]
+  },
+  "hiz": [
+   150,
+   215
+  ],
+  "yerler": [
+   {
+    "dx": 64,
+    "dy": 2,
+    "aci": 0
+   },
+   {
+    "dx": 44,
+    "dy": -17,
+    "aci": 24
+   },
+   {
+    "dx": 44,
+    "dy": 21,
+    "aci": -24
+   },
+   {
+    "dx": 14,
+    "dy": -28,
+    "aci": 46
+   },
+   {
+    "dx": 14,
+    "dy": 32,
+    "aci": -46
+   },
+   {
+    "dx": -26,
+    "dy": -25,
+    "aci": -40,
+    "ters": true
+   },
+   {
+    "dx": -26,
+    "dy": 29,
+    "aci": 40,
+    "ters": true
+   },
+   {
+    "dx": -56,
+    "dy": 1,
+    "aci": 0,
+    "ters": true
+   }
+  ],
+  "kapali_yerler_16dan_sonra": [
+   2,
+   4,
+   6
+  ],
+  "kapali_yerler_46dan_sonra": [
+   1,
+   2,
+   3,
+   4,
+   6
+  ],
+  "yer_no": "1'den baslar"
+ },
+ "ari": {
+  "ucus": {
+   "kare": "ari/{normal|zirhli}_ucus{1-4}_kanat{1-4}",
+   "govde_kare_sn": 8
+  },
+  "sokma": {
+   "kare": "ari/{normal|zirhli}_sokma{1-8}_kanat{1-4}",
+   "kare_suresi": 0.085,
+   "tekrar_sn": 0.85,
+   "vurus_sn": 0.4,
+   "kac_kez": 2
+  },
+  "kanat_kare_sn": 30,
+  "olcek": 0.6,
+  "zirhli_boy_carpani": 1.12,
+  "capa": "goz: x 90, y 90 (kaynak piksel)",
+  "igne": {
+   "aralik_sn": 0.75,
+   "atis_aninda_sn": 0.27,
+   "govde_acisi": -42,
+   "dalistan_once": 2,
+   "hiz": 460
+  },
+  "yerler": [
+   {
+    "dx": 62,
+    "dy": -44,
+    "aci": -50
+   },
+   {
+    "dx": 13,
+    "dy": -51,
+    "aci": -36
+   },
+   {
+    "dx": -26,
+    "dy": -50,
+    "aci": 36,
+    "ters": true
+   }
+  ]
+ },
+ "binici": {
+  "ucus": {
+   "kare": "binici/ucus_*",
+   "sayi": 16,
+   "kare_sn": 14
+  },
+  "mizrak_vurusu": {
+   "kare": "binici/mizrak_*",
+   "sayi": 8,
+   "kare_suresi": 0.085,
+   "vurus_sn": 0.36
+  },
+  "isirma": {
+   "kare": "binici/isir_*",
+   "sayi": 8,
+   "kare_suresi": 0.09,
+   "vurus_sn": 0.34
+  },
+  "mizrak_firlatma": {
+   "kare": "binici/firlat_*",
+   "sayi": 8,
+   "kare_suresi": 0.09,
+   "atis_aninda_sn": 0.34,
+   "hiz": 575,
+   "hucumdan_once": 2
+  },
+  "olum": {
+   "kare": "binici/olum_*",
+   "sayi": 8,
+   "sure_sn": 0.7
+  },
+  "olcek": 0.75,
+  "capa": "binegin gozu: x 50, y 75 (kaynak piksel)",
+  "hucum": {
+   "hiz_carpani": 2,
+   "iz_sayisi": 3,
+   "geri_cekilme_sn": 1.5
+  },
+  "yerler": [
+   {
+    "dx": 81,
+    "dy": -7,
+    "aci": 0
+   },
+   {
+    "dx": 68,
+    "dy": 37,
+    "aci": 0
+   }
+  ]
+ },
+ "efektler": {
+  "tukuruk": {
+   "mermi": "efekt/tukuruk",
+   "carpma": "efekt/patlama_*",
+   "carpma_olcek": 0.11
+  },
+  "igne": {
+   "mermi": "efekt/igne_*",
+   "carpma": "efekt/sokma_*",
+   "carpma_olcek": 0.3
+  },
+  "mizrak": {
+   "mermi": "efekt/mizrak_*",
+   "carpma": "efekt/darbe_*",
+   "carpma_olcek": 0.48
+  },
+  "kurtcuk_isirigi": "efekt/isirik_*",
+  "ari_sokmasi": {
+   "kare": "efekt/sokma_*",
+   "olcek": 0.48
+  },
+  "binici_vurusu": {
+   "kare": "efekt/darbe_*",
+   "olcek": 0.63
+  },
+  "ari_olumu": "efekt/patlama_*"
+ },
+ "altin": {
+  "birim": "oyuncunun son kararli bolumundeki dakikalik altin kazanci",
+  "dalga_dakikasi": "0.5 + 0.05 * dalga",
+  "rekor_odulu_dakika": {
+   "10": 15,
+   "20": 30,
+   "30": 45,
+   "40": 60,
+   "50": 90,
+   "60": 180
+  }
+ },
+ "gucler": [
+  {
+   "ad": "Yıkım",
+   "etki": "hasar +%20"
+  },
+  {
+   "ad": "Dayanıklılık",
+   "etki": "can +%25"
+  },
+  {
+   "ad": "Onarım",
+   "etki": "her dalga sonunda canın %5'i yenilenir"
+  },
+  {
+   "ad": "Seri Atış",
+   "etki": "saldırı hızı +%15"
+  },
+  {
+   "ad": "Keskin Göz",
+   "etki": "kritik şansı +%10"
+  },
+  {
+   "ad": "Define",
+   "etki": "dalga altını +%20"
+  }
+ ],
+ "haftanin_kurali": [
+  {
+   "ad": "Ağır Çekim",
+   "etki": "düşmanlar %25 yavaş, canları +%25"
+  },
+  {
+   "ad": "Zaman Kırılması",
+   "etki": "gemi ve düşmanlar %30 hızlı saldırır"
+  },
+  {
+   "ad": "Kritik Fırtına",
+   "etki": "kritik hasar iki katı, düşmanınki de"
+  },
+  {
+   "ad": "Sürü",
+   "etki": "düşman sayısı iki katı, canları yarısı"
+  }
+ ]
+}

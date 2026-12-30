@@ -108,6 +108,8 @@ export interface Bildirimler {
   uretim: number;
   /** Dünya Bossu'nda bugün kalan saldırı. */
   dunya: number;
+  /** Filoya gelen başvuru ya da oyuncuya gelen davet. */
+  filo: number;
 }
 
 export type OyunOlayi =
@@ -133,6 +135,7 @@ export class Oyun {
   dunyaBitti: (savas: Savas) => void = () => {};
   /** Sunucudan gelen etkinlik bilgisi: bugün kalan saldırı ve gemi izi. */
   readonly dunyaBilgisi = { hak: 0, iz: 0 };
+  readonly filoBilgisi = { bildirim: 0 };
   // #gelistirici
   sahteSteam: SahteSteam | null = null;
   // #son
@@ -395,7 +398,7 @@ export class Oyun {
     return olaylar;
   }
 
-  private bildirimler: Bildirimler = { envanter: 0, yetenek: 0, hayat: 0, uretim: 0, dunya: 0 };
+  private bildirimler: Bildirimler = { envanter: 0, yetenek: 0, hayat: 0, uretim: 0, dunya: 0, filo: 0 };
   private bildirimAni = -Infinity;
   /** Saniyede iki kez sayılır, her adımda bütün çanta taranmaz. */
   private bildirimSay(): Bildirimler {
@@ -412,6 +415,7 @@ export class Oyun {
       }).length,
       uretim: birlestirmeSayisi(durum.canta),
       dunya: this.dunyaBilgisi.hak,
+      filo: this.filoBilgisi.bildirim,
     });
   }
 

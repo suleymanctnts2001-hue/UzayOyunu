@@ -58,6 +58,7 @@ const envanter: EnvanterKoprusu = {
   sandikKapandi: () => ipcRenderer.send(KANAL.sandikKapandi),
   komut: (komut) => ipcRenderer.invoke(KANAL.komut, komut),
   etkinlik: (istek) => ipcRenderer.invoke(KANAL.etkinlik, istek),
+  filo: (istek) => ipcRenderer.invoke(KANAL.filo, istek),
   siralama: (istek) => ipcRenderer.invoke(KANAL.siralama, istek),
   isimSec: (ad) => ipcRenderer.invoke(KANAL.isimSec, ad),
   // #yonetici

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { app } from 'electron';
 import type { EtkinlikListesi } from '../mantik/dunyaEtkinligi';
+import { etiketCoz } from '../mantik/filo';
 import { SEZON } from '../mantik/kayit';
 import { ekOku, type HamListe, type IsimSonucu, type Satir, type SiralamaKaynagi, type Skor, type SkorYazici } from '../mantik/siralama';
 import { oku, saglamYaz } from './kucukKayit';
@@ -98,6 +99,16 @@ export class DenemeSunucusu implements SiralamaKaynagi, SkorYazici {
     }
   }
 
+  /** Filo istekleri. Sunucuya ulaşılamazsa kod 0. */
+  async filo<T>(yol: 'durum' | 'islem' | 'ara', icerik: object = {}): Promise<{ kod: number; govde: T | null }> {
+    try {
+      const yanit = await this.iste(`filo/${yol}`, icerik);
+      return { kod: yanit.status, govde: (await yanit.json().catch(() => null)) as T | null };
+    } catch {
+      return { kod: 0, govde: null };
+    }
+  }
+
   // #yonetici
   /** Sunucuya göre bu hesap admin mi? Ulaşılamazsa null. */
   async adminMi(): Promise<boolean | null> {
@@ -123,7 +134,7 @@ export class DenemeSunucusu implements SiralamaKaynagi, SkorYazici {
   }
 }
 
-type HamSatir = Pick<Satir, 'id' | 'ad' | 'sira' | 'puan' | 'yonetici' | 'unvan' | 'rozet'> & { ek: number[] };
-const satirYap = ({ id, ad, sira, puan, ek, yonetici, unvan, rozet }: HamSatir): Satir => ({
-  id, ad, sira, puan, resim: null, ek: ekOku(ek), yonetici: yonetici === true, ...([1, 2, 3].includes(unvan!) && { unvan }), ...(rozet === true && { rozet }),
+type HamSatir = Pick<Satir, 'id' | 'ad' | 'sira' | 'puan' | 'yonetici' | 'unvan' | 'rozet' | 'etiket'> & { ek: number[] };
+const satirYap = ({ id, ad, sira, puan, ek, yonetici, unvan, rozet, etiket }: HamSatir): Satir => ({
+  id, ad, sira, puan, resim: null, ek: ekOku(ek), yonetici: yonetici === true, ...([1, 2, 3].includes(unvan!) && { unvan }), ...(rozet === true && { rozet }), ...(etiketCoz(etiket) && { etiket }),
 });

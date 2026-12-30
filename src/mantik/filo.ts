@@ -56,8 +56,65 @@ export interface Filo extends FiloOzeti {
   islemler?: FiloOlayi[];
   degisim?: { ad?: number; etiket?: number; simge?: number };
 }
-export type FiloDurumu = { simdi: number } & (
+export type FiloDurumu = {
+  simdi: number;
+  /** DLC simgelerini seçebilir mi? */
+  dlc: boolean;
+} & (
   | { filo: Filo }
   | { filo: null; bekleme: number; kurabilir: boolean; davetler: FiloOzeti[]; basvurular: number[] }
 );
 export type FiloAramasi = { filolar: (FiloOzeti & { tecrube: number; basvurdun?: true; davetli?: true })[] };
+
+export interface FiloKurma {
+  ad: string;
+  etiket: string;
+  simge: string;
+  renk: FiloRengi;
+  katilim: KatilimTuru;
+}
+/** Ana pencerenin istekleri. `islem` içindekiler olduğu gibi sunucuya gider, orada denetlenir. */
+export type FiloIslemi =
+  | ({ is: 'kur' } & FiloKurma)
+  | { is: 'katil' | 'basvuruGeri' | 'davetRet' | 'bildir'; no: number }
+  | { is: 'at' | 'terfi' | 'dusur' | 'devret'; kim: string }
+  | { is: 'ayril' };
+export type FiloIstegi = { tur: 'durum' } | { tur: 'islem'; islem: FiloIslemi } | { tur: 'ara'; q: string; yeriOlan: boolean };
+export interface FiloCevabi {
+  baglanti: 'var' | 'yok' | 'isimYok';
+  /** Sunucu saatiyle şu an. */
+  an: number;
+  durum: FiloDurumu | null;
+  arama?: FiloAramasi['filolar'];
+  /** Dil dosyasındaki `filo.hata.*`. */
+  hata?: string;
+  /** Beklemesi gereken işin açılacağı an. */
+  bitis?: number;
+}
+
+export const FILO = veri;
+/** İşlemin altın bedeli. Altın oyuncunun kaydındadır, sunucu görmez. */
+export const filoBedeli = (is: string): number => (is === 'kur' ? veri.kurma.altin : is === 'ad' ? veri.ad.altin : is === 'etiket' ? veri.etiket.altin : 0);
+/** Filonun haftalık puanı: en çok hasar veren 10 üyenin toplamı. */
+export const filoHasari = (f: Filo): number => f.uyeler.map((u) => u.hasar).sort((a, b) => b - a).slice(0, veri.siralananUye).reduce((a, b) => a + b, 0);
+/** Menüdeki kırmızı sayı: amiral ve kaptana başvurular, filosu olmayana davetler. */
+export const filoBildirimi = (d: FiloDurumu | null): number => (!d ? 0 : d.filo ? (d.filo.basvurular?.length ?? 0) : d.davetler.length);
+
+export type UyeSirasi = 'hasar' | 'katki' | 'son';
+export function uyeleriSirala(uyeler: readonly FiloUyesi[], sira: UyeSirasi): FiloUyesi[] {
+  const deger = (u: FiloUyesi) => (sira === 'son' && u.cevrimici ? Infinity : u[sira]);
+  return [...uyeler].sort((a, b) => (deger(b) === deger(a) ? 0 : deger(b) - deger(a)) || a.katildi - b.katildi);
+}
+/** Üye kartındaki düğmeler, tablodaki yetkilere göre. */
+export function uyeIslemleri(f: Filo, u: FiloUyesi): ('terfi' | 'dusur' | 'devret' | 'at')[] {
+  if (u.ben) return [];
+  const var_ = (y: FiloYetkisi) => f.yetkiler.includes(y);
+  return [
+    ...(u.rol === 'pilot' && var_('terfi') ? ['terfi' as const] : []),
+    ...(u.rol === 'kaptan' && var_('dusur') ? ['dusur' as const] : []),
+    ...(u.rol !== 'amiral' && var_('devret') ? ['devret' as const] : []),
+    ...((u.rol === 'pilot' && var_('pilotAt')) || (u.rol === 'kaptan' && var_('kaptanAt')) ? ['at' as const] : []),
+  ];
+}
+/** Sıralamadaki `[STAR]`. Sunucudan gelen yazı ekrana girmeden denetlenir. */
+export const etiketCoz = (x: unknown): string | undefined => (typeof x === 'string' && /^\p{Lu}{3,4}$/u.test(x) ? x : undefined);

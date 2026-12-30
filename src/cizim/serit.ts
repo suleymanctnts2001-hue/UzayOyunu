@@ -42,7 +42,8 @@ function menuKur(): (b: Bildirimler | null) => void {
       window.serit.tikla(s);
     } }, resim(SEKME_IKONU[s]), el('span', {}, t(`sekme.${s}`)), sayi);
     dugme.classList.add(s);
-    if (s === 'dunya') dugme.hidden = true; // Yalnızca arkadaş denemesinde
+    if (s === 'dunya' || s === 'filo') dugme.hidden = true; // Yalnızca arkadaş denemesinde
+    if (s === 'ayarlar') dugme.title = t('sekme.ayarlar'); // Yanında Filo varken yalnızca simgesi
     // #yonetici
     if (s === 'admin') { // Yalnızca simgesi, yalnızca yetkisi olana görünür
       dugme.hidden = true;
@@ -55,7 +56,7 @@ function menuKur(): (b: Bildirimler | null) => void {
   document.querySelector('#menu')!.append(...dugmeler.map(([, d]) => d));
   window.serit.acikSekmeGelince((acik) => dugmeler.forEach(([s, d]) => d.classList.toggle('acik', s === acik || (s === 'envanter' && acik === 'steam'))));
   return (b) => {
-    for (const ad of ['envanter', 'yetenek', 'hayat', 'uretim', 'dunya'] as const) {
+    for (const ad of ['envanter', 'yetenek', 'hayat', 'uretim', 'dunya', 'filo'] as const) {
       const [sayi, n] = [sayilar[ad]!, b?.[ad] ?? 0];
       const metin = n > 99 ? '99+' : String(n);
       if (sayi.textContent !== metin) sayi.textContent = metin;
@@ -146,7 +147,7 @@ function guncellemeyiGoster(yeni: YeniSurum | null): void {
 window.serit.etkinlikKartiGelince((kart) => etkinlikKartiniGoster(document.querySelector('#etkinlikKarti')!, kart, t, dil));
 window.serit.ayarGelince((gelen) => {
   guncellemeyiGoster(gelen.guncelleme);
-  document.querySelector<HTMLElement>('#menu .dunya')!.hidden = !gelen.etkinlik;
+  for (const d of document.querySelectorAll<HTMLElement>('#menu :is(.dunya, .filo)')) d.hidden = !gelen.etkinlik;
   const { gorunur, etkinlik: _e, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, guncelleme: _, ...ayari } = gelen;
   // #yonetici
   const adminDugmesi = document.querySelector<HTMLElement>('#menu .admin');

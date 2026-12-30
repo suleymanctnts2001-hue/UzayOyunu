@@ -50,6 +50,8 @@ export interface EtkinlikSatiri {
   sinif: Sinif;
   unvan?: number;
   rozet?: true;
+  /** Filosunun etiketi. */
+  etiket?: string;
   ben?: true;
 }
 export interface EtkinlikListesi {

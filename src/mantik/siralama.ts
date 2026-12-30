@@ -142,6 +142,8 @@ export interface Satir {
   /** Dünya Bossu: bu haftanın ilk üçünün unvanı (1-3) ve kalıcı titan rozeti. */
   unvan?: number;
   rozet?: boolean;
+  /** Filosunun etiketi. */
+  etiket?: string;
 }
 export interface HamListe {
   satirlar: Satir[];
