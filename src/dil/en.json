@@ -1768,7 +1768,7 @@
   "hurdaci.satBaslik": "Sell to Zeki",
   "hurdaci.yalnizMateryal": "Materials only",
   "hurdaci.bugun": "Today",
-  "hurdaci.bugunSonu": "sales · resets tomorrow at 09:00 (Türkiye)",
+  "hurdaci.bugunSonu": "sales · resets in {sure}",
   "hurdaci.yuva": "Choose a material to sell",
   "hurdaci.yuvaSec": "Click an empty slot and choose a material",
   "hurdaci.hakBitti": "No sales left today",
@@ -1780,7 +1780,6 @@
   "hurdaci.dlc": "Market DLC:",
   "hurdaci.dlc.kisa": "{hak} sales a day, {dlcVergi} tax instead of {vergi}",
   "hurdaci.dlc.aciklama": "{hak} sales a day with the Market DLC",
-  "hurdaci.yakinda": "Selling opens in the next step",
   "reset.hurdaci": "Items and materials bought from the Scrap Shop are wiped too.",
   "hurdaci.kart": "Data Card",
   "hata.cantadaYerAc": "Make room in your bag",
@@ -1789,5 +1788,10 @@
   "hurdaci.baglantiYok": "Restocks once you're online",
   "hurdaci.alindiBildirim": "Bought: {ad}",
   "hurdaci.onay": "This costs {altin} gold, no refunds. Are you sure?",
-  "hurdaci.satinAl": "Buy"
+  "hurdaci.satinAl": "Buy",
+  "ayar.pazar": "Market DLC (test)",
+  "hurdaci.bugunSatis": "sales",
+  "hurdaci.satildiBildirim": "Sold {ad}: +{altin} gold",
+  "hurdaci.satOnay": "Sell {ad} for {altin} gold? This can't be undone.",
+  "hurdaci.satEvet": "Sell"
 }

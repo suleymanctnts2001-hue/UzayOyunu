@@ -1183,7 +1183,7 @@ Yalnızca altın. Geçilen her dalga `0,5 + 0,05 × dalga` dakikalık altın, ha
 
 ## 23. HURDACI MARKETİ (KURAL, 30.12.2026, sayılar DENEME)
 
-Biriken altına harcama yeri. Kaynak `referans/hurdaci/PROMPT.md` ve `market.json`, oyundaki sayılar `src/veri/hurdaci.json`. Hurdacı eşya ve materyal satar, oyuncu ona yalnızca materyal satar. **Oyuncudan oyuncuya satış yoktur.** Adımlar: 1) ekran ve haftalık tezgâh (yapıldı), 2) satın alma ve sunucu saati (yapıldı), 3) satış ve Pazar DLC, 4) denge.
+Biriken altına harcama yeri. Kaynak `referans/hurdaci/PROMPT.md` ve `market.json`, oyundaki sayılar `src/veri/hurdaci.json`. Hurdacı eşya ve materyal satar, oyuncu ona yalnızca materyal satar. **Oyuncudan oyuncuya satış yoktur.** Adımlar: 1) ekran ve haftalık tezgâh (yapıldı), 2) satın alma ve sunucu saati (yapıldı), 3) satış ve Pazar DLC (yapıldı), 4) denge.
 
 ### Haftalık tezgâh
 - Pazartesi 09.00'da (Türkiye) yenilenir, alınmayan birikmez, yenileme düğmesi yoktur. İlk tezgâh market ilk açılınca kurulur. Kayda yazılır, hafta içinde değişmez.
@@ -1200,6 +1200,9 @@ Biriken altına harcama yeri. Kaynak `referans/hurdaci/PROMPT.md` ve `market.jso
 
 ### Satış
 Dişli, kristaller ve Veri Kartları. Günde 2 satış, Pazar DLC'siyle 5, 09.00'da yenilenir. Hurdacı indirimsiz fiyatın %20'sini öder, vergi %5, DLC ile %3, sonuç aşağı yuvarlanır. Haftanın seviyesi ile şimdiki en yüksek gemi seviyesinden düşük olanı kullanılır.
+- Bir satış bir yuvadır, en çok bir paket kadar tek tür (25 Dişli, 10 Mavi, 5 Mor, 1 kart). Satılanlar soldan dizilir. SAT hemen satar, Veri Kartı'nda bir kez daha sorulur. Çift tıklama tek satıştır.
+- Gelen altına hiçbir bonus eklenmez, kazanılan altın istatistiğine ve sıralamaya sayılmaz.
+- Pazar DLC'si yalnızca satışı etkiler. Sahiplik `dlc.ts` içindedir: arkadaş denemesinde herkeste açık, geliştirme sürümünde Ayarlar'da anahtar. Kilitli yuva Steam sayfasını açar (`steam.json` `pazarDlcAppId`, numara gelene kadar "Steam sayfası henüz hazır değil").
 
 ### Ekran
 `hurdaciEkrani.ts`, menüde Üretim'in yanında. Yeni tezgâh görülene kadar düğmede küçük nokta vardır. Dünya Bossu, Kara Delik ve Filo ile birlikteyken düğme yalnızca simgedir. Adam nefes alır, lambalar yavaşça parlar, "Efektleri azalt" ikisini de durdurur. Terfi onayında "Hurdacıdan aldığın eşya ve materyaller de silinir" yazar.

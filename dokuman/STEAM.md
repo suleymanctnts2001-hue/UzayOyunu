@@ -18,7 +18,7 @@ Ayarlar `src/veri/siralama.json` içindedir. `hasarSiniri`, tek vuruşun gemi g�
 
 ## Eşya tanımları (Steam'e Çek)
 
-1. `src/veri/steam.json` içine oyunun `appId` ve Özel Depo DLC'sinin `ozelDepoAppId` numarasını yaz.
+1. `src/veri/steam.json` içine oyunun `appId` ve Özel Depo DLC'sinin `ozelDepoAppId` numarasını yaz. Gemi DLC'leri `gemiDlcAppId`, Pazar DLC'si `pazarDlcAppId`.
 2. `npm run steam:esya` çalıştır. Çıkan `dist/steam_esyalar.json` dosyasını Steamworks'te Topluluk → Envanter Servisi sayfasına yükle.
 3. Yeni oyunun eşyalarının pazara açılması için gereken onayı çıkıştan önce Valve'a sor.
 4. Eşya resimleri herkese açık bir adresten verilmelidir (`icon_url`), bu alan henüz yazılmıyor.

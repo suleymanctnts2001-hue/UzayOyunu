@@ -1,5 +1,5 @@
 import { sayiYaz, type Anahtar } from '../../dil';
-import type { Materyal } from '../../mantik/ekonomi';
+import { kartMi, type Materyal } from '../../mantik/ekonomi';
 import { cantadakiler, type Esya } from '../../mantik/esya';
 import { ESYA_ADEDI, esyaFiyati, HURDA_URUNLERI, kalanStok, SATILABILIR, satisHakki, satisTutari, satisVergisi, tezgahBitti, urunFiyati, yuvaAdedi, type Alim, type HurdaUrunu } from '../../mantik/hurdaci';
 import esyaVerisi from '../../veri/esyalar.json';
@@ -17,7 +17,7 @@ export interface HurdaciArayuzu {
   /** Epik ve Efsanevi için ikinci basış bekleniyor. */
   onay: boolean;
   /** Satış yuvasına konan. `ad` null: materyal listesi açık. */
-  satis: { yuva: number; ad: Materyal | null; adet: number } | null;
+  satis: { yuva: number; ad: Materyal | null; adet: number; onay?: boolean } | null;
 }
 export const yeniHurdaciArayuzu = (): HurdaciArayuzu => ({ soz: null, esya: null, onay: false, satis: null });
 
@@ -41,7 +41,6 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
   a.soz ??= tezgahBitti(tezgah) ? 'bitti' : new Date().getMinutes() % 2 ? 'selam' : 'firsat';
   const say = (x: number) => (x < 1e7 ? x.toLocaleString(dil) : sayiYaz(x, dil));
   const altin = (x: number) => el('span', { className: 'hzaltin' }, resim('materyal/altin.png'), el('b', {}, say(x)));
-  const yakinda = () => { o.bildir(t('hurdaci.yakinda')); ciz(); };
   const fiyat = (x: number, basinca: () => void) => el('button', { className: `hzal kutu${kese < x ? ' az' : ''}`, onclick: (olay) => {
     olay.stopPropagation();
     if (olay.detail > 1) return; // Çift tıklama iki kez almasın
@@ -55,6 +54,13 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
     if (!oldu) return ciz();
     Object.assign(a, { esya: null, onay: false, soz: 'aldi' });
     o.bildir(t('hurdaci.alindiBildirim', { ad }));
+    ciz();
+  };
+  const sat = async (ad: Materyal, adet: number) => {
+    const sonuc = await o.gonder({ tur: 'hurdaciSat', sat: { hafta: tezgah.hafta, sira: h.satilan.length, ad, adet } });
+    if (!sonuc) return ciz();
+    Object.assign(a, { satis: null, soz: 'satti' });
+    o.bildir(t('hurdaci.satildiBildirim', { ad: `${adet} ${t(`materyal.${ad}`)}`, altin: (sonuc.altin ?? 0).toLocaleString(dil) }));
     ciz();
   };
   const indirim = () => el('em', { className: 'hzfirsat' }, t('hurdaci.indirim', { oran: o.yuzde(veri.firsat) }));
@@ -83,6 +89,7 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
       kalan ? fiyat(urunFiyati(tezgah, u), () => void al({ hafta: tezgah.hafta, urun: u, kalan }, `${veri.materyal[u].adet} ${materyalAdi(u)}`)) : el('div', { className: 'hzyok kutu' }, t('hurdaci.haftaya')));
   };
 
+  // Satılanlar soldan dizilir, bu yüzden hangi boş yuvaya basılırsa basılsın ilki dolar
   const hak = satisHakki(h.pazar);
   const { satis } = a;
   const elde = (ad: Materyal) => d.materyal[ad] ?? 0;
@@ -94,7 +101,7 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
     if (i >= hak) return el('button', { className: 'hzyuva kutu kilitli', title: t('hurdaci.dlc.aciklama', { hak: veri.satis.dlcHak }), onclick: () => o.steamSayfasi() }, resim('menu/kilit.png'), el('b', {}, 'DLC'));
     const secili = a.satis?.yuva === i;
     const konan = secili ? a.satis!.ad : null;
-    return el('button', { className: `hzyuva kutu${secili ? ' secili' : ''}`, title: t('hurdaci.yuva'), onclick: () => { a.satis = secili && !konan ? null : { yuva: i, ad: null, adet: 0 }; ciz(); } },
+    return el('button', { className: `hzyuva kutu${secili ? ' secili' : ''}`, title: t('hurdaci.yuva'), onclick: () => { a.satis = secili && !konan ? null : { yuva: h.satilan.length, ad: null, adet: 0 }; ciz(); } },
       ...(konan ? [resim(materyalGorseli(konan)), el('b', {}, `×${a.satis!.adet}`)] : [el('i', {}, '+')]));
   };
   const liste = () => {
@@ -107,6 +114,13 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
     if (!s?.ad) return [el('p', {}, t(h.satilan.length >= hak ? 'hurdaci.hakBitti' : 'hurdaci.yuvaSec'))];
     const { ad } = s;
     const { tutar, vergi, alacak } = satisTutari(ad, s.adet, h.satisSv, h.pazar);
+    const satDugmesi = (yazi: Anahtar, basinca: () => void) => el('button', { className: 'hzal kutu', onclick: (olay) => { if (olay.detail < 2) basinca(); } }, t(yazi));
+    if (s.onay) {
+      return [
+        el('p', { className: 'sor' }, t('hurdaci.satOnay', { ad: t(`materyal.${ad}`), altin: alacak.toLocaleString(dil) })),
+        el('div', { className: 'hzikili' }, el('button', { className: 'dugme kutu', onclick: () => { s.onay = false; ciz(); } }, t('dugme.vazgec')), satDugmesi('hurdaci.satEvet', () => void sat(ad, s.adet))),
+      ];
+    }
     const enCok = Math.min(elde(ad), yuvaAdedi(ad));
     const adet = (fark: number, yazi: string) => el('button', { className: 'hzadet kutu', disabled: fark < 0 ? s.adet <= 1 : s.adet >= enCok, ...basiliTut(async () => {
       const yeni = Math.max(1, Math.min(enCok, a.satis!.adet + fark));
@@ -119,7 +133,7 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
       el('div', {}, el('span', { className: 'hzkac' }, ...(yuvaAdedi(ad) > 1 ? [adet(-1, '−'), el('b', {}, String(s.adet)), adet(1, '+')] : [el('b', {}, '1')]), el('em', { title: t(`materyal.${ad}`) }, t(`materyal.${ad}`))), altin(tutar)),
       el('div', {}, el('span', {}, t('hurdaci.vergi', { oran: o.yuzde(satisVergisi(h.pazar)) })), el('b', { className: 'eksi' }, vergi > 0 ? `−${say(vergi)}` : '0')),
       el('div', { className: 'hzalacak' }, el('span', {}, t('hurdaci.alacak')), altin(alacak)),
-      el('button', { className: 'hzal kutu', onclick: yakinda }, t('hurdaci.sat')),
+      satDugmesi('hurdaci.sat', () => { if (!kartMi(ad)) return void sat(ad, s.adet); s.onay = true; ciz(); }),
     ];
   };
 
@@ -148,7 +162,7 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
     el('section', { className: 'hzesyalar kutu' }, el('h3', {}, t('hurdaci.esyalar'), h.kalanDk === null ? el('small', {}, t('hurdaci.baglantiYok')) : el('small', {}, t('hurdaci.yenilenme'), ' ', el('b', {}, kalanYaz(h.kalanDk * 60_000, t)))), el('div', {}, ...tezgah.esyalar.map(esyaKutusu))),
     el('section', { className: 'hzurunler kutu' }, el('h3', {}, t('hurdaci.materyaller'), el('small', {}, t('hurdaci.stok'))), el('div', {}, ...HURDA_URUNLERI.map(urunKutusu))),
     el('section', { className: 'hzsatis kutu' },
-      el('h3', {}, t('hurdaci.satBaslik'), el('small', { className: 'yan' }, t('hurdaci.yalnizMateryal')), el('small', {}, t('hurdaci.bugun'), ' ', el('b', {}, `${h.satilan.length} / ${hak}`), ' ', t('hurdaci.bugunSonu'))),
+      el('h3', {}, t('hurdaci.satBaslik'), el('small', { className: 'yan' }, t('hurdaci.yalnizMateryal')), el('small', {}, t('hurdaci.bugun'), ' ', el('b', {}, `${h.satilan.length} / ${hak}`), ' ', h.satisDk === null ? t('hurdaci.bugunSatis') : t('hurdaci.bugunSonu', { sure: kalanYaz(h.satisDk * 60_000, t) }))),
       el('div', { className: 'hzyuvalar' }, ...Array.from({ length: veri.satis.dlcHak }, yuva)),
       a.satis && !a.satis.ad ? liste() : null,
       el('p', { className: 'hzdlc' }, ...(h.pazar ? [] : [resim('menu/kilit.png')]), el('b', {}, t('hurdaci.dlc')), ` ${t('hurdaci.dlc.kisa', { hak: veri.satis.dlcHak, vergi: o.yuzde(veri.satis.vergi), dlcVergi: o.yuzde(veri.satis.dlcVergi) })}`),

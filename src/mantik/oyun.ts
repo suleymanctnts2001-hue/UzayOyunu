@@ -2,7 +2,7 @@ import ekonomi from '../veri/ekonomi.json';
 import veri from '../veri/savas.json';
 import siniflar from '../veri/siniflar.json';
 import hurdaci from '../veri/hurdaci.json';
-import { esyaFiyati, haftaSonu, HURDA_URUNLERI, hurdaciGunu, hurdaciHaftasi, kalanStok, tezgahKur, urunFiyati, type Alim, type HurdaciGoruntusu } from './hurdaci';
+import { esyaFiyati, gunSonu, haftaSonu, HURDA_URUNLERI, hurdaciGunu, hurdaciHaftasi, kalanStok, SATILABILIR, satisHakki, satisTutari, tezgahKur, urunFiyati, yuvaAdedi, type Alim, type HurdaciGoruntusu, type Satis, type Tezgah } from './hurdaci';
 import { savasGoruntusu } from './savasGoruntusu';
 import { BOLUM_SAYISI, bolumBul, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
@@ -342,6 +342,8 @@ export class Oyun {
 
   /** Hurdacının saati (ms), bilinmiyorsa null: o zaman tezgâh yenilenmez. */
   hurdaciSaati: () => number | null = () => null;
+  /** Pazar DLC'si: günde daha çok satış, daha az vergi. Alışı etkilemez. */
+  pazarAcik = false;
   /** En yüksek seviyeli gemi: fiyatlar ve tezgâhtaki silah onundur. */
   private get enIyiGemi(): { sinif: Sinif; seviye: number } {
     return SINIFLAR.filter((s) => this.oynanabilir(s)).map((sinif) => ({ sinif, seviye: seviyeBul(this.durum.tecrube[sinif] ?? 0) })).reduce((a, b) => (b.seviye > a.seviye ? b : a));
@@ -395,13 +397,35 @@ export class Oyun {
     depo.duzelt();
     return { tamam: true };
   }
+  /** Haftanın seviyesi ile şimdikinden düşük olanı: terfiden sonra eski yüksek fiyattan satılamaz. */
+  private satisSv(tezgah: Tezgah): number {
+    return Math.min(tezgah.sv, this.enIyiGemi.seviye);
+  }
+  /** Gelen altına hiçbir altın bonusu eklenmez, kazanılan altın istatistiğine de sayılmaz. */
+  hurdaciyaSat({ hafta, sira, ad, adet }: Satis): Sonuc<{ altin: number }> {
+    const { durum, depo } = this;
+    this.hurdaciyaBak(); // Hafta ya da gün tam bu sırada dönmüş olabilir
+    const { tezgah, satilan } = durum.hurdaci;
+    if (depo.islem) return { tamam: false, hata: 'hata.bekle' };
+    if (!tezgah || hafta !== tezgah.hafta) return { tamam: false, hata: 'hata.tezgahYenilendi' };
+    if (!SATILABILIR.includes(ad) || !Number.isInteger(adet) || adet < 1 || adet > yuvaAdedi(ad)) return { tamam: false, hata: 'hata.islemOlmadi' };
+    if (satilan.length >= satisHakki(this.pazarAcik)) return { tamam: false, hata: 'hurdaci.hakBitti' };
+    if (sira !== satilan.length) return { tamam: false, hata: 'hata.bekle' };
+    const elde = durum.materyal[ad] ?? 0;
+    if (elde < adet) return { tamam: false, hata: 'hata.materyalYetmez' };
+    const altin = satisTutari(ad, adet, this.satisSv(tezgah), this.pazarAcik).alacak;
+    durum.materyal[ad] = elde - adet;
+    satilan.push({ ad, adet });
+    durum.altin += altin;
+    return { tamam: true, altin };
+  }
   hurdaciGoruntusu(): HurdaciGoruntusu | null {
-    const { tezgah, satilan } = this.durum.hurdaci;
+    const { tezgah, satilan, gun } = this.durum.hurdaci;
     if (!tezgah) return null;
     const an = this.hurdaciSaati();
+    const kalan = (son: number) => (an === null ? null : Math.max(0, Math.ceil((son - an) / 60_000)));
     return {
-      tezgah, satilan, pazar: false, satisSv: Math.min(tezgah.sv, this.enIyiGemi.seviye),
-      kalanDk: an === null ? null : Math.max(0, Math.ceil((haftaSonu(tezgah.hafta) - an) / 60_000)),
+      tezgah, satilan, pazar: this.pazarAcik, satisSv: this.satisSv(tezgah), kalanDk: kalan(haftaSonu(tezgah.hafta)), satisDk: kalan(gunSonu(gun)),
     };
   }
 

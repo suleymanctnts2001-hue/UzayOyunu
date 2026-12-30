@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KARTLAR, seviyeEsigi } from '../src/mantik/ekonomi';
+import { KARTLAR, seviyeEsigi, type Materyal } from '../src/mantik/ekonomi';
 import { parcalamaKazanci } from '../src/mantik/esya';
 import { bolumSeviyesi } from '../src/mantik/esyaSeviyesi';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
@@ -161,5 +161,66 @@ describe('Hurdacı: satın alma', () => {
     o.hurdaciyaBak();
     expect(d.hurdaci).toEqual(once);
     expect(d.materyal).toEqual({});
+  });
+});
+
+describe('Hurdacı: satış', () => {
+  const kur = (materyal: Partial<Record<Materyal, number>>, pazar = false) => {
+    const d = { ...yeniDurum(0), altin: 0, enYuksek: 90, tecrube: { avci: seviyeEsigi(45) }, materyal };
+    const o = new Oyun(d, rastgeleKur(3), new YerelKaynak(rastgeleKur(4), () => 'x'));
+    let an = pazartesi;
+    o.hurdaciSaati = () => an;
+    o.pazarAcik = pazar;
+    o.hurdaciyaBak();
+    const { hafta } = o.durum.hurdaci.tezgah!;
+    return { d: o.durum, o, ilerle: (sa: number) => { an += sa * SAAT; }, sat: (ad: string, adet: number, sira: number, h = hafta) => o.hurdaciyaSat({ hafta: h, sira, ad: ad as Materyal, adet }) };
+  };
+  it('altın ve materyal birlikte değişir, çift tıklama bir kez satar, hak 2, DLC ile 5', () => {
+    const { d, o, sat } = kur({ disli: 60 });
+    const { alacak } = satisTutari('disli', 25, 45, false);
+    expect(sat('disli', 25, 0)).toEqual({ tamam: true, altin: alacak });
+    expect(sat('disli', 25, 0).tamam).toBe(false);
+    expect([d.altin, d.materyal.disli, d.hurdaci.satilan]).toEqual([alacak, 35, [{ ad: 'disli', adet: 25 }]]);
+    expect(sat('disli', 7, 1).tamam).toBe(true);
+    expect(sat('disli', 1, 2)).toMatchObject({ hata: 'hurdaci.hakBitti' });
+    const tezgah = structuredClone(d.hurdaci.tezgah);
+    o.pazarAcik = true;
+    const once = d.altin;
+    expect([2, 3, 4, 5].map((i) => sat('disli', 1, i).tamam)).toEqual([true, true, true, false]);
+    expect(d.altin - once).toBe(3 * satisTutari('disli', 1, 45, true).alacak);
+    expect(d.hurdaci.tezgah).toEqual(tezgah);
+    expect(kayitCoz(JSON.stringify(d)).hurdaci.satilan).toHaveLength(5);
+  });
+  it('eldekinden ya da yuvadan çoğu, bozuk adet ve Yaşam Özü satılmaz', () => {
+    const { d, sat } = kur({ disli: 60, kristalMor: 3 });
+    d.yasamOzu = 9;
+    for (const [ad, adet] of [['disli', 26], ['disli', 0], ['disli', -5], ['disli', 1.5], ['disli', NaN], ['kristalMor', 4], ['yasamOzu', 1], ['kart', 1]] as const) expect(sat(ad, adet, 0).tamam).toBe(false);
+    expect([d.altin, d.materyal, d.yasamOzu]).toEqual([0, { disli: 60, kristalMor: 3 }, 9]);
+  });
+  it('hak 09.00\'da yenilenir, birikmez, saat geri alınınca yenilenmez, bağlantı yokken sürer', () => {
+    const { d, o, sat, ilerle } = kur({ disli: 200 });
+    sat('disli', 1, 0); sat('disli', 1, 1);
+    ilerle(-48);
+    expect(sat('disli', 1, 0)).toMatchObject({ hata: 'hurdaci.hakBitti' });
+    ilerle(48 + 23.9);
+    expect(sat('disli', 1, 2).tamam).toBe(false);
+    expect(o.hurdaciGoruntusu()!.satisDk).toBe(6);
+    ilerle(0.2);
+    expect(sat('disli', 1, 0).tamam).toBe(true);
+    ilerle(72);
+    expect([0, 1, 2].map((i) => sat('disli', 1, i).tamam)).toEqual([true, true, false]);
+    o.hurdaciSaati = () => null;
+    expect(sat('disli', 1, 0).tamam).toBe(false);
+    expect(d.hurdaci.satilan).toHaveLength(2);
+  });
+  it('terfiden sonra düşük seviyenin fiyatı geçer, altın bonusu ve istatistik işlemez', () => {
+    const { d, o, sat } = kur({});
+    const i = structuredClone(d.istatistik);
+    yeniTur(d, o.hayat);
+    d.altin = 0;
+    d.materyal = { disli: 25 };
+    sat('disli', 25, 0);
+    expect(d.altin).toBe(satisTutari('disli', 25, 1, false).alacak);
+    expect(d.istatistik).toEqual(i);
   });
 });

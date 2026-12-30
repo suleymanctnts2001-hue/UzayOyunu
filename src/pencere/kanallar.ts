@@ -165,7 +165,7 @@ export interface EnvanterKoprusu {
   /** Kaydın kopyasını alır ve klasörünü açar. Olmazsa null, olursa dosya adı. */
   yedekAl(): Promise<string | null>;
   /** DLC gemilerinin Steam sayfası. Sayfa daha yoksa false. */
-  steamSayfasi(): Promise<boolean>;
+  steamSayfasi(dlc?: 'pazar'): Promise<boolean>;
   /** Düğme tıkı ya da birleştirmenin sonuç sesi. */
   dugmeSesi(ses?: PencereSesi): void;
   /** İstek tanınmazsa null. */

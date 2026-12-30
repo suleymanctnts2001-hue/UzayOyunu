@@ -146,7 +146,7 @@ describe('DLC sahipliği', () => {
     for (let i = 0; i < 500; i++) expect(esyaUret('x', 'normal', 1, r).model).not.toBe(keskin.anaSilah);
   });
   it('tek denetim ayara bakar', () => {
-    expect(sahipOlunanlar(VARSAYILAN_AYARLAR)).toEqual({ ozelDepo: false, siniflar: [] });
+    expect(sahipOlunanlar(VARSAYILAN_AYARLAR)).toEqual({ ozelDepo: false, siniflar: [], pazar: false });
     expect(sahipOlunanlar({ ...VARSAYILAN_AYARLAR, dlcSinifDeneme: true }).siniflar).toEqual(['keskin', 'hayalet', 'firtina', 'tasiyici']);
   });
 });

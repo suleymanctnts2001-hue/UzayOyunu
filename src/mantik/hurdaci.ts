@@ -39,6 +39,7 @@ const KAYMA = (veri.zaman.saat - veri.zaman.utcFarki) * SAAT;
 const PAZARTESI = 4 * GUN + KAYMA;
 export const hurdaciHaftasi = (an: number) => Math.floor((an - PAZARTESI) / (7 * GUN));
 export const hurdaciGunu = (an: number) => Math.floor((an - KAYMA) / GUN);
+export const gunSonu = (gun: number) => (gun + 1) * GUN + KAYMA;
 export const haftaSonu = (hafta: number) => (hafta + 1) * 7 * GUN + PAZARTESI;
 
 export interface Musteri {
@@ -110,6 +111,9 @@ export function satisTutari(ad: Materyal, adet: number, sv: number, pazar: boole
 /** Alınacak ürün. `hafta` ve `kalan` oyuncunun ekranda gördüğüdür: tezgâh yenilendiyse ya da ilk basış işlendiyse alım olmaz. */
 export type Alim = { hafta: number; esya: number } | { hafta: number; urun: HurdaUrunu; kalan: number };
 
+/** Satılacak materyal. `sira` oyuncunun gördüğü satış sayısıdır: ilk basış işlendiyse ikincisi satmaz. */
+export interface Satis { hafta: number; sira: number; ad: Materyal; adet: number }
+
 /** Pencerenin gördüğü market. */
 export interface HurdaciGoruntusu {
   tezgah: Tezgah;
@@ -118,6 +122,8 @@ export interface HurdaciGoruntusu {
   satilan: HurdaciKaydi['satilan'];
   pazar: boolean;
   satisSv: number;
+  /** Satış hakkının yenilenmesine kalan dakika. */
+  satisDk: number | null;
 }
 
 /** Diskteki kaydı denetler. `esya`: kayıt okumanın kendi eşya denetimi. */

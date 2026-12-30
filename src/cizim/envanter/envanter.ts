@@ -383,8 +383,8 @@ async function duzenKaydet(destekler: DestekSecimi): Promise<void> {
   ciz();
 }
 
-async function steamSayfasi(): Promise<void> {
-  if (await window.envanter.steamSayfasi()) return;
+async function steamSayfasi(dlc?: 'pazar'): Promise<void> {
+  if (await window.envanter.steamSayfasi(dlc)) return;
   bildir(t('bildirim.steamSayfasiYok'), true);
   ciz();
 }
@@ -523,7 +523,7 @@ function ciz(): void {
     : sekme === 'steam' ? [steamPaneli({ ...ortak, bildir }, steamArayuzu)]
     : sekme === 'dunya' ? [dunyaPaneli({ ...ortak, bildir }, dunyaArayuzu)]
     : sekme === 'karaDelik' ? [karaDelikPaneli({ ...ortak, bildir }, karaDelikArayuzu)]
-    : sekme === 'hurdaci' ? [hurdaciPaneli({ ...ortak, bildir, kart: (esya, dugmeler) => kart({ esya, takili: false, dugmeler }), steamSayfasi: () => void steamSayfasi() }, hurdaciArayuzu)]
+    : sekme === 'hurdaci' ? [hurdaciPaneli({ ...ortak, bildir, kart: (esya, dugmeler) => kart({ esya, takili: false, dugmeler }), steamSayfasi: () => void steamSayfasi('pazar') }, hurdaciArayuzu)]
     : sekme === 'filo' ? [filoPaneli({ ...ortak, bildir, filoSiralamasi }, filoArayuzu)]
     : sekme === 'siralama' ? [siralamaPaneli(t, dil, siralamaArayuzu, ciz)]
     // #yonetici

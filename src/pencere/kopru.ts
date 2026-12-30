@@ -67,7 +67,7 @@ const envanter: EnvanterKoprusu = {
   // #son
   ayarla: (istek) => ipcRenderer.send(KANAL.ayar, istek),
   yedekAl: () => ipcRenderer.invoke(KANAL.yedekAl),
-  steamSayfasi: () => ipcRenderer.invoke(KANAL.steamSayfasi),
+  steamSayfasi: (dlc) => ipcRenderer.invoke(KANAL.steamSayfasi, dlc),
   dugmeSesi: (ses) => ipcRenderer.send(KANAL.dugmeSesi, ses),
   sekmeAc: (sekme) => ipcRenderer.send(KANAL.tikla, sekme),
   kapat: () => ipcRenderer.send(KANAL.kapat),

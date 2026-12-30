@@ -75,8 +75,9 @@ async function baslat(): Promise<void> {
     const sahip = sahipOlunanlar(ayarlar, denemeAdresi() !== null);
     oyun.depo.ozelDepoAcik = sahip.ozelDepo;
     oyun.dlcAyarla(sahip.siniflar);
+    oyun.pazarAcik = sahip.pazar;
     // #gelistirici
-    if (ayarlar.ozelDepoDeneme || ayarlar.dlcSinifDeneme) oyun.durum.istatistik.testli = true;
+    if (ayarlar.ozelDepoDeneme || ayarlar.dlcSinifDeneme || ayarlar.pazarDeneme) oyun.durum.istatistik.testli = true;
     // #son
   };
   dlcDenetle();
@@ -179,9 +180,10 @@ async function baslat(): Promise<void> {
     if (dosya) shell.showItemInFolder(dosya);
     return dosya && basename(dosya);
   });
-  ipcMain.handle(KANAL.steamSayfasi, () => {
-    if (!steam.gemiDlcAppId) return false;
-    void shell.openExternal(`steam://openurl/https://store.steampowered.com/app/${steam.gemiDlcAppId}`);
+  ipcMain.handle(KANAL.steamSayfasi, (_olay, dlc?: 'pazar') => {
+    const appId = dlc === 'pazar' ? steam.pazarDlcAppId : steam.gemiDlcAppId;
+    if (!appId) return false;
+    void shell.openExternal(`steam://openurl/https://store.steampowered.com/app/${appId}`);
     return true;
   });
   ipcMain.on(KANAL.tikla, (_olay, sekme?: Sekme) => envanter.sec(sekme));

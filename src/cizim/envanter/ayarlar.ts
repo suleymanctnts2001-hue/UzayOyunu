@@ -79,6 +79,7 @@ export function ayarPaneli({ d, t, gonder, yuzde, yedekAl }: Ortak, ayarlar: Aya
       // #gelistirici
       satir(t('ayar.ozelDepo'), t('ayar.ozelDepo.aciklama'), ackapa(t('ayar.ozelDepo'), ayarlar.ozelDepoDeneme, (acik) => ayarla({ ozelDepoDeneme: acik }))),
       satir(t('ayar.dlcSinif'), t('ayar.dlcSinif.aciklama'), ackapa(t('ayar.dlcSinif'), ayarlar.dlcSinifDeneme, (acik) => ayarla({ dlcSinifDeneme: acik }))),
+      satir(t('ayar.pazar'), t('ayar.dlcSinif.aciklama'), ackapa(t('ayar.pazar'), ayarlar.pazarDeneme, (acik) => ayarla({ pazarDeneme: acik }))),
       // #son
       el('div', { className: 'ahakkinda' }, resim('logo/starbelt_logo_isikli.png'), el('span', {}, t('ayar.hakkinda', { surum: d.surum }))),
     ));
