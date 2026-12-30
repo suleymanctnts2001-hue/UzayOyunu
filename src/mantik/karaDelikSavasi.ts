@@ -1,3 +1,4 @@
+import type { KapiEkleri } from './karaDelik';
 import veri from '../veri/karaDelik.json';
 import { dusmanCan, dusmanSaldiri } from './formuller';
 import type { Rastgele } from './rastgele';
@@ -162,6 +163,8 @@ export class KaraDelikSavasi {
   sure: number = veri.sure;
   /** Bu girişte temizlenen dalga sayısı. */
   gecilen = 0;
+  /** Son temizlenen dalganın numarası. */
+  sonGecilen = 0;
   bitti = false;
   private kuyruk: YaratikTuru[] = [];
   private toplam = 0;
@@ -171,7 +174,7 @@ export class KaraDelikSavasi {
   private aralik = 0;
   private sonNo = 0;
 
-  constructor(public dalga: number, private readonly ortam: KapiOrtami) {
+  constructor(public dalga: number, private readonly ortam: KapiOrtami, private readonly ekler: KapiEkleri = { guc: null, kural: null }) {
     this.dalgaKur();
   }
 
@@ -185,8 +188,9 @@ export class KaraDelikSavasi {
 
   private dalgaKur(): void {
     const ana = anaSayisi(this.dalga);
-    const adet = dalgaSayisi(this.dalga);
-    this.kuyruk = (Object.entries(dalgaDusmanlari(this.dalga)) as [YaratikTuru, number][]).flatMap(([tur, n]) => Array.from({ length: n }, () => tur));
+    const kat = this.ekler.kural === 'suru' ? veri.kurallar.suru.sayi : 1;
+    const adet = dalgaSayisi(this.dalga) * kat;
+    this.kuyruk = (Object.entries(dalgaDusmanlari(this.dalga)) as [YaratikTuru, number][]).flatMap(([tur, n]) => Array.from({ length: n * kat }, () => tur));
     for (let i = this.kuyruk.length - 1; i > 0; i--) {
       const j = Math.floor(this.ortam.rastgele() * (i + 1));
       [this.kuyruk[i], this.kuyruk[j]] = [this.kuyruk[j]!, this.kuyruk[i]!];
@@ -205,6 +209,7 @@ export class KaraDelikSavasi {
     this.yerDagit(dusmanlar.filter((d): d is Canli => !!d.yaratik));
     if (this.olen < this.toplam) return false;
     this.gecilen++;
+    this.sonGecilen = this.dalga;
     if (this.dalga >= veri.dalgaSayisi) {
       this.bitti = true;
       return false;
@@ -214,6 +219,12 @@ export class KaraDelikSavasi {
     this.ortam.olay({ tur: 'kapiDalgasi', dalga: this.dalga });
     return true;
   }
+
+  // #yonetici
+  adminGec(): void {
+    this.olen = this.toplam;
+  }
+  // #son
 
   /** Ana Kurtçuk ölünce gövdesi boyunca küçüklere bölünür. */
   oldu({ yaratik: y }: KapiDusmani): void {
@@ -228,11 +239,12 @@ export class KaraDelikSavasi {
   private yaratikKoy(tur: YaratikTuru, { x, y }: Nokta, giris: number): number {
     const { rastgele } = this.ortam;
     const { can, saldiri } = yaratikGucu(tur, this.dalga);
+    const { kural } = this.ekler;
     const [yavas, hizli] = (tur === 'binici' ? B : soyu(tur) === 'ari' ? A : K).hiz as [number, number];
     return this.ortam.ekle({
       tur, x: x + (giris < 1 ? govdesi(tur).on * (tur === 'anaKurtcuk' ? ANA.boy : 1) : 0), y, aci: 0, ters: false, hal: giris < 1 ? 'cikiyor' : 'bekliyor', an: 0, boy: tur === 'anaKurtcuk' ? ANA.boy : tur === 'zirhliAri' ? A.zirhliBoy : 1,
       hiz: yavas + (hizli - yavas) * rastgele(), yer: null, yol: [], durak: null, vurdu: false, atilan: 0, vurus: 0, hizKati: 1,
-    }, can, saldiri, giris);
+    }, can * (kural === 'agirCekim' ? veri.kurallar.agirCekim.can : kural === 'suru' && tur !== 'anaKurtcuk' ? veri.kurallar.suru.can : 1), saldiri, giris);
   }
 
   private delikleriIlerlet(dt: number, dusmanlar: readonly KapiDusmani[]): void {
@@ -305,10 +317,13 @@ export class KaraDelikSavasi {
     }
   }
 
-  /** `dt`: yavaşlatılmış düşmanda kısalmış adım. Sersemleyen için çağrılmaz. */
-  yurut(d: KapiDusmani, dt: number, dusmanlar: readonly KapiDusmani[]): void {
+  /** `sure`: yavaşlatılmış düşmanda kısalmış adım. Sersemleyen için çağrılmaz. */
+  yurut(d: KapiDusmani, sure: number, dusmanlar: readonly KapiDusmani[]): void {
     const y = d.yaratik;
     if (!y) return;
+    const { kural } = this.ekler;
+    const saldirida = y.hal === 'atiyor' || y.hal === 'saldiriyor';
+    const dt = sure * (kural === 'agirCekim' ? veri.kurallar.agirCekim.hiz : kural === 'zamanKirilmasi' && saldirida ? 1 + veri.kurallar.zamanKirilmasi.hiz : 1);
     y.an += dt;
     switch (y.hal) {
       case 'cikiyor': {

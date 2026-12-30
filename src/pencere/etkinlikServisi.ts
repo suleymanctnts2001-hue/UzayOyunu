@@ -105,7 +105,7 @@ export class EtkinlikServisi {
 
   private basliyor = false;
   private async saldir(): Promise<Anahtar | null> {
-    if (this.saldirida || this.oyun.dunya || this.basliyor) return 'hata.bekle';
+    if (this.saldirida || this.oyun.dunya || this.oyun.kapi || this.basliyor) return 'hata.bekle';
     this.basliyor = true;
     try {
       if (this.dosya.bekleyen && !(await this.hasarYolla()) && this.dosya.bekleyen) return 'etkinlik.baglantiYok';
@@ -145,7 +145,7 @@ export class EtkinlikServisi {
     for (const o of yeni) o.altin = o.filoSira ? filoAltini(this.oyun.durum, o.filoSira) : 0;
     this.durum!.oduller = yeni;
     const [odul] = yeni;
-    if (!odul || this.kart || this.saldirida || this.oyun.dunya) return;
+    if (!odul || this.kart || this.saldirida || this.oyun.dunya || this.oyun.kapi) return;
     const { sandiklar, etkinlik } = this.oyun.durum;
     const sigmaz = (['normal', 'boss'] as const).some((tur) => odul[tur] > 0 && sandiklar[tur].length + etkinlik.bekleyen[tur] + odul[tur] > this.oyun.depo.sinir(tur));
     this.karti({ tur: 'odul', odul, sigmaz });

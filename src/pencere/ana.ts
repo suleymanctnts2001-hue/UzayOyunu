@@ -22,6 +22,11 @@ import steam from '../veri/steam.json';
 import { AcilisPenceresi } from './acilisPenceresi';
 import { WINDOWS_ILE } from './baslatmaEki';
 import { BellekTemizligi } from './bellek';
+import type { KapiIstegi } from '../mantik/karaDelik';
+import { KaraDelikServisi } from './karaDelikServisi';
+// #yonetici
+import { kapiDenemesi } from './kapiDenemesi';
+// #son
 import type { EtkinlikIstegi } from '../mantik/dunyaEtkinligi';
 import { EtkinlikServisi } from './etkinlikServisi';
 import { FiloServisi } from './filoServisi';
@@ -86,6 +91,10 @@ async function baslat(): Promise<void> {
     join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'steamworks_sdk'));
   const etkinlik = siralama.deneme && new EtkinlikServisi(oyun, siralama.deneme, join(app.getPath('userData'), 'etkinlik.json'), kaydet);
   const filo = siralama.deneme && new FiloServisi(oyun, siralama.deneme, kaydet, join(app.getPath('userData'), 'filo.json'));
+  const karaDelik = new KaraDelikServisi(oyun, null, null);
+  // #yonetici
+  oyun.kapiGunuSec = (gun) => karaDelik.kaynakDegistir(gun && kapiDenemesi(gun, () => oyun.durum.reset));
+  // #son
   await acilisEkrani.adim('oyun');
   ipcMain.handle(KANAL.siralama, (_olay, istek: unknown) => siralama.getir(istek));
   ipcMain.handle(KANAL.isimSec, (_olay, ad: unknown) => siralama.isimSec(ad));
@@ -93,6 +102,11 @@ async function baslat(): Promise<void> {
     const cevap = await etkinlik?.getir(istek);
     if (istek === 'saldir' && cevap && !cevap.hata) envanter.kapat(); // Savaş şeritte
     return cevap ?? null;
+  });
+  ipcMain.handle(KANAL.karaDelik, async (_olay, istek: KapiIstegi) => {
+    const cevap = await karaDelik.getir(istek);
+    if (istek?.is === 'basla' && !cevap.hata) envanter.kapat(); // Savaş şeritte
+    return cevap;
   });
   ipcMain.handle(KANAL.filo, (_olay, istek: FiloIstegi) => filo?.getir(istek) ?? null);
   const tamBoyut = () => buyut(TAM_BOYUT, ayarlar.seritBoyutu);
@@ -173,6 +187,7 @@ async function baslat(): Promise<void> {
     sandik.kapat();
   });
 
+  let hazir = false;
   let tamEkranda = false;
   // Gizli şerit çizmez ve ses çıkarmaz.
   const ayariBildir = () => {
@@ -183,9 +198,16 @@ async function baslat(): Promise<void> {
       // #yonetici
       admin: oyun.admin.yetki !== 'yok',
       // #son
-      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(), etkinlik: etkinlik !== null, guncelleme: guncelleme.yeni,
+      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(), etkinlik: etkinlik !== null, karaDelik: karaDelik.acik, guncelleme: guncelleme.yeni,
     } satisfies SeritAyari);
   };
+  karaDelik.acilinca = ayariBildir;
+  /** Şerit gizliyken biten girişin sonucu, şerit görününce çıkar. */
+  const kapiSonucunuGoster = () => {
+    if (hazir && !p.isDestroyed() && p.isVisible() && karaDelik.bekleyenSonuc) envanter.goster('karaDelik');
+  };
+  karaDelik.sonucGelince = kapiSonucunuGoster;
+  p.on('show', kapiSonucunuGoster);
   p.on('show', ayariBildir);
   p.on('hide', ayariBildir);
 
@@ -336,7 +358,6 @@ async function baslat(): Promise<void> {
   // Kapalıyken kazanç, pencere hazır olunca gösterilsin diye bekletilir.
   let bekleyen: Kare['olaylar'] = oyun.zamaniIsle(Date.now());
   await acilisEkrani.adim('kapali');
-  let hazir = false;
   p.webContents.on('did-finish-load', () => {
     envanter.sekmeyiBildir();
     ayariBildir();
@@ -353,6 +374,7 @@ async function baslat(): Promise<void> {
     kaydet();
     etkinlik?.kapat();
     filo?.kapat();
+    karaDelik.kapat();
     siralama.kapat();
     envanter.yokEt();
     sandik.kapat();
@@ -384,6 +406,7 @@ async function baslat(): Promise<void> {
     setTimeout(() => {
       hazir = true;
       kartiBildir();
+      kapiSonucunuGoster();
     }, 1500);
     // Arkadaş denemesinde ilk giriş: sıralamada görünecek ad sorulur
     if (siralama.isimGerekli() && !process.argv.includes(WINDOWS_ILE)) envanter.sec('siralama');

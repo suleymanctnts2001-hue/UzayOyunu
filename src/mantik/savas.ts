@@ -6,6 +6,7 @@ import yetenekVerisi from '../veri/yetenekler.json';
 import sektorler from '../veri/sektorler.json';
 import { BOSS_GIRISI, bossKunyesi, BossSavasi, type BossGoruntusu, type BossOlayi, type GemiEtkisi, type Kademe } from './bossSavasi';
 import { TitanSavasi, type AnaBoss, type DunyaBossu, type TitanOlayi } from './titanSavasi';
+import type { KapiEkleri } from './karaDelik';
 import { esBolum, KaraDelikSavasi, type KapiOlayi, type Yaratik } from './karaDelikSavasi';
 import karaDelik from '../veri/karaDelik.json';
 import yildizYiyen from '../veri/yildizYiyen.json';
@@ -269,12 +270,12 @@ export class Savas {
     /** Verilirse savaş Yıldız Yiyen'e süreli saldırıdır: sektörün etkileri işlemez, boss ölünce yeniden gelir. */
     private readonly dunya: DunyaBossu | null = null,
     /** Verilirse savaş Kara Delik Geçidi'dir, bu dalgadan başlar. Sektörün etkileri ve bölümün düşmanları gelmez. */
-    kapiDalgasi: number | null = null,
+    private readonly kapiGirisi: ({ dalga: number } & Partial<KapiEkleri>) | null = null,
   ) {
     this.bolum = bolumBul(n);
     const { sektor, zorluk } = this.bolum;
     const s = sektorler[sektor - 1]!;
-    const kapida = kapiDalgasi !== null;
+    const kapida = kapiGirisi !== null;
     this.etkiler = dunya || kapida ? {} : s.etki;
     this.dalgalar = kapida ? [] : dunya ? [['boss']] : bolumDalgalari(n);
     if (!dunya && sektor === ozelAv.sektor) {
@@ -296,13 +297,13 @@ export class Savas {
       this.dalgaGetir();
       return;
     }
-    this.dalga = kapiDalgasi - 1;
-    this.kapi = new KaraDelikSavasi(kapiDalgasi, {
+    this.dalga = kapiGirisi.dalga - 1;
+    this.kapi = new KaraDelikSavasi(kapiGirisi.dalga, {
       rastgele,
       ekle: (y, can, saldiri, giris) => this.yaratikEkle(y, can, saldiri, giris),
       vur: (hasar, vuran) => void this.oyuncuyuVur(hasar, vuran),
       olay: (o) => this.olaylar.push(o),
-    });
+    }, { guc: null, kural: null, ...kapiGirisi });
   }
 
   /** Savaş sırasında eşya ya da seviye değişince. Can oranı korunur. */
@@ -450,7 +451,8 @@ export class Savas {
     if (kapi.ilerle(dt, this.dusmanlar)) {
       this.dalga = kapi.dalga - 1;
       this.dalgaBasi = this.ilkAtis = true;
-      if (this.hayat.dalgaSifasi > 0 && this.can < this.oyuncu.can) this.gemiyiIyilestir(this.oyuncu.can * this.hayat.dalgaSifasi);
+      const sifa = this.hayat.dalgaSifasi + (this.kapiGirisi?.guc === 'onarim' ? karaDelik.gucler.onarim : 0);
+      if (sifa > 0 && this.can < this.oyuncu.can) this.gemiyiIyilestir(this.oyuncu.can * sifa);
     }
     if (kapi.bitti || kapi.sure <= 0) this.sonuc = 'kazandi';
     // Gemiye en yakın olan önce vurulur
@@ -1346,12 +1348,14 @@ export class Savas {
       this.olaylar.push({ tur: 'kacinma' });
       return false;
     }
-    const hasar = alinanHasar(gelen, this.oyuncu.savunma * this.etki('kale_modu', 'savunmaCarpani', 1), this.savunmaBolumu) * this.azaltma;
+    const { kat, dusmanSansi } = karaDelik.kurallar.kritikFirtina;
+    const kritik = this.kapiGirisi?.kural === 'kritikFirtina' && this.rastgele() < dusmanSansi;
+    const hasar = alinanHasar(gelen, this.oyuncu.savunma * this.etki('kale_modu', 'savunmaCarpani', 1), this.savunmaBolumu) * this.azaltma * (kritik ? kat : 1);
     const emilen = Math.min(this.kalkan, hasar);
     this.kalkan -= emilen;
     this.gecici.miktar = Math.max(0, this.gecici.miktar - emilen);
     this.can -= hasar - emilen;
-    this.olaylar.push({ tur: 'vurus', hedef: OYUNCU, hasar, kritik: false });
+    this.olaylar.push({ tur: 'vurus', hedef: OYUNCU, hasar, kritik });
     const { yavaslama, zehir } = this.etkiler;
     if (yavaslama) this.yavaslama = { kat: Math.min(yavaslama.enCok, this.yavaslama.kat + 1), kalan: yavaslama.sure };
     if (zehir) this.zehirKalan = zehir.sure;

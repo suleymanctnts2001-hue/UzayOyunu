@@ -29,6 +29,7 @@ import { SIRALAMA_OLCUTLERI } from '../../mantik/depo';
 import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
 import { steamPaneli, yeniSteamArayuzu, yuvayaKoy, zincirCiz } from './steamCek';
+import { karaDelikPaneli, yeniKaraDelikArayuzu } from './karaDelikEkrani';
 import { dunyaPaneli, yeniDunyaArayuzu } from './dunya';
 import { filoPaneli, yeniFiloArayuzu } from './filoEkrani';
 import { siralamaPaneli, yeniSiralamaArayuzu } from './siralama';
@@ -88,6 +89,7 @@ const uretimArayuzu = yeniUretimArayuzu();
 const uretimiKapat = () => { uretimArayuzu.oynayan?.canlandirma?.durdur(); Object.assign(uretimArayuzu, yeniUretimArayuzu()); };
 const siralamaArayuzu = yeniSiralamaArayuzu();
 const dunyaArayuzu = yeniDunyaArayuzu();
+const karaDelikArayuzu = yeniKaraDelikArayuzu();
 const filoArayuzu = yeniFiloArayuzu();
 const filoSiralamasi = () => {
   Object.assign(dunyaArayuzu, { sekme: 'siralama', filolar: true });
@@ -518,6 +520,7 @@ function ciz(): void {
     : sekme === 'ayarlar' ? [ayarPaneli({ ...ortak, yedekAl: () => void yedekAl() }, d.ayarlar)]
     : sekme === 'steam' ? [steamPaneli({ ...ortak, bildir }, steamArayuzu)]
     : sekme === 'dunya' ? [dunyaPaneli({ ...ortak, bildir }, dunyaArayuzu)]
+    : sekme === 'karaDelik' ? [karaDelikPaneli({ ...ortak, bildir }, karaDelikArayuzu)]
     : sekme === 'filo' ? [filoPaneli({ ...ortak, bildir, filoSiralamasi }, filoArayuzu)]
     : sekme === 'siralama' ? [siralamaPaneli(t, dil, siralamaArayuzu, ciz)]
     // #yonetici
@@ -548,8 +551,8 @@ function ciz(): void {
   // #son
   if (toplu) secili = null; // Bu sırada açılan sandığın eşyası
   kok.className = `kutu${yeniOlcu ? ' yeni' : ''}${toplu ? ' topluda' : ''}${d.ayarlar.efektAzalt ? ' sakin' : ''}`;
-  kok.replaceChildren(el('header', {}, resim(terfide ? 'menu/reset.png' : SEKME_IKONU[sekme]), el('h1', {}, t(terfide ? 'reset.ekran' : sekme === 'dunya' ? 'etkinlik.baslik' : `sekme.${sekme}`))), ...(basDugme ? [basDugme] : []), kapat, el('main', {}, ...icerik),
-    sekme === 'yetenek' || sekme === 'siralama' || sekme === 'dunya' || sekme === 'filo' ? bildirimYazisi() : altBar());
+  kok.replaceChildren(el('header', {}, resim(terfide ? 'menu/reset.png' : SEKME_IKONU[sekme]), el('h1', {}, t(terfide ? 'reset.ekran' : sekme === 'dunya' ? 'etkinlik.baslik' : sekme === 'karaDelik' ? 'kapi.baslik' : `sekme.${sekme}`))), ...(basDugme ? [basDugme] : []), kapat, el('main', {}, ...icerik),
+    sekme === 'yetenek' || sekme === 'siralama' || sekme === 'dunya' || sekme === 'karaDelik' || sekme === 'filo' ? bildirimYazisi() : altBar());
   const islenen = esyaBul(islemeArayuzu.id);
   if (islenen) kok.append(islemePenceresi(ortak, islenen.esya, islemeArayuzu));
   if (perde) kok.append(perde);
@@ -668,6 +671,7 @@ olcekle();
 
 window.envanter.sekmeGelince((yeni, terfi) => {
   sekme = yeni;
+  karaDelikArayuzu.istenen = -Infinity; // Giriş az önce bitmiş olabilir
   uretimiKapat();
   Object.assign(duzenArayuzu, { secim: null, giren: null, incelenen: null });
   depoSecimi.clear();

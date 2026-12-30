@@ -117,14 +117,15 @@ export type Basamak = (typeof ODULLER.basamaklar)[number];
 export const basamakBul = (sira: number | null): number => (sira === null ? -1 : ODULLER.basamaklar.findIndex((b) => sira <= b.son));
 
 export const FILO_ODULU = veri.filo;
-/** Filosu bu sırada bitiren üyenin altını: oyuncunun şu anki bölümünde o kadar dakikada kazanacağı. */
-export function filoAltini(d: OyunDurumu, sira: number): number {
-  const dakika = veri.filo.basamaklar.find((b) => sira <= b.son)?.dakika ?? 0;
+/** Oyuncunun şu anki bölümünde dakikada kazandığı altın, bonuslar içinde. Kapalıyken kazançtaki hesabın tamamıdır. */
+export function dakikalikAltin(d: OyunDurumu): number {
   const n = d.kararli?.n ?? d.n;
   const hayat = genelBonus(d.hayat, d.kusanilan[d.sinif] ?? {});
   const { altin } = bolumKazanci(n, bolumDalgalari(n), d.reset, hayat, yagmaOrani(d.destekler, d.destekSeviye, hayat));
-  return Math.round((altin / (d.kararli?.sure ?? 60)) * dakika * 60);
+  return (altin / (d.kararli?.sure ?? 60)) * 60;
 }
+/** Filosu bu sırada bitiren üyenin altını. */
+export const filoAltini = (d: OyunDurumu, sira: number) => Math.round(dakikalikAltin(d) * (veri.filo.basamaklar.find((b) => sira <= b.son)?.dakika ?? 0));
 
 export const HAFTALIK_HAK = veri.zaman.gunlukHak * 7;
 const SANDIK_TURLERI = ['normal', 'boss'] as const;

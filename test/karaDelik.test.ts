@@ -12,7 +12,7 @@ const guclu = (kat: number) => {
   const o = { ...new Oyun(yeniDurum(0), rastgeleKur(1), new YerelKaynak(rastgeleKur(2), () => 'x')).savas.oyuncu };
   return { ...o, saldiri: o.saldiri * kat, can: o.can * 1e9, kacinma: 0, canYenileme: 0 };
 };
-const kur = (dalga: number, kat = 1, tohum = 5) => new Savas(0, guclu(kat), rastgeleKur(tohum), [], undefined, 0, null, dalga);
+const kur = (dalga: number, kat = 1, tohum = 5) => new Savas(0, guclu(kat), rastgeleKur(tohum), [], undefined, 0, null, { dalga });
 /** Her adımda `bak` çağrılır. */
 function oynat(s: Savas, sure: number, bak: (olaylar: ReturnType<Savas['ilerle']>, an: number) => void = () => {}): void {
   for (let an = 0; an < sure && s.sonuc === 'suruyor'; an += DT) bak(s.ilerle(DT), an);

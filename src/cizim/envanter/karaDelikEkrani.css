@@ -1,0 +1,29 @@
+/* Kara Delik Geçidi penceresi. Ölçüler referans/kara_delik/ekranlar */
+.kafis { --c: #8f5cff; --z: #000; left: 14px; top: 56px; width: 592px; height: 190px; }
+.kafisArka { inset: 2px; background-size: 100% 100%; clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); }
+.kafis .dafisUst h2 { font-size: 20px; letter-spacing: .4px; color: #d9c2ff; }
+.dunya .kkural { --k: 8px; --c: #8f5cff; --z: #120a2ecc; position: absolute; left: 14px; bottom: 12px; height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.kkural span { font-size: 11.5px; color: #c9b3ff; } .dunya .kkural small { margin-left: -5px; color: #d8e6fb; }
+.kbas { left: 16px; right: 16px; top: 11px; display: flex; align-items: baseline; justify-content: space-between; } .kbas h4 { margin: 0; font-size: 13.5px; font-weight: 700; }
+.kgucler { left: 14px; top: 256px; width: 592px; height: 126px; } .kgucler > div:last-child { left: 12px; right: 12px; top: 36px; display: flex; gap: 9px; }
+.kapiguc { --k: 10px; --c: #25507f; --z: #071229; flex: 1; min-width: 0; height: 80px; padding: 0 8px 0 13px; display: flex; align-items: center; gap: 11px; text-align: left; }
+.kapiguc:hover { filter: brightness(1.2); } .kapiguc.secili { --c: #ffcf66; --z: linear-gradient(#3a2b10, #120d14); }
+.kgsimge { flex: none; width: 34px; height: 34px; } .kapiguc b { display: block; font-size: 14px; } .kapiguc.secili b { color: #ffe09a; } .kapiguc small { display: block; margin-top: 3px; line-height: 14px; }
+.ktik { position: absolute; right: 9px; top: 6px; font-style: normal; font-weight: 800; font-size: 13px; color: #ffcf66; }
+.dunya .khak { top: 392px; height: 126px; } .dunya .khak h3 { top: 13px; } .khak .delmas { top: 40px; } .khak > small { top: 94px; } .khak .dbas { top: 18px; } .khak .dsaldir { height: 70px; } .khak .dmola { height: 90px; }
+.kaltin { display: inline-flex; align-items: center; gap: 5px; } .kaltin img { height: 18px; }
+.krekor { left: 616px; top: 56px; width: 314px; height: 286px; } .kfilo { left: 616px; top: 352px; width: 314px; height: 166px; }
+.ksatirlar { left: 10px; right: 10px; top: 38px; display: flex; flex-direction: column; gap: 4.5px; }
+.krekor .dbsatir { height: 29px; gap: 10px; } .krekor .dbsatir > b { flex: 0 0 74px; color: #c9b3ff; } .krekor .dbsatir.ben > b { color: #fff; } .krekor .dbsatir .kaltin { flex: 1; } .krekor em { font-style: normal; font-size: 12px; font-weight: 700; color: #ffe09a; }
+.krekor .alindi { opacity: .62; } .krekor .alindi em { color: #7be08b; }
+.kkazanc { left: 14px; right: 14px; bottom: 13px; display: flex; justify-content: space-between; font-size: 12.5px; } .kkazanc > span:first-child { color: var(--soluk); }
+.ksira1 { color: #ffcf66; } .ksira2 { color: #cfdcec; } .ksira3 { color: #eba06c; } .kfilo p { padding: 40px 10px; text-align: center; font-size: 12.5px; color: var(--soluk); }
+
+.dunya .ksonucPerde { inset: 0; z-index: 5; display: grid; place-items: center; background: #02050dc9; clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 20px); }
+.dunya .ksonuc { position: relative; width: 470px; height: 326px; --k: 20px; --c: var(--neon); --z: linear-gradient(#09142c, #030710); }
+.ksonuc > .kparilti { inset: 2px; background: radial-gradient(circle at 50% 24%, #5a2ec255, #0000 60%); } .ksonuc > img { left: 172px; top: 10px; width: 126px; height: 104px; object-fit: contain; }
+.kulasilan { left: 0; right: 0; top: 112px; display: grid; justify-items: center; text-shadow: 0 1px 3px #000, 0 0 8px #000; } .kulasilan span { font-size: 13px; color: #c9b3ff; } .kulasilan b { font-size: 46px; font-weight: 800; line-height: 50px; } .kulasilan em { font-style: normal; font-weight: 700; font-size: 13.5px; color: #ffcf66; }
+.dunya .kodeme { left: 16px; right: 16px; top: 206px; height: 58px; padding: 0 16px; --k: 10px; display: flex; align-items: center; justify-content: space-between; } .kodeme > div > span:first-child { display: block; margin-bottom: 3px; font-size: 11.5px; color: var(--soluk); }
+.ktoplam .kaltin { font-size: 18px; color: #ffcf66; } .ktoplam .kaltin img { height: 21px; }
+.dunya .ksonuc .dsaldir { left: 125px; top: 274px; width: 220px; height: 40px; --k: 12px; font-size: 16px; }
+#kok:has(.karaDelik) > header img { transform: scale(1.7); }

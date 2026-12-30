@@ -1135,10 +1135,10 @@ Görünüş `referans/filo/ekranlar/ekran_4_filo_siralama.png`. Sayılar `src/ve
 
 ## 22. KARA DELİK GEÇİDİ (KURAL, 30.12.2026, sayılar DENEME)
 
-Hafta sonu etkinliği. Kaynak `referans/kara_delik/PROMPT.md` ve `dalgalar.json`, oyundaki sayılar `src/veri/karaDelik.json`. Yalnızca arkadaş denemesinde görünür (Yıldız Yiyen ve Filo gibi). Adımlar: 1) kara delik ve kurtçuk (yapıldı), 2) arı ve binici (yapıldı), 3) ekranlar, 4) sunucu ve altın, 5) denge.
+Hafta sonu etkinliği. Kaynak `referans/kara_delik/PROMPT.md` ve `dalgalar.json`, oyundaki sayılar `src/veri/karaDelik.json`. Yalnızca arkadaş denemesinde görünür (Yıldız Yiyen ve Filo gibi). Adımlar: 1) kara delik ve kurtçuk (yapıldı), 2) arı ve binici (yapıldı), 3) ekranlar (yapıldı), 4) sunucu ve altın, 5) denge.
 
 ### Zaman ve giriş
-Cumartesi 09.00 - pazartesi 08.00 (Türkiye saati, sunucudan). Günde 2 giriş, 09.00'da yenilenir, birikmez. Pazartesi 08.00'e kadar pazar sayılır. Giriş başında 6 güçten o gün için sabit 3'ünden biri seçilir. Her hafta sonu 4 kuraldan biri sırayla geçerlidir.
+Cumartesi 09.00 - pazartesi 08.00 (Türkiye saati, sunucudan). Günde 2 giriş, 09.00'da yenilenir, birikmez. Pazartesi 08.00'e kadar pazar sayılır. Üç güç o gün herkeste aynıdır. Giriş başında 6 güçten o gün için sabit 3'ünden biri seçilir. Her hafta sonu 4 kuraldan biri sırayla geçerlidir.
 
 ### Savaş
 - 60 dalga, herkese aynı zorluk. Temizlenen dalganın ardından sonraki hemen başlar. Gemi ölünce, 8 dakika dolunca ya da 60. dalga bitince giriş biter, yarım dalga sayılmaz. Normal savaş bekler ve kaldığı yerden sürer.
@@ -1155,6 +1155,16 @@ Cumartesi 09.00 - pazartesi 08.00 (Türkiye saati, sunucudan). Günde 2 giriş, 
 - Dalgadaki türlerin oranı `karisim`dan gelir, geliş sırası karışıktır.
 - Hasar, efekt gemiye değdiği anda işler. Bu yüzden konumlar çizimde değil mantıktadır (`karaDelikSavasi.ts`).
 - Kaynaktan sapma: alttaki oyuncu çubuğu görünür kaldığı için gemi 14 piksel yukarıdadır ve delikler y 38-150 arasında açılır (kaynakta 38-182).
+
+### Güçler ve haftanın kuralı
+- Güçler: Yıkım hasar +%20, Dayanıklılık can +%25, Onarım her dalga sonunda canın %5'i, Seri Atış saldırı hızı +%15, Keskin Göz kritik şansı +%10, Define dalga altını +%20 (rekor ödülünü artırmaz).
+- Kurallar sırayla: Ağır Çekim, Zaman Kırılması, Kritik Fırtına, Sürü. Düşmanlar normalde kritik vurmaz, Kritik Fırtına haftasında %10 olasılıkla iki kat vurur. Sürü, Ana Kurtçuk'u çoğaltmaz.
+
+### Ekranlar
+- Alt menüdeki "Kara Delik" düğmesi yalnızca etkinlik açıkken görünür, kırmızı sayı kalan giriştir. Dünya Bossu ve Filo ile birlikteyken Düzen, Harita, Sıralama ve Ayarlar yalnızca simgedir.
+- Giriş ekranı (`karaDelikEkrani.ts`): güç seçimi, hak, rekor ödülleri, filonun ya da oyuncunun kendi rekorları. "Ulaştığın dalga" temizlenen son dalgadır.
+- Sonuç ekranı giriş bitince kendiliğinden açılır, klavyeyi başka programdan almaz. Şerit gizliyse görününce, oyun kapandıysa sonraki açılışta çıkar.
+- Saat, hak ve rekor hesabı `sunucu/karaDelik.mjs` içindedir. Admin panelindeki örnek hafta sonu aynı hesabı bellekte çalıştırır.
 
 ### Ödül
 Yalnızca altın. Geçilen her dalga `0,5 + 0,05 × dalga` dakikalık altın, hafta sonunda bir kez 10/20/30/40/50/60. dalga rekoru 15/30/45/60/90/180 dakikalık altın. Dakikalık altın kapalıyken kazançtaki kazancın tamamıdır, giriş başında sabitlenir.

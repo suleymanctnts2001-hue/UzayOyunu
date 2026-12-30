@@ -38,7 +38,11 @@ export type AdminIslemi =
   | { is: 'dunyaSaldir'; asama: number }
   | { is: 'titanSkilli'; kademe: Kademe }
   /** Sunucusuz Kara Delik girişi, hak harcamaz, altın vermez. */
-  | { is: 'kapi'; dalga: number };
+  | { is: 'kapi'; dalga: number }
+  /** Örnek hafta sonu: ekranlar sunucusuz denenir, null kapatır. */
+  | { is: 'kapiGunu'; gun: KapiGunu | null };
+export const KAPI_GUNLERI = ['cumartesi', 'pazar', 'kopuk'] as const;
+export type KapiGunu = (typeof KAPI_GUNLERI)[number];
 
 export interface AdminDurumu {
   /** `gecici`: geliştirici sürümü, kayıt durur. `kalici`: arkadaş denemesindeki admin hesabı. */
@@ -69,6 +73,10 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       savas.adminBitir();
       break;
     case 'dalgayiGec':
+      if (oyun.kapi) {
+        oyun.kapi.savas.kapi!.adminGec();
+        break;
+      }
       savas.adminDalga(savas.dalga + 1);
       break;
     case 'bossaGit':
@@ -164,6 +172,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       break;
     case 'olumsuz':
       admin.olumsuz = k.acik === true;
+      if (oyun.kapi) oyun.kapi.savas.olumsuz = admin.olumsuz;
       break;
     case 'yildizYiyen':
       if (![0, 1, 2, 3, 4].includes(k.asama)) return false;
@@ -181,6 +190,10 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
     case 'kapi':
       if (!Number.isInteger(k.dalga) || k.dalga < 1 || k.dalga > karaDelik.dalgaSayisi) return false;
       oyun.kapiBaslat(k.dalga);
+      break;
+    case 'kapiGunu':
+      if (k.gun !== null && !KAPI_GUNLERI.includes(k.gun)) return false;
+      oyun.kapiGunuSec(k.gun);
       break;
     case 'oz':
       durum.yasamOzu += 500;

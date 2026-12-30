@@ -20,6 +20,7 @@ export class EnvanterPenceresi {
   private sekme: Sekme = 'envanter';
   /** Envanter Terfi ekranıyla açılsın mı? Sayfaya bir kez bildirilir. */
   private terfi = false;
+  private sessiz = false;
   private readonly gonderici: NodeJS.Timeout;
 
   constructor(
@@ -55,6 +56,14 @@ export class EnvanterPenceresi {
       this.yerles();
       this.sekmeyiBildir();
     } else this.ac();
+  }
+
+  /** Oyunun kendi açtığı bölüm: imleç ve klavye başka programdaysa orada kalır. */
+  goster(sekme: Sekme): void {
+    this.sekme = sekme;
+    if (this.p) return this.sekmeyiBildir();
+    this.sessiz = true;
+    this.ac();
   }
 
   /** Şeritteki "TERFİYE HAZIR" düğmesi: açık ekran ne olursa olsun Terfi'ye geçer. */
@@ -135,7 +144,9 @@ export class EnvanterPenceresi {
       this.sonGonderilen = '';
       this.sekmeyiBildir();
       this.gonder();
-      p.show();
+      if (this.sessiz) p.showInactive();
+      else p.show();
+      this.sessiz = false;
     });
     p.on('closed', () => {
       this.p = null;

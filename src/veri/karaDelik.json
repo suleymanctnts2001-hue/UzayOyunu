@@ -2,6 +2,21 @@
   "aciklama": "Kara Delik Geçidi. Kaynağı referans/kara_delik/dalgalar.json. Yerler şerit pikselidir, ölçek kaynak kareye uygulanır. `kendi` ile başlayanlar kaynakta yoktur. Güç sayıları DENEME.",
   "dalgaSayisi": 60,
   "sure": 480,
+  "zaman": {"aciklama": "Cumartesi 09.00 - pazartesi 08.00, Türkiye saati.", "utcFarki": 3, "baslangicSaati": 9, "bitisSaati": 8, "gunlukHak": 2},
+  "gucSecenegi": 3,
+  "gucler": {"yikim": 0.2, "dayaniklilik": 0.25, "onarim": 0.05, "seriAtis": 0.15, "keskinGoz": 0.1, "define": 0.2},
+  "kurallar": {
+    "agirCekim": {"hiz": 0.75, "can": 1.25},
+    "zamanKirilmasi": {"hiz": 0.3},
+    "kritikFirtina": {"aciklama": "Düşman normalde kritik vurmaz, bu hafta vurur.", "kat": 2, "dusmanSansi": 0.1},
+    "suru": {"sayi": 2, "can": 0.5}
+  },
+  "odul": {
+    "aciklama": "Dakikalık altın. Geçilen her dalga temel + artis x dalga verir, rekorlar hafta sonunda bir kez.",
+    "dalga": {"temel": 0.5, "artis": 0.05},
+    "rekor": [{"dalga": 10, "dakika": 15}, {"dalga": 20, "dakika": 30}, {"dalga": 30, "dakika": 45}, {"dalga": 40, "dakika": 60}, {"dalga": 50, "dakika": 90}, {"dalga": 60, "dakika": 180}]
+  },
+  "sunucu": {"aciklama": "Bir dalga bu saniyeden kısa sürede geçilemez. pay: ağ gecikmesi.", "enAzDalgaSuresi": 1.5, "pay": 10},
   "baslangicGeri": 10,
   "gemi": {"x": 132, "y": 98, "vurus": [52, 10]},
   "karisim": [

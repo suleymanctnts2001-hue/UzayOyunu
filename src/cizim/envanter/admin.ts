@@ -1,4 +1,4 @@
-import { ADMIN_HIZLARI, YENI_DUSMANLAR, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
+import { ADMIN_HIZLARI, KAPI_GUNLERI, YENI_DUSMANLAR, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
 import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU, sektorBasi, zorlukAdi } from '../../mantik/bolum';
 // #gelistirici
 import { SAHTE_ISLEMLER } from '../../mantik/sahteSteam';
@@ -92,5 +92,6 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
         ...(['agacDoldur', 'agacBosalt'] as const).map((is) => dugme(t(`admin.${is}`), { is })))),
     grup(t('admin.yildizYiyen'), ...[1, 2, 3, 4].map((asama) => dugme(t('admin.gezegen', { asama }), { is: 'yildizYiyen', asama })), dugme(t('admin.dunyaSaldir'), { is: 'dunyaSaldir', asama: 1 }), ...([0, 1, 2] as const).map((kademe) => dugme(t(TITAN_SKILI[kademe]), { is: 'titanSkilli', kademe })), dugme(t('admin.kapat'), { is: 'yildizYiyen', asama: 0 })),
     grup(t('admin.kapi'), ...KAPI_DALGALARI.map((dalga) => dugme(String(dalga), { is: 'kapi', dalga }))),
+    grup(t('admin.kapiGunu'), ...KAPI_GUNLERI.map((gun) => dugme(t(`admin.kapiGunu.${gun}`), { is: 'kapiGunu', gun })), dugme(t('admin.kapat'), { is: 'kapiGunu', gun: null })),
     grup(t('admin.ver'), ...SETLER.map((set) => dugme(t('admin.set', { set: t(`set.${set}`) }), { is: 'set', set })), ...(['altin', 'oz', 'materyal', 'sandik', 'esya', 'dokuzlu'] as const).map((is) => dugme(t(`admin.${is}`), { is })))));
 }

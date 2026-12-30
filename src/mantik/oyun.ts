@@ -6,7 +6,7 @@ import { BOLUM_SAYISI, bolumBul, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
 import { ekle, gemiGucu, haftayiIsle, rekor, vurusIsle } from './istatistik';
 // #yonetici
-import { yeniAdmin, type AdminDurumu } from './admin';
+import { yeniAdmin, type AdminDurumu, type KapiGunu } from './admin';
 // #son
 import { Depo, type Sonuc } from './depo';
 import type { SteamCekme } from './steamCekme';
@@ -22,6 +22,7 @@ import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type 
 import { DUGUMLER, dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import { beklenenBolum } from './gelisimProfili';
+import { kapiOzellikleri, type KapiEkleri } from './karaDelik';
 import { SINIFLAR, type OyunDurumu, type Sinif } from './kayit';
 import type { Rastgele } from './rastgele';
 import { resetAcik, yeniTur } from './reset';
@@ -103,6 +104,8 @@ export interface Goruntu {
 
 /** Menü düğmelerindeki kırmızı sayılar. */
 export interface Bildirimler {
+  /** Kara Delik'te bugün kalan giriş. */
+  karaDelik: number;
   /** Envanter kapalıyken gelen eşya. */
   envanter: number;
   /** Harcanacak yetenek puanı. */
@@ -143,11 +146,14 @@ export class Oyun {
   dunyaBitti: (savas: Savas) => void = () => {};
   /** Sunucudan gelen etkinlik bilgisi: bugün kalan saldırı ve gemi izi. */
   readonly dunyaBilgisi = { hak: 0, iz: 0 };
+  readonly kapiBilgisi = { hak: 0 };
   readonly filoBilgisi = { bildirim: 0, altin: 0 };
   // #gelistirici
   sahteSteam: SahteSteam | null = null;
   // #son
   // #yonetici
+  /** Örnek Kara Delik hafta sonunu açar, null kapatır. */
+  kapiGunuSec: (gun: KapiGunu | null) => void = () => {};
   readonly admin: AdminDurumu = yeniAdmin();
   // #son
   /** Hayat ağacının ve ekipmanın genel etkisi, `gucuYenile` tazeler. */
@@ -412,7 +418,7 @@ export class Oyun {
     return olaylar;
   }
 
-  private bildirimler: Bildirimler = { envanter: 0, yetenek: 0, hayat: 0, uretim: 0, dunya: 0, filo: 0 };
+  private bildirimler: Bildirimler = { envanter: 0, yetenek: 0, hayat: 0, uretim: 0, dunya: 0, karaDelik: 0, filo: 0 };
   private bildirimAni = -Infinity;
   /** Saniyede iki kez sayılır, her adımda bütün çanta taranmaz. */
   private bildirimSay(): Bildirimler {
@@ -429,6 +435,7 @@ export class Oyun {
       }).length,
       uretim: birlestirmeSayisi(durum.canta),
       dunya: this.dunyaBilgisi.hak,
+      karaDelik: this.kapiBilgisi.hak,
       filo: this.filoBilgisi.bildirim,
     });
   }
@@ -521,9 +528,9 @@ export class Oyun {
     this.savasNo++;
   }
   /** Kara Delik Geçidi'ne giriş: yalnızca ana gemi savaşır, destekler gelmez. Altını giriş bitince sunucuyla birlikte verilir. */
-  kapiBaslat(dalga: number): void {
+  kapiBaslat(dalga: number, ekler: KapiEkleri = { guc: null, kural: null }): void {
     const { durum } = this;
-    const savas = new Savas(durum.n, this.ozellikler, this.rastgele, [], this.savasYetenekleri(), durum.reset, null, dalga);
+    const savas = new Savas(durum.n, kapiOzellikleri(this.ozellikler, ekler), this.rastgele, [], this.savasYetenekleri(), durum.reset, null, { dalga, ...ekler });
     savas.hayat = this.hayat;
     savas.ekipman = ekipmanEtkisi(this.takili);
     // #yonetici
