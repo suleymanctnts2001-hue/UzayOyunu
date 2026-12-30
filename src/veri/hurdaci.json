@@ -1,0 +1,23 @@
+{
+  "aciklama": "Hurdacı Marketi. Kaynağı referans/hurdaci/market.json, sayılar DENEME. Fiyat = saat x bir saatlik altın (esyalar.json parcaSecme tabanı), iki anlamlı basamağa yuvarlanır.",
+  "zaman": { "aciklama": "Tezgâh pazartesi, satış hakkı her gün 09.00'da yenilenir, Türkiye saati.", "utcFarki": 3, "saat": 9 },
+  "materyal": {
+    "disli": { "adet": 25, "stok": 5, "saat": 1 },
+    "kristalMavi": { "adet": 10, "stok": 5, "saat": 0.75 },
+    "kristalMor": { "adet": 5, "stok": 4, "saat": 1 },
+    "kart": { "adet": 1, "stok": 3, "saat": 2 },
+    "yasamOzu": { "adet": 1, "stok": 3, "saat": 3 }
+  },
+  "kart": {
+    "aciklama": "saat: kartın rengine göre fiyatı, Sıra Dışı'ndan Kozmik'e. Tezgâha ilk `satilan` renk çıkar, ötekiler yalnızca hurdacıya satılabilir.",
+    "saat": [0.5, 1, 2, 4, 8, 16],
+    "satilan": 4
+  },
+  "esya": {
+    "aciklama": "yerler: her yerin nadirlik ağırlıkları, Sıradan'dan Kozmik'e.",
+    "yerler": [[0, 0, 1, 0, 0, 0, 0], [0, 0, 0, 1, 0, 0, 0], [0, 0, 0, 1, 0, 0, 0], [0, 0, 0, 0.8, 0.2, 0, 0]],
+    "saat": [0, 0, 3, 12, 48, 0, 0]
+  },
+  "firsat": 0.3,
+  "satis": { "oran": 0.2, "hak": 2, "dlcHak": 5, "vergi": 0.05, "dlcVergi": 0.03 }
+}

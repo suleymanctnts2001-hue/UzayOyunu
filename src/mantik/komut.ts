@@ -12,6 +12,7 @@ import { seviyeBul, type Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
 import { sandiginSeviyesi } from './dunyaEtkinligi';
 import type { HayatBonusu } from './hayat';
+import type { HurdaciGoruntusu } from './hurdaci';
 import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
 import { SINIFLAR, type OyunDurumu, type Sinif } from './kayit';
@@ -102,6 +103,8 @@ export interface EnvanterGoruntusu {
   ozelDepo: { acik: boolean; esyalar: (Esya | null)[] };
   reset: ResetBilgisi;
   steam: SteamGoruntusu;
+  /** Hurdacı hiç açılmadıysa null. */
+  hurdaci: HurdaciGoruntusu | null;
   // #yonetici
   admin: AdminDurumu;
   // #son
@@ -144,6 +147,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     ozelDepo: { acik: oyun.depo.ozelDepoAcik, esyalar: durum.ozelDepo },
     reset: resetBilgisi(durum, oyun.hayat),
     steam: oyun.steam?.goruntu() ?? KAPALI_STEAM,
+    hurdaci: oyun.hurdaciGoruntusu(),
     // #yonetici
     admin: oyun.admin,
     // #son

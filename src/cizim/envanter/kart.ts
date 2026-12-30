@@ -13,7 +13,8 @@ import { setListesi } from './setler';
 export interface KartBilgisi {
   esya: Esya;
   takili: boolean;
-  /** Parçalama ikinci basışı bekliyor. */
+  /** Kartın kendi düğmeleri yerine, örneğin Hurdacı'da satın alma. */
+  dugmeler?: Cocuk[];
 }
 export interface KartEylemleri {
   sadeAd(e: Esya): string;
@@ -34,7 +35,7 @@ const sifirla = (o: object | null) => Object.fromEntries(Object.keys(o ?? {}).ma
 export const silahSinifi = (e: Esya) => (e.yuva.endsWith('Silah') ? (SINIFLAR.find((s) => takilabilir(e, siniflar[s])) ?? null) : null);
 
 /** Seçili eşyanın ayrıntısı (`dokuman/ARAYUZ.md` 4). */
-export function esyaKarti(o: EsyaOrtak, { esya: e, takili }: KartBilgisi, y: KartEylemleri): HTMLElement {
+export function esyaKarti(o: EsyaOrtak, { esya: e, takili, dugmeler: ozelDugmeler }: KartBilgisi, y: KartEylemleri): HTMLElement {
   const { d, t, dil, gonder, renk } = o;
   const uygun = takilabilir(e, siniflar[d.sinif]);
   const erken = e.seviye > d.seviye;
@@ -64,7 +65,7 @@ export function esyaKarti(o: EsyaOrtak, { esya: e, takili }: KartBilgisi, y: Kar
 
   const dugme = (yazi: string, ek: object, ...ic: Cocuk[]) => el('button', { ...ek, className: `dugme kutu ${'className' in ek ? String(ek.className) : ''}` }, ...ic, yazi);
   const steamDugmesi = (ek: string) => dugme(t('sekme.steam'), { className: ek, disabled: !e.zincir && !cekilebilir(e), title: e.kilitli ? t('hata.kilitli') : e.ekler?.length ? t('hata.cekilemez') : '', onclick: () => y.steam(e) }, resim('sembol/steam_damga.png'));
-  const dugmeler = e.zincir
+  const dugmeler = ozelDugmeler ?? (e.zincir
     ? [el('p', {}, t(e.zincir.no ? 'kart.steamde' : 'kart.belirsiz')), steamDugmesi('ana')]
     : [
       takili ? dugme(t('dugme.cikar'), { className: 'buyuk', onclick: () => y.cikar(e) })
@@ -74,7 +75,7 @@ export function esyaKarti(o: EsyaOrtak, { esya: e, takili }: KartBilgisi, y: Kar
       !takili && d.ozelDepo.acik && dugme(t('ozelDepo.koy'), { disabled: !d.ozelDepo.esyalar.includes(null), onclick: () => void gonder({ tur: 'depoyaKoy', id: e.id }) }, resim('menu/depo.png')),
       !takili && e.nadirlik >= veri.satisEnAzNadirlik && steamDugmesi(''),
       !takili && dugme(t('dugme.parcala'), { className: 'uyari', disabled: !!e.kilitli, title: e.kilitli ? t('hata.kilitli') : '', onclick: () => y.parcala(e) }),
-    ];
+    ]);
 
   return el('div', { className: `ekart kutu${cok ? ' cok' : ''}`, stil: `--c:${renk(e)};--r:${renk(e)}` },
     el('div', { className: `kresim kutu ekutu${erken ? ' yuksek' : ''}`, stil: o.esyaStili(e) }, o.esyaResmi(e)),

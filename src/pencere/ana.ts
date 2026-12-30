@@ -67,6 +67,7 @@ async function baslat(): Promise<void> {
   const okunan = kayit.oku() ?? yeniDurum(Date.now());
   await acilisEkrani.adim('kayit');
   const oyun = new Oyun(okunan, rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
+  oyun.hurdaciSaati = Date.now;
   const dlcDenetle = () => {
     const sahip = sahipOlunanlar(ayarlar, denemeAdresi() !== null);
     oyun.depo.ozelDepoAcik = sahip.ozelDepo;

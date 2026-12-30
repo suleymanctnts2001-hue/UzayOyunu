@@ -43,7 +43,7 @@ function menuKur(): (b: Bildirimler | null) => void {
     } }, resim(SEKME_IKONU[s]), el('span', {}, t(`sekme.${s}`)), sayi);
     dugme.classList.add(s);
     if (s === 'dunya' || s === 'filo' || s === 'karaDelik') dugme.hidden = true; // Yalnızca arkadaş denemesinde
-    if (s === 'ayarlar' || s === 'duzen' || s === 'harita' || s === 'siralama') dugme.title = t(`sekme.${s}`); // Etkinlik düğmeleri varken yalnızca simgesi
+    if (s === 'ayarlar' || s === 'duzen' || s === 'hurdaci' || s === 'harita' || s === 'siralama') dugme.title = t(`sekme.${s}`); // Etkinlik düğmeleri varken yalnızca simgesi
     // #yonetici
     if (s === 'admin') { // Yalnızca simgesi, yalnızca yetkisi olana görünür
       dugme.hidden = true;
@@ -56,9 +56,9 @@ function menuKur(): (b: Bildirimler | null) => void {
   document.querySelector('#menu')!.append(...dugmeler.map(([, d]) => d));
   window.serit.acikSekmeGelince((acik) => dugmeler.forEach(([s, d]) => d.classList.toggle('acik', s === acik || (s === 'envanter' && acik === 'steam'))));
   return (b) => {
-    for (const ad of ['envanter', 'yetenek', 'hayat', 'uretim', 'dunya', 'karaDelik', 'filo'] as const) {
+    for (const ad of ['envanter', 'yetenek', 'hayat', 'uretim', 'hurdaci', 'dunya', 'karaDelik', 'filo'] as const) {
       const [sayi, n] = [sayilar[ad]!, b?.[ad] ?? 0];
-      const metin = n > 99 ? '99+' : String(n);
+      const metin = ad === 'hurdaci' ? '' : n > 99 ? '99+' : String(n); // Hurdacı'da sayı yok, küçük nokta
       if (sayi.textContent !== metin) sayi.textContent = metin;
       sayi.hidden = n === 0;
     }

@@ -1,6 +1,7 @@
 import ekonomi from '../veri/ekonomi.json';
 import veri from '../veri/savas.json';
 import siniflar from '../veri/siniflar.json';
+import { haftaSonu, hurdaciGunu, hurdaciHaftasi, tezgahKur, type HurdaciGoruntusu } from './hurdaci';
 import { savasGoruntusu } from './savasGoruntusu';
 import { BOLUM_SAYISI, bolumBul, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
@@ -119,6 +120,8 @@ export interface Bildirimler {
   uretim: number;
   /** Dünya Bossu'nda bugün kalan saldırı. */
   dunya: number;
+  /** Tezgâh yenilendi, oyuncu daha bakmadı: sayı değil nokta. */
+  hurdaci: number;
   /** Filoya gelen başvuru ya da oyuncuya gelen davet. */
   filo: number;
 }
@@ -336,6 +339,39 @@ export class Oyun {
     return { tamam: true };
   }
 
+  /** Hurdacının saati (ms), bilinmiyorsa null: o zaman tezgâh yenilenmez. */
+  hurdaciSaati: () => number | null = () => null;
+  /** En yüksek seviyeli gemi: fiyatlar ve tezgâhtaki silah onundur. */
+  private get enIyiGemi(): { sinif: Sinif; seviye: number } {
+    return SINIFLAR.filter((s) => this.oynanabilir(s)).map((sinif) => ({ sinif, seviye: seviyeBul(this.durum.tecrube[sinif] ?? 0) })).reduce((a, b) => (b.seviye > a.seviye ? b : a));
+  }
+  private get hurdaciYeni(): boolean {
+    const { tezgah, goruldu } = this.durum.hurdaci;
+    const an = this.hurdaciSaati();
+    return !goruldu || (tezgah !== null && an !== null && hurdaciHaftasi(an) > tezgah.hafta);
+  }
+  /** Ekran açıkken çağrılır: ilk açılışta ve yeni haftada tezgâhı kurar. */
+  hurdaciyaBak(): void {
+    const { hurdaci, enYuksek } = this.durum;
+    const an = this.hurdaciSaati();
+    if (an === null) return;
+    const hafta = hurdaciHaftasi(an);
+    if (!hurdaci.tezgah || hafta > hurdaci.tezgah.hafta) {
+      const { sinif, seviye } = this.enIyiGemi;
+      hurdaci.tezgah = tezgahKur(hafta, { enYuksek, sv: seviye, silahlar: siniflar[sinif] }, this.rastgele, hurdaci.tezgah?.firsat);
+    }
+    if (hurdaciGunu(an) > hurdaci.gun) Object.assign(hurdaci, { gun: hurdaciGunu(an), satilan: [] });
+    hurdaci.goruldu = true;
+  }
+  hurdaciGoruntusu(): HurdaciGoruntusu | null {
+    const { tezgah, satilan } = this.durum.hurdaci;
+    if (!tezgah) return null;
+    return {
+      tezgah, satilan, pazar: false, satisSv: Math.min(tezgah.sv, this.enIyiGemi.seviye),
+      kalanDk: Math.max(0, Math.ceil((haftaSonu(tezgah.hafta) - (this.hurdaciSaati() ?? 0)) / 60_000)),
+    };
+  }
+
   /** Sahip olunan DLC sınıfları. Neye sahip olunduğunu yalnızca `src/pencere/dlc.ts` bilir. */
   private dlcSiniflari: readonly Sinif[] = [];
   oynanabilir(sinif: Sinif): boolean {
@@ -423,7 +459,7 @@ export class Oyun {
     return olaylar;
   }
 
-  private bildirimler: Bildirimler = { envanter: 0, yetenek: 0, hayat: 0, uretim: 0, dunya: 0, karaDelik: 0, filo: 0 };
+  private bildirimler: Bildirimler = { envanter: 0, yetenek: 0, hayat: 0, uretim: 0, dunya: 0, karaDelik: 0, filo: 0, hurdaci: 0 };
   private bildirimAni = -Infinity;
   /** Saniyede iki kez sayılır, her adımda bütün çanta taranmaz. */
   private bildirimSay(): Bildirimler {
@@ -439,6 +475,7 @@ export class Oyun {
         return durum.yasamOzu >= oz && durum.altin >= altin && !kosulEngeli(durum.hayat, id);
       }).length,
       uretim: birlestirmeSayisi(durum.canta),
+      hurdaci: Number(this.hurdaciYeni),
       dunya: this.dunyaBilgisi.hak,
       karaDelik: this.kapiBilgisi.hak,
       filo: this.filoBilgisi.bildirim,

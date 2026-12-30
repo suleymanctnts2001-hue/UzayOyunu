@@ -938,6 +938,13 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 - `cerceve_bronz.png` 702×702
 - `cerceve_gumus.png` 702×702
 
+## hurdaci
+
+Hurdacı Marketi (TASARIM.md 23). Üç katman aynı ölçüdedir ve bu sırayla üst üste gelir, adam tezgâhın arkasında kalır.
+
+- `dukkan.png`, `adam.png`, `tezgah.png` 760×1013 (kaynak 1086×1448'den küçültüldü)
+- `ikon.png` 128×128 menü simgesi, `adam.png`'den kesildi
+
 ## kara_delik
 
 Kara Delik Geçidi (TASARIM.md 22). Kareler 1'den başlar, düşmanlar sola bakar.

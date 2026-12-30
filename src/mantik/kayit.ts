@@ -1,3 +1,4 @@
+import { hurdaciCoz, yeniHurdaci, type HurdaciKaydi } from './hurdaci';
 import { bagliSandik, bosEtkinlikKaydi, etkinlikKaydiCoz, type EtkinlikKaydi } from './dunyaEtkinligi';
 import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI } from './bolum';
@@ -51,6 +52,7 @@ export interface OyunDurumu {
   kusanilan: Partial<Record<Sinif, Kusanilan>>;
   /** Dünya Bossu'ndan alınan ve bekleyen ödüller. */
   etkinlik: EtkinlikKaydi;
+  hurdaci: HurdaciKaydi;
   /** Açılmamış sandıklar, her biri içindeki eşyanın seviyesiyle. Etkinlikten gelenler eksi işaretlidir. */
   sandiklar: Record<SandikTuru, number[]>;
   otomatikAcma: boolean;
@@ -105,6 +107,7 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   istatistik: yeniIstatistik(simdi),
   reset: 0,
   etkinlik: bosEtkinlikKaydi(),
+  hurdaci: yeniHurdaci(),
   ozelDepo: bosOzelDepo(),
 });
 
@@ -339,6 +342,7 @@ export function kayitCoz(metin: string): OyunDurumu {
     yetenek: Object.fromEntries(yetenekler),
     hayat: hayatCoz(k['hayat']),
     etkinlik: etkinlikKaydiCoz(k['etkinlik']),
+    hurdaci: hurdaciCoz(k['hurdaci'], esya),
     istatistik: istatistikCoz(k['istatistik'], sayi(k['sonZaman'], 'sonZaman'), SINIFLAR),
     reset: tamSayi(k['reset'], 0, Number.MAX_SAFE_INTEGER, 'reset'),
     ozelDepo: bosOzelDepo().map((_, i) => (ozelDepo?.[i] ? esya(ozelDepo[i]) : null)),

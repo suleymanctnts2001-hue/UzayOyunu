@@ -1180,3 +1180,24 @@ Yalnızca altın. Geçilen her dalga `0,5 + 0,05 × dalga` dakikalık altın, ha
 
 ### Denge ölçümü (30.12.2026)
 `KAPI=gemiler.json npm run denge` bir oyuncunun her günkü gemisini yazar, `npx tsx arac/kapiDenge.ts gemiler.json` bir haftayı oynatır. Ulaşılan dalga: 5. gün 13-17, 12. gün 22-28, ilk turun sonunda 29-37. Hayat ağacı tam ve 3 terfili gemi bütün eşyaları Efsanevi iken 44-47, Kadim iken 49-51, Kozmik iken 54-56. 60'ı kimse bitiremez. Terfiden hemen sonra 6-20'ye düşer. Giriş 2-3 dakika sürer ve çoğunlukla geminin ölmesiyle biter. Her gün oynanınca ilk turda günde ortalama 0,4-1,3 saatlik altın gelir, DLC ile 0,6-1,9 saatlik. Günde 8 saat oynayan oyuncunun altını böylece %3-11, DLC ile %5-16 artar.
+
+## 23. HURDACI MARKETİ (KURAL, 30.12.2026, sayılar DENEME)
+
+Biriken altına harcama yeri. Kaynak `referans/hurdaci/PROMPT.md` ve `market.json`, oyundaki sayılar `src/veri/hurdaci.json`. Hurdacı eşya ve materyal satar, oyuncu ona yalnızca materyal satar. **Oyuncudan oyuncuya satış yoktur.** Adımlar: 1) ekran ve haftalık tezgâh (yapıldı), 2) satın alma ve sunucu saati, 3) satış ve Pazar DLC, 4) denge.
+
+### Haftalık tezgâh
+- Pazartesi 09.00'da (Türkiye) yenilenir, alınmayan birikmez, yenileme düğmesi yoktur. İlk tezgâh market ilk açılınca kurulur. Kayda yazılır, hafta içinde değişmez.
+- 4 eşya: 1 Nadir, 2 Epik, dördüncüsü %80 Epik, %20 Efsanevi. Dört ayrı parça, en çok biri silah, o da en yüksek seviyeli geminin silahı. Seviye ulaşılan bölümünkidir, o geminin takabileceğini geçmez.
+- 5 materyal: 25 Dişli ×5, 10 Mavi Kristal ×5, 5 Mor Kristal ×4, 1 Veri Kartı ×3, 1 Yaşam Özü ×3.
+- **Kaynaktan sapmalar (kullanıcı kararı):** Dişli bedelleri dörtte bire indiği için paket 100 değil 25 Dişlidir. Veri Kartı her hafta bir renktir: zorluğun kart ağırlıklarıyla Sıra Dışı, Nadir, Epik ya da Efsanevi. Kadim ve Kozmik çıkmaz.
+- Haftanın fırsatı: 9 üründen biri %30 indirimli, aynı ürün iki hafta üst üste gelmez.
+- Alınan eşya `bagli` işaretlidir (etkinlik eşyaları gibi), Steam'e çekilemez, birleştirmede işaret geçer.
+
+### Fiyat
+`saat × 6100 × 1,051^sv`, iki anlamlı basamak. Taban, Üretim'deki parça seçmeyle ortaktır (`saatlikFiyat`). `sv` hafta başındaki en yüksek gemi seviyesidir ve hafta boyunca sabittir. Eşya saatleri Nadir 3, Epik 12, Efsanevi 48. Kart saatleri Sıra Dışı 0,5, Nadir 1, Epik 2, Efsanevi 4 (satışta Kadim 8, Kozmik 16).
+
+### Satış
+Dişli, kristaller ve Veri Kartları. Günde 2 satış, Pazar DLC'siyle 5, 09.00'da yenilenir. Hurdacı indirimsiz fiyatın %20'sini öder, vergi %5, DLC ile %3, sonuç aşağı yuvarlanır. Haftanın seviyesi ile şimdiki en yüksek gemi seviyesinden düşük olanı kullanılır.
+
+### Ekran
+`hurdaciEkrani.ts`, menüde Üretim'in yanında. Yeni tezgâh görülene kadar düğmede küçük nokta vardır. Dünya Bossu, Kara Delik ve Filo ile birlikteyken düğme yalnızca simgedir. Adam nefes alır, lambalar yavaşça parlar, "Efektleri azalt" ikisini de durdurur. Terfi onayında "Hurdacıdan aldığın eşya ve materyaller de silinir" yazar.

@@ -65,11 +65,13 @@ const yuvarla = (x: number) => {
   const birim = 10 ** Math.max(0, Math.floor(Math.log10(x)) - 1);
   return Math.round(x / birim) * birim;
 };
+/** Bu seviyedeki oyuncunun `saat` saatlik altın kazancı kadar fiyat. Parça seçme ve Hurdacı aynı tabanı kullanır. */
+export const saatlikFiyat = (saat: number, sv: number): number => yuvarla(veri.parcaSecme.taban * veri.parcaSecme.artis ** sv * saat);
 /** Parça seçmenin altını: çıkacak nadirliğe göre birkaç saatlik altın kazancı, gruptaki en yüksek seviyeden. Hangi parça olduğu değiştirmez. */
 export function parcaUcreti(esyalar: readonly Pick<Esya, 'seviye' | 'nadirlik'>[], b?: HayatBonusu): number {
-  const { taban, artis, saat, enCokIndirim } = veri.parcaSecme;
+  const { saat, enCokIndirim } = veri.parcaSecme;
   const sv = Math.max(1, ...esyalar.map((e) => e.seviye));
-  return yuvarla(taban * artis ** sv * (saat[esyalar[0]?.nadirlik ?? 0] ?? 0) * (1 - Math.min(enCokIndirim, b?.parcaSecme ?? 0)));
+  return saatlikFiyat((saat[esyalar[0]?.nadirlik ?? 0] ?? 0) * (1 - Math.min(enCokIndirim, b?.parcaSecme ?? 0)), sv);
 }
 
 /** Çıkacak seviyelerin olasılığı: konan eşyaların oranı, kristal katılmaz. */

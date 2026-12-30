@@ -163,6 +163,7 @@ export class EnvanterPenceresi {
   private gonder(): void {
     if (!this.p || this.p.isDestroyed()) return;
     if (this.sekme === 'envanter') this.oyun.durum.yeniEsya = 0; // Açık çantada görülür
+    if (this.sekme === 'hurdaci') this.oyun.hurdaciyaBak();
     const { ayarlar, seritYeri } = this.ayarlar();
     const durum: PencereDurumu = { ...envanterGoruntusu(this.oyun), ayarlar, seritYeri, surum: app.getVersion() };
     const metin = JSON.stringify(durum);

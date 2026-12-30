@@ -20,7 +20,7 @@ import { nadirlikTasi } from './el';
 import { resetOnayiniTemizle, terfiPaneli, type TerfiArayuzu } from './reset';
 import { duzenPaneli, yeniDuzenArayuzu } from './duzen';
 import { rutbeAdi, rutbeGorseli, tebrikYazisi } from '../rutbe';
-import { esyaKarti, silahSinifi } from './kart';
+import { esyaKarti, silahSinifi, type KartBilgisi } from './kart';
 import { statEkrani, type StatSecimi } from './statlar';
 import { surukleKur } from './surukle';
 import { fareAyarla, fareKur } from '../fare';
@@ -29,6 +29,7 @@ import { SIRALAMA_OLCUTLERI } from '../../mantik/depo';
 import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
 import { steamPaneli, yeniSteamArayuzu, yuvayaKoy, zincirCiz } from './steamCek';
+import { hurdaciPaneli, hurdaciYeterler, yeniHurdaciArayuzu } from './hurdaciEkrani';
 import { karaDelikPaneli, yeniKaraDelikArayuzu } from './karaDelikEkrani';
 import { dunyaPaneli, yeniDunyaArayuzu } from './dunya';
 import { filoPaneli, yeniFiloArayuzu } from './filoEkrani';
@@ -90,6 +91,7 @@ const uretimiKapat = () => { uretimArayuzu.oynayan?.canlandirma?.durdur(); Objec
 const siralamaArayuzu = yeniSiralamaArayuzu();
 const dunyaArayuzu = yeniDunyaArayuzu();
 const karaDelikArayuzu = yeniKaraDelikArayuzu();
+const hurdaciArayuzu = yeniHurdaciArayuzu();
 const filoArayuzu = yeniFiloArayuzu();
 const filoSiralamasi = () => {
   Object.assign(dunyaArayuzu, { sekme: 'siralama', filolar: true });
@@ -294,7 +296,7 @@ function materyaleGit(ad: Materyal): void {
   window.envanter.sekmeAc(ad === 'disli' ? 'duzen' : 'uretim');
 }
 
-function kart(s: NonNullable<ReturnType<typeof esyaBul>>): HTMLElement {
+function kart(s: KartBilgisi): HTMLElement {
   return esyaKarti(ortakKur(), s, {
     sadeAd, ozellikYaz, takabilir,
     tak: (e) => kusan(e.id),
@@ -521,6 +523,7 @@ function ciz(): void {
     : sekme === 'steam' ? [steamPaneli({ ...ortak, bildir }, steamArayuzu)]
     : sekme === 'dunya' ? [dunyaPaneli({ ...ortak, bildir }, dunyaArayuzu)]
     : sekme === 'karaDelik' ? [karaDelikPaneli({ ...ortak, bildir }, karaDelikArayuzu)]
+    : sekme === 'hurdaci' ? [hurdaciPaneli({ ...ortak, bildir, kart: (esya, dugmeler) => kart({ esya, takili: false, dugmeler }), steamSayfasi: () => void steamSayfasi() }, hurdaciArayuzu)]
     : sekme === 'filo' ? [filoPaneli({ ...ortak, bildir, filoSiralamasi }, filoArayuzu)]
     : sekme === 'siralama' ? [siralamaPaneli(t, dil, siralamaArayuzu, ciz)]
     // #yonetici
@@ -552,7 +555,7 @@ function ciz(): void {
   if (toplu) secili = null; // Bu sırada açılan sandığın eşyası
   kok.className = `kutu${yeniOlcu ? ' yeni' : ''}${toplu ? ' topluda' : ''}${d.ayarlar.efektAzalt ? ' sakin' : ''}`;
   kok.replaceChildren(el('header', {}, resim(terfide ? 'menu/reset.png' : SEKME_IKONU[sekme]), el('h1', {}, t(terfide ? 'reset.ekran' : sekme === 'dunya' ? 'etkinlik.baslik' : sekme === 'karaDelik' ? 'kapi.baslik' : `sekme.${sekme}`))), ...(basDugme ? [basDugme] : []), kapat, el('main', {}, ...icerik),
-    sekme === 'yetenek' || sekme === 'siralama' || sekme === 'dunya' || sekme === 'karaDelik' || sekme === 'filo' ? bildirimYazisi() : altBar());
+    sekme === 'yetenek' || sekme === 'siralama' || sekme === 'dunya' || sekme === 'karaDelik' || sekme === 'filo' || sekme === 'hurdaci' ? bildirimYazisi() : altBar());
   const islenen = esyaBul(islemeArayuzu.id);
   if (islenen) kok.append(islemePenceresi(ortak, islenen.esya, islemeArayuzu));
   if (perde) kok.append(perde);
@@ -591,6 +594,10 @@ window.addEventListener('keydown', (olay) => {
   } else if (sekme === 'steam' && (steamArayuzu.onay || steamArayuzu.geri)) {
     steamArayuzu.onay = false;
     steamArayuzu.geri = null;
+    ciz();
+  } else if (sekme === 'hurdaci' && (hurdaciArayuzu.esya !== null || hurdaciArayuzu.satis)) {
+    if (hurdaciArayuzu.esya !== null) hurdaciArayuzu.esya = null;
+    else hurdaciArayuzu.satis = null;
     ciz();
   } else if (sekme === 'filo' && filoArayuzu.onay) {
     filoArayuzu.onay = null;
@@ -671,6 +678,7 @@ olcekle();
 
 window.envanter.sekmeGelince((yeni, terfi) => {
   sekme = yeni;
+  Object.assign(hurdaciArayuzu, yeniHurdaciArayuzu());
   karaDelikArayuzu.istenen = -Infinity; // Giriş az önce bitmiş olabilir
   uretimiKapat();
   Object.assign(duzenArayuzu, { secim: null, giren: null, incelenen: null });
@@ -707,7 +715,7 @@ window.envanter.durumGelince((yeni) => {
   const metin = JSON.stringify(sekme === 'hayat'
     // Ağaçta materyal ve çanta görünmez, onlar değişince ekran yenilenmez.
     ? [yeni.hayat, yeni.yasamOzu, hayatAdedi(yeni, hayatArayuzu.secili), yeni.sandiklar, yeni.otomatikAcma, yeni.ayarlar]
-    : { ...yeni, altin: 0, otomatikKalan: 0, yeterler, sifirla: sekme === 'yetenek' && sifirlanabilir(yeni), uretim: uretimAltiniYeter(yeni, uretimArayuzu) });
+    : { ...yeni, altin: 0, otomatikKalan: 0, yeterler, sifirla: sekme === 'yetenek' && sifirlanabilir(yeni), uretim: uretimAltiniYeter(yeni, uretimArayuzu), hurdaci: sekme === 'hurdaci' && [yeni.hurdaci, hurdaciYeterler(yeni)] });
   if (metin === onceki) {
     const oto = document.querySelector('.oto small');
     if (oto) oto.textContent = otoYazisi();

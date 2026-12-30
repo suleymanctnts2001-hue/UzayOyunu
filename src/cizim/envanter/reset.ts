@@ -116,6 +116,7 @@ function onayPenceresi({ d, t, dil, ciz, gonder }: EsyaOrtak, a: TerfiArayuzu, i
   const perde = el('div', { className: 'operde' }, el('div', { className: 'okutu kutu tonay' },
     el('h3', {}, t('reset.onayBaslik')),
     r.degerli.length > 0 && el('p', { className: 'tuyari' }, t('reset.degerliUyari', { adet: r.degerli.length })),
+    d.hurdaci && el('p', { className: 'thurdaci' }, t('reset.hurdaci')),
     el('p', {}, t('reset.yaz', { kelime })), kutu,
     el('div', { className: 'oalt' }, el('button', { className: 'dugme kutu', onclick: kapat }, t('dugme.vazgec')), terfi)));
   perde.onclick = (olay) => { if (olay.target === perde) kapat(); };
