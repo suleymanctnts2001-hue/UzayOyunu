@@ -8,10 +8,11 @@
    - **Korsan DLC'si** (aynı gün kullanıcı ekledi): sahibine gemi çıkmadan 3 dakika önce uyarı yazısı görünür. DLC'si olmayan için PROMPT'taki "kalan süre gösterilmez" kuralı sürer. Kullanıcı kararı: gemi herkeste en erken 3 dakikada çıkar (2 değil), uyarı hep tam 3 dakika önce gelir.
 6. **2. Galaksi: Organix** (bitti, 0.48.0, `dokuman/ORGANIX.md`): 3 aşama (Yüzey, Tüneller, Çekirdek) × 10 bölüm ve gezegen savaşı, seviye 114, "Organik" serisi. Kaynak `referans/organix/PROMPT.md`, `galaksi2.json`, `ekranlar/ekran_15` ve `ekran_16`, `kaynak/` (videoları çizen kod, çalıştırılmaz). Kareler, zeminler ve hedef videolar yüklenen `organix_galaksi.zip` içinde (85 MB), işe başlanınca küçültülerek `gorseller/organix/` altına alınacak. Kayıt yapısını, en yüksek seviyeyi (99) ve bölüm sayısını (150) değiştirdiği için en büyük iş budur: 7 adım, 99 ve 150'nin geçtiği yerler önce listelenip sorulacak.
 
-## Organix bitince: tanıtım videosu (kullanıcı, 30 Aralık)
+## Tanıtım videosu (kullanıcı, 30 Aralık) — YAPILDI, videolar kullanıcıya gönderildi
 - "Oyunumuzun içinden detaylı video klip": site ve Steam sayfası için, mutlaka oyunun kendi görüntüsünden, arkada müzik, aralarda geçişler. Müzik oyunun kendi müzikleri olsun (telif). Steam için 1920×1080, sitede ayrıca küçük boy.
 
-## Organix bitince: Korsan gemileri zorlaşacak (kullanıcı, 30 Aralık)
+## Korsan gemileri zorlaştı (kullanıcı, 30 Aralık) — YAPILDI, yayın onayı bekliyor
+- Ortalama oyuncunun saatlik parası 61'den 42'ye indi. Para ödülleri 5/10/30/100 yerine 7/14/42/140 olursa yeniden yaklaşık 60 olur, kullanıcıya soruldu.
 - "Korsan gemileri çok hızlı ölüyor, biraz zor olsun, her seferinde garanti patlatmayalım." Önceki hedefler (ortalama 85/65/45/20, güçlü 100/90/75/50) bunun altına iner, güçlü gemi de bazen kaçırmalı.
 - Can oyuncunun kendi hasarına bakmaz kuralı sürer: önce can aralığı (0,7-1,3) genişletilip ortalaması yükseltilir. Saatlik para 55-70 hedefine etkisi ölçülür.
 

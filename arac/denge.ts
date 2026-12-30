@@ -214,7 +214,7 @@ const depoyaTak = (oyun: Oyun, id: string) => { oyun.depo.kusan(id); oyun.gucuYe
 /** Açık geçen 8 saatin avda geçen payı. Kalan 4 saat kapalı kazançtır, av ona dokunmaz. */
 const AV = Number(process.env.AV ?? 0);
 const AVSIRA = (process.env.AVSIRA ?? 'yasamOzu,yagmaKarti,amiralSandigi,setParcasi,korsanSandigi,veriKarti').split(',') as HaftalikUrun[];
-const AV_PARASI = Number(process.env.AVPARA ?? 62); // Ortalama oyuncunun saatlik parası, `arac/avDenge.ts` ölçer
+const AV_PARASI = Number(process.env.AVPARA ?? 42); // Ortalama oyuncunun saatlik parası, `arac/avDenge.ts` ölçer
 for (const [ad, stok] of Object.entries(JSON.parse(process.env.AVSTOK ?? '{}'))) korsanVerisi.magaza.haftalik[ad as HaftalikUrun].stok = stok as number;
 const avHesabi: Record<string, number> = {};
 /** Bir günün avı: savaş durur, para ortalamadan gelir. Amiral Gemisi'nin sandığı saatte 0,074 kez çıkar. */
@@ -237,7 +237,7 @@ async function avaCik(oyun: Oyun, saat: number, tohum: number, r: () => number):
 }
 
 /** AVGEMI için gemiler. */
-const AV_SEVIYELERI = [1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 85, 95, 99];
+const AV_SEVIYELERI = process.env.ORGANIX ? [105, 110, 112] : [1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 85, 95, 99];
 const avGemileri: AvGemisi[] = [];
 
 /** O günkü gemiyle Yıldız Yiyen'e saldırıların ortalaması. */

@@ -28,7 +28,7 @@ export interface AvGemisi {
   destekSeviye: DestekSeviyeleri;
 }
 const ADIM = 0.05;
-const HEDEF: Record<KorsanGemisi, [number, number, number]> = { mekik: [0.6, 0.85, 1], avci: [0.35, 0.65, 0.9], yuk: [0.15, 0.45, 0.75], amiral: [0.05, 0.2, 0.5] };
+const HEDEF: Record<KorsanGemisi, [number, number, number]> = { mekik: [0.46, 0.65, 0.84], avci: [0.3, 0.45, 0.6], yuk: [0.15, 0.28, 0.42], amiral: [0.03, 0.12, 0.24] };
 
 function avKur(g: AvGemisi, guc: number, tohum: number): Savas {
   const s = new Savas(g.n, { ...g.guc, saldiri: g.guc.saldiri * guc }, rastgeleKur(tohum), g.destekler, g.yetenek, g.reset, null, null, () => g);

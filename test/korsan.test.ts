@@ -41,7 +41,7 @@ describe('Geminin gelişi', () => {
   it('gemi seviyeyle güçlenir, para ve süre değişmez', () => {
     expect(ortalamaHasar('mekik', avci(50))).toBeGreaterThan(ortalamaHasar('mekik', avci(25)));
     expect(ortalamaHasar('mekik', avci(99))).toBeGreaterThanOrEqual(ortalamaHasar('mekik', avci(95)));
-    expect(gemiCani('mekik', avci(40), 1) / gemiCani('mekik', avci(40), 0)).toBeCloseTo(1.3 / 0.7, 5);
+    expect(gemiCani('mekik', avci(40), 1) / gemiCani('mekik', avci(40), 0)).toBeCloseTo(1.45 / 0.55, 5);
   });
 });
 
