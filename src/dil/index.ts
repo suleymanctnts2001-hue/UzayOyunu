@@ -49,6 +49,14 @@ export function sayiYaz(sayi: number, dil: Dil): string {
   return bicimleyici(dil, basamak).format(kirpik) + EKLER[ek];
 }
 
+/** Geri sayım: `3 gün 4 saat`, `2 sa 5 dk`. */
+export function kalanYaz(ms: number, t: Cevir): string {
+  const dk = Math.max(0, Math.ceil(ms / 60_000));
+  const [gun, saat] = [Math.floor(dk / 1440), Math.floor(dk / 60) % 24];
+  if (gun > 0) return t('etkinlik.gunSaat', { gun, saat });
+  return saat > 0 ? t('etkinlik.saatDakika', { saat, dakika: dk % 60 }) : t('etkinlik.dakika', { dakika: dk });
+}
+
 export function sureYaz(saniye: number, t: Cevir): string {
   const toplam = Math.floor(saniye / 60);
   const saat = Math.floor(toplam / 60);

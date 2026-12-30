@@ -33,6 +33,7 @@ import korsanVerisi from '../veri/korsan.json';
 import { kapiOzellikleri, type KapiEkleri } from './karaDelik';
 import { SINIFLAR, type OyunDurumu, type Sinif } from './kayit';
 import type { Rastgele } from './rastgele';
+import type { EtkinlikOzeti, MenuBilgisi } from './menu';
 import { resetAcik, yeniTur } from './reset';
 import { birlestirmeSayisi } from './uretim';
 import {
@@ -102,6 +103,8 @@ export interface Goruntu {
   /** Terfi hazırsa kazanılacak rütbenin sırası, değilse null. */
   terfi: number | null;
   bildirimler: Bildirimler;
+  /** Menü gruplarının satırlarındaki kısa durumlar. */
+  menu: MenuBilgisi;
   /** Kara Delik Geçidi, açık değilse null. Açıkken normal savaş kaldığı yerde bekler. */
   kapi: KapiGoruntusu | null;
   /** Korsan avı, avda değilse null. Avdayken normal savaş kaldığı yerde bekler. */
@@ -170,6 +173,8 @@ export class Oyun {
   /** Sunucudan gelen etkinlik bilgisi: bugün kalan saldırı ve gemi izi. */
   readonly dunyaBilgisi = { hak: 0, iz: 0 };
   readonly kapiBilgisi = { hak: 0 };
+  /** Etkinlik servisleri menüdeki özetlerini buradan verir, olmayan etkinlik null'dır. */
+  readonly menuKaynagi: { dunya: () => EtkinlikOzeti | null; karaDelik: () => EtkinlikOzeti | null } = { dunya: () => null, karaDelik: () => null };
   readonly filoBilgisi = { bildirim: 0, altin: 0 };
   // #gelistirici
   sahteSteam: SahteSteam | null = null;
@@ -548,6 +553,7 @@ export class Oyun {
   }
 
   private bildirimler: Bildirimler = { envanter: 0, yetenek: 0, hayat: 0, uretim: 0, dunya: 0, karaDelik: 0, filo: 0, hurdaci: 0 };
+  private menuBilgisi: MenuBilgisi = { dunya: null, karaDelik: null };
   private bildirimAni = -Infinity;
   /** Saniyede iki kez sayılır, her adımda bütün çanta taranmaz. */
   private bildirimSay(): Bildirimler {
@@ -555,6 +561,7 @@ export class Oyun {
     const { oynanan } = durum.sayac;
     if (oynanan - this.bildirimAni < 0.5) return this.bildirimler;
     this.bildirimAni = oynanan;
+    this.menuBilgisi = { dunya: this.menuKaynagi.dunya(), karaDelik: this.menuKaynagi.karaDelik() };
     return (this.bildirimler = {
       envanter: Math.min(durum.yeniEsya, cantadakiler(durum.canta).length),
       yetenek: harcanabilirPuan(agac(durum.sinif), this.yetenek, this.seviye),
@@ -592,6 +599,7 @@ export class Oyun {
       cantaDolu: this.depo.cantaDolu,
       terfi: resetAcik(durum) ? durum.reset + 1 : null,
       bildirimler: this.bildirimSay(),
+      menu: this.menuBilgisi,
     };
   }
 

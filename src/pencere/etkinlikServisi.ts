@@ -54,6 +54,11 @@ export class EtkinlikServisi {
     oyun.dunyaBitti = (savas) => {
       if (this.saldirida) void this.bitir(savas.titan!.hasar, savas.titan!.kesim);
     };
+    oyun.menuKaynagi.dunya = () => {
+      const e = this.durum;
+      if (!e) return { durum: this.sunucu.hazir() ? 'baglantiYok' : 'isimYok' };
+      return e.acik ? { durum: 'acik', hak: e.hak, enCok: e.enCok, kalan: e.bitis - this.an } : { durum: 'kapali', kalan: e.acilis - this.an };
+    };
     this.sayaclar = [setInterval(() => void this.yenile(), YENILEME), setInterval(() => void this.ilerlemeyiYolla(), GONDERME)];
     void this.yenile();
   }

@@ -4,7 +4,7 @@ import { cantadakiler, type Esya } from '../../mantik/esya';
 import { ESYA_ADEDI, esyaFiyati, HURDA_URUNLERI, kalanStok, SATILABILIR, satisHakki, satisTutari, satisVergisi, tezgahBitti, urunFiyati, yuvaAdedi, type Alim, type HurdaUrunu } from '../../mantik/hurdaci';
 import esyaVerisi from '../../veri/esyalar.json';
 import veri from '../../veri/hurdaci.json';
-import { kalanYaz } from './dunya';
+import { kalanYaz } from '../../dil';
 import { basiliTut, el, materyalGorseli, resim, type Cocuk } from './el';
 import type { EsyaOrtak } from './isleme';
 

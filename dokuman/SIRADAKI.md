@@ -8,10 +8,12 @@
    - **Korsan DLC'si** (aynı gün kullanıcı ekledi): sahibine gemi çıkmadan 3 dakika önce uyarı yazısı görünür. DLC'si olmayan için PROMPT'taki "kalan süre gösterilmez" kuralı sürer. Kullanıcı kararı: gemi herkeste en erken 3 dakikada çıkar (2 değil), uyarı hep tam 3 dakika önce gelir.
 6. **2. Galaksi: Organix** (30.12.2026'da sıraya alındı): 3 aşama (Yüzey, Tüneller, Çekirdek) × 10 bölüm ve gezegen savaşı, seviye 114, "Organik" serisi. Kaynak `referans/organix/PROMPT.md`, `galaksi2.json`, `ekranlar/ekran_15` ve `ekran_16`, `kaynak/` (videoları çizen kod, çalıştırılmaz). Kareler, zeminler ve hedef videolar yüklenen `organix_galaksi.zip` içinde (85 MB), işe başlanınca küçültülerek `gorseller/organix/` altına alınacak. Kayıt yapısını, en yüksek seviyeyi (99) ve bölüm sayısını (150) değiştirdiği için en büyük iş budur: 7 adım, 99 ve 150'nin geçtiği yerler önce listelenip sorulacak.
 
-## Yayın bekleyenler (0.47.0'dan sonra)
-- Terfi sistemi kapalı (TASARIM.md 25).
-- Bölüm geçilince destek gemileri sağ kenarda takılı kalıyordu, artık tamamen çıkıyorlar.
+## Yayın bekleyenler (0.47.1'den sonra)
 - Organix 1. adım (oyunda gizli). Sırada 2. adım, harita ekranları.
+
+## Organix bitince: Korsan gemileri zorlaşacak (kullanıcı, 30 Aralık)
+- "Korsan gemileri çok hızlı ölüyor, biraz zor olsun, her seferinde garanti patlatmayalım." Önceki hedefler (ortalama 85/65/45/20, güçlü 100/90/75/50) bunun altına iner, güçlü gemi de bazen kaçırmalı.
+- Can oyuncunun kendi hasarına bakmaz kuralı sürer: önce can aralığı (0,7-1,3) genişletilip ortalaması yükseltilir. Saatlik para 55-70 hedefine etkisi ölçülür.
 
 ## Korsan Avı ve Hurdacı dengesi (30 Aralık)
 - Korsan Avı 1-4 bitti (sahne, patlama/kaçış, ekranlar, mağaza). Kalan: 5. adım denge.

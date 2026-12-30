@@ -1895,5 +1895,21 @@
   "gezegen.buz": "Ice",
   "gezegen.mantar": "Fungus",
   "gezegen.lav": "Lava",
-  "gezegen.hiclik": "Void"
+  "gezegen.hiclik": "Void",
+  "menu.etkinlikler": "Events",
+  "menu.us": "Base",
+  "menu.acilir": "Opens in {sure}",
+  "menu.hakYarin": "Refills at 09:00 (Türkiye)",
+  "menu.avda": "You are hunting now",
+  "menu.dunya": "Star Eater · today",
+  "menu.karaDelik": "Earns you gold",
+  "menu.korsan": "Your ship lies in wait",
+  "menu.duzen": "Ship and support ships",
+  "menu.uretim": "Merge items and materials",
+  "menu.hurdaci": "Buy items, sell materials",
+  "menu.mallarGeldi": "New stock is in",
+  "menu.hak": "{n} left",
+  "menu.acik": "Open",
+  "menu.kapali": "Closed",
+  "menu.yeni": "New"
 }

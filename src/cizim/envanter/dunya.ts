@@ -1,4 +1,5 @@
-import { sayiYaz, type Cevir } from '../../dil';
+import { kalanYaz } from '../../dil';
+import { sayiYaz } from '../../dil';
 import { odulKartNadirligi, basamakBul, FILO_ODULU, ODULLER, saldiriYazisi, type EtkinlikCevabi, type EtkinlikIstegi, type EtkinlikSatiri, type FiloSatiri } from '../../mantik/dunyaEtkinligi';
 import { gezegenAsamasi } from '../../mantik/yildizYiyen';
 import siniflar from '../../veri/siniflar.json';
@@ -25,7 +26,6 @@ export interface DunyaArayuzu {
 }
 export const yeniDunyaArayuzu = (): DunyaArayuzu => ({ sekme: 'saldiri', filolar: false, cevap: null, alindi: 0, istenen: -Infinity, bekliyor: false, sahne: new PencereSahnesi() });
 const YENILEME = 10_000;
-const DAKIKA = 60_000;
 /** Afiş ve kürsü aynı sahnenin iki parçasıdır. */
 const AFIS: Kesit = { en: 588, boy: 310, x: 508, y: 0 };
 const KURSU: Kesit = { en: 912, boy: 186, x: 349, y: 34 };
@@ -33,12 +33,6 @@ const MADALYA = ['#ffcf66', '#dfe9f7', '#eba06c'] as const;
 const KURSU_SIRASI = [1, 0, 2] as const;
 const ORNEK_GEMILER = ['hayalet', 'firtina', 'bombaci'] as const;
 
-export function kalanYaz(ms: number, t: Cevir): string {
-  const dk = Math.max(0, Math.ceil(ms / DAKIKA));
-  const [gun, saat] = [Math.floor(dk / 1440), Math.floor(dk / 60) % 24];
-  if (gun > 0) return t('etkinlik.gunSaat', { gun, saat });
-  return saat > 0 ? t('etkinlik.saatDakika', { saat, dakika: dk % 60 }) : t('etkinlik.dakika', { dakika: dk });
-}
 const SAAT_FARKI = veri.zaman.utcFarki * 3_600_000;
 const turkiyeGunu = (an: number) => Math.floor((an + SAAT_FARKI) / 86_400_000);
 

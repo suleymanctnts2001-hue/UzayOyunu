@@ -4,12 +4,11 @@ import type { Goruntu } from '../mantik/oyun';
 import type { PanelParcasi } from './oyuncuPaneli';
 import { beklemeYazisi, yetenekAciklamasi } from './yetenekYazisi';
 import { VARSAYILAN_AYARLAR } from '../mantik/ayarlar';
-import type { Bildirimler } from '../mantik/oyun';
-import { MENU_SEKMELERI, type SeritKoprusu, type YeniSurum } from '../pencere/kanallar';
+import type { SeritKoprusu, Sekme, YeniSurum } from '../pencere/kanallar';
 import { bolumAdi } from '../mantik/bolum';
-import { el, resim } from './envanter/el';
+import { el } from './envanter/el';
 import { kaynakYazisi } from './envanter/ipucu';
-import { SEKME_IKONU } from './sekmeler';
+import { menuKur, type MenuCubugu } from './menuCubugu';
 import ayar from '../veri/serit.json';
 import etkinlikVerisi from '../veri/yildizYiyen.json';
 import { etkinlikKartiniGoster } from './etkinlikKarti';
@@ -31,39 +30,6 @@ const dil = dilSec(sorgu.get('dil') ?? 'en');
 const kareHizi = Number(sorgu.get('kare')) || VARSAYILAN_AYARLAR.kareHizi;
 const t = cevirici(dil);
 const ses = new SesCalar();
-
-/** Savaş alanının altındaki çubuk, ana pencerenin bölümlerini açar. */
-function menuKur(): (b: Bildirimler | null) => void {
-  const sayilar: Partial<Record<string, HTMLElement>> = {};
-  const dugmeler = MENU_SEKMELERI.map((s) => {
-    const sayi = (sayilar[s] = el('i', { hidden: true }));
-    const dugme = el('button', { onclick: () => {
-      ses.cal({ ad: 'dugme' });
-      window.serit.tikla(s);
-    } }, resim(SEKME_IKONU[s]), el('span', {}, t(`sekme.${s}`)), sayi);
-    dugme.classList.add(s);
-    if (s === 'dunya' || s === 'filo' || s === 'karaDelik') dugme.hidden = true; // Yalnızca arkadaş denemesinde
-    if (s === 'ayarlar' || s === 'duzen' || s === 'uretim' || s === 'hurdaci' || s === 'korsan' || s === 'harita' || s === 'siralama') dugme.title = t(`sekme.${s}`); // Etkinlik düğmeleri varken yalnızca simgesi
-    // #yonetici
-    if (s === 'admin') { // Yalnızca simgesi, yalnızca yetkisi olana görünür
-      dugme.hidden = true;
-      dugme.style.flex = '0 0 28px';
-      dugme.querySelector('span')!.style.display = 'none';
-    }
-    // #son
-    return [s, dugme] as const;
-  });
-  document.querySelector('#menu')!.append(...dugmeler.map(([, d]) => d));
-  window.serit.acikSekmeGelince((acik) => dugmeler.forEach(([s, d]) => d.classList.toggle('acik', s === acik || (s === 'envanter' && acik === 'steam'))));
-  return (b) => {
-    for (const ad of ['envanter', 'yetenek', 'hayat', 'uretim', 'hurdaci', 'dunya', 'karaDelik', 'filo'] as const) {
-      const [sayi, n] = [sayilar[ad]!, b?.[ad] ?? 0];
-      const metin = ad === 'hurdaci' ? '' : n > 99 ? '99+' : String(n); // Hurdacı'da sayı yok, küçük nokta
-      if (sayi.textContent !== metin) sayi.textContent = metin;
-      sayi.hidden = n === 0;
-    }
-  };
-}
 
 /** Sağ üst köşe: şeridi gizle, oyunu kapat. */
 function koseKur(): void {
@@ -114,6 +80,11 @@ let efektAyari = { efektAzalt: VARSAYILAN_AYARLAR.efektAzalt, sarsinti: VARSAYIL
 let korsanAlarmi = VARSAYILAN_AYARLAR.korsanAlarmi;
 let bildirimAcik = VARSAYILAN_AYARLAR.menuBildirimleri;
 let sahneyiAyarla = () => {};
+const menuCubugu: MenuCubugu = menuKur(document.querySelector('#menu')!, t, (s) => window.serit.tikla(s), () => ses.cal({ ad: 'dugme' }), (f) => window.serit.acikSekmeGelince(f));
+menuCubugu.gizle(['dunya', 'karaDelik', 'filo']);
+// #yonetici
+menuCubugu.gizle(['dunya', 'karaDelik', 'filo', 'admin']);
+// #son
 /** "Sonra" denince kutu bu kadar dakika sonra yeniden çıkar. */
 const HATIRLATMA = 30;
 let guncellemeAdimi = '';
@@ -148,13 +119,12 @@ function guncellemeyiGoster(yeni: YeniSurum | null): void {
 window.serit.etkinlikKartiGelince((kart) => etkinlikKartiniGoster(document.querySelector('#etkinlikKarti')!, kart, t, dil));
 window.serit.ayarGelince((gelen) => {
   guncellemeyiGoster(gelen.guncelleme);
-  for (const d of document.querySelectorAll<HTMLElement>('#menu :is(.dunya, .filo)')) d.hidden = !gelen.etkinlik;
-  document.querySelector<HTMLElement>('#menu .karaDelik')!.hidden = !gelen.karaDelik;
   const { gorunur, etkinlik: _e, karaDelik: _k, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, korsanAlarmi: alarm, korsanGorunumu, guncelleme: _, ...ayari } = gelen;
+  const gizli: Sekme[] = [...(gelen.etkinlik ? [] : ['dunya', 'filo'] as const), ...(gelen.karaDelik ? [] : ['karaDelik'] as const)]; // Yalnızca arkadaş denemesinde
   // #yonetici
-  const adminDugmesi = document.querySelector<HTMLElement>('#menu .admin');
-  if (adminDugmesi) adminDugmesi.hidden = !gelen.admin;
+  if (!gelen.admin) gizli.push('admin'); // Yalnızca yetkisi olana görünür
   // #son
+  menuCubugu.gizle(gizli);
   fareAyarla(oyunFaresi);
   bildirimAcik = menuBildirimleri;
   korsanAlarmi = alarm;
@@ -172,7 +142,6 @@ async function basla(): Promise<void> {
   const c = tuval.getContext('2d')!;
   const menu = document.querySelector<HTMLElement>('#menu')!;
   const ipucu = document.querySelector<HTMLElement>('#ipucu')!;
-  const bildirimYaz = menuKur();
   koseKur();
   const avdanCik = document.querySelector<HTMLButtonElement>('#avdanCik')!;
   avdanCik.textContent = t('av.cik');
@@ -217,7 +186,7 @@ async function basla(): Promise<void> {
     if (!sahne) return;
     for (const ad of kareSesleri(sahne.goruntu, kare.goruntu, kare.olaylar, korsanAlarmi)) ses.cal({ ad });
     avdanCik.hidden = !kare.goruntu.av;
-    bildirimYaz(bildirimAcik ? kare.goruntu.bildirimler : null);
+    menuCubugu.yaz(kare.goruntu, bildirimAcik);
     ses.muzikCal(muzikSec(kare.goruntu));
     sahne.al(kare, performance.now() / 1000);
   });

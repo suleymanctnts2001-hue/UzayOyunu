@@ -63,6 +63,11 @@ export class KaraDelikServisi {
   ) {
     this.dosya = yol ? oku(yol, dosyaCoz) : dosyaCoz(null);
     oyun.kapiBitti = (savas) => void this.bitir(savas.kapi!.sonGecilen);
+    oyun.menuKaynagi.karaDelik = () => {
+      if (!this.kaynak) return null;
+      const e = this.durum;
+      return e ? { durum: 'acik', hak: e.hak, enCok: e.enCok, kalan: e.bitis - (e.simdi + performance.now() - this.alindi) } : { durum: this.kaynak.hazir() ? 'baglantiYok' : 'isimYok' };
+    };
     this.sayaclar = [setInterval(() => void this.yenile(), YENILEME), setInterval(() => this.tazele(), TAZELEME)];
     // #gelistirici
     this.asil = { kaynak, yol };

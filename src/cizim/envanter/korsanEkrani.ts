@@ -6,7 +6,7 @@ import siniflar from '../../veri/siniflar.json';
 import { gorselYukle } from '../gorseller';
 import { korsanResmi } from '../korsanKaplama';
 import { modelGorseli } from '../esyaAdi';
-import { kalanYaz } from './dunya';
+import { kalanYaz } from '../../dil';
 import { el, resim, type Cocuk } from './el';
 import type { EsyaOrtak } from './isleme';
 

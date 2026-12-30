@@ -3,7 +3,7 @@ import { rekorAltini, type KapiCevabi, type KapiGucu, type KapiIstegi, type Kapi
 import siniflar from '../../veri/siniflar.json';
 import veri from '../../veri/karaDelik.json';
 import { gorselAdresi } from '../gorseller';
-import { kalanYaz } from './dunya';
+import { kalanYaz } from '../../dil';
 import { el, resim, type Cocuk } from './el';
 import type { EsyaOrtak } from './isleme';
 

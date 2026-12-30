@@ -1895,5 +1895,21 @@
   "gezegen.buz": "Buz",
   "gezegen.mantar": "Mantar",
   "gezegen.lav": "Lav",
-  "gezegen.hiclik": "Hiçlik"
+  "gezegen.hiclik": "Hiçlik",
+  "menu.etkinlikler": "Etkinlikler",
+  "menu.us": "Üs",
+  "menu.acilir": "{sure} sonra açılır",
+  "menu.hakYarin": "Haklar 09.00'da yenilenir",
+  "menu.avda": "Şu an avdasın",
+  "menu.dunya": "Yıldız Yiyen · bugün",
+  "menu.karaDelik": "Altın kazandırır",
+  "menu.korsan": "Gemi avda bekler",
+  "menu.duzen": "Gemi ve destek gemileri",
+  "menu.uretim": "Eşya ve materyal birleştir",
+  "menu.hurdaci": "Eşya al, materyal sat",
+  "menu.mallarGeldi": "Yeni mallar geldi",
+  "menu.hak": "{n} hak",
+  "menu.acik": "Açık",
+  "menu.kapali": "Kapalı",
+  "menu.yeni": "Yeni"
 }

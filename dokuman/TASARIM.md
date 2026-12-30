@@ -903,7 +903,7 @@ Görseller `gorseller/siralama_ekrani/`, görünüş `ARAYUZ.md` 10 (kürsü `pe
 
 ## 15. Ekranlar
 
-1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Şeridin altında **menü çubuğu** vardır (Envanter, Yetenekler, Hayat Ağacı, Düzen, Üretim, Harita, Sıralama, Ayarlar; Steam'e Çek, Envanter'den açılır). İlk üçünde ve Üretim'de kırmızı bildirim sayısı çıkar, Ayarlar'dan kapatılır. Düğmeye basınca ana pencere **savaş alanının hemen üstüne bitişik** ve şeritle aynı katmanda açılır, aynı düğmeye yeniden basınca kapanır.
+1. **Savaş şeridi:** Görev çubuğunun üstünde, ince, saydam çerçeveli, hep üstte. Solda gemi ve 2 destek, sağda düşmanlar, can barı, bölüm yazısı, boss barı, 2 sandık sayacı. Şeridin altında **menü çubuğu** vardır (düzeni 26. bölümde; Steam'e Çek, Envanter'den açılır). Kırmızı bildirim sayıları Ayarlar'dan kapatılır. Düğmeye basınca ana pencere **savaş alanının hemen üstüne bitişik** ve şeritle aynı katmanda açılır, aynı düğmeye yeniden basınca kapanır.
 2. **Envanter** (`ARAYUZ.md` 4): Solda geminin üstten görünümü ve 10 yuva, sağda çanta. Eşya seçilmemişken 5 sıra, seçilince 3 sıra ve altında eşya kartı görünür, boş yere basınca kart kapanır. Kartta takılı eşyayla karşılaştırma ve düğmeler vardır. Büyüteç ayrıntılı değerleri açar: her değerin gemi, eşya, yetenek ve hayat ağacından gelen payı, değere basınca tek tek kaynakları. Özel Depo sekmesinde 4 göz ve çanta birlikte görünür.
 3. **Yetenekler** (`ARAYUZ.md` 6): 3 pasif dalı, aktif skiller, canlı önizleme ve seçili skill tek ekranda (6. bölüm).
 4. **Hayat Ağacı** (`ARAYUZ.md` 7): Gezilen harita, solda dallar, sağda düğüm kartı (11. bölüm).
@@ -1028,7 +1028,7 @@ Kaynaklar: `gorseller/yildiz_yiyen/iskelet.json` (parçaların yeri, eklemler, s
 - Etkinlik sahnesi 60 kare/sn çizilir, oyunun geri kalanı ayardaki hızda kalır. "Efektleri azalt" açıkken hareket küçülür, taşlar ve kol durur.
 
 ### Ekranlar
-- Alt menüde altın renkli "Dünya Bossu" düğmesi. Kırmızı sayı bugünkü kalan haktır, hak bitince kaybolur.
+- Alt menüde Etkinlikler listesinden açılır, satırında bugünkü kalan hak yazar (26. bölüm).
 - Pencerede 3 sekme: Saldırı, Sıralama, Ödüller. Ödüller sekmesinde oyuncunun o anki basamağı vurgulanır.
 - SALDIR'a basınca pencere kapanır, savaş şeritte başlar. Bitince sonuç kartı çıkar: bu saldırının hasarı, yeni sıra, kalan hak. Normal oyun kaldığı yerden sürer.
 - Hak yoksa "Yarın 09.00'da yenilenir", pazartesi 08.00-09.00 arası "Yeni boss 09.00'da geliyor", internet yoksa "Bağlantı yok".
@@ -1109,7 +1109,7 @@ Eşya, altın ve materyal aktarımı, serbest sohbet, filo savaşı, filo ağac�
 Filo da 13. bölüme göre yalnızca arkadaş denemesinin sunucusuyla çalışır, Steam sürümünde kapalıdır. Sunucuya ulaşılamazsa yalnızca Filo ekranı "Bağlantı yok" der, oyun ve son bilinen altın bonusu 24 saat sürer.
 
 ### Ekranlar (2. adım, 30.12.2026)
-- Şeridin menüsünde Dünya Bossu ile Sıralama arasında **Filo** düğmesi vardır. Yanında Ayarlar yalnızca simgesiyle durur. Kırmızı sayı amiral ve kaptana bekleyen başvuruları, filosu olmayana davetleri gösterir.
+- Şeridin menüsünde Üs'ün yanında **Filo** düğmesi vardır. Kırmızı sayı amiral ve kaptana bekleyen başvuruları, filosu olmayana davetleri gösterir.
 - **Genel:** simge, ad, duyuru, en çok hasar veren 7 üyenin yavaşça süzülen gemileri ("Hareketi azalt" açıksa durur), Yıldız Yiyen'deki filo sırası, yükselişi ve hasarı (en iyi 10 üyenin toplamı), haftanın 3 yıldızı, son 5 olay.
 - **Üyeler:** Hasar, Görev ya da Son görülme sırası. Karttaki düğmeler yetkiye göre çıkar. 5 dakika içinde oyunu açık olan "Çevrimiçi" görünür.
 - **Yönetim** (3. adım, yalnızca amiral ve kaptan): başvurular, oyuncu davet etme, duyuru, son yönetim işlemleri. Filo kimliği (ad, etiket, simge, katılım türü) ve Filoyu dağıt yalnızca amirale görünür. Ad ve etiket altın bedelini gösterip onay ister, dağıtmak için filonun adı yazılır. Simge penceresinde 6 açık, 20 DLC simgesi ve 6 ışık rengi vardır.
@@ -1163,7 +1163,7 @@ DLC sahipliğini sunucu sorar (`ortam.dlc(b, 'girisHakki')`), arkadaş denemesin
 - Kurallar sırayla: Ağır Çekim, Zaman Kırılması, Kritik Fırtına, Sürü. Düşmanlar normalde kritik vurmaz, Kritik Fırtına haftasında %10 olasılıkla iki kat vurur. Sürü, Ana Kurtçuk'u çoğaltmaz.
 
 ### Ekranlar
-- Alt menüdeki "Kara Delik" düğmesi hep görünür, kırmızı sayı kalan giriştir. Dünya Bossu ve Filo ile birlikteyken Düzen, Harita, Sıralama ve Ayarlar yalnızca simgedir.
+- Alt menüde Etkinlikler listesinden açılır, satırında kalan giriş yazar (26. bölüm).
 - Giriş ekranı (`karaDelikEkrani.ts`): güç seçimi, hak, rekor ödülleri, filonun ya da oyuncunun kendi rekorları. "Ulaştığın dalga" temizlenen son dalgadır.
 - Sonuç ekranı giriş bitince kendiliğinden açılır, klavyeyi başka programdan almaz. Şerit gizliyse görününce, oyun kapandıysa sonraki açılışta çıkar.
 - Saat, hak ve rekor hesabı `sunucu/karaDelik.mjs` içindedir. Admin panelindeki örnek aynı hesabı bellekte çalıştırır.
@@ -1205,7 +1205,7 @@ Dişli, kristaller ve Veri Kartları. Günde 2 satış, Pazar DLC'siyle 5, 09.00
 - Pazar DLC'si yalnızca satışı etkiler. Sahiplik `dlc.ts` içindedir: arkadaş denemesinde herkeste açık, geliştirme sürümünde Ayarlar'da anahtar. Kilitli yuva Steam sayfasını açar (`steam.json` `pazarDlcAppId`, numara gelene kadar "Steam sayfası henüz hazır değil").
 
 ### Ekran
-`hurdaciEkrani.ts`, menüde Üretim'in yanında. Yeni tezgâh görülene kadar düğmede küçük nokta vardır. Dünya Bossu, Kara Delik ve Filo ile birlikteyken düğme yalnızca simgedir. Adam nefes alır, lambalar yavaşça parlar, "Efektleri azalt" ikisini de durdurur. Terfi onayında "Hurdacıdan aldığın eşya ve materyaller de silinir" yazar.
+`hurdaciEkrani.ts`, menüde Üs listesindedir. Yeni tezgâh görülene kadar satırında "Yeni" yazar (26. bölüm). Adam nefes alır, lambalar yavaşça parlar, "Efektleri azalt" ikisini de durdurur. Terfi onayında "Hurdacıdan aldığın eşya ve materyaller de silinir" yazar.
 
 ## 24. Korsan Avı
 
@@ -1227,3 +1227,16 @@ Tam kurallar `referans/korsan_avi/PROMPT.md`, sayılar `src/veri/korsan.json`.
 - Kapalıyken terfi düğmesi, şeritteki "TERFİYE HAZIR", rütbe sıralaması ve "terfide silinir" yazıları görünmez. Kazanılmış rütbeler kalır ve Envanter'de görünür.
 - Terfiden söz eden yazının kapalı hali dil dosyasında `.terfisiz` ekli anahtardadır.
 - Hayat ağacındaki "Deneyimli Filo" ve "Tecrübeli Kaptan" yalnızca terfiden sonra işler, açıklamaları bunu söyler. Özel Depo DLC'si bu sırada yalnızca 4 ek göz verir.
+
+## 26. Menü çubuğu
+
+Kaynak kullanıcının `menu_yeni.png` tarifi. Düzeni `src/veri/menu.json`, kuralı `src/mantik/menu.ts`, çizimi `src/cizim/menuCubugu.ts` içindedir. 15. bölümün ve ARAYUZ.md'nin menü satırlarından yenidir.
+
+- **KURAL** Sıra: Envanter, Yetenekler, Hayat Ağacı, Harita, Etkinlikler ▲, Üs ▲, Filo. En sağda yalnızca simge olarak Sıralama, Ayarlar ve yetkisi olana Admin (yenile simgesi).
+- **KURAL** Yeni özellik `menu.json`da bir gruba satır olarak girer, çubuğa yeni düğme eklenmez.
+- **Etkinlikler** (Dünya Bossu, Kara Delik, Korsan Avı) altın, **Üs** (Düzen, Üretim, Hurdacı) mavidir. Gruba basınca liste düğmenin üstünde, şeridin içinde açılır. 4 satır sığar, fazlası kayar. Savaş durmaz.
+- Satırda simge, ad, kısa durum ve kalan hak vardır. Satıra basınca liste kapanır, o pencere eskisi gibi açılır, açıksa kapanır.
+- Dışarı basınca, Esc ile, aynı düğmeyle ya da başka programa geçince liste kapanır. Aynı anda tek liste açıktır. Listeyi kapatan dış basış başka iş yapmaz.
+- Etkinlikler'in kırmızı sayısı kalan hakların toplamıdır. Simgesi hakkı olan ilk etkinliğindir, hiç hak yoksa soluktur. Üs'te Üretim'in sayısı, o yoksa Hurdacı yeniyken nokta görünür.
+- Kapalı ya da bağlanılamayan etkinliğin satırı soluktur, kapalıysa ne zaman açılacağı yazar. Penceresi açık olan grubun düğmesi yanar.
+- Sunucu gerektiren etkinlikler ve Filo olmayan derlemede (Steam) satırları ve düğmesi görünmez.

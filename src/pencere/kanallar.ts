@@ -56,15 +56,13 @@ export const KANAL = {
   // #son
 } as const;
 
-/** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
+/** Ana pencerenin bölümleri. Menü çubuğunun düzeni `veri/menu.json` içindedir, Steam'e Çek Envanter'den açılır. */
 export const SEKMELER = [
   'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'hurdaci', 'korsan', 'harita', 'dunya', 'karaDelik', 'filo', 'siralama', 'ayarlar', 'steam',
   // #yonetici
   'admin',
   // #son
 ] as const;
-/** Şeridin menüsünde düğmesi olanlar. Steam'e Çek, Envanter'den açılır. */
-export const MENU_SEKMELERI = SEKMELER.filter((s) => s !== 'steam');
 export type Sekme = (typeof SEKMELER)[number];
 
 /** Pencerenin kendisinin isteyebildiği sesler. */

@@ -1,3 +1,4 @@
+import type { Oyun } from '../src/mantik/oyun';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,12 +19,12 @@ describe('Kara Delik servisi', () => {
   let diskDolu: boolean;
   let kayitli: OyunDurumu; // Diskteki oyun kaydı
   let yol: string;
-  let oyun: { durum: OyunDurumu; kapi: unknown; dunya: null; kapiBilgisi: { hak: number }; depo: { islem: null }; kapiBitti(s: unknown): void; kapiBaslat(): void };
+  let oyun: { durum: OyunDurumu; kapi: unknown; dunya: null; kapiBilgisi: { hak: number }; menuKaynagi: Oyun['menuKaynagi']; depo: { islem: null }; kapiBitti(s: unknown): void; kapiBaslat(): void };
   let sunucu: ReturnType<typeof karaDelikKur>;
   let servis: KaraDelikServisi;
   const ac = async () => {
     servis?.kapat();
-    oyun = { durum: structuredClone(kayitli), kapi: null, dunya: null, kapiBilgisi: { hak: 0 }, depo: { islem: null }, kapiBitti: () => {}, kapiBaslat() { this.kapi = { savas: { kapi: { sonGecilen: 0 } } }; } };
+    oyun = { durum: structuredClone(kayitli), kapi: null, dunya: null, kapiBilgisi: { hak: 0 }, menuKaynagi: { dunya: () => null, karaDelik: () => null }, depo: { islem: null }, kapiBitti: () => {}, kapiBaslat() { this.kapi = { savas: { kapi: { sonGecilen: 0 } } }; } };
     servis = new KaraDelikServisi(oyun as never, {
       hazir: () => true,
       istek: async (is, icerik) => {

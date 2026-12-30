@@ -1,0 +1,9 @@
+{
+  "aciklama": "Şeridin altındaki menü çubuğu. Yeni özellik bir grubun satirlar listesine eklenir, çubuğa düğme eklenmez. sag: en sağda yalnızca simge. sayi: grubun kırmızı sayısını oluşturan satırlar. nokta: sayı yokken yeniyse nokta çıkaran satır. ikon boşsa hakkı olan ilk satırın simgesi kullanılır.",
+  "sol": ["envanter", "yetenek", "hayat", "harita", "etkinlikler", "us", "filo"],
+  "sag": ["siralama", "ayarlar"],
+  "gruplar": {
+    "etkinlikler": { "ikon": null, "satirlar": ["dunya", "karaDelik", "korsan"], "sayi": ["dunya", "karaDelik"], "nokta": null },
+    "us": { "ikon": "menu/uretim.png", "satirlar": ["duzen", "uretim", "hurdaci"], "sayi": ["uretim"], "nokta": "hurdaci" }
+  }
+}

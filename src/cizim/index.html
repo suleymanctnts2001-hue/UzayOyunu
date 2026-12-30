@@ -21,14 +21,19 @@
       #menu button:focus-visible { outline: none; --c: #82d6ff; }
       #menu img { width: 20px; height: 20px; object-fit: contain; }
       #menu i { position: absolute; right: -3px; top: -7px; min-width: 16px; height: 16px; padding: 0 3.5px; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 10.5px; line-height: 1; color: #fff; background: #e23a3a; border: 1.2px solid #ffd6ce; border-radius: 8px; pointer-events: none; }
-      #menu .dunya { --c: #ffd272; --z: linear-gradient(#6b3d0c, #2b1505); color: #ffe3a3; filter: drop-shadow(0 0 5px #ffae3a88); }
-      #menu .dunya:hover { --c: #ffe9b0; filter: drop-shadow(0 0 7px #ffae3acc); } #menu :is(.dunya, .filo) img { width: 23px; height: 23px; } #menu .filo img { filter: drop-shadow(0 0 3px #3fa2ff); }
-      #menu .filo:not([hidden]) ~ .ayarlar { flex: 0 0 34px; } #menu .filo:not([hidden]) ~ .ayarlar span { display: none; }
-      #menu .karaDelik { --c: #b58cff; --z: linear-gradient(#3b1d78, #12072e); color: #e4d2ff; filter: drop-shadow(0 0 5px #8f5cff88); } #menu .karaDelik:hover { --c: #dcc6ff; filter: drop-shadow(0 0 7px #8f5cffcc); } #menu .karaDelik img { transform: scale(1.75); }
-      #menu:has(.karaDelik:not([hidden])):has(.filo:not([hidden])) :is(.duzen, .uretim, .hurdaci, .korsan, .harita, .siralama) { flex: 0 0 34px; } #menu:has(.karaDelik:not([hidden])):has(.filo:not([hidden])) :is(.duzen, .uretim, .hurdaci, .korsan, .harita, .siralama) span { display: none; }
-      #menu:has(.karaDelik:not([hidden])):has(.filo:not([hidden])) { gap: 3.5px; }
-      #menu:has(.karaDelik[hidden]) .ayarlar, #menu:has(.filo[hidden]) .ayarlar { flex: 0 0 34px; } #menu:has(.karaDelik[hidden]) .ayarlar span, #menu:has(.filo[hidden]) .ayarlar span { display: none; }
-      #menu .hurdaci i { min-width: 0; width: 9px; height: 9px; right: -2px; top: -3px; padding: 0; }
+      #menu > button u { font-size: 7px; line-height: 1; text-decoration: none; color: #a9b8cf; } #menu > button.acik u { color: #ffe9b8; }
+      #menu > button.simge { flex: 0 0 36px; }
+      #menu .karaDelik img, #menu img[data-ikon='karaDelik'] { transform: scale(1.75); } #menu .soluk > img { opacity: .4; filter: grayscale(.7); }
+      #menu > .etkinlikler { --c: #a87820; --z: linear-gradient(#3a2610, #1c130a); } #menu > .etkinlikler:hover { --c: #ecb042; } #menu > .etkinlikler.acik { --c: #ffdc82; --z: linear-gradient(#8a5a14, #5e3a0a); color: #fff3d6; }
+      #menu > .us.acik { --c: #82d0ff; --z: linear-gradient(#2468b0, #174a86); color: #fff; } #menu > .us.acik u { color: #cfeaff; }
+      #menuListesi { --k: #4eb0f0; position: absolute; bottom: 45px; width: 262px; padding: 1.6px; background: var(--k); clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); animation: menuListesi .12s ease-out; }
+      #menuListesi.etkinlikler { --k: #c08f2e; width: 285px; }
+      #menuListesi > div { max-height: 212px; overflow-y: auto; padding: 6.5px; display: grid; gap: 5px; background: #0b1020; clip-path: polygon(11.4px 0, 100% 0, 100% calc(100% - 11.4px), calc(100% - 11.4px) 100%, 0 100%, 0 11.4px); scrollbar-width: thin; scrollbar-color: #2e68a6 transparent; }
+      @keyframes menuListesi { from { opacity: 0; translate: 0 6px; } }
+      #menu #menuListesi button { --z: #0c1c3e; height: 46px; padding: 0 11px 0 9px; justify-content: flex-start; gap: 12px; text-align: left; } #menu #menuListesi button:hover { --z: #14305f; } #menu #menuListesi button.acik { --z: #4a320e; }
+      #menu #menuListesi img { width: 35px; height: 35px; } #menu #menuListesi .karaDelik img { transform: scale(1.35); }
+      #menuListesi span { flex: 1; min-width: 0; display: grid; gap: 1px; } #menuListesi em { font-style: normal; font-size: 13.5px; line-height: 17px; } #menuListesi small { overflow: hidden; text-overflow: ellipsis; font-weight: 500; font-size: 11.5px; line-height: 15px; color: #8fa9d2; }
+      #menuListesi b { padding: 0 7.5px; border-radius: 4px; font-size: 11.5px; line-height: 20px; color: #a9c0e6; background: #16294f; } #menuListesi b.kirmizi { color: #fff; background: #e6333f; } #menuListesi b[hidden] { display: none; } #menuListesi .soluk :is(em, small) { opacity: .6; }
       #menu button[hidden], #menu i[hidden] { display: none; }
       #kose { position: absolute; right: 9px; top: 8px; display: flex; gap: 4px; opacity: .55; }
       body:hover #kose { opacity: 1; }
