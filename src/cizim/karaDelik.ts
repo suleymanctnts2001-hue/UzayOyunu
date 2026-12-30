@@ -1,5 +1,5 @@
 import type { Goruntu } from '../mantik/oyun';
-import type { KapiGoruntusu, KapiOlayi, YaratikGoruntusu } from '../mantik/karaDelikSavasi';
+import { govdesi, soyu, type KapiGoruntusu, type KapiOlayi, type MermiTuru, type VurusEfekti, type YaratikGoruntusu } from '../mantik/karaDelikSavasi';
 import type { Cevir } from '../dil';
 import ayar from '../veri/serit.json';
 import veri from '../veri/karaDelik.json';
@@ -11,7 +11,7 @@ type Dusman = Goruntu['dusmanlar'][number];
 type KapiDusmani = Dusman & { yaratik: YaratikGoruntusu };
 export const yaratikli = (d: Dusman): d is KapiDusmani => !!d.yaratik;
 
-const { delik: D, kurtcuk: K } = veri;
+const { delik: D, kurtcuk: K, ari: A, binici: B } = veri;
 const KLASOR = 'kara_delik/';
 const RAD = Math.PI / 180;
 /** Oyun adımının süresi: iki adım arası bu kadar sürede yumuşatılır. */
@@ -20,8 +20,9 @@ const TIK = ayar.tikSuresi / 1000;
 const DELIK_ORTASI = { x: 117, y: 83 };
 /** Deliğin karanlık ortasının yarı boyları, kaynak pikseli. */
 const KARANLIK = { en: 31, boy: 22 };
-/** Tükürüğün parlak ucu solda, görselin içindeki yeri. */
-const TUKURUK_BOYU = 26;
+/** Karelerin kaynak boyu: çapaları piksel olarak verilenler için. */
+const ARI_KARESI = [242, 210] as const;
+const BINICI_KARESI = [186, 131] as const;
 /** Zemin şeritten biraz geniştir, ağır ağır iki yana kayar. */
 const ZEMIN = { kat: 1.05, ust: 33, sure: 90 };
 const GOSTERGE = { en: 230, ust: 1, buyume: 0.55 };
@@ -41,9 +42,18 @@ async function yukle(o: number) {
   };
   /** `tam`: düşmanın kendi boyundaki ölçek, kareler başka ölçekte hazırlanabilir. */
   const dizi = async (ad: string, { kare, olcek, capa = [0.5, 0.5] }: { kare: number; olcek: number; capa?: number[] }, tam = olcek): Promise<Dizi> => {
-    const kareler = await Promise.all(sirala(kare).map((i) => kucuk(`${ad}_${i}`, olcek)));
+    const kareler = await Promise.all(sirala(kare).map((i) => kucuk(ad.includes('#') ? ad.replace('#', String(i)) : kare === 1 ? ad : `${ad}_${i}`, olcek)));
     return { kareler, kat: tam / olcek, capa: { x: kareler[0]!.width * capa[0]!, y: kareler[0]!.height * capa[1]! } };
   };
+  const ari = async (ad: string, boy: number) => {
+    const olcek = A.olcek * boy;
+    const poz = (poz: string, kare: number) => Promise.all(sirala(kare).map((i) => dizi(`ari/${ad}_${poz}${i}_kanat#`, { kare: A.kanat.kare, olcek, capa: A.goz.map((g, j) => g / ARI_KARESI[j]!) })));
+    const [ucus, sokma] = await Promise.all([poz('ucus', A.ucus.kare), poz('sokma', A.sokma.kare)]);
+    return { ucus, sokma };
+  };
+  const binici = (poz: 'ucus' | 'mizrak' | 'isir' | 'firlat' | 'olum') => dizi(`binici/${poz}`, { kare: B[poz].kare, olcek: B.olcek, capa: B.goz.map((g, j) => g / BINICI_KARESI[j]!) });
+  const efektler = async () => Object.fromEntries(await Promise.all(Object.entries(veri.efekt).map(async ([ad, e]) => [ad, await dizi(`efekt/${e.dizi}`, e)] as const))) as Record<keyof typeof veri.efekt, Dizi>;
+  const mermiler = async () => Object.fromEntries(await Promise.all(Object.entries(veri.mermi).map(async ([ad, m]) => [ad, await dizi(`efekt/${m.dizi}`, m)] as const))) as Record<MermiTuru, Dizi>;
   const zemin = async () => {
     const r = await gorselYukle(`${KLASOR}arka_plan.png`);
     const [t, c] = tuvalAc(ayar.genislik * ZEMIN.kat * o, ayar.yukseklik * o);
@@ -53,16 +63,17 @@ async function yukle(o: number) {
   };
   // Ana Kurtçuk aynı karelerin büyüğüdür, küçükten büyütülünce bulanır
   const buyuk = <T extends { olcek: number }>(d: T): T => ({ ...d, olcek: Math.min(1 / o, d.olcek * veri.anaKurtcuk.boy) });
-  const [arka, delik, tukuruk, yuz, isir, tukur, olum, isirik, patlama, buyukYuz, buyukIsir, buyukTukur, buyukOlum] = await Promise.all([
-    zemin(), kucuk('efekt/kara_delik', D.olcek), gorselYukle(`${KLASOR}efekt/tukuruk.png`).then((r) => boyutlandir(r, TUKURUK_BOYU * o)),
+  const [arka, delik, mermi, efekt, normalAri, zirhliAri, ucus, mizrak, bIsir, firlat, bOlum, yuz, isir, tukur, olum, buyukYuz, buyukIsir, buyukTukur, buyukOlum] = await Promise.all([
+    zemin(), kucuk('efekt/kara_delik', D.olcek), mermiler(), efektler(), ari('normal', 1), ari('zirhli', A.zirhliBoy),
+    binici('ucus'), binici('mizrak'), binici('isir'), binici('firlat'), binici('olum'),
     dizi('kurtcuk/yuz', K.yuzme), dizi('kurtcuk/isir', K.isirma), dizi('kurtcuk/tukur', K.tukurme), dizi('kurtcuk/olum', K.olum),
-    dizi('efekt/isirik', veri.efekt.isirik), dizi('efekt/patlama', veri.efekt.patlama),
     dizi('kurtcuk/yuz', buyuk(K.yuzme), K.yuzme.olcek), dizi('kurtcuk/isir', buyuk(K.isirma), K.isirma.olcek), dizi('kurtcuk/tukur', buyuk(K.tukurme), K.tukurme.olcek), dizi('kurtcuk/olum', buyuk(K.olum), K.olum.olcek),
   ]);
-  return { arka, delik, tukuruk, isirik, patlama, kucuk: { yuz, isir, tukur, olum }, buyuk: { yuz: buyukYuz, isir: buyukIsir, tukur: buyukTukur, olum: buyukOlum } };
+  return { arka, delik, mermi, efekt, ari: { ari: normalAri, zirhliAri }, binici: { ucus, mizrak, isir: bIsir, firlat, olum: bOlum }, kucuk: { yuz, isir, tukur, olum }, buyuk: { yuz: buyukYuz, isir: buyukIsir, tukur: buyukTukur, olum: buyukOlum } };
 }
 
 interface Olen {
+  tur: YaratikGoruntusu['tur'];
   yer: Nokta;
   aci: number;
   yon: number;
@@ -70,7 +81,7 @@ interface Olen {
   bas: number;
 }
 interface KapiEfekti {
-  dizi: 'isirik' | 'patlama';
+  ad: VurusEfekti;
   /** Geminin merkezine göre, gemiyle salınır. */
   x: number;
   y: number;
@@ -131,15 +142,15 @@ export class KapiSahnesi {
   olay(olay: KapiOlayi, saniye: number): void {
     if (olay.tur !== 'yaratikVurdu') return;
     const { efekt, x, y, aci, boy } = olay;
-    this.efektler.push({ dizi: efekt === 'isirik' ? 'isirik' : 'patlama', x: x - veri.gemi.x, y: y - veri.gemi.y, aci, boy: boy > 1 ? 1.8 : 1, bas: saniye });
+    this.efektler.push({ ad: efekt, x: x - veri.gemi.x, y: y - veri.gemi.y, aci, boy: boy > 2 ? 1.8 : 1, bas: saniye });
     if (this.efektler.length > (this.azalt ? 5 : 14)) this.efektler.shift();
   }
   /** Ölen düşman yerinde dağılır. Görüntüden silinmeden çağrılır. */
   oldu(id: number, saniye: number): boolean {
     const iz = this.izler.get(id);
     if (!iz) return false;
-    const { x, y, aci, boy } = iz.simdi;
-    this.olenler.push({ yer: { x, y }, aci, yon: iz.yon, boy, bas: saniye });
+    const { x, y, aci, boy, tur } = iz.simdi;
+    this.olenler.push({ tur, yer: { x, y }, aci, yon: iz.yon, boy, bas: saniye });
     return true;
   }
 
@@ -160,14 +171,17 @@ export class KapiSahnesi {
     const iz = this.izler.get(id);
     if (!iz) return null;
     const { x, y, aci } = this.yer(iz, saniye);
-    const { ters, boy, hal } = iz.simdi;
-    const uzun = 22 * boy * this.o;
-    const [a, bagli] = [-aci * RAD, hal === 'isiriyor' ? 1 : 0];
-    return { x: x + bagli * gemi.x + (ters ? -1 : 1) * Math.cos(a) * uzun, y: y + bagli * gemi.y + (ters ? -1 : 1) * Math.sin(a) * uzun };
+    const { ters, boy, hal, tur } = iz.simdi;
+    const [ox, oy] = govdesi(tur).orta.map((n) => n * boy * this.o) as [number, number];
+    const [a, bagli] = [-aci * RAD, hal === 'saldiriyor' ? 1 : 0];
+    const ex = ters ? -ox : ox;
+    return { x: x + bagli * gemi.x + Math.cos(a) * ex - Math.sin(a) * oy, y: y + bagli * gemi.y + Math.sin(a) * ex + Math.cos(a) * oy };
   }
   boyut(id: number): { en: number; boy: number } {
-    const kat = (this.izler.get(id)?.simdi.boy ?? 1) * this.o;
-    return { en: 56 * kat, boy: 30 * kat };
+    const y = this.izler.get(id)?.simdi;
+    const kat = (y?.boy ?? 1) * this.o;
+    const { en, boy } = govdesi(y?.tur ?? 'kurtcuk');
+    return { en: en * kat, boy: boy * kat };
   }
 
   delikleriCiz(c: C, saniye: number): void {
@@ -209,23 +223,42 @@ export class KapiSahnesi {
     const iz = this.izler.get(d.id);
     if (!iz) return;
     const { r, o } = this;
-    const { hal, an, ters, boy } = iz.simdi;
+    const { hal, an, ters, tur, vurus } = iz.simdi;
+    const soy = soyu(tur);
+    const boy = tur === 'zirhliAri' ? 1 : iz.simdi.boy; // Zırhlının kareleri kendi boyundadır
     const { x, y, aci } = this.yer(iz, saniye);
     iz.yon += Math.sign((ters ? -1 : 1) - iz.yon) * Math.min(Math.abs((ters ? -1 : 1) - iz.yon), dt * 7);
     const gecen = an + (d.sersem > 0 ? 0 : saniye - this.gelis);
-    const salla = d.sersem > 0 || this.azalt ? 0 : Math.sin(saniye * 3.4 + iz.faz * 7) * (hal === 'isiriyor' ? 0.4 : 2.2) * o;
+    const salla = d.sersem > 0 || this.azalt ? 0 : Math.sin(saniye * 3.4 + iz.faz * 7) * (hal === 'saldiriyor' ? 0.4 : soy === 'ari' ? 4 : 2.2) * o;
     c.save();
     if (hal === 'cikiyor') this.delikteKes(c, d.id);
-    c.translate(x + (hal === 'isiriyor' ? gemi.x : 0), y + salla + (hal === 'isiriyor' ? gemi.y : 0));
+    c.translate(x + (hal === 'saldiriyor' ? gemi.x : 0), y + salla + (hal === 'saldiriyor' ? gemi.y : 0));
     c.rotate(-aci * RAD);
     // Dönerken tam yandan görünüp kaybolmasın
     c.scale((Math.abs(iz.yon) < 0.2 ? 0.2 * (iz.yon < 0 ? -1 : 1) : iz.yon) * boy, boy);
+    const ak = d.sersem > 0 ? iz.faz : saniye + iz.faz;
     const kareler: [Dizi, number][] = [];
-    const set = boy > 1 ? r.buyuk : r.kucuk;
-    kareler.push([set.yuz, Math.floor((d.sersem > 0 ? 0 : saniye * (boy > 1 ? 0.5 : 1) + iz.faz) * K.yuzme.hiz) % K.yuzme.kare]);
-    // Isıran ve tüküren ağız, yüzen gövdenin başının üstüne çizilir
-    if (hal === 'isiriyor') kareler.push([set.isir, Math.min(K.isirma.kare - 1, Math.floor(gecen * K.isirma.hiz))]);
-    if (hal === 'tukuruyor') kareler.push([set.tukur, Math.min(K.tukurme.kare - 1, Math.floor(gecen / K.tukurme.kareSuresi))]);
+    if (soy === 'ari') {
+      const { ucus, sokma } = r.ari[tur as 'ari' | 'zirhliAri'];
+      const poz = hal === 'atiyor' || hal === 'saldiriyor' ? sokma[Math.min(A.sokma.kare - 1, Math.floor(gecen / A.sokma.kareSuresi))]! : ucus[Math.floor(ak * A.ucus.hiz) % A.ucus.kare]!;
+      kareler.push([poz, Math.floor(ak * A.kanat.hiz) % A.kanat.kare]);
+    } else if (soy === 'binici') {
+      const poz = hal === 'atiyor' ? 'firlat' : hal === 'saldiriyor' ? (vurus > 0 ? 'isir' : 'mizrak') : null;
+      kareler.push(poz ? [r.binici[poz], Math.min(B[poz].kare - 1, Math.floor(gecen / B[poz].kareSuresi))] : [r.binici.ucus, Math.floor(ak * B.ucus.hiz) % B.ucus.kare]);
+      // Hücumda ardında soluk izler bırakır
+      if (hal === 'gidiyor' && !this.azalt) for (let i = B.iz; i > 0; i--) {
+        const { kareler: ucus, capa } = r.binici.ucus;
+        c.globalAlpha = 0.42 / i;
+        c.drawImage(ucus[kareler[0]![1]]!, -capa.x + i * 15 * o, -capa.y);
+      }
+      c.globalAlpha = 1;
+    } else {
+      const set = boy > 1 ? r.buyuk : r.kucuk;
+      kareler.push([set.yuz, Math.floor((d.sersem > 0 ? 0 : saniye * (boy > 1 ? 0.5 : 1) + iz.faz) * K.yuzme.hiz) % K.yuzme.kare]);
+      // Isıran ve tüküren ağız, yüzen gövdenin başının üstüne çizilir
+      if (hal === 'saldiriyor') kareler.push([set.isir, Math.min(K.isirma.kare - 1, Math.floor(gecen * K.isirma.hiz))]);
+      if (hal === 'atiyor') kareler.push([set.tukur, Math.min(K.tukurme.kare - 1, Math.floor(gecen / K.tukurme.kareSuresi))]);
+    }
     for (const [dizi, kare] of kareler) {
       const resim = dizi.kareler[kare]!;
       const ciz = () => c.drawImage(resim, -dizi.capa.x * dizi.kat, -dizi.capa.y * dizi.kat, resim.width * dizi.kat, resim.height * dizi.kat);
@@ -241,38 +274,53 @@ export class KapiSahnesi {
   }
 
   olenleriCiz(c: C, saniye: number): void {
-    this.olenler = this.olenler.filter(({ yer, aci, yon, boy, bas }) => {
-      const p = (saniye - bas) / K.olum.sure;
+    const { r, o } = this;
+    this.olenler = this.olenler.filter(({ tur, yer, aci, yon, boy, bas }) => {
+      const soy = soyu(tur);
+      const p = (saniye - bas) / (soy === 'ari' ? veri.efekt.ariOlumu.sure : soy === 'binici' ? B.olum.sure : K.olum.sure);
       if (p >= 1) return false;
+      const buyuk = tur === 'anaKurtcuk' ? boy : 1;
+      const kare = ({ kareler, capa, kat }: Dizi, sira: number) => {
+        const resim = kareler[sira]!;
+        c.drawImage(resim, -capa.x * kat, -capa.y * kat, resim.width * kat, resim.height * kat);
+      };
       c.save();
-      c.translate(yer.x * this.o, yer.y * this.o);
+      c.translate(yer.x * o, yer.y * o);
       c.rotate(-aci * RAD);
-      c.scale((yon < 0 ? -1 : 1) * boy, boy);
-      const { kareler, capa, kat } = (boy > 1 ? this.r.buyuk : this.r.kucuk).olum;
-      const resim = kareler[Math.floor(p * K.olum.kare)]!;
-      c.drawImage(resim, -capa.x * kat, -capa.y * kat, resim.width * kat, resim.height * kat);
+      c.scale((yon < 0 ? -1 : 1) * buyuk, buyuk);
+      if (soy === 'ari') {
+        // Gövde sönerken ortasında parlar
+        c.globalAlpha = (1 - p) * 0.7;
+        kare(r.ari[tur as 'ari' | 'zirhliAri'].ucus[0]!, 0);
+        c.globalAlpha = this.azalt ? 0.6 : 1;
+        c.translate(govdesi(tur).orta[0]! * o, govdesi(tur).orta[1]! * o);
+        kare(r.efekt.ariOlumu, Math.floor(p * veri.efekt.ariOlumu.kare));
+      } else if (soy === 'binici') kare(r.binici.olum, Math.floor(p * B.olum.kare));
+      else kare((buyuk > 1 ? r.buyuk : r.kucuk).olum, Math.floor(p * K.olum.kare));
       c.restore();
       return true;
     });
   }
 
-  /** Tükürükler ve gemideki vuruşlar, geminin önünde. */
+  /** Mermiler ve gemideki vuruşlar, geminin önünde. */
   ustCiz(c: C, saniye: number, gemi: Nokta): void {
     const { r, o } = this;
     const p = Math.max(0, Math.min(1, (saniye - this.gelis) / TIK));
-    for (const t of this.g?.tukurukler ?? []) {
-      const once = this.onceki?.tukurukler.find((x) => x.id === t.id) ?? t;
+    for (const t of this.g?.mermiler ?? []) {
+      const once = this.onceki?.mermiler.find((x) => x.id === t.id) ?? t;
       c.save();
       c.translate((once.x + (t.x - once.x) * p) * o, (once.y + (t.y - once.y) * p) * o);
       c.rotate(Math.atan2(t.hy - t.y, t.hx - t.x) - Math.PI);
-      c.drawImage(r.tukuruk, -r.tukuruk.width * 0.2, -r.tukuruk.height / 2);
+      const { kareler } = r.mermi[t.tur];
+      const resim = kareler[Math.floor(saniye * 16) % kareler.length]!;
+      c.drawImage(resim, -resim.width * veri.mermi[t.tur].uc, -resim.height / 2);
       c.restore();
     }
     this.efektler = this.efektler.filter((e) => {
-      const { kare, sure } = veri.efekt[e.dizi];
+      const { kare, sure } = veri.efekt[e.ad];
       const yol = (saniye - e.bas) / sure;
       if (yol >= 1) return false;
-      const { kareler, capa } = r[e.dizi];
+      const { kareler, capa } = r.efekt[e.ad];
       c.save();
       c.translate((veri.gemi.x + e.x) * o + gemi.x, (veri.gemi.y + e.y) * o + gemi.y);
       c.rotate(-e.aci * RAD);

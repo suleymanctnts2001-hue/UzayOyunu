@@ -20,7 +20,7 @@
   "sayi": {"temel": 8, "dalgaArtisi": 0.3, "baskinAraligi": 10, "baskinKati": 1.5},
   "esBolum": {"ilk": 4, "artis": 4},
   "gucKati": {"can": 1.2, "saldiri": 1},
-  "gucOrani": {"kurtcuk": {"can": 100, "yakin": 100, "uzak": 10}, "anaKurtcuk": {"can": 1500, "yakin": 300, "uzak": 30}},
+  "gucOrani": {"kurtcuk": {"can": 100, "yakin": 100, "uzak": 10}, "anaKurtcuk": {"can": 1500, "yakin": 300, "uzak": 30}, "ari": {"can": 85, "yakin": 100, "uzak": 40}, "zirhliAri": {"can": 170, "yakin": 120, "uzak": 50}, "binici": {"can": 300, "yakin": 200, "uzak": 80}},
   "anaKurtcuk": {"adet": {"30": 1, "60": 2}, "boy": 3, "cikan": 6, "delikBoyu": 2.4, "yerler": [{"dx": 98, "dy": 2, "aci": 0}, {"dx": 74, "dy": -46, "aci": 28}]},
   "delik": {
     "olcek": 0.43,
@@ -40,7 +40,6 @@
     "tukurme": {"kare": 8, "kareSuresi": 0.07, "olcek": 0.29, "capa": [0.27, 0.5], "atis": 0.27, "bekleme": 0.45, "mermiHizi": 380},
     "olum": {"kare": 10, "sure": 0.62, "olcek": 0.3, "capa": [0.27, 0.52]},
     "hiz": [150, 215],
-    "boy": 88,
     "yerler": [
       {"dx": 64, "dy": 2, "aci": 0},
       {"dx": 44, "dy": -17, "aci": 24},
@@ -53,6 +52,44 @@
     ],
     "kapali": [{"dalga": 46, "yerler": [1, 2, 3, 4, 6]}, {"dalga": 16, "yerler": [2, 4, 6]}]
   },
-  "bekleme": {"x": [300, 520], "y": [34, 150], "enAzAra": 52},
-  "efekt": {"isirik": {"kare": 16, "olcek": 0.2, "sure": 0.4}, "patlama": {"kare": 6, "olcek": 0.11, "sure": 0.3}}
+  "bekleme": {"x": [290, 620], "y": [34, 150], "enAzAra": 52},
+  "ari": {
+    "ucus": {"kare": 4, "hiz": 8},
+    "sokma": {"kare": 8, "kareSuresi": 0.085, "tekrar": 0.85, "vurus": 0.4, "kacKez": 2},
+    "kanat": {"kare": 4, "hiz": 30},
+    "olcek": 0.6, "zirhliBoy": 1.12, "goz": [90, 90],
+    "igne": {"aralik": 0.75, "atis": 0.27, "aci": -42, "adet": 2, "hiz": 460},
+    "hiz": [190, 250], "dalis": 1.6,
+    "yerler": [{"dx": 62, "dy": -44, "aci": -50}, {"dx": 13, "dy": -51, "aci": -36}, {"dx": -26, "dy": -50, "aci": 36, "ters": true}]
+  },
+  "binici": {
+    "ucus": {"kare": 16, "hiz": 14},
+    "mizrak": {"kare": 8, "kareSuresi": 0.085, "vurus": 0.36},
+    "isir": {"kare": 8, "kareSuresi": 0.09, "vurus": 0.34},
+    "firlat": {"kare": 8, "kareSuresi": 0.09, "atis": 0.34, "bekleme": 0.5, "adet": 2, "hiz": 575},
+    "olum": {"kare": 8, "sure": 0.7},
+    "olcek": 0.75, "goz": [50, 75],
+    "hiz": [150, 190], "hucum": 2, "iz": 3, "geriCekilme": 1.5,
+    "yerler": [{"dx": 81, "dy": -7, "aci": 0}, {"dx": 68, "dy": 37, "aci": 0}]
+  },
+  "govde": {
+    "aciklama": "Gözden ölçülür: deliğin içinden önce çıkan ve sonra çıkan boy, gövdenin ortası, eni ve boyu. enUst: şeridin üstünden taşmadan durabildiği en küçük y.",
+    "kurtcuk": {"on": 18, "arka": 88, "orta": [22, 0], "en": 56, "boy": 30, "enUst": 34},
+    "ari": {"on": 10, "arka": 62, "orta": [14, 10], "en": 56, "boy": 46, "enUst": 40},
+    "binici": {"on": 37, "arka": 102, "orta": [22, -8], "en": 80, "boy": 66, "enUst": 60}
+  },
+  "efekt": {
+    "isirik": {"dizi": "isirik", "kare": 16, "olcek": 0.2, "sure": 0.4},
+    "tukuruk": {"dizi": "patlama", "kare": 6, "olcek": 0.11, "sure": 0.3},
+    "igne": {"dizi": "sokma", "kare": 8, "olcek": 0.3, "sure": 0.3},
+    "sokma": {"dizi": "sokma", "kare": 8, "olcek": 0.48, "sure": 0.35},
+    "mizrak": {"dizi": "darbe", "kare": 8, "olcek": 0.48, "sure": 0.32},
+    "biniciVurusu": {"dizi": "darbe", "kare": 8, "olcek": 0.63, "sure": 0.36},
+    "ariOlumu": {"dizi": "patlama", "kare": 6, "olcek": 0.24, "sure": 0.42}
+  },
+  "mermi": {
+    "tukuruk": {"dizi": "tukuruk", "kare": 1, "olcek": 0.14, "uc": 0.2},
+    "igne": {"dizi": "igne", "kare": 4, "olcek": 0.27, "uc": 0.1},
+    "mizrak": {"dizi": "mizrak", "kare": 2, "olcek": 0.5, "uc": 0.1}
+  }
 }

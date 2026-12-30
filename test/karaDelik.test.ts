@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
-import { acikYerler, anaSayisi, baslangicDalgasi, dalgaKarisimi, dalgaSayisi, yaratikGucu } from '../src/mantik/karaDelikSavasi';
+import { acikYerler, anaSayisi, baslangicDalgasi, dalgaDusmanlari, dalgaKarisimi, dalgaSayisi, soyu, yaratikGucu } from '../src/mantik/karaDelikSavasi';
 import { yeniDurum } from '../src/mantik/kayit';
 import { Oyun, type OyunOlayi } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
@@ -70,7 +70,7 @@ describe('Kara Delik: savaş', () => {
     expect(isiriklar.length).toBeGreaterThan(20);
     const yerler = s.dusmanlar.map((d) => d.yaratik!.yer);
     expect(new Set(yerler).size).toBe(8);
-    expect(s.dusmanlar.every((d) => d.yaratik!.hal === 'isiriyor')).toBe(true);
+    expect(s.dusmanlar.every((d) => d.yaratik!.hal === 'saldiriyor')).toBe(true);
   });
   it('yer dolunca ötekiler dağınık bekleyip zayıf tükürür, yer açılınca en yakını gider', () => {
     const s = kur(13, 0);
@@ -87,6 +87,51 @@ describe('Kara Delik: savaş', () => {
     s.ilerle(DT);
     expect(s.dusmanlar.some((d) => d.yaratik!.yer === 0)).toBe(true);
     expect(s.dusmanlar.find((d) => d.yaratik!.yer === 0)!.yaratik!.hal).toBe('gidiyor');
+  });
+  it('ilk 15 dalga yalnız kurtçuktur, sonra arı, zırhlı arı ve binici gelir', () => {
+    for (let d = 1; d <= 60; d++) {
+      const k = dalgaDusmanlari(d);
+      expect(k.kurtcuk + k.ari + k.zirhliAri + k.binici).toBe(dalgaSayisi(d));
+      expect(Math.min(...Object.values(k))).toBeGreaterThanOrEqual(0);
+      if (d <= 15) expect(k.kurtcuk).toBe(dalgaSayisi(d));
+      if (d < 26) expect(k.zirhliAri).toBe(0);
+      expect(k.binici > 0).toBe(d >= 46);
+    }
+  });
+  it.each([['ari', 42, 'igne', ['sokma', 'sokma']], ['binici', 55, 'mizrak', ['biniciVurusu', 'biniciVurusu']]] as const)('%s önce 2 kez atar, yaklaşıp 2 kez vurur, çekilip yeniden başlar', (soy, dalga, mermi, vuruslar) => {
+    const s = kur(dalga, 0);
+    const yol = new Map<number, string[]>();
+    let mermiVurdu = 0;
+    oynat(s, 90, (olaylar) => {
+      mermiVurdu += olaylar.filter((o) => o.tur === 'yaratikVurdu' && o.efekt === mermi).length;
+      for (const d of s.dusmanlar) {
+        const y = d.yaratik!;
+        if (soyu(y.tur) !== soy) continue;
+        const adimlar = yol.get(d.id) ?? [];
+        yol.set(d.id, adimlar);
+        const ad = y.hal === 'saldiriyor' ? `saldiriyor${y.vurus}` : y.hal;
+        if (ad !== 'bekliyor' && adimlar.at(-1) !== ad) adimlar.push(ad);
+        else if (ad === 'bekliyor' && adimlar.at(-1) === 'atiyor') adimlar.push('ara');
+      }
+      // Yerler paylaşılmaz
+      const yerler = s.dusmanlar.filter((d) => soyu(d.yaratik!.tur) === soy && d.yaratik!.yer !== null).map((d) => d.yaratik!.yer);
+      expect(new Set(yerler).size).toBe(yerler.length);
+    });
+    expect(mermiVurdu).toBeGreaterThan(5);
+    expect(vuruslar.length).toBe(2);
+    const turlar = [...yol.values()].map((a) => a.join(' ')).filter((a) => a.includes('cekiliyor'));
+    expect(turlar.length).toBeGreaterThan(2);
+    for (const t of turlar) {
+      expect(t).toMatch(/^cikiyor atiyor ara atiyor /);
+      expect(t).toMatch(/gidiyor saldiriyor0 saldiriyor1 cekiliyor/);
+      expect(t).not.toMatch(/cekiliyor (atiyor ara )?gidiyor/);
+    }
+  });
+  it('binici şeridin üstünden taşmayacak yerde durur', () => {
+    const s = kur(55, 0);
+    oynat(s, 40, () => {
+      for (const d of s.dusmanlar) if (d.yaratik!.tur === 'binici' && d.yaratik!.durak) expect(d.yaratik!.durak.y).toBeGreaterThanOrEqual(veri.govde.binici.enUst);
+    });
   });
   it('dalga temizlenince hemen sonraki başlar, 8 dakikada ya da 60. dalgada biter', () => {
     const s = kur(1, 1e6);

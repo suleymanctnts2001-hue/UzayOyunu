@@ -672,7 +672,7 @@ export class SavasCizimi {
     // Ölenin patlaması da aynı sıradadır, öndeki düşmanın üstüne binmez.
     const yasayan = new Set(g.dusmanlar.map((d) => d.id));
     const patlamalar = this.efektler.filter((e) => e.derin || (e.hedef !== undefined && !yasayan.has(e.hedef)));
-    for (const { d, e } of [...kucukler.filter((d) => d.yaratik?.hal !== 'isiriyor').map((d) => ({ y: this.dusmanYeri(d, saniye).y, d, e: null })), ...patlamalar.map((e) => ({ y: e.y, d: null, e }))].sort((x, y) => x.y - y.y)) {
+    for (const { d, e } of [...kucukler.filter((d) => d.yaratik?.hal !== 'saldiriyor' && d.yaratik?.tur !== 'binici').map((d) => ({ y: this.dusmanYeri(d, saniye).y, d, e: null })), ...patlamalar.map((e) => ({ y: e.y, d: null, e }))].sort((x, y) => x.y - y.y)) {
       if (d) this.derindekiDusman(c, d, saniye, dt, gecen);
       else for (const kat of ['arka', 'on'] as const) this.efektCiz(c, e, kat);
     }
@@ -693,8 +693,9 @@ export class SavasCizimi {
     dronCiz(0);
     if (ozel('kopya')) this.filo.ana.kopyaCiz(c, saniye, KOPYA_YERI); // İkiz, geminin arkasında uçar
     this.filo.ciz(c, saniye, g.destekler, g.destekCanlari, g.sonuc !== 'yenildi', (d) => this.tamir.enkaz(c, this.filo, d, saniye, g), (d, kat) => this.gemiKatmani(c, g, d, saniye, kat, !!bossIzi));
-    // Gemiye yapışanlar onun önündedir
-    for (const d of kucukler) if (d.yaratik?.hal === 'isiriyor') this.derindekiDusman(c, d, saniye, dt, gecen);
+    // Gemiye yapışanlar onun, biniciler herkesin önündedir
+    for (const d of kucukler) if (d.yaratik?.hal === 'saldiriyor' && d.yaratik.tur !== 'binici') this.derindekiDusman(c, d, saniye, dt, gecen);
+    for (const d of kucukler) if (d.yaratik?.tur === 'binici') this.derindekiDusman(c, d, saniye, dt, gecen);
     this.kapi?.olenleriCiz(c, saniye);
     this.kapi?.ustCiz(c, saniye, this.kapiKaymasi(saniye));
     this.tamir.ust(c, this.filo, saniye, g);

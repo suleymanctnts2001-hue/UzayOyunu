@@ -1135,7 +1135,7 @@ Görünüş `referans/filo/ekranlar/ekran_4_filo_siralama.png`. Sayılar `src/ve
 
 ## 22. KARA DELİK GEÇİDİ (KURAL, 30.12.2026, sayılar DENEME)
 
-Hafta sonu etkinliği. Kaynak `referans/kara_delik/PROMPT.md` ve `dalgalar.json`, oyundaki sayılar `src/veri/karaDelik.json`. Yalnızca arkadaş denemesinde görünür (Yıldız Yiyen ve Filo gibi). Adımlar: 1) kara delik ve kurtçuk (yapıldı), 2) arı ve binici, 3) ekranlar, 4) sunucu ve altın, 5) denge.
+Hafta sonu etkinliği. Kaynak `referans/kara_delik/PROMPT.md` ve `dalgalar.json`, oyundaki sayılar `src/veri/karaDelik.json`. Yalnızca arkadaş denemesinde görünür (Yıldız Yiyen ve Filo gibi). Adımlar: 1) kara delik ve kurtçuk (yapıldı), 2) arı ve binici (yapıldı), 3) ekranlar, 4) sunucu ve altın, 5) denge.
 
 ### Zaman ve giriş
 Cumartesi 09.00 - pazartesi 08.00 (Türkiye saati, sunucudan). Günde 2 giriş, 09.00'da yenilenir, birikmez. Pazartesi 08.00'e kadar pazar sayılır. Giriş başında 6 güçten o gün için sabit 3'ünden biri seçilir. Her hafta sonu 4 kuraldan biri sırayla geçerlidir.
@@ -1149,6 +1149,10 @@ Cumartesi 09.00 - pazartesi 08.00 (Türkiye saati, sunucudan). Günde 2 giriş, 
 - Gemi kendine en yakın düşmana ateş eder.
 - **Kurtçuk:** boş yere yapışıp ölene kadar ısırır. Yer yoksa dağınık bekler ve zayıf tükürür, yer açılınca en yakını gider.
 - **Ana Kurtçuk:** 30. dalgada 1, 60. dalgada 2. Üç kat büyüktür, kendi yerleri vardır, ölünce 6 kurtçuğa bölünür.
+- **Arı (16+), zırhlı arı (26+):** havada durur, karnını öne kıvırıp en az 2 iğne atar, yer boşsa dalıp 2 kez sokar, çekilir ve baştan başlar.
+- **Binici (46+):** en az 2 mızrak atar, ardında iz bırakarak hücum eder, mızrağıyla ve bineğinin ısırığıyla vurur, çekilir. Herkesin önünde çizilir.
+- Kurtçuk, arı ve binicinin gemideki yerleri ayrıdır (dalgaya göre 8/5/3, 3 ve 2). Yer beklerken uzaktan atmayı sürdürürler.
+- Dalgadaki türlerin oranı `karisim`dan gelir, geliş sırası karışıktır.
 - Hasar, efekt gemiye değdiği anda işler. Bu yüzden konumlar çizimde değil mantıktadır (`karaDelikSavasi.ts`).
 - Kaynaktan sapma: alttaki oyuncu çubuğu görünür kaldığı için gemi 14 piksel yukarıdadır ve delikler y 38-150 arasında açılır (kaynakta 38-182).
 
