@@ -1183,7 +1183,7 @@ Yalnızca altın. Geçilen her dalga `0,5 + 0,05 × dalga` dakikalık altın, ha
 
 ## 23. HURDACI MARKETİ (KURAL, 30.12.2026, sayılar DENEME)
 
-Biriken altına harcama yeri. Kaynak `referans/hurdaci/PROMPT.md` ve `market.json`, oyundaki sayılar `src/veri/hurdaci.json`. Hurdacı eşya ve materyal satar, oyuncu ona yalnızca materyal satar. **Oyuncudan oyuncuya satış yoktur.** Adımlar: 1) ekran ve haftalık tezgâh (yapıldı), 2) satın alma ve sunucu saati, 3) satış ve Pazar DLC, 4) denge.
+Biriken altına harcama yeri. Kaynak `referans/hurdaci/PROMPT.md` ve `market.json`, oyundaki sayılar `src/veri/hurdaci.json`. Hurdacı eşya ve materyal satar, oyuncu ona yalnızca materyal satar. **Oyuncudan oyuncuya satış yoktur.** Adımlar: 1) ekran ve haftalık tezgâh (yapıldı), 2) satın alma ve sunucu saati (yapıldı), 3) satış ve Pazar DLC, 4) denge.
 
 ### Haftalık tezgâh
 - Pazartesi 09.00'da (Türkiye) yenilenir, alınmayan birikmez, yenileme düğmesi yoktur. İlk tezgâh market ilk açılınca kurulur. Kayda yazılır, hafta içinde değişmez.
@@ -1192,6 +1192,8 @@ Biriken altına harcama yeri. Kaynak `referans/hurdaci/PROMPT.md` ve `market.jso
 - **Kaynaktan sapmalar (kullanıcı kararı):** Dişli bedelleri dörtte bire indiği için paket 100 değil 25 Dişlidir. Veri Kartı her hafta bir renktir: zorluğun kart ağırlıklarıyla Sıra Dışı, Nadir, Epik ya da Efsanevi. Kadim ve Kozmik çıkmaz.
 - Haftanın fırsatı: 9 üründen biri %30 indirimli, aynı ürün iki hafta üst üste gelmez.
 - Alınan eşya `bagli` işaretlidir (etkinlik eşyaları gibi), Steam'e çekilemez, birleştirmede işaret geçer.
+- Eşya kartından alınır, Epik ve Efsanevi'de bir kez daha sorulur. Materyalde her basış bir paket alır. Çift tıklama tek sayılır, tezgâh o anda yenilendiyse alım olmaz. Altın, ürün ve stok aynı kayıtta birlikte yazılır.
+- Saat arkadaş denemesinde sunucudan gelir (`sunucuSaati.ts`, cevabın saat başlığı). Bağlantı yoksa son hafta sürer ve alışveriş açıktır, yalnızca ilk açılış internet ister. Steam sürümünde sunucu olmadığı için şimdilik bilgisayar saati kullanılır, tezgâh geriye gitmez; Steam'in saatine Steam'e geçerken bağlanacak.
 
 ### Fiyat
 `saat × 6100 × 1,051^sv`, iki anlamlı basamak. Taban, Üretim'deki parça seçmeyle ortaktır (`saatlikFiyat`). `sv` hafta başındaki en yüksek gemi seviyesidir ve hafta boyunca sabittir. Eşya saatleri Nadir 3, Epik 12, Efsanevi 48. Kart saatleri Sıra Dışı 0,5, Nadir 1, Epik 2, Efsanevi 4 (satışta Kadim 8, Kozmik 16).

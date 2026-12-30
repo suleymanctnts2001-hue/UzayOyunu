@@ -1,0 +1,6 @@
+import cv2,numpy as np
+def sahne(f,kay,W=1770,H=440,kis=.40,o_=.643,k_=90):
+    M=cv2.imread('/mnt/user-data/uploads/'+f).astype(np.float32);M=cv2.resize(M,None,fx=o_,fy=o_,interpolation=cv2.INTER_AREA)[:H]
+    u=np.linspace(0,1,k_)[None,:,None];u=u*u*(3-2*u);D=M[:,:-k_].copy();D[:,:k_]=M[:,-k_:]*(1-u)+M[:,:k_]*u
+    A=np.roll(np.hstack([D]*3),kay,1)[:,:W];Y=np.arange(H)[:,None,None];ort=np.clip((Y-95)/60,0,1)*np.clip((385-Y)/12,0,1);A=A*(1-kis*ort)
+    G=np.clip((A.max(2)-105)/110,0,1);G=np.clip(cv2.GaussianBlur(G,(0,0),2),0,1)[...,None];return A,G,ort

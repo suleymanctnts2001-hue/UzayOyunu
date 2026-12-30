@@ -1,0 +1,313 @@
+{
+ "aciklama": "2. galaksi, ilk gezegen Organix. Sayilar DENEME. Olcekler videodaki 1770x440 tuvale goredir, oyunda yarisidir.",
+ "asamalar": [
+  "yuzey",
+  "tuneller",
+  "cekirdek"
+ ],
+ "gezegenler": [
+  {
+   "ad": "organix",
+   "acik": true,
+   "x": 10.4,
+   "y": 46
+  },
+  {
+   "ad": "buz",
+   "acik": false,
+   "x": 23.9,
+   "y": 60.5
+  },
+  {
+   "ad": "mantar",
+   "acik": false,
+   "x": 38.8,
+   "y": 66.2
+  },
+  {
+   "ad": "lav",
+   "acik": false,
+   "x": 53.6,
+   "y": 59.8
+  },
+  {
+   "ad": "hiclik",
+   "acik": false,
+   "x": 67.2,
+   "y": 43.6
+  }
+ ],
+ "asama_basina_bolum": 10,
+ "esya_seviyeleri": {
+  "yuzey": 100,
+  "tuneller": 105,
+  "cekirdek": 110
+ },
+ "en_yuksek_gemi_seviyesi": {
+  "simdi": 114,
+  "her_yeni_gezegen_ekler": 9,
+  "tavan": 150
+ },
+ "arka_plan": {
+  "yuzey": "harita/organix_yuzey.png",
+  "tuneller": "harita/organix_tunel.png",
+  "cekirdek": "harita/organix_cekirdek.png"
+ },
+ "yaratiklar": {
+  "larva": {
+   "gorev": "suru",
+   "olcek": 0.55,
+   "davranis": "surunur, yakinda ziplayip isirir"
+  },
+  "raptor": {
+   "gorev": "hizli",
+   "olcek": 1.0,
+   "davranis": "kosar, gemiye ziplar, isirir, geri sekerek doner"
+  },
+  "asit_bocegi": {
+   "gorev": "kamikaze",
+   "olcek": 1.08,
+   "davranis": "yurur, yaklasinca 1.7 sn siser (saldir_1..8), sonra patlar. Once olurse zarar vermez"
+  },
+  "ucan_parazit": {
+   "gorev": "suru",
+   "olcek": 0.42,
+   "davranis": "kanat cirpar, dalip isirir, geri cekilir"
+  },
+  "zirhli_kovan": {
+   "gorev": "kalkanci",
+   "olcek": 1.32,
+   "davranis": "en onde yurur, arkadakileri korur, yakinda tirpanla vurur"
+  },
+  "damar_emici": {
+   "gorev": "elit",
+   "olcek": 0.95,
+   "davranis": "arkada suzulur, yesil isinla en yarali yaratigi iyilestirir (1.2 sn), kendini iyilestirmez"
+  },
+  "golge_avcisi": {
+   "gorev": "hizli",
+   "olcek": 1.02,
+   "davranis": "havada bekler, dalip kanadiyla keser, geri kacar"
+  },
+  "ravager": {
+   "gorev": "agir",
+   "olcek": 1.42,
+   "davranis": "yurur, coker (0.75 sn), hucum eder, iki kez vurur, geri cekilip yeniden hucum eder"
+  },
+  "dokunac": {
+   "gorev": "agir",
+   "yer": "zemin",
+   "olcek": 1.15,
+   "davranis": "gemiye yakin yerde buyur (4 sn), sonra ustten isirir"
+  },
+  "kese": {
+   "gorev": "yuva",
+   "yer": "zemin",
+   "olcek": 0.62,
+   "davranis": "buyur (4 sn), olgunlasinca sari cubuk azalir (6 sn), bitince patlayip 4 larva cikarir. Once oldurulurse larva cikmaz"
+  },
+  "diken_surungeni": {
+   "gorev": "kalkanci",
+   "olcek": 1.28,
+   "davranis": "onde yurur, durur, arkadakileri korur. Sirti parlar (0.5 sn), 0.1 sn arayla 5 diken yaylar cizerek gemiye ucar (0.62 sn)"
+  },
+  "asit_tukurucu": {
+   "gorev": "nisanci",
+   "olcek": 1.12,
+   "davranis": "en arkada durur. Agzinda isik birikir (0.6 sn), yay cizen asit topu atar (0.8 sn)"
+  }
+ },
+ "kareler": {
+  "golge_avcisi": {
+   "saldir": [
+    300,
+    250,
+    8
+   ],
+   "yuru": [
+    300,
+    250,
+    8
+   ]
+  },
+  "asit_bocegi": {
+   "saldir": [
+    260,
+    200,
+    8
+   ],
+   "yuru": [
+    260,
+    200,
+    8
+   ]
+  },
+  "damar_emici": {
+   "saldir": [
+    280,
+    220,
+    8
+   ],
+   "yuru": [
+    280,
+    220,
+    8
+   ]
+  },
+  "larva": {
+   "olum": [
+    300,
+    122,
+    3
+   ],
+   "saldir": [
+    222,
+    126,
+    8
+   ],
+   "yara": [
+    300,
+    122,
+    3
+   ],
+   "yuru": [
+    222,
+    106,
+    8
+   ]
+  },
+  "ucan_parazit": {
+   "yuru": [
+    479,
+    508,
+    8
+   ]
+  },
+  "raptor": {
+   "saldir": [
+    320,
+    190,
+    8
+   ],
+   "yuru": [
+    222,
+    166,
+    8
+   ]
+  },
+  "ravager": {
+   "kosu": [
+    330,
+    290,
+    8
+   ],
+   "saldir": [
+    330,
+    290,
+    8
+   ],
+   "yuru": [
+    330,
+    290,
+    8
+   ]
+  },
+  "zirhli_kovan": {
+   "saldir": [
+    280,
+    230,
+    8
+   ],
+   "yuru": [
+    280,
+    230,
+    8
+   ]
+  },
+  "diken_surungeni": {
+   "yuru": [
+    230,
+    230,
+    8
+   ],
+   "saldir": [
+    230,
+    230,
+    8
+   ]
+  },
+  "asit_tukurucu": {
+   "yuru": [
+    230,
+    230,
+    8
+   ],
+   "saldir": [
+    230,
+    230,
+    8
+   ]
+  }
+ },
+ "asama_yaratiklari": {
+  "yuzey": [
+   "larva",
+   "raptor",
+   "asit_bocegi",
+   "dokunac",
+   "kese",
+   "diken_surungeni",
+   "asit_tukurucu"
+  ],
+  "tuneller": [
+   "ucan_parazit",
+   "asit_bocegi",
+   "zirhli_kovan",
+   "damar_emici",
+   "golge_avcisi",
+   "dokunac",
+   "kese"
+  ],
+  "cekirdek": [
+   "ucan_parazit",
+   "asit_bocegi",
+   "zirhli_kovan",
+   "damar_emici",
+   "golge_avcisi",
+   "ravager"
+  ]
+ },
+ "gezegen_savasi": {
+  "asamalar": {
+   "bar_x3": "hal1: spor, kes",
+   "bar_x2": "hal2, goz ve agiz acilir: spor, isin, kes",
+   "bar_x1": "hal3, catlar: diken, kaya, isin, kes",
+   "can_0": "hal4, 2 sn cokus, sonra patlar"
+  },
+  "saldirilar": {
+   "spor": "3 top art arda",
+   "kes": "dokunac pencesi",
+   "diken": "yerden dikenler, yalniz bar_x1",
+   "isin": "1.15 sn dolar, 0.9 sn surer",
+   "kaya": "3 yanan kaya art arda, yalniz bar_x1"
+  },
+  "hedef_sure_sn": [
+   180,
+   240
+  ]
+ },
+ "esya_serisi": {
+  "ad": "organik",
+  "klasor": "esyalar",
+  "boyut": [
+   128,
+   128
+  ],
+  "seviyeler": [
+   100,
+   105,
+   110
+  ],
+  "not_": "Dosya adlari gorseller/esyalar/5_bosluk ile aynidir. DLC silahlari var olan ortak gorsellerini kullanir"
+ }
+}

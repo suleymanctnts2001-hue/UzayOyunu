@@ -1780,7 +1780,14 @@
   "hurdaci.dlc": "Market DLC:",
   "hurdaci.dlc.kisa": "{hak} sales a day, {dlcVergi} tax instead of {vergi}",
   "hurdaci.dlc.aciklama": "{hak} sales a day with the Market DLC",
-  "hurdaci.yakinda": "Trading opens in the next step",
+  "hurdaci.yakinda": "Selling opens in the next step",
   "reset.hurdaci": "Items and materials bought from the Scrap Shop are wiped too.",
-  "hurdaci.kart": "Data Card"
+  "hurdaci.kart": "Data Card",
+  "hata.cantadaYerAc": "Make room in your bag",
+  "hata.tezgahYenilendi": "The stall has new stock, look again",
+  "hurdaci.baglanti": "Setting up the stall. The first visit needs an internet connection.",
+  "hurdaci.baglantiYok": "Restocks once you're online",
+  "hurdaci.alindiBildirim": "Bought: {ad}",
+  "hurdaci.onay": "This costs {altin} gold, no refunds. Are you sure?",
+  "hurdaci.satinAl": "Buy"
 }

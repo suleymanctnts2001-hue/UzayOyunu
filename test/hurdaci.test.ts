@@ -6,6 +6,7 @@ import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { ESYA_ADEDI, esyaFiyati, haftaSonu, HURDA_URUNLERI, hurdaciCoz, hurdaciGunu, hurdaciHaftasi, SATILABILIR, satisTutari, tezgahKur, urunFiyati, yuvaAdedi } from '../src/mantik/hurdaci';
 import { kayitCoz, yeniDurum } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
+import { yeniTur } from '../src/mantik/reset';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { cekilebilir } from '../src/mantik/steamCekme';
 import { saatlikFiyat } from '../src/mantik/uretim';
@@ -103,5 +104,62 @@ describe('Hurdacı: fiyatlar', () => {
     expect(satisTutari('disli', 25, 45, true).alacak).toBe(Math.floor(paket * 0.194 + 1e-6));
     expect(yuvaAdedi('kartKozmik')).toBe(1);
     expect(SATILABILIR).not.toContain('yasamOzu');
+  });
+});
+
+describe('Hurdacı: satın alma', () => {
+  const kur = (altin = 1e12) => {
+    const d = { ...yeniDurum(0), altin, enYuksek: 90, tecrube: { avci: seviyeEsigi(45) } };
+    const o = new Oyun(d, rastgeleKur(3), new YerelKaynak(rastgeleKur(4), () => 'x'));
+    o.hurdaciSaati = () => pazartesi;
+    o.hurdaciyaBak();
+    return { d: o.durum, o, t: o.durum.hurdaci.tezgah! };
+  };
+  it('eşya: altın bir kez düşer, bağlı gelir, işareti özel depo ve kayıttan sonra da kalır', () => {
+    const { d, o, t } = kur();
+    const al = { hafta: t.hafta, esya: 1 };
+    expect(o.hurdacidanAl(al)).toEqual({ tamam: true });
+    expect(o.hurdacidanAl(al).tamam).toBe(false);
+    expect(1e12 - d.altin).toBe(esyaFiyati(t, 1));
+    expect(d.canta).toMatchObject([{ id: t.esyalar[1]!.esya.id, bagli: true, satilabilir: false, goz: 0 }]);
+    o.depo.ozelDepoAcik = true;
+    o.depo.depoyaKoy(d.canta[0]!.id);
+    const okunan = kayitCoz(JSON.stringify(d));
+    expect(okunan.ozelDepo[0]).toMatchObject({ bagli: true });
+    expect(cekilebilir(okunan.ozelDepo[0]!)).toBe(false);
+    expect(okunan.hurdaci.tezgah!.esyalar[1]!.alindi).toBe(true);
+  });
+  it('materyal: paket paket alınır, stok bitince durur, eski sayıyla gelen ikinci basış işlenmez', () => {
+    const { d, o, t } = kur();
+    const al = (urun: 'disli' | 'kart' | 'yasamOzu', kalan: number) => o.hurdacidanAl({ hafta: t.hafta, urun, kalan }).tamam;
+    expect([al('disli', 5), al('disli', 5), al('disli', 4)]).toEqual([true, false, true]);
+    expect(d.materyal.disli).toBe(50);
+    expect([al('kart', 3), al('kart', 2), al('kart', 1), al('kart', 0)]).toEqual([true, true, true, false]);
+    expect(d.materyal[t.kart]).toBe(3);
+    al('yasamOzu', 3);
+    expect(d.yasamOzu).toBe(1);
+    expect(1e12 - d.altin).toBe(2 * urunFiyati(t, 'disli') + 3 * urunFiyati(t, 'kart') + urunFiyati(t, 'yasamOzu'));
+  });
+  it('altın yetmezse, çanta doluysa ya da tezgâh yenilendiyse hiçbir şey değişmez', () => {
+    const az = kur(1);
+    expect(az.o.hurdacidanAl({ hafta: az.t.hafta, esya: 0 })).toMatchObject({ hata: 'hata.altinYetmez' });
+    expect(az.o.hurdacidanAl({ hafta: az.t.hafta, urun: 'disli', kalan: 5 })).toMatchObject({ hata: 'hata.altinYetmez' });
+    expect(az.d.altin).toBe(1);
+    const { d, o, t } = kur();
+    d.canta = Array.from({ length: o.depo.cantaYeri }, (_, i) => ({ ...t.esyalar[0]!.esya, id: `d${i}` }));
+    expect(o.hurdacidanAl({ hafta: t.hafta, esya: 0 })).toMatchObject({ hata: 'hata.cantadaYerAc' });
+    expect([d.altin, t.esyalar[0]!.alindi]).toEqual([1e12, false]);
+    o.hurdaciSaati = () => pazartesi + 168 * SAAT;
+    expect(o.hurdacidanAl({ hafta: t.hafta, urun: 'disli', kalan: 5 })).toMatchObject({ hata: 'hata.tezgahYenilendi' });
+    expect(d.hurdaci.tezgah).toMatchObject({ hafta: t.hafta + 1, alinan: { disli: 0 } });
+  });
+  it('terfi tezgâhı, stoğu ve fiyatı değiştirmez', () => {
+    const { d, o, t } = kur();
+    o.hurdacidanAl({ hafta: t.hafta, urun: 'disli', kalan: 5 });
+    const once = structuredClone(d.hurdaci);
+    yeniTur(d, o.hayat);
+    o.hurdaciyaBak();
+    expect(d.hurdaci).toEqual(once);
+    expect(d.materyal).toEqual({});
   });
 });

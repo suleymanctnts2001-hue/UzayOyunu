@@ -107,11 +107,14 @@ export function satisTutari(ad: Materyal, adet: number, sv: number, pazar: boole
   return { tutar, vergi: tutar - alacak, alacak };
 }
 
+/** Alınacak ürün. `hafta` ve `kalan` oyuncunun ekranda gördüğüdür: tezgâh yenilendiyse ya da ilk basış işlendiyse alım olmaz. */
+export type Alim = { hafta: number; esya: number } | { hafta: number; urun: HurdaUrunu; kalan: number };
+
 /** Pencerenin gördüğü market. */
 export interface HurdaciGoruntusu {
   tezgah: Tezgah;
-  /** Tezgâhın yenilenmesine kalan dakika. */
-  kalanDk: number;
+  /** Tezgâhın yenilenmesine kalan dakika, sunucunun saati bilinmiyorsa null. */
+  kalanDk: number | null;
   satilan: HurdaciKaydi['satilan'];
   pazar: boolean;
   satisSv: number;

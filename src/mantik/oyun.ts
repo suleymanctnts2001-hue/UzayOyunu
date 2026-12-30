@@ -1,7 +1,8 @@
 import ekonomi from '../veri/ekonomi.json';
 import veri from '../veri/savas.json';
 import siniflar from '../veri/siniflar.json';
-import { haftaSonu, hurdaciGunu, hurdaciHaftasi, tezgahKur, type HurdaciGoruntusu } from './hurdaci';
+import hurdaci from '../veri/hurdaci.json';
+import { esyaFiyati, haftaSonu, HURDA_URUNLERI, hurdaciGunu, hurdaciHaftasi, kalanStok, tezgahKur, urunFiyati, type Alim, type HurdaciGoruntusu } from './hurdaci';
 import { savasGoruntusu } from './savasGoruntusu';
 import { BOLUM_SAYISI, bolumBul, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
@@ -363,12 +364,44 @@ export class Oyun {
     if (hurdaciGunu(an) > hurdaci.gun) Object.assign(hurdaci, { gun: hurdaciGunu(an), satilan: [] });
     hurdaci.goruldu = true;
   }
+  /** Altın ve ürün birlikte değişir, ardından kayıt tek dosyaya yazılır. */
+  hurdacidanAl(a: Alim): Sonuc {
+    const { durum, depo } = this;
+    this.hurdaciyaBak(); // Hafta tam bu sırada dönmüş olabilir
+    const { tezgah } = durum.hurdaci;
+    if (depo.islem) return { tamam: false, hata: 'hata.bekle' };
+    if (!tezgah || a.hafta !== tezgah.hafta) return { tamam: false, hata: 'hata.tezgahYenilendi' };
+    if ('esya' in a) {
+      const yer = tezgah.esyalar[a.esya];
+      if (!yer || yer.alindi) return { tamam: false, hata: 'hata.islemOlmadi' };
+      const altin = esyaFiyati(tezgah, a.esya);
+      if (durum.altin < altin) return { tamam: false, hata: 'hata.altinYetmez' };
+      if (depo.cantaDolu) return { tamam: false, hata: 'hata.cantadaYerAc' };
+      durum.altin -= altin;
+      yer.alindi = true;
+      durum.canta.push({ ...yer.esya });
+    } else {
+      if (!HURDA_URUNLERI.includes(a.urun)) return { tamam: false, hata: 'hata.islemOlmadi' };
+      const kalan = kalanStok(tezgah, a.urun);
+      if (kalan < 1 || a.kalan !== kalan) return { tamam: false, hata: 'hata.bekle' };
+      const altin = urunFiyati(tezgah, a.urun);
+      if (durum.altin < altin) return { tamam: false, hata: 'hata.altinYetmez' };
+      const { adet } = hurdaci.materyal[a.urun];
+      durum.altin -= altin;
+      tezgah.alinan[a.urun]++;
+      if (a.urun === 'yasamOzu') durum.yasamOzu += adet;
+      else materyalEkle(durum.materyal, { [a.urun === 'kart' ? tezgah.kart : a.urun]: adet });
+    }
+    depo.duzelt();
+    return { tamam: true };
+  }
   hurdaciGoruntusu(): HurdaciGoruntusu | null {
     const { tezgah, satilan } = this.durum.hurdaci;
     if (!tezgah) return null;
+    const an = this.hurdaciSaati();
     return {
       tezgah, satilan, pazar: false, satisSv: Math.min(tezgah.sv, this.enIyiGemi.seviye),
-      kalanDk: Math.max(0, Math.ceil((haftaSonu(tezgah.hafta) - (this.hurdaciSaati() ?? 0)) / 60_000)),
+      kalanDk: an === null ? null : Math.max(0, Math.ceil((haftaSonu(tezgah.hafta) - an) / 60_000)),
     };
   }
 

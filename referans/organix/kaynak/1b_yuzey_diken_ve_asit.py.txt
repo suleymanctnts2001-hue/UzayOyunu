@@ -1,0 +1,248 @@
+import sys
+_s=open('yuzey.py').read();exec(_s[:_s.index('Nb=[]')])
+random.seed(12);SN=31
+def bil(S,x0,x1,y0,y1):   # hucredeki ana parca + yakin kirintilar
+    pass
+def satir(p,G,y0,y1,yer,W0,gr):
+    S=key(U+p+'-image.png').astype(np.float32);n,l,st,cn=cv2.connectedComponentsWithStats((S[...,3]>70).astype(np.uint8));o=[]
+    big=sorted([i for i in range(1,n) if st[i][4]>5000 and y0<cn[i][1]<y1],key=lambda i:st[i][0])
+    assert len(big)==8,(p,y0,len(big))
+    for i,b in enumerate(big):
+        x,y,w,h=st[b][:4];x-=4;y-=4;w+=8;h+=8;x=max(x,0);k=np.zeros((yer,W0,4),np.float32);c=S[y:y+h,x:x+w].copy();m=l[y:y+h,x:x+w];h,w=m.shape
+        for q in np.unique(m):
+            if q and q!=b and st[q][4]>900:c[m==q]=0
+        X=int(W0/2-(G*(i+.5)-x));Y=int(yer-20-(gr[i]-y));xa=max(0,-X);xb=min(w,W0-X);ya=max(0,-Y);yb=min(h,yer-Y);k[Y+ya:Y+yb,X+xa:X+xb]=c[ya:yb,xa:xb];o.append(pm(k))
+    return o
+A1='c3fd4bd1';A2='2df77ced';A3='3219e390';g=lambda v:[v]*8
+KR=dict(bocek=(satir(A1,192,60,200,200,260,g(190)),satir(A1,192,290,440,200,260,g(424))),zirhli=(satir(A1,192,500,690,230,280,g(668)),satir(A1,192,740,960,230,280,[921,921,921,930,938,938,936,938])),
+ emici=(satir(A2,192,55,215,220,280,g(205)),satir(A2,192,295,445,220,280,g(432))),avci=(satir(A2,192,510,700,250,300,g(690)),satir(A2,192,740,945,250,300,g(932))),
+ ravager=(satir(A3,221.9,60,235,290,330,g(223)),satir(A3,221.9,340,495,290,330,g(483)),satir(A3,221.9,560,805,290,330,[787,787,787,785,790,790,787,787])))
+for ad,L in KR.items():
+    for e,K_ in zip(('yuru','saldir') if ad!='ravager' else ('yuru','kosu','saldir'),L):
+        for i,t in enumerate(K_):u=t.copy();u[...,:3]=np.clip(u[...,:3]*255/np.maximum(u[...,3:],1),0,255);cv2.imwrite(f'h_{ad}_{e}_{i+1}.png',u.astype(np.uint8))
+# parazit: kanatlari ayir
+PZ=oku('y_parazit.png');ph,pw=PZ.shape[:2];Yp,Xp=np.mgrid[0:ph,0:pw];sol=((Xp<160)&(Yp<62))|((Xp<117)&(Yp<120));sag=((Xp>192)&(Yp<125)&(Yp<(Xp-192)*1.2+70))
+def kanatli(a):
+    pad=lambda t:cv2.copyMakeBorder(t,140,120,20,20,cv2.BORDER_CONSTANT);o=pad(PZ*(~(sol|sag))[...,None]);r=np.zeros_like(o)
+    for m,px,py,d in((sol,158,70,1),(sag,196,82,-1)):
+        k=pad(PZ*m[...,None]);sy=-.3+1.35*(a+1)/2;M=cv2.getRotationMatrix2D((px+20,py+140),d*(-10+14*(1-a)/2),1)@np.vstack([[1,0,0],[0,sy,(py+140)*(1-sy)],[0,0,1]]);k=cv2.warpAffine(k,M,(k.shape[1],k.shape[0]));r=r*(1-k[...,3:]/255)+k
+    return r*(1-o[...,3:]/255)+o
+KR['parazit']=([kanatli(math.cos(i*math.pi/4)) for i in range(8)],)
+for i,t in enumerate(KR['parazit'][0]):u=t.copy();u[...,:3]=np.clip(u[...,:3]*255/np.maximum(u[...,3:],1),0,255);cv2.imwrite(f'h_parazit_uc_{i+1}.png',u.astype(np.uint8))
+E_=key(U+'4e5ac4d4-image.png').astype(np.float32);BOOM=pm(E_[868:1006,1058:1246]);YGN=[pm(E_[884:1001,1246:1392]),pm(E_[878:1001,1396:1530])]
+for t_ in[BOOM]+YGN:mx_=np.maximum(t_[...,0],t_[...,2]);t_[...,1]=np.minimum(t_[...,1],np.where(t_[...,1]>mx_*.7,mx_*.62,t_[...,1]));t_[...,2]=np.maximum(t_[...,2],t_[...,0]*.7)
+GIR=pm(E_[742:848,826:962])
+if 'bak' in sys.argv:
+    R=[]
+    for ad,L in KR.items():
+        for K_ in L:
+            r=[]
+            for t in K_:a=t[...,3:]/255;v=t[...,:3]+np.array([60,40,40])*(1-a);r.append(cv2.resize(v,(230,190)))
+            R.append(np.hstack(r))
+    cv2.imwrite('a.png',np.vstack(R).astype(np.uint8));sys.exit()
+
+# ---- gezegenin ici: tavan + zemin + et duvar
+AR=cv2.imread('hal1.png')[215:425,215:465].astype(np.float32);AR=cv2.resize(AR,(560,H));AR=np.hstack([AR,AR[:,::-1]]*3)[:,:W+120];AR=cv2.GaussianBlur(AR,(0,0),5)*np.array([.20,.17,.24],np.float32)+np.array([20,4,18],np.float32)
+for i in range(9):   # kaburgalar
+    x=60+i*215;cv2.ellipse(AR,(x,H//2),(70,250),0,-75,75,(46,34,62),20,cv2.LINE_AA);cv2.ellipse(AR,(x-5,H//2),(70,250),0,-75,75,(70,54,88),4,cv2.LINE_AA)
+AR=cv2.GaussianBlur(AR,(0,0),2.2);YB=np.arange(H)[:,None,None];AR*=1-.45*np.clip((YB-60)/200,0,1)*np.clip((340-YB)/120,0,1)
+TAV=np.zeros((H,W,3),np.float32);zemin(TAV,150);TAV=TAV[::-1].copy()*.7;TAVm=(TAV.sum(2)>0).astype(np.float32)[...,None];TAV=np.roll(TAV,-26,0);TAVm=np.roll(TAVm,-26,0);TAV[-60:]=0;TAVm[-60:]=0
+from sahne import sahne
+AR,GL,_=sahne('43570396-image.png',800,kis=.12)
+from kes2 import KR2
+for a_ in('diken','tukurucu'):KR[a_]=[[pm(k.copy()) for k in KR2[a_,h_]] for h_ in('yuru','saldir')]
+mus=[]
+BY=dict(diken=1.28,tukurucu=1.12,bocek=1.08,zirhli=1.32,emici=.95,avci=1.02,ravager=1.42,parazit=.42);HAVA=('emici','avci','parazit')
+class Y_:
+    def __init__(s,tp,t,hp,y=None,**k):s.tp=tp;s.t=t;s.hp=s.can=hp;s.x=1880;s.y=y or ZY;s.y0=s.y;s.ol=None;s.vur=-9;s.f=random.random()*6;s.d='gel';s.dt=t;s.v=0;s.k=k;s.is_=0;s.son=t;s.sf=0
+YR=[Y_('diken',.3,64,dur=1010),Y_('tukurucu',1.6,34,dur=1390),Y_('bocek',13.5,10),Y_('tukurucu',15,30,dur=1180),Y_('diken',17.5,52,dur=840)]
+mer=[];etk=[];pir=[];art=[];ats=0;gv=-9;sars=[]
+def sic(t,x,y,n,v=1):
+    for _ in range(n):a=random.random()*6.28;q=random.uniform(60,380)*v;pir.append([x,y,math.cos(a)*q,math.sin(a)*q-60,t,random.uniform(.35,.9)])
+def orta(c):return (c.x,c.y) if c.tp in HAVA else (c.x-(45 if c.tp in('zirhli','ravager') else 20),c.y-dict(bocek=62,zirhli=105,ravager=100,diken=95,tukurucu=105)[c.tp])
+def vurus(t,g,sc=.9):
+    global gv
+    gv=t;etk.append(['isr',GX+88,GY+6,t,sc]);sars.append([t,g]);sic(t,GX+90,GY+5,9)
+def gec(c,d,t):c.d=d;c.dt=t;c.is_=0
+def adim(t,dt):
+    global ats
+    hed=[]
+    for c in YR:
+        if t<c.t or c.ol:continue
+        q=t-c.dt;x0=c.x
+        if c.x<1690:hed.append(c)
+        if c.tp=='bocek':
+            if c.d=='gel':
+                c.x-=(125 if c.can<20 else 215)*dt
+                if c.x<520:gec(c,'sis',t)
+            elif q>1.7:c.ol=t;c.son=t;etk.append(['boom',c.x-20,ZY-60,t,1.25]);vurus(t,11,1.1);sic(t,c.x,ZY-60,40,1.3)
+        elif c.tp=='parazit':
+            if c.d=='gel':
+                c.x-=300*dt;c.y=c.y0+math.sin(t*4+c.f)*22
+                if c.x<640:gec(c,'dal',t);c.sx,c.sy=c.x,c.y
+            elif c.d=='dal':
+                u=min(1,q/.45);c.x=c.sx+(GX+130-c.sx)*u;c.y=c.sy+(GY-c.sy)*u*u
+                if u>=1:vurus(t,3,.6);gec(c,'don',t);c.sx,c.sy=c.x,c.y
+            else:
+                u=min(1,q/.8);c.x=c.sx+380*u;c.y=c.sy+(c.y0-c.sy)*u-50*math.sin(u*math.pi)
+                if u>=1:gec(c,'gel',t);c.x=max(c.x,640)
+        elif c.tp in('diken','tukurucu'):
+            dk=c.tp=='diken';dur=c.k['dur']
+            if c.d=='gel':
+                c.x-=(150 if dk else 130)*dt
+                if c.x<dur:gec(c,'bek',t)
+            elif c.d=='bek':
+                if q>(1.5 if dk else 1.9):gec(c,'at',t)
+            else:
+                if dk and .5<q<1.0 and int((q-.5)/.1)!=int((q-dt-.5)/.1) or dk and q-dt<=.5<q:
+                    n_=int((q-.5)/.1);sx,sy=c.x-30+n_*22,ZY-165+n_*4;mus.append(dict(tp='diken',x0=sx,y0=sy,x1=GX+70+random.uniform(-40,60),y1=GY+random.uniform(-22,22),t=t,s=.62,h=95,vr=0));sic(t,sx,sy,3,.5)
+                if not dk and q>.62 and not c.is_:c.is_=1;mus.append(dict(tp='asit',x0=c.x-92,y0=ZY-112,x1=GX+80,y1=GY+4,t=t,s=.8,h=120,vr=0));sic(t,c.x-95,ZY-112,9,.7)
+                if q>1.25:gec(c,'bek',t)
+        elif c.tp=='zirhli':
+            if c.d=='gel':
+                c.x-=235*dt
+                if c.x<500:gec(c,'bek',t)
+            elif c.d=='bek':
+                if q>.7:gec(c,'vur',t)
+            else:
+                if q>.42 and not c.is_:c.is_=1;vurus(t,8,1.05);etk.append(['kes',GX+95,GY+10,t])
+                if q>1.05:gec(c,'bek',t)
+        elif c.tp=='emici':
+            hx=1010+60*math.sin(t*.6+c.f);c.x+=(max(-190,min(190,(hx-c.x)*1.5)))*dt;c.y=c.y0+math.sin(t*1.7+c.f)*16
+            yr=[k for k in YR if k is not c and not k.ol and t>k.t+1 and k.x<1650 and k.hp<k.can*.8 and k.tp in('zirhli','ravager','avci')]
+            if c.x<1250 and yr and t-c.son>2.6:c.son=t;c.hd=min(yr,key=lambda k:k.hp/k.can);gec(c,'iyi',t);q=0
+            if c.d=='iyi':
+                if not c.hd.ol and int(q*6)!=int((q-dt)*6):
+                    c.hd.hp=min(c.hd.can,c.hd.hp+1);X,Y=orta(c.hd);art.append([X+random.uniform(-70,70),Y+random.uniform(-40,50),t])
+                if q>1.2:gec(c,'gel',t)
+        elif c.tp=='avci':
+            if c.d=='gel':
+                hx=880+(140 if c.y0>140 else 0);c.x+=max(-330,min(330,(hx-c.x)*2.2))*dt;c.y=c.y0+math.sin(t*2.2+c.f)*18
+                if abs(c.x-hx)<60 and q>1.5+(.9 if c.y0>140 else 0):gec(c,'dal',t);c.sx,c.sy=c.x,c.y
+            elif c.d=='dal':
+                u=max(0,min(1,(q-.3)/.38));u=u*u;c.x=c.sx+(GX+175-c.sx)*u;c.y=c.sy+(GY-10-c.sy)*u
+                if q>.68 and not c.is_:c.is_=1;vurus(t,6);etk.append(['kes',GX+100,GY,t])
+                if q>.95:gec(c,'don',t);c.sx,c.sy=c.x,c.y
+            else:
+                u=min(1,q/.8);c.x=c.sx+(900-c.sx)*u;c.y=c.sy+(c.y0-c.sy)*u-40*math.sin(u*math.pi)
+                if u>=1:gec(c,'gel',t)
+        elif c.tp=='ravager':
+            if c.d=='gel':
+                c.x-=115*dt
+                if c.x<1180:gec(c,'kuk',t)
+            elif c.d=='kuk':
+                if q<.02:sars.append([t,4])
+                if q>.75:gec(c,'kos',t)
+            elif c.d=='kos':
+                c.x-=min(720,200+q*1300)*dt
+                if int(q*9)!=int((q-dt)*9):sic(t,c.x+60,ZY,3,.6)
+                if c.x<560:c.x=560;gec(c,'vur',t)
+            elif c.d=='vur':
+                c.x=560-95*min(1,q/.4)+(0 if q<.9 else 95*min(1,(q-.9)/.3))
+                if q>.4 and not c.is_:c.is_=1;vurus(t,13,1.35);etk.append(['kes',GX+95,GY+15,t]);sic(t,c.x-120,ZY,16,.9)
+                if q>1.25:gec(c,'cek' if c.k.get('n',0)%2 else 'vur',t);c.k['n']=c.k.get('n',0)+1
+            else:
+                c.x+=210*dt
+                if c.x>1080:gec(c,'kuk',t)
+        c.v=(c.x-x0)/dt
+    if hed and t-ats>.115:
+        ats=t;yk=[c for c in hed if c.tp in('zirhli','ravager','diken')]
+        def on(c):   # iri yaratik arkasindakileri korur
+            p=c.x
+            if c.tp in('emici','tukurucu') and yk:p+=2000
+            if c.tp=='bocek' and c.x<750:p-=400
+            return p
+        h=min(hed,key=on);x,y=orta(h);x+=random.uniform(-16,16);y+=random.uniform(-16,16);sx,sy=GX+112,GY+random.choice([-12,12]);d=max(1,math.hypot(x-sx,y-sy));T_=d/1500;x+=h.v*T_*.8;d=max(1,math.hypot(x-sx,y-sy));mer.append([sx,sy,(x-sx)/d*1500,(y-sy)/d*1500,h,t+d/1500])
+    for b in mus:
+        if not b['vr'] and t-b['t']>=b['s']:
+            b['vr']=1
+            if b['tp']=='asit':vurus(t,5,.95);sic(t,b['x1'],b['y1'],16,.8)
+            else:vurus(t,2,.42);sic(t,b['x1'],b['y1'],4,.6)
+    for m in mer[:]:
+        m[0]+=m[2]*dt;m[1]+=m[3]*dt
+        if t>=m[5]:
+            c=m[4];mer.remove(m);etk.append(['kiv',m[0],m[1],t]);sic(t,m[0],m[1],2,.5)
+            if not c.ol:
+                c.hp-=1;c.vur=t
+                if c.hp<=0:
+                    c.ol=t;x,y=orta(c);b=dict(diken=1.7,tukurucu=1.4,ravager=2.1,zirhli=1.7,bocek=1.2,avci=1.1,emici=1.,parazit=.6)[c.tp];etk.append(['boom',x,y,t,b]);sic(t,x,y,int(34*b),.8+.3*b);sars.append([t,3+4*b])
+                    if c.tp not in HAVA:etk.append(['ygn',x,ZY,t,b*.75])
+def ciz_y(im,c,t):
+    if t<c.t or c.ol:return
+    q=t-c.dt;fl=.3 if t-c.vur<.05 else 0;L=KR[c.tp];b=BY[c.tp];f=t+c.f;an=0;b2=b
+    if c.tp=='parazit':sp=L[0][int(f*15)%8];an=0 if c.d!='dal' else 16
+    elif c.tp=='bocek':sp=L[0][int(f*11)%8] if c.d=='gel' else L[1][min(7,int(q/1.7*8))]
+    elif c.tp=='zirhli':sp=L[0][int(f*9)%8] if c.d=='gel' else L[0][0] if c.d=='bek' else L[1][min(7,int(q/.13))]
+    elif c.tp in('diken','tukurucu'):sp=L[0][int(f*10)%8] if c.d=='gel' else L[0][0] if c.d=='bek' else L[1][0 if q<.1 else 1 if q<.2 else 2 if q<.32 else 3 if q<.45 else 4 if q<.55 else 5 if q<.85 else 6 if q<1.05 else 7]
+    elif c.tp=='emici':sp=L[0][int(f*8)%8] if c.d!='iyi' else L[1][min(7,int(q/.15))]
+    elif c.tp=='avci':sp=L[0][int(f*10)%8] if c.d!='dal' else L[1][0 if q<.15 else 1 if q<.3 else 2 if q<.6 else 3 if q<.72 else 4 if q<.83 else 5]
+    else:
+        sp=dict(gel=lambda:L[0][int(f*8)%8],cek=lambda:L[0][7-int(f*10)%8],kuk=lambda:L[2][min(1,int(q/.4))],kos=lambda:L[1][int(f*15)%8],vur=lambda:L[2][0 if q<.14 else 1 if q<.28 else 2 if q<.36 else 3 if q<.42 else 4 if q<.7 else 5 if q<.85 else 6 if q<1.05 else 7])[c.d]()
+    if c.tp=='bocek' and c.d!='gel':b2=b*(1+.03*q*math.sin(t*(14+14*q)));parla(im,c.x+10,ZY-75,120,(235,80,235),.35+.5*q/1.7)
+    if c.tp=='ravager' and c.d=='kos':
+        for g_ in(3,2,1):koy(im,sp,c.x+g_*26,ZY+6,b,0,.13*(4-g_),.4,.5,(sp.shape[0]-20)/sp.shape[0])
+    if c.tp in HAVA:koy(im,sp,c.x,c.y,b2,an,1,fl,.5,.55)
+    elif c.tp in('diken','tukurucu'):
+        hp=abs(math.sin(f*12))*5 if c.d=='gel' else 1.5*math.sin(t*3+c.f);b3=b*(1+(.018*math.sin(t*3+c.f) if c.d=='bek' else 0));koy(im,sp,c.x,ZY+6-(hp if c.d=='gel' else 0),b3,0,1,fl,.5,(sp.shape[0]-8)/sp.shape[0])
+        if c.d=='at' and q<.6:parla(im,c.x+(10 if c.tp=='diken' else -80),ZY-(150 if c.tp=='diken' else 112),120,(235,80,235),.6*q/.6)
+    else:koy(im,sp,c.x,ZY+6,b2,0,1,fl,.5,(sp.shape[0]-20)/sp.shape[0])
+    if c.tp=='emici' and c.d=='iyi' and not c.hd.ol:
+        X,Y=orta(c.hd);k=min(1,q/.2,(1.2-q)/.2)
+        for w in range(2):
+            pts=[];
+            for u in np.linspace(0,1,26):pts.append((c.x-50+(X-c.x+50)*u,c.y+(Y-c.y)*u-60*math.sin(u*math.pi)+9*math.sin(u*14-t*16+w*3)))
+            cv2.polylines(im,[np.array(pts,np.int32)],False,(int(190*k),int(255*k),int(120*k)) if w else (int(110*k),int(215*k),int(70*k)),2+w,cv2.LINE_AA)
+        parla(im,X,Y,130,(120,220,90),.45*k)
+    if c.can>20:
+        X=orta(c)[0];Y=max(52,(c.y-105*b if c.tp in HAVA else ZY-dict(bocek=135,zirhli=235,ravager=262,diken=208,tukurucu=222)[c.tp]));w=int(70+c.can*.6);x0=int(X-w/2);y0=int(Y);cv2.rectangle(im,(x0-2,y0-2),(x0+w+2,y0+8),(12,8,8),-1);cv2.rectangle(im,(x0,y0),(x0+int(w*max(0,c.hp)/c.can),y0+6),(50,50,235),-1)
+def ciz(t):
+    st=random.getstate();nb=.5+.5*math.sin(t*2.6);im=AR*(1+(.36*nb-.1)*GL)
+    S_=sorted(YR,key=lambda c:(c.tp in HAVA,c.tp in('zirhli','ravager')))
+    for e in etk:
+        z=t-e[3]
+        if e[0]=='ygn' and 0<z<4:koy(im,YGN[0] if z<.5 else YGN[1],e[1],ZY+10,e[4]*min(1,.4+z*3),0,min(1,(4-z)/1.2),0,.5,1)
+    for c in S_:
+        if not(c.d in('dal','vur')):ciz_y(im,c,t)
+    koy(im,gemi,GX,GY+math.sin(t*2)*4,GS,0,1,.7 if t-gv<.07 else 0)
+    if t-ats<.05:parla(im,GX+118,GY,34,(255,190,90),.9)
+    for c in S_:
+        if c.d in('dal','vur'):ciz_y(im,c,t)
+    for m in mer:n=math.hypot(m[2],m[3]);ux,uy=m[2]/n,m[3]/n;cv2.line(im,(int(m[0]-ux*34),int(m[1]-uy*34)),(int(m[0]),int(m[1])),(255,190,70),5,cv2.LINE_AA);cv2.line(im,(int(m[0]-ux*24),int(m[1]-uy*24)),(int(m[0]),int(m[1])),(255,250,230),2,cv2.LINE_AA)
+    for b in mus:
+        u=(t-b['t'])/b['s']
+        if not 0<=u<1:continue
+        P=lambda u:(b['x0']+(b['x1']-b['x0'])*u,b['y0']+(b['y1']-b['y0'])*u-b['h']*4*u*(1-u))
+        x,y=P(u);x2,y2=P(u+.02);an=math.atan2(y2-y,x2-x)
+        if b['tp']=='diken':
+            dx,dy=math.cos(an),math.sin(an);tl=[(x+dx*46,y+dy*46),(x-dx*32-dy*12,y-dy*32+dx*12),(x-dx*19,y-dy*19),(x-dx*32+dy*12,y-dy*32-dx*12)];parla(im,x,y,70,(235,70,220),.7);p_n=np.array(tl,np.int32);cv2.fillPoly(im,[p_n],(215,120,250),cv2.LINE_AA);cv2.polylines(im,[p_n],True,(50,10,50),2,cv2.LINE_AA);cv2.line(im,(int(x-dx*10),int(y-dy*10)),(int(x+dx*34),int(y+dy*34)),(250,225,255),4,cv2.LINE_AA)
+            for k in(1,2,3):xx_,yy_=P(max(0,u-.05*k));cv2.circle(im,(int(xx_),int(yy_)),8-2*k,(210,70,215),-1,cv2.LINE_AA)
+        else:
+            for k in range(6,0,-1):xx_,yy_=P(max(0,u-.035*k));cv2.circle(im,(int(xx_),int(yy_+k*2)),int(15-2.1*k),(160,40,190),-1,cv2.LINE_AA)
+            parla(im,x,y,85,(235,70,220),.9);g_=1+.08*math.sin(t*40);cv2.ellipse(im,(int(x),int(y)),(int(22*g_),int(18/g_)),math.degrees(an),0,360,(60,10,60),-1,cv2.LINE_AA);cv2.ellipse(im,(int(x),int(y)),(int(19*g_),int(15/g_)),math.degrees(an),0,360,(215,70,240),-1,cv2.LINE_AA);cv2.circle(im,(int(x-5),int(y-5)),6,(245,190,255),-1,cv2.LINE_AA)
+    for e in etk:
+        z=t-e[3]
+        if z<0:continue
+        if e[0]=='kiv' and z<.12:parla(im,e[1],e[2],28,(255,190,170),1.1*(1-z/.12))
+        if e[0]=='boom' and z<.42:u=z/.42;parla(im,e[1],e[2],190*e[4],(255,90,190),1.1*(1-u));koy(im,BOOM,e[1],e[2],e[4]*(.45+.75*u**.5),0,1 if u<.6 else (1-u)/.4,.3*(1-u))
+        if e[0]=='kes' and z<.42:koy(im,KES[min(5,int(z/.07))],e[1],e[2],.95)
+        if e[0]=='isr' and z<.48:koy(im,CRP[int(z/.06)],e[1],e[2],e[4]);parla(im,e[1],e[2],110*e[4],(255,80,170),.8*max(0,1-z/.25))
+    for a in art:
+        z=t-a[2]
+        if 0<z<.8:x,y=int(a[0]),int(a[1]-55*z);k=1-z/.8;q=6;cl=(int(150*k+60),int(255*k),int(120*k+40));cv2.line(im,(x-q,y),(x+q,y),cl,4,cv2.LINE_AA);cv2.line(im,(x,y-q),(x,y+q),cl,4,cv2.LINE_AA)
+    for p in pir:
+        z=(t-p[4])/p[5]
+        if 0<z<1:e=(t-p[4]);X,Y=int(p[0]+p[2]*e*.7),int(p[1]+p[3]*e*.7+260*e*e);q=int(5*(1-z))+1;cv2.rectangle(im,(X,Y),(X+q,Y+q),(190,60,225) if z>.3 else (245,170,255),-1)
+    im=np.clip(im,0,255);a=max([g_*(1-(t-t0)/.4) for t0,g_ in sars if 0<=t-t0<.4]+[0])
+    if a>.6:im=cv2.warpAffine(im,np.array([[1,0,math.cos(t*83)*a],[0,1,math.sin(t*97)*a*.6]],np.float32),(W,H),borderMode=cv2.BORDER_REPLICATE)
+    random.setstate(st);return im
+on='oniz' in sys.argv;kar=[];AN=[3,6.2,7.5,8.0,8.35,8.7,9.6,10.5,12,18,21,24.5,26,28]
+if not on:p_=subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart yeni_yaratiklar.mp4'.split(),stdin=subprocess.PIPE)
+for i in range(SN*FPS):
+    t=i/FPS
+    for j in range(2):adim(t+j/60,1/60)
+    if on:
+        if min(abs(t-a) for a in AN)<.0166:kar.append(cv2.resize(ciz(t+1/60),None,fx=.55,fy=.55,interpolation=cv2.INTER_AREA))
+    else:p_.stdin.write(ciz(t+1/60).astype(np.uint8).tobytes())
+print([(c.tp,c.t,c.ol and round(c.ol,1)) for c in YR])
+if on:kar=kar[:len(kar)//2*2];cv2.imwrite('oniz_n.jpg',np.vstack([np.hstack(kar[i:i+2]) for i in range(0,len(kar),2)]).astype(np.uint8))
+else:p_.stdin.close();p_.wait()

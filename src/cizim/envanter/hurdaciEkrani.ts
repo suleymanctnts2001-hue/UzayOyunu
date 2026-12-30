@@ -1,7 +1,7 @@
 import { sayiYaz, type Anahtar } from '../../dil';
 import type { Materyal } from '../../mantik/ekonomi';
-import type { Esya } from '../../mantik/esya';
-import { ESYA_ADEDI, esyaFiyati, HURDA_URUNLERI, kalanStok, SATILABILIR, satisHakki, satisTutari, satisVergisi, tezgahBitti, urunFiyati, yuvaAdedi, type HurdaUrunu } from '../../mantik/hurdaci';
+import { cantadakiler, type Esya } from '../../mantik/esya';
+import { ESYA_ADEDI, esyaFiyati, HURDA_URUNLERI, kalanStok, SATILABILIR, satisHakki, satisTutari, satisVergisi, tezgahBitti, urunFiyati, yuvaAdedi, type Alim, type HurdaUrunu } from '../../mantik/hurdaci';
 import esyaVerisi from '../../veri/esyalar.json';
 import veri from '../../veri/hurdaci.json';
 import { kalanYaz } from './dunya';
@@ -14,10 +14,12 @@ export interface HurdaciArayuzu {
   soz: (typeof SOZLER)[number] | null;
   /** Kartı açık olan eşyanın sırası. */
   esya: number | null;
+  /** Epik ve Efsanevi için ikinci basış bekleniyor. */
+  onay: boolean;
   /** Satış yuvasına konan. `ad` null: materyal listesi açık. */
   satis: { yuva: number; ad: Materyal | null; adet: number } | null;
 }
-export const yeniHurdaciArayuzu = (): HurdaciArayuzu => ({ soz: null, esya: null, satis: null });
+export const yeniHurdaciArayuzu = (): HurdaciArayuzu => ({ soz: null, esya: null, onay: false, satis: null });
 
 interface Yardimcilar {
   bildir(metin: string, kotu?: boolean): void;
@@ -25,13 +27,15 @@ interface Yardimcilar {
   kart(e: Esya, dugmeler: Cocuk[]): HTMLElement;
   steamSayfasi(): void;
 }
+/** Epik ve üstü alınırken bir kez daha sorulur. */
+const ONAYLI = 3;
 const KATMANLAR = ['dukkan', 'adam', 'tezgah'] as const;
 
 /** Hurdacı Marketi (`dokuman/TASARIM.md` 23). */
 export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HTMLElement {
   const { d, t, dil, ciz } = o;
   const h = d.hurdaci;
-  if (!h) return el('div', { className: 'hurdaci' });
+  if (!h) return el('div', { className: 'hurdaci' }, el('p', { className: 'hzbekle' }, t('hurdaci.baglanti')));
   const { tezgah } = h;
   const kese = Math.floor(d.altin);
   a.soz ??= tezgahBitti(tezgah) ? 'bitti' : new Date().getMinutes() % 2 ? 'selam' : 'firsat';
@@ -40,11 +44,19 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
   const yakinda = () => { o.bildir(t('hurdaci.yakinda')); ciz(); };
   const fiyat = (x: number, basinca: () => void) => el('button', { className: `hzal kutu${kese < x ? ' az' : ''}`, onclick: (olay) => {
     olay.stopPropagation();
+    if (olay.detail > 1) return; // Çift tıklama iki kez almasın
     if (kese >= x) return basinca();
     a.soz = 'yetmedi';
     o.bildir(t('hata.altinYetmez'), true);
     ciz();
   } }, altin(x));
+  const al = async (alim: Alim, ad: string) => {
+    const oldu = await o.gonder({ tur: 'hurdaciAl', al: alim });
+    if (!oldu) return ciz();
+    Object.assign(a, { esya: null, onay: false, soz: 'aldi' });
+    o.bildir(t('hurdaci.alindiBildirim', { ad }));
+    ciz();
+  };
   const indirim = () => el('em', { className: 'hzfirsat' }, t('hurdaci.indirim', { oran: o.yuzde(veri.firsat) }));
 
   const faz = (performance.now() / 1000).toFixed(2); // Yeniden çizimde nefes baştan başlamasın
@@ -52,11 +64,12 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
     el('div', { className: 'hzsahne' }, ...KATMANLAR.flatMap((k) => [resim(`hurdaci/${k}.png`, k), ...(k === 'dukkan' ? [el('i', { className: 'hzlamba' })] : [])]), el('i', { className: 'hzlamba on' })),
     el('div', { className: 'hzsoz' }, el('b', {}, t('hurdaci.ad')), el('p', {}, t(`hurdaci.soz.${a.soz}`))));
 
+  const kartAc = (i: number) => { Object.assign(a, { esya: i, onay: false }); ciz(); };
   const esyaKutusu = ({ esya: e, alindi }: (typeof tezgah.esyalar)[number], i: number) => {
-    const kart = el('div', { className: `hzesya kutu${alindi ? ' bitti' : ''}${tezgah.firsat === i ? ' firsat' : ''}`, stil: `--r:${o.renk(e)}`, title: o.esyaAdi(e), onclick: () => { if (!alindi) { a.esya = i; ciz(); } } },
+    const kart = el('div', { className: `hzesya kutu${alindi ? ' bitti' : ''}${tezgah.firsat === i ? ' firsat' : ''}`, stil: `--r:${o.renk(e)}`, title: o.esyaAdi(e), onclick: () => { if (!alindi) kartAc(i); } },
       el('div', { className: 'hzresim kutu ekutu', stil: o.esyaStili(e) }, ...o.esyaIci(e)),
       el('div', { className: 'hzad' }, el('b', {}, e.yuva.endsWith('Silah') ? o.sadeAd(e) : t(`yuva.${e.yuva}`)), el('span', { stil: `color:${o.renk(e)}` }, t(`nadirlik.${esyaVerisi.nadirlikler[e.nadirlik]!.ad}` as Anahtar)), tezgah.firsat === i && indirim()),
-      alindi ? el('div', { className: 'hzyok kutu alindi' }, `${t('hurdaci.alindi')} ✓`) : fiyat(esyaFiyati(tezgah, i), () => { a.esya = i; ciz(); }));
+      alindi ? el('div', { className: 'hzyok kutu alindi' }, `${t('hurdaci.alindi')} ✓`) : fiyat(esyaFiyati(tezgah, i), () => kartAc(i)));
     return kart;
   };
   const materyalAdi = (u: HurdaUrunu) => (u === 'yasamOzu' ? t('hayat.oz') : t(`materyal.${u === 'kart' ? tezgah.kart : u}`));
@@ -67,7 +80,7 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
     return el('div', { className: `hzurun kutu${kalan ? '' : ' bitti'}${firsat ? ' firsat' : ''}` }, resim(gorsel(u)),
       el('div', { className: 'hzad' }, el('b', { title: materyalAdi(u) }, u === 'kart' ? t('hurdaci.kart') : materyalAdi(u)), el('span', {}, `×${veri.materyal[u].adet}`, firsat && indirim()),
         el('small', {}, kalan ? t('hurdaci.kaldi', { kalan, stok: veri.materyal[u].stok }) : t('hurdaci.tukendi'))),
-      kalan ? fiyat(urunFiyati(tezgah, u), yakinda) : el('div', { className: 'hzyok kutu' }, t('hurdaci.haftaya')));
+      kalan ? fiyat(urunFiyati(tezgah, u), () => void al({ hafta: tezgah.hafta, urun: u, kalan }, `${veri.materyal[u].adet} ${materyalAdi(u)}`)) : el('div', { className: 'hzyok kutu' }, t('hurdaci.haftaya')));
   };
 
   const hak = satisHakki(h.pazar);
@@ -111,12 +124,20 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
   };
 
   const acik = a.esya === null ? null : tezgah.esyalar[a.esya]!;
-  const kapat = () => { a.esya = null; ciz(); };
+  const kapat = () => { Object.assign(a, { esya: null, onay: false }); ciz(); };
   const kartPenceresi = () => {
-    const perde = el('div', { className: 'hzperde' }, o.kart(acik!.esya, [
-      el('p', { className: 'hznot' }, t('hurdaci.satilamaz')),
+    const { esya: e } = acik!;
+    const tutar = esyaFiyati(tezgah, a.esya!);
+    const dolu = cantadakiler(d.canta).length >= d.cantaYeri;
+    const satinAl = () => {
+      if (e.nadirlik >= ONAYLI && !a.onay) { a.onay = true; return ciz(); }
+      void al({ hafta: tezgah.hafta, esya: a.esya! }, o.sadeAd(e));
+    };
+    const perde = el('div', { className: 'hzperde' }, o.kart(e, [
+      el('p', { className: `hznot${a.onay ? ' sor' : ''}` }, a.onay ? t('hurdaci.onay', { altin: tutar.toLocaleString(dil) }) : t('hurdaci.satilamaz')),
       el('button', { className: 'dugme kutu', onclick: kapat }, t('dugme.vazgec')),
-      fiyat(esyaFiyati(tezgah, a.esya!), yakinda)]));
+      dolu ? el('button', { className: 'dugme kutu', disabled: true }, t('hata.cantadaYerAc'))
+        : a.onay ? el('button', { className: 'hzal kutu', onclick: satinAl }, t('hurdaci.satinAl')) : fiyat(tutar, satinAl)]));
     perde.onclick = (olay) => { if (olay.target === perde) kapat(); };
     return perde;
   };
@@ -124,7 +145,7 @@ export function hurdaciPaneli(o: EsyaOrtak & Yardimcilar, a: HurdaciArayuzu): HT
   return el('div', { className: 'hurdaci' },
     el('div', { className: 'hzkese kutu' }, resim('materyal/altin.png'), el('span', { className: 'kese' }, kese.toLocaleString(dil))),
     adam,
-    el('section', { className: 'hzesyalar kutu' }, el('h3', {}, t('hurdaci.esyalar'), el('small', {}, t('hurdaci.yenilenme'), ' ', el('b', {}, kalanYaz(h.kalanDk * 60_000, t)))), el('div', {}, ...tezgah.esyalar.map(esyaKutusu))),
+    el('section', { className: 'hzesyalar kutu' }, el('h3', {}, t('hurdaci.esyalar'), h.kalanDk === null ? el('small', {}, t('hurdaci.baglantiYok')) : el('small', {}, t('hurdaci.yenilenme'), ' ', el('b', {}, kalanYaz(h.kalanDk * 60_000, t)))), el('div', {}, ...tezgah.esyalar.map(esyaKutusu))),
     el('section', { className: 'hzurunler kutu' }, el('h3', {}, t('hurdaci.materyaller'), el('small', {}, t('hurdaci.stok'))), el('div', {}, ...HURDA_URUNLERI.map(urunKutusu))),
     el('section', { className: 'hzsatis kutu' },
       el('h3', {}, t('hurdaci.satBaslik'), el('small', { className: 'yan' }, t('hurdaci.yalnizMateryal')), el('small', {}, t('hurdaci.bugun'), ' ', el('b', {}, `${h.satilan.length} / ${hak}`), ' ', t('hurdaci.bugunSonu'))),

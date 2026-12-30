@@ -24,6 +24,7 @@ import { WINDOWS_ILE } from './baslatmaEki';
 import { BellekTemizligi } from './bellek';
 import type { KapiIstegi } from '../mantik/karaDelik';
 import { KaraDelikServisi } from './karaDelikServisi';
+import { SunucuSaati } from './sunucuSaati';
 // #gelistirici
 import { kapiDenemesi } from './kapiDenemesi';
 // #son
@@ -67,7 +68,9 @@ async function baslat(): Promise<void> {
   const okunan = kayit.oku() ?? yeniDurum(Date.now());
   await acilisEkrani.adim('kayit');
   const oyun = new Oyun(okunan, rastgeleKur(Date.now()), new YerelKaynak(Math.random, randomUUID));
-  oyun.hurdaciSaati = Date.now;
+  // Steam'de sunucumuz yok, saatin oradan alınması Steam'e geçerken bağlanacak
+  const sunucuSaati = denemeAdresi() === null ? null : new SunucuSaati(denemeAdresi()!);
+  oyun.hurdaciSaati = () => (sunucuSaati ? sunucuSaati.simdi() : Date.now());
   const dlcDenetle = () => {
     const sahip = sahipOlunanlar(ayarlar, denemeAdresi() !== null);
     oyun.depo.ozelDepoAcik = sahip.ozelDepo;
@@ -376,6 +379,7 @@ async function baslat(): Promise<void> {
     etkinlik?.kapat();
     filo?.kapat();
     karaDelik.kapat();
+    sunucuSaati?.kapat();
     siralama.kapat();
     envanter.yokEt();
     sandik.kapat();

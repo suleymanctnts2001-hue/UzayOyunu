@@ -12,7 +12,7 @@ import { seviyeBul, type Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
 import { sandiginSeviyesi } from './dunyaEtkinligi';
 import type { HayatBonusu } from './hayat';
-import type { HurdaciGoruntusu } from './hurdaci';
+import type { Alim, HurdaciGoruntusu } from './hurdaci';
 import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
 import { SINIFLAR, type OyunDurumu, type Sinif } from './kayit';
@@ -43,6 +43,7 @@ export type Komut =
   // #gelistirici
   | { tur: 'sahteSteam'; is: SahteIslem }
   // #son
+  | { tur: 'hurdaciAl'; al: Alim }
   | { tur: 'reset'; onay: true }
   | { tur: 'otomatikAcma'; acik: boolean }
   /** `adet` verilirse engel çıkana kadar en çok o kadar yinelenir. */
@@ -199,6 +200,8 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
     case 'steamYenile':
       await oyun.steam?.esitle();
       return { tamam: true };
+    case 'hurdaciAl':
+      return k.al ? oyun.hurdacidanAl(k.al) : gecersiz;
     case 'reset':
       return k.onay === true ? oyun.resetle() : gecersiz;
     case 'birlestir':

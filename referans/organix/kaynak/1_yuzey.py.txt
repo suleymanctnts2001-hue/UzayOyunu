@@ -1,0 +1,188 @@
+import cv2,numpy as np,math,random,subprocess,sys
+s=open('kes.py').read();exec(s[:s.index('A,B,C,D=')])
+s=open('film.py').read();exec(s[:s.index("A,B,C=[")]);exec(s[s.index('def pm('):s.index('HAL=[')]);exec(s[s.index('MG=np'):s.index('PCX,')])
+exec(s[s.index('def halk('):s.index('Y_,X_=')])
+random.seed(6);SN=37;S1,S2,S3=[key(U+n+'-image.png').astype(np.float32) for n in('5183b292','355dc2c4','8b7ddd9c')]
+def hc(S,i,y0,y1,cx0,mor=0):
+    cx=cx0+271.4*i;x0=int(max(271.5*i,0));x1=int(min(271.5*(i+1),S.shape[1]));k=np.zeros((y1-y0,300,4),np.float32);o=int(150-(cx-x0));w=x1-x0;a=max(0,-o);b=min(w,300-o);k[:,o+a:o+b]=S[y0:y1,x0+a:x0+b]
+    if mor:
+        R_=k[...,2];d=np.clip((170-R_)/40,0,1)*(k[...,3]<250);mx=np.maximum(R_,k[...,0]);k[...,1]=k[...,1]*(1-d)+np.minimum(k[...,1],mx*.55)*d;k[...,0]=k[...,0]*(1-d)+np.maximum(k[...,0],mx*.95)*d
+    return pm(k)[:,::-1].copy()
+BUY=[hc(S2,i,30,302,138) for i in range(8)]+[hc(S2,i,340,670,138) for i in range(5)];BH=[48,65,83,105,137,170,208,243,238,270,295,315,316]
+DUR=[hc(S1,i,30,317,138) for i in range(8)];VUR=[hc(S1,i,372,684,138) for i in range(8)]
+KB=[270,270,271,273,277,283,290,293];KUR=[hc(S3,i,10,KB[i],135) for i in range(8)]+[hc(S3,i,370,665,135,1) for i in range(8)];KH=[42,72,112,145,180,212,240,266]
+for ad,L in(('buyume',BUY),('durus',DUR),('vurus',VUR),('kese',KUR)):
+    for i,t in enumerate(L):u=t.copy();u[...,:3]=np.clip(u[...,:3]*255/np.maximum(u[...,3:],1),0,255);cv2.imwrite(f'zemin_{ad}_{i+1}.png',u.astype(np.uint8))
+C=cv2.imread('C.png',-1).astype(np.float32)
+SIC=hucre=[pm(C[174:324,a:b]) for a,b in[(406,636),(653,883),(898,1128),(1135,1365),(1370,1575)]]
+KES=[pm(C[3:172,a:b])[:,::-1].copy() for a,b in[(10,240),(242,496),(496,743),(745,988),(990,1243),(1245,1515)]]
+S4=key(U+'3bf07ec9-image.png').astype(np.float32)
+def hy(y0,y1):
+    o=[]
+    for i in range(8):
+        a=int(221.6*i+8);k=np.zeros((y1-y0,222,4),np.float32);b=min(a+222,S4.shape[1]);k[:,:b-a]=S4[y0:y1,a:b];o.append(pm(k))
+    return o
+HY=dict(raptor=(hy(20,186),hy(232,418)),larva=(hy(500,606),hy(700,826)))
+S5=key(U+'a28a2f18-image.png').astype(np.float32)
+def hx_(y0,y1,L,W0=300,ay=0):
+    o=[]
+    for a,b,c in L:
+        k=np.zeros((y1-y0,W0,4),np.float32);X=W0//2-(c-a);b=min(b,S5.shape[1],a+W0-X);k[:,X:X+b-a]=S5[y0:y1,a:b];k=pm(k);o.append(k[:,::-1].copy() if ay else k)
+    return o
+HY['raptor']=(HY['raptor'][0],hx_(210,400,[(10,228,120),(232,448,340),(449,666,568),(665,901,795),(902,1155,1055),(1158,1347,1270),(1346,1579,1490),(1580,1774,1685)],320))
+OLU=hx_(712,834,[(1128,1342,1235),(1355,1560,1457),(1575,1770,1672)]);YAR=hx_(712,834,[(20,212,115),(462,662,560),(903,1100,1000)])
+CRP=hx_(556,708,[(12,200,92),(215,432,290),(440,660,515),(668,872,735),(893,1115,985),(1146,1335,1210),(1372,1560,1440),(1568,1768,1660)],420,1)
+for ad,L in(('larva_olum',OLU),('larva_yara',YAR),('carpma',CRP)):
+    for i,t in enumerate(L):u=t.copy();u[...,:3]=np.clip(u[...,:3]*255/np.maximum(u[...,3:],1),0,255);cv2.imwrite(f'h_{ad}_{i+1}.png',u.astype(np.uint8))
+for ad,(k1,k2) in HY.items():
+    for e,L in(('yuru',k1),('saldir',k2)):
+        for i,t in enumerate(L):u=t.copy();u[...,:3]=np.clip(u[...,:3]*255/np.maximum(u[...,3:],1),0,255);cv2.imwrite(f'h_{ad}_{e}_{i+1}.png',u.astype(np.uint8))
+gemi=oku('../gemi.png');GX,GY=250,205;GS=235/gemi.shape[1];ZY=392
+# gecici zemin: gezegenin kendi derisinden
+h=cv2.imread('hal1.png')[235:405,235:455].astype(np.float32);h=cv2.resize(h,None,fx=1.5,fy=1.0,interpolation=cv2.INTER_AREA);sr=np.hstack([h,h[:,::-1]]);sr=np.hstack([sr]*8)[:,:W+200]
+arka=cv2.imread('../delik/arka.png');arka=cv2.resize(arka[70:640],(W+120,int(570*(W+120)/arka.shape[1]))).astype(np.float32)[20:20+H]*np.array([.7,.6,.95],np.float32)
+sis=np.clip((np.arange(H)-120)/280,0,1)[:,None,None]**1.3;arka=arka*(1-sis*.75)+np.array([70,26,74],np.float32)*sis*.75
+random.seed(2)
+for x,sc,q in((620,1.35,.3),(1500,1.7,.34),(940,1.05,.22),(1240,1.2,.26),(120,1.5,.3),(1700,1.0,.2)):
+    k=DUR[random.randrange(8)].copy()
+    if random.random()<.5:k=k[:,::-1].copy()
+    k=cv2.GaussianBlur(k,(0,0),1.6);k[...,:3]=k[...,:3]*q*.42+k[...,3:]/255*np.array([46,16,46],np.float32)*(1-q*.42);koy(arka,k,x,ZY+20,sc,0,1,0,.5,1)
+ust_=ZY-14+6*np.sin(np.arange(W+200)*.013)+4*np.sin(np.arange(W+200)*.041)+3*np.sin(np.arange(W+200)*.11)
+def zemin(im,ox):
+    x=np.arange(W)+ox;u=ust_[x];Y=np.arange(H)[:,None];m=np.clip(Y-u[None],0,1)[...,None];tx=np.zeros((H,W,3),np.float32);tx[ZY-22:]=sr[:H-ZY+22,ox:ox+W];d=(Y-u[None])[...,None];tx=tx*(.8-.35*np.clip(d/60,0,1))+np.array([105,50,140],np.float32)*np.clip(1-np.abs(d-2)/3,0,1)*.9;im[:]=im*(1-m)+tx*m
+from sahne import sahne
+AR,GL,_=sahne('43570396-image.png',800,kis=.12)
+Nb=[]
+class N:
+    def __init__(s,tp,x,t,by,can,sure=9,sc=1):s.tp=tp;s.x=x;s.t=t;s.by=by;s.hp=s.can=can;s.sure=sure;s.sc=sc;s.vur=-9;s.ol=None;s.sald=[];s.pat=None;s.vd=set()
+OL=[N('kol',425,.8,4.4,30,sc=.98),N('kese',930,2.4,4.2,22,sure=7,sc=.62),N('kol',445,12.6,3.6,34,sc=1.02),N('kese',1230,10.6,4.2,60,sure=3.2,sc=.7),N('kese',820,19.4,4.0,14,sure=6,sc=.58)]
+OL[0].sald=[5.9,7.7];OL[2].sald=[16.9,18.6]
+lar=[dict(tp='raptor',x=1880,t=t_,yer=t_,hp=h_,ol=None,vur=-9,f=t_,b=b_,y=ZY) for t_,h_,b_ in((8.6,36,1.),(22.4,30,.96),(26.8,26,1.04),(27.9,20,.94))];mer=[];etk=[];pir=[];ats=0;gv=-9;sars=[]
+def sic(t,x,y,n,v=1):
+    for _ in range(n):a=random.random()*6.28;q=random.uniform(60,380)*v;pir.append([x,y,math.cos(a)*q,math.sin(a)*q-60,t,random.uniform(.35,.9)])
+def orta(n):return n.x-(20 if n.tp=='kol' else 0),ZY-(150 if n.tp=='kol' else 130)*n.sc
+def adim(t,dt):
+    global ats,gv
+    hed=[]
+    for n in OL:
+        ol=n.t+n.by
+        if t>=ol and 'ol' not in n.vd:n.vd.add('ol');etk.append(['hal',n.x,orta(n)[1],t]);sars.append([t,4])
+        if n.ol is None and n.pat is None and t>ol+.25:hed.append((0 if n.tp=='kol' else 1,n.x,n))
+        for a in n.sald:
+            if n.ol is None and t>=a+.4 and a not in n.vd:n.vd.add(a);gv=t;etk.append(['kes',GX+70,GY+5,t]);sars.append([t,9]);sic(t,GX+85,GY,10)
+        if n.tp=='kese' and n.ol is None and n.pat is None and t>ol+n.sure:
+            n.pat=t;sars.append([t,10]);sic(t,*orta(n),36,1.3)
+            for i in range(4):lar.append(dict(tp='larva',x=n.x,y0=orta(n)[1],vx=120-190*i,vy=random.uniform(250,430),t=t+.1,yer=None,hp=3,ol=None,vur=-9,f=random.random()*6,b=random.uniform(.46,.58)))
+    for l in lar:
+        if t<l['t'] or l['ol']:continue
+        rp=l['tp']=='raptor'
+        if l['yer'] and t>l['yer']+.1 and l['x']<1700:hed.append((-1 if l['x']<800 else .5,l['x'],l))
+        z=t-l['t']
+        if l['yer'] is None:
+            l['x']+=l['vx']*dt;l['y']=l['y0']-l['vy']*z+520*z*z
+            if l['y']>ZY and z>.3:l['yer']=t;l['y']=ZY;sic(t,l['x'],ZY,4,.5)
+        elif l.get('zp') is None:
+            l['x']-=(430 if rp else 75+60*max(0,math.sin((t+l['f'])*7)))*dt;l['y']=ZY
+            if l['x']<(690 if rp else 520) and t>l.get('bek',0):l['zp']=t;l['zx']=l['x'];l['is']=0
+            elif l['x']<(690 if rp else 520):l['x']=690 if rp else 520
+        else:
+            q=t-l['zp'];hx=GX+(155 if rp else 120)
+            if q<.22:pass
+            elif q<.62:u=(q-.22)/.4;l['x']=l['zx']+(hx-l['zx'])*u;l['y']=ZY-(125 if rp else 150)*math.sin(u*math.pi/2)
+            elif q<1.12:
+                if not l['is']:l['is']=1;gv=t;etk.append(['isr',GX+88,GY+8,t]);sars.append([t,6 if rp else 3]);sic(t,GX+90,GY+5,9)
+                u=(q-.62)/.5;l['x']=hx+(170 if rp else 90)*u;l['y']=ZY-(125 if rp else 150)*math.cos(u*math.pi/2)
+            elif q>1.35:l['zp']=None;l['bek']=t+.7;l['x']=min(l['x'],690)
+    if hed and t-ats>.115:
+        ats=t;hd=min(hed,key=lambda q:q[:2])[2]
+        x,y=(hd['x'],hd['y']-(75 if hd['tp']=='raptor' else 24)) if isinstance(hd,dict) else orta(hd);x+=random.uniform(-14,14);y+=random.uniform(-34,34) if not isinstance(hd,dict) else 0;sx,sy=GX+112,GY+random.choice([-12,12]);d=math.hypot(x-sx,y-sy);mer.append([sx,sy,(x-sx)/d*1500,(y-sy)/d*1500,hd,d/1500+t])
+    for m in mer[:]:
+        m[0]+=m[2]*dt;m[1]+=m[3]*dt
+        if t>=m[5]:
+            h=m[4];mer.remove(m);etk.append(['kiv',m[0],m[1],t]);sic(t,m[0],m[1],2,.5)
+            if isinstance(h,dict):
+                h['hp']-=1;h['vur']=t
+                if h['hp']<=0 and h['ol'] is None:h['ol']=t;g_=h['tp']=='raptor';etk.append(['sic',h['x'],h['y'],t,1.] if g_ or h['y']<ZY-20 else ['olu',h['x'],ZY,t,h['b']]);sic(t,h['x'],h['y']-(60 if g_ else 15),34 if g_ else 12,1. if g_ else .8)
+            elif h.ol is None and h.pat is None:
+                h.hp-=1;h.vur=t
+                if h.hp<=0:h.ol=t;x,y=orta(h);etk.append(['sic',h.x,ZY+4,t,1.25]);sic(t,x,y,46,1.2);sars.append([t,8])
+def ara(t,L,HB,u):
+    f=min(.9999,max(0,u))*(len(HB)-1);i=int(round(f));h=HB[int(f)]+(HB[min(len(HB)-1,int(f)+1)]-HB[int(f)])*(f-int(f));return L[i],h/HB[i]
+def nes(im,n,t):
+    z=t-n.t
+    if z<0:return
+    fl=.4 if t-n.vur<.05 else 0;ol=n.t+n.by;u=z/n.by;al=1
+    if n.tp=='kol':
+        if u<1:sp,k=ara(t,BUY,BH,1-(1-u)**1.15);sc=n.sc*k
+        else:
+            sp=DUR[int((t-ol)*7)%8];sc=n.sc*1.15
+            for a in n.sald:
+                q=t-a
+                if 0<q<1.25:ka=[(0,0),(.16,1),(.3,2),(.38,3),(.47,4),(.55,5),(.82,4),(.93,3),(1.04,0)];sp=VUR[max((w for w in ka if q>=w[0]),key=lambda w:w[0])[1]]
+        if n.ol:
+            q=(t-n.ol)/.55
+            if q>=1:return
+            koy(im,BUY[max(0,int(12*(1-q)))],n.x,ZY+8,n.sc,0,1-q*.6,.6*(1-q),.5,1);return
+    else:
+        if n.ol or n.pat:
+            q=(t-(n.ol or n.pat))/.75
+            if q>=1:return
+            i=11+min(4,int(q*5));koy(im,KUR[i],n.x,ZY+10,n.sc*(1+.15*q),0,1,.4*max(0,1-q*3),.5,1);parla(im,*orta(n),190*n.sc,MG,.9*max(0,1-q*2));return
+        if u<1:sp,k=ara(t,KUR,KH,u);sc=n.sc*k
+        else:
+            q=(t-ol)/n.sure;sp=KUR[7+min(3,int(q*4))];sc=n.sc*(1+(.02+.05*q)*math.sin(t*(6+14*q*q)));parla(im,*orta(n),170*n.sc*(1+.2*math.sin(t*(6+14*q*q))),(60,110,255),.35+.6*q)
+    koy(im,sp,n.x,ZY+(8 if n.tp=='kol' else 10),sc,0,1,fl,.5,1)
+    # ustundeki gosterge
+    hg=(315*n.sc if n.tp=='kol' else 270*n.sc);w=110;x0=int(n.x-w/2)-(20 if n.tp=='kol' else 0);y0=max(24,int(ZY-hg-24))
+    if u<1:
+        y0=max(24,int(ZY-hg*(.25+.75*u)-30));cv2.rectangle(im,(x0-2,y0-2),(x0+w+2,y0+7),(24,12,20),-1);cv2.rectangle(im,(x0-2,y0-2),(x0+w+2,y0+7),(120,80,120),1);cv2.rectangle(im,(x0,y0),(x0+int(w*u),y0+5),(190,120,170),-1);yaz(im,'BÜYÜYOR',x0+w/2,y0-13,17,(225,185,220),min(1,z*2))
+    else:
+        cv2.rectangle(im,(x0-2,y0-2),(x0+w+2,y0+8),(12,8,8),-1);cv2.rectangle(im,(x0,y0),(x0+int(w*max(0,n.hp)/n.can),y0+6),(50,50,235),-1)
+        if n.tp=='kese':q=min(1,(t-ol)/n.sure);cv2.rectangle(im,(x0-2,y0+11),(x0+w+2,y0+17),(12,8,8),-1);cv2.rectangle(im,(x0,y0+12),(x0+int(w*(1-q)),y0+16),(60,190,255),-1)
+def ciz(t):
+    st=random.getstate();im=AR*(1+(.36*(.5+.5*math.sin(t*2.2))-.1)*GL)
+    for n in OL:
+        if n.tp=='kese':nes(im,n,t)
+    def cy(l):
+        K1,K2=HY[l['tp']];fl=.28 if t-l['vur']<.05 else 0
+        if l['yer'] is None:koy(im,K2[2],l['x'],l.get('y',ZY),l['b'],math.sin((t-l['t'])*5+l['f'])*35,1,0,.5,.8);return
+        if l.get('zp') is None:sp=K1[int((t+l['f'])*(15 if l['tp']=='raptor' and t>l.get('bek',0) else 9))%8]
+        else:q=t-l['zp'];sp=K2[0 if q<.12 else 1 if q<.22 else 2 if q<.36 else 3 if q<.62 else 4 if q<.85 else 5 if q<1.12 else 6 if q<1.25 else 7]
+        if l['tp']=='larva' and l.get('zp') is None and t-l['vur']<.12:sp=YAR[int(l['f'])%3]
+        koy(im,sp,l['x'],l['y']+6+(14*l['b'] if l['tp']=='raptor' and l.get('zp') is not None else 0),l['b'],0,1,fl,.5,1)
+    for l in lar:
+        if t>=l['t'] and not l['ol'] and l.get('zp') is None:cy(l)
+    koy(im,gemi,GX,GY+math.sin(t*2)*4,GS,0,1,.7 if t-gv<.07 else 0)
+    if t-ats<.05:parla(im,GX+118,GY,34,(255,190,90),.9)
+    for n in OL:
+        if n.tp=='kol':nes(im,n,t)
+    for l in lar:
+        if t>=l['t'] and not l['ol'] and l.get('zp') is not None:cy(l)
+    for m in mer:n=math.hypot(m[2],m[3]);ux,uy=m[2]/n,m[3]/n;cv2.line(im,(int(m[0]-ux*34),int(m[1]-uy*34)),(int(m[0]),int(m[1])),(255,190,70),5,cv2.LINE_AA);cv2.line(im,(int(m[0]-ux*24),int(m[1]-uy*24)),(int(m[0]),int(m[1])),(255,250,230),2,cv2.LINE_AA)
+    for e in etk:
+        z=t-e[3]
+        if z<0:continue
+        if e[0]=='hal' and z<.5:halk(im,e[1],e[2],230*z/.5,1-z/.5,(240,130,235));parla(im,e[1],e[2],190,MG,.9*(1-z/.5))
+        if e[0]=='kiv' and z<.12:parla(im,e[1],e[2],28,(255,190,170),1.1*(1-z/.12))
+        if e[0]=='sic' and z<.6:koy(im,SIC[min(4,int(z/.12))],e[1],e[2]+8,e[4],0,1,0,.5,1)
+        if e[0]=='isr' and z<.48:koy(im,CRP[int(z/.06)],e[1],e[2],.85);parla(im,e[1],e[2],100,(255,80,170),.8*max(0,1-z/.25))
+        if e[0]=='olu' and z<1.3:koy(im,OLU[min(2,int(z/.16))],e[1],e[2]+7,e[4],0,min(1,(1.3-z)/.5),0,.5,1)
+        if e[0]=='kes' and z<.42:koy(im,KES[min(5,int(z/.07))],e[1],e[2],.95);parla(im,e[1],e[2],120,MG,.7*max(0,1-z/.3))
+    for p in pir:
+        z=(t-p[4])/p[5]
+        if 0<z<1:e=(t-p[4]);X,Y=int(p[0]+p[2]*e*.7),int(p[1]+p[3]*e*.7+260*e*e);q=int(5*(1-z))+1;cv2.rectangle(im,(X,Y),(X+q,Y+q),(190,60,225) if z>.3 else (245,170,255),-1)
+    im=np.clip(im,0,255);a=max([g*(1-(t-t0)/.4) for t0,g in sars if 0<=t-t0<.4]+[0])
+    if a>.6:im=cv2.warpAffine(im,np.array([[1,0,math.cos(t*83)*a],[0,1,math.sin(t*97)*a*.6]],np.float32),(W,H),borderMode=cv2.BORDER_REPLICATE)
+    random.setstate(st);return im
+on='oniz' in sys.argv;kar=[];AN=[2.6,6.3,9.5,12.2,17.3,22.1,25.5,30.4]
+if not on:p_=subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart yuzey_savas.mp4'.split(),stdin=subprocess.PIPE)
+for i in range(SN*FPS):
+    t=i/FPS
+    for j in range(2):adim(t+j/60,1/60)
+    if on:
+        if min(abs(t-a) for a in AN)<.0166:kar.append(cv2.resize(ciz(t+1/60),None,fx=.55,fy=.55,interpolation=cv2.INTER_AREA))
+    else:p_.stdin.write(ciz(t+1/60).astype(np.uint8).tobytes())
+print([(n.tp,n.ol and round(n.ol,1),n.pat and round(n.pat,1)) for n in OL],[l['ol'] and round(l['ol'],1) for l in lar])
+if on:
+    kar=kar[:len(kar)//2*2];cv2.imwrite('oniz_y.jpg',np.vstack([np.hstack(kar[i:i+2]) for i in range(0,len(kar),2)]).astype(np.uint8))
+else:p_.stdin.close();p_.wait()

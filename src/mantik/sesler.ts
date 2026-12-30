@@ -77,6 +77,7 @@ export function komutSesleri(komut: Komut, sonuc: KomutSonucu): CalinacakSes[] {
     case 'parcala': case 'topluParcala': return [{ ad: 'parcala' }];
     case 'kartBas': case 'yenidenIsle': return [{ ad: 'kartBas' }];
     case 'dugumAl': case 'yetenekArtir': case 'destekGelistir': return [{ ad: 'dugum' }];
+    case 'hurdaciAl': return [{ ad: 'dugum' }];
     case 'reset': return [{ ad: 'reset' }];
     default: return [];
   }

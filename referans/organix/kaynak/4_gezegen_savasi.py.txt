@@ -1,0 +1,231 @@
+import cv2,numpy as np,math,random,subprocess,sys,os
+from PIL import Image,ImageDraw,ImageFont
+random.seed(4);W,H=1770,440;FPS=30;SN=51
+src=open('../delik/film.py').read();exec(src[src.index('def koy('):src.index('bgim=')])
+src=open('../korsan/film.py').read();exec(src[src.index('def oku('):src.index("bg=cv2")]);exec(src[src.index('fn=lambda'):src.index('def cip(')])
+A,B,C=[cv2.imread(n+'.png',-1).astype(np.float32) for n in 'ABC']
+def pm(k,ef=1):
+    k=k.copy()
+    if ef:m=k[...,3]<225;k[...,1][m]=np.minimum(k[...,1][m],k[...,0][m])
+    k[...,:3]*=k[...,3:]/255;return k
+HAL=[pm(cv2.imread(f'hal{i}.png',-1).astype(np.float32),0) for i in(1,2,3,4)]
+PRC=[oku(f'parca_{i}.png') for i in range(1,41)]
+def hucre(S,y0,y1,xs,W0,ay=1):
+    o=[]
+    for a,b in xs:
+        k=np.zeros((y1-y0,W0,4),np.float32);w=min(b-a,W0);k[:,(W0-w)//2:(W0-w)//2+w]=S[y0:y1,a:a+w];k=pm(k);o.append(k[:,::-1].copy() if ay else k)
+    return o
+KES=hucre(C,3,172,[(10,240),(242,496),(496,743),(745,988),(990,1243),(1245,1515),(1520,1745)],272)
+CAR=hucre(C,326,454,[(10,218),(230,468),(468,690),(700,922),(935,1135),(1143,1345),(1365,1568),(1582,1745)],240)
+SIC=hucre(C,174,324,[(2,232),(189,419),(406,636),(653,883),(898,1128),(1135,1365),(1370,1575),(1580,1760)],232)
+DIK=hucre(C,454,586,[(16,190),(216,403),(420,610),(628,833),(846,1065),(1075,1298),(1308,1529),(1540,1765)],226,0)
+SPR=hucre(A,490,580,[(1345,1612)],270)[0]
+FIRE=[oku(f'patlama_{i}.png') for i in range(1,9)]
+gemi=oku('../gemi.png');GX=250;GS=235/gemi.shape[1]
+bg=cv2.imread('../delik/arka.png').astype(np.float32);bg=cv2.resize(bg[70:640],(int(W*1.08),int(570*W*1.08/bg.shape[1])),interpolation=cv2.INTER_AREA)*np.array([.8,.75,1.05],np.float32)
+yy,xx=np.mgrid[0:640,0:680].astype(np.float32);DX,DY=xx-340,yy-320;DR=np.hypot(DX,DY);TH=np.arctan2(DY,DX);TW=np.clip((DR-160)/95,0,1.3)**1.25
+MG=np.array([235,60,205],np.float32);OR=np.array([40,135,255],np.float32);WH=np.array([245,235,255],np.float32)
+PCX,PCY=1405,226;PS=1.32
+FZ=dict(goz=15.0,yara=27.6,son=40.2,cok=42.3,pat=42.85)
+def dal(sp,t,g,bak=None):
+    an=TW*(.13*np.sin(t*1.9+TH*3+DR*.022)+.07*np.sin(t*3.1+TH*5))*g;c,s=np.cos(an),np.sin(an);mx=340+DX*c-DY*s;my=320+DX*s+DY*c
+    if bak:
+        ex,ey=235,318;r=np.hypot(xx-ex,yy-ey);k=np.clip(1-r/62,0,1)**.7*np.clip((66-r)/10,0,1);mx=mx-bak[0]*k;my=my-bak[1]*k
+    return cv2.remap(sp,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR)
+def gemi_y(t):
+    return 228+math.sin(t*.9)*34+math.sin(t*2.1)*9 if t<FZ['son'] else 228+(math.sin(FZ['son']*.9)*34)*math.exp(-(t-FZ['son']))+math.sin(t*1.7)*5
+def gez(t):
+    u=min(1,t/3.2);e=1-(1-u)**3;s=PS*(.3+.7*e)*(1+.011*math.sin(t*2));x=PCX+120*(1-e)+math.sin(t*.7)*7;y=PCY-20*(1-e)+math.sin(t*1.1)*6
+    for a,tp in SAL:
+        if tp=='kes':
+            z=t-a
+            if 0<z<1:x-=40*math.sin(min(1,z/.42)*math.pi/2) if z<.42 else 40*max(0,1-(z-.42)/.5)
+    if t>FZ['son']:q=t-FZ['son'];x+=math.sin(t*61)*min(9,q*4);y+=math.cos(t*53)*min(8,q*3.5)
+    if t>FZ['cok']:u=min(1,(t-FZ['cok'])/.55);s*=1-.5*u*u
+    return x,y,s
+SAL=[(5.6,'spor'),(6.1,'spor'),(6.6,'spor'),(8.4,'kes'),(10,'spor'),(10.4,'spor'),(10.8,'spor'),(12.6,'kes'),(17.2,'isin'),(20.2,'spor'),(20.6,'spor'),(21,'spor'),(22.4,'isin'),(25.4,'kes'),(29.2,'diken'),(31.4,'kaya'),(31.8,'kaya'),(32.2,'kaya'),(33.2,'isin'),(35.7,'diken'),(37.4,'kaya'),(37.8,'kaya'),(38.2,'kaya'),(38.9,'kes')]
+at=[];mermi=[];etk=[];parca=[];pir=[];ats=0;gv=-9;pv=-9;kp=28.5;sars=[]
+def can(t):
+    if t<4.6:return 3,1
+    if t<FZ['goz']:return 3,1-(t-4.6)/(FZ['goz']-4.6)
+    if t<16.2:return 2,1
+    if t<FZ['yara']:return 2,1-(t-16.2)/(FZ['yara']-16.2)
+    if t<28.8:return 1,1
+    return 1,max(0,1-(t-28.8)/(FZ['son']-28.8))
+def kop(t,n,x,y,buy=1,v=1):
+    for _ in range(n):
+        a=random.uniform(1.6,4.7) if v==1 else random.random()*6.28;i=random.randrange(6,18);sp=random.uniform(160,380)*v;parca.append([x+math.cos(a)*120,y+math.sin(a)*120,math.cos(a)*sp,math.sin(a)*sp*.7-30,random.uniform(-150,150),i,random.uniform(.34,.6)*buy,t,1.9])
+def sicra(t,x,y,n,rk=0,v=1):
+    for _ in range(n):a=random.random()*6.28;s=random.uniform(60,420)*v;pir.append([x,y,math.cos(a)*s,math.sin(a)*s,t,random.uniform(.35,.95),rk])
+def adim(t,dt):
+    global ats,gv,pv,kp
+    x,y,s=gez(t);gy=gemi_y(t)
+    for a,tp in SAL:
+        if a<=t<a+dt:at.append(dict(tp=tp,t=t,x=x-random.uniform(60,190),y=y+random.uniform(-120,120),vur=0,i=random.randrange(6,18)))
+    for a in at:
+        z=t-a['t']
+        if a['tp'] in('spor','kaya') and not a['vur']:
+            sr=.95;u=z/sr
+            if u>=1:a['vur']=1;gv=t;etk.append(['car',GX+70,gy,t,1.15 if a['tp']=='spor' else 1.35]);sars.append([t,4]);sicra(t,GX+80,gy,14,a['tp']=='kaya')
+        if a['tp']=='kes' and z>.42 and not a['vur']:a['vur']=1;gv=t;etk.append(['kes',GX+85,gy,t,1.05]);sars.append([t,8])
+        if a['tp']=='diken' and z>.95 and not a['vur']:a['vur']=1;gv=t;sars.append([t,9]);sicra(t,GX+10,gy+70,22)
+        if a['tp']=='isin' and 1.15<z<2.05:
+            if t-gv>.12:gv=t;sicra(t,GX+95,gy,5)
+    if 4.4<t<FZ['son']+.6 and t-ats>.115:ats=t;sy=gy+random.choice([-13,13]);ty=y+random.uniform(-110,110);n=math.hypot(x-GX,ty-sy);mermi.append([GX+114,sy,(x-GX)/n*1550,(ty-sy)/n*1550])
+    for m in mermi[:]:
+        m[0]+=m[2]*dt;m[1]+=m[3]*dt
+        if math.hypot(m[0]-x,m[1]-y)<150*s:
+            mermi.remove(m);pv=t;etk.append(['kiv',m[0],m[1],t,1]);sicra(t,m[0],m[1],3,0,.6)
+        elif m[0]>W:mermi.remove(m)
+    for k in('goz','yara'):
+        if FZ[k]<=t<FZ[k]+dt:kop(t,7,x,y);sicra(t,x-120,y,70,k=='yara',1.5);sars.append([t,15])
+    if t>kp and t<FZ['son']:kp=t+.75;kop(t,1,x,y,.7);sicra(t,x-150,y+random.uniform(-90,90),10,1)
+    if FZ['son']<t<FZ['cok'] and random.random()<.13:kop(t,1,x,y,.8,1.2);sars.append([t,6])
+    if FZ['pat']<=t<FZ['pat']+dt:sicra(t,PCX,PCY,240,1,2.6);sicra(t,PCX,PCY,120,0,2.2);sars.append([t,26])
+random.seed(8);SONP=[(i%18,random.random()*6.28,random.uniform(.42,.62) if i%18<6 else random.uniform(.3,.6),random.uniform(.7,1.25),random.uniform(-90,90),random.uniform(-14,14)) for i in range(34)]
+FR=[(0,0,0,2.0,0),(-60,20,.35,1.7,140)]+[(random.uniform(-170,170),random.uniform(-120,120),random.uniform(0,.75),random.uniform(.8,1.4),random.random()*360) for _ in range(7)]
+random.seed(4)
+def isinl(im,x0,y0,x1,y1,k,t,c1=MG):
+    X0,X1=int(max(0,min(x0,x1))),int(min(W,max(x0,x1)));Y,X=np.mgrid[0:H,X0:X1].astype(np.float32);yc=y0+(y1-y0)*(X-x0)/(x1-x0);w=(20+5*math.sin(t*50)+4*np.sin(X*.05+t*40))*k+.1;d=np.abs(Y-yc);im[:,X0:X1]+=np.clip(1-d/(w*2.6),0,1)[...,None]**1.6*c1*1.15*k+np.clip(1.15-d/(w*.75),0,1)[...,None]*WH*1.1*k
+def isinlar(im,x,y,n,L,g,t,rk):
+    o=np.zeros((H//2,W//2,3),np.float32);random.seed(21)
+    for i in range(n):
+        a=i/n*6.28+random.random()*.5+t*.12;w=random.uniform(.02,.06);l=L*random.uniform(.6,1.1)*(1+.12*math.sin(t*13+i));p=np.array([(x,y),(x+math.cos(a-w)*l,y+math.sin(a-w)*l),(x+math.cos(a+w)*l,y+math.sin(a+w)*l)])/2;cv2.fillPoly(o,[p.astype(np.int32)],[float(v) for v in rk],cv2.LINE_AA)
+    o=cv2.resize(cv2.GaussianBlur(o,(0,0),3),(W,H));Y,X=np.mgrid[0:H,0:W];im+=o*(np.clip(1-np.hypot(X-x,Y-y)/L,0,1)**.8)[...,None]*g
+DOK=[oku(f'dokunac_{i}.png') for i in range(1,9)]
+UC=[(185,-45),(255,-50),(400,-65),(585,-95),(390,-55),(300,-20),(240,-20),(180,-45)]   # agiz ortasinin tabana uzakligi
+def dokunac(im,a,t,x,y,s):
+    z=t-a['t']
+    if not 0<z<1.25:return
+    ka=[(0,0),(.12,1),(.24,2),(.34,3),(.56,4),(.74,5),(.9,6),(1.06,7)];i=max(k for q,k in ka if z>=q)
+    tx,ty=GX+62,gemi_y(a['t']+.42);bx,by=x-120*s,y+40;R=math.hypot(tx-bx,ty-by)
+    if z<.24:g=.2+.12*(z/.24)
+    elif z<.42:u=(z-.24)/.18;g=.32+.68*u*u*(3-2*u)
+    elif z<.62:g=1
+    else:u=min(1,(z-.62)/.55);g=1-.85*u*u*(3-2*u)
+    ux,uy=UC[i];L=math.hypot(ux,uy);sy=1.15;sx=max(.55,min(2.1,R*g/L));k=cv2.resize(DOK[i],None,fx=sx,fy=sy,interpolation=cv2.INTER_LINEAR)
+    an=math.degrees(math.atan2(ty-by,bx-tx))-math.degrees(math.atan2(uy*sy,ux*sx));an*=min(1,g*1.3);an+=math.sin(t*9)*1.5
+    koy(im,k,bx,by,1,an,min(1,z/.08),.25*max(0,1-abs(z-.45)/.12),700/760,230/420)
+    if .36<z<.6:parla(im,tx,ty,120,OR,.6)
+def ciz(t):
+    ox=int((bg.shape[1]-W)*t/SN);im=bg[8:8+H,ox:ox+W].copy()
+    x,y,s=gez(t);gy=gemi_y(t);rs=random.getstate()
+    if t<FZ['pat']:
+        parla(im,x,y,400*s/PS,MG,.24+.05*math.sin(t*2))
+        fl=max(0,1-(t-pv)/.08)*.13;g=1+(.9 if any(0<t-a<.6 for a,tp in SAL if tp=='kes') else 0)+(.7 if t>FZ['son'] else 0)
+        bk=(-6+5*math.sin(t*.8),(gy-y)*.075+2*math.sin(t*2.7))
+        for a in at:
+            if a['tp']=='kes' and t<FZ['son']:dokunac(im,a,t,x,y,s)
+        def cz(sp):koy(im,sp,x,y,s,0,1,fl)
+        if t<FZ['goz']:cz(dal(HAL[0],t,g))
+        elif t<FZ['yara']:
+            z=t-FZ['goz'];k2=dal(HAL[1],t,g,bk)
+            if z<1.3:
+                k1=dal(HAL[0],t,g);ac=max(.02,min(1,max(0,z-.25)/.6))**.7;m=np.clip((1-np.hypot((xx-235)/104,(yy-318)/(104*ac)))*9+.5,0,1);gn=np.clip((z-.7)/.5,0,1);m=np.maximum(m,gn)[...,None];cz(k1*(1-m)+k2*m)
+            else:
+                kr=max(0,1-abs(((t+1.5)%4.3)-.11)/.11)
+                if kr>0:k1=dal(HAL[0],t,g);m=np.clip((1-np.hypot((xx-235)/100,(yy-318)/100))*8,0,1)*np.clip((np.abs(yy-318)-100*(1-kr))/6,0,1);k2=k2*(1-m[...,None])+k1*m[...,None]*.8
+                cz(k2)
+            parla(im,x-105*s,y-2,95*s,OR,.3+.12*math.sin(t*5))
+        elif t<FZ['son']:
+            z=min(1,(t-FZ['yara'])/.4);k2=dal(HAL[2],t,g);cz(k2 if z>=1 else dal(HAL[1],t,g)*(1-z)+k2*z);p=.5+.5*math.sin(t*4.5)
+            parla(im,x+27*s,y+2,120*s,OR,.22+.25*p);parla(im,x-105*s,y+25*s,60*s,OR,.2+.1*p)
+        else:
+            z=min(1,(t-FZ['son'])/.7);k2=dal(HAL[3],t,g);cz(k2 if z>=1 else dal(HAL[2],t,g)*(1-z)+k2*z);q=(t-FZ['son'])/(FZ['pat']-FZ['son'])
+            isinlar(im,x,y,15,260+620*q,.35+1.25*q*q,t,(110,190,255));parla(im,x,y,(110+260*q)*s/PS*1.2,(90,190,255),.6+1.1*q);parla(im,x,y,(50+120*q),WH,.5+1.2*q)
+        for k in('goz','yara','son'):
+            z=t-FZ[k]
+            if 0<z<.7:u=z/.7;parla(im,x-(110*s if k=='goz' else 0),y,300,(130,190,255) if k!='goz' else (240,150,235),1.5*(1-u)**2);halk(im,x,y,480*u,1-u,(120,190,255) if k!='goz' else (240,110,220))
+    else:
+        z=t-FZ['pat']
+        parla(im,PCX,PCY,520,(60,120,255),.9*math.exp(-z*.9));parla(im,PCX,PCY,300,MG,.7*math.exp(-z*.35))
+        for i,ph,sc,rr,dn,oy in sorted(SONP,key=lambda p:p[2]):
+            u=1-math.exp(-z*1.25);sm=min(1,max(0,(z-1.1)/2.6));sm=sm*sm*(3-2*sm);bx,by=PCX+math.cos(ph)*470*rr*u,PCY+math.sin(ph)*330*rr*u;f=ph+z*.16*rr;rx,ry=PCX+math.cos(f)*330*rr,PCY+math.sin(f)*62*rr-math.cos(f)*34+oy
+            sc2=sc*(1-.42*sm)*min(1,.4+z*3);X,Y=bx*(1-sm)+rx*sm,by*(1-sm)+ry*sm;koy(im,PRC[i],X,Y,sc2,dn*(1-math.exp(-z*.8))*2+z*dn*.12,1,max(0,.9-z*1.3))
+            if z<2.2:parla(im,X,Y,60*sc2+20,OR,.5*(1-z/2.2))
+        for fx,fy,d,sc,an in FR:
+            u=(z-d*.6)/1.9
+            if 0<=u<1:koy(im,FIRE[min(7,int(u**.8*7.7))],PCX+fx*(1+u*.6),PCY+fy*(1+u*.5),sc,an,1 if u<.6 else (1-u)/.4)
+        isinlar(im,PCX,PCY,18,900,1.5*max(0,1-z/1.1)**2,t,(120,200,255)) if z<1.1 else 0
+        for d,L,c in((0,1250,(130,200,255)),(.18,900,(240,110,220)),(.5,1500,(110,160,255))):
+            u=(z-d)/1.25
+            if 0<u<1:halk(im,PCX,PCY,L*(1-(1-u)**2),(1-u)*1.2,c,.5)
+        if z>1.5:parla(im,PCX,PCY,26+5*math.sin(t*5),(90,150,255),.9*min(1,(z-1.5)))
+    for m in mermi:n=math.hypot(m[2],m[3]);ux,uy=m[2]/n,m[3]/n;cv2.line(im,(int(m[0]-ux*34),int(m[1]-uy*34)),(int(m[0]),int(m[1])),(255,190,70),5,cv2.LINE_AA);cv2.line(im,(int(m[0]-ux*24),int(m[1]-uy*24)),(int(m[0]),int(m[1])),(255,250,230),2,cv2.LINE_AA)
+    for a in at:
+        z=t-a['t']
+        if a['tp']=='diken' and z<1.9:
+            i=0 if z<.35 else 1 if z<.8 else min(7,2+int((z-.8)/.16));Y=gemi_y(a['t']+.9)+48;parla(im,GX+10,Y+20,130,MG,.45*min(1,z/.4)*max(0,1-max(0,z-1.4)/.5));koy(im,DIK[i],GX+10,Y-20,1.5,0,min(1,z/.2)*(1 if z<1.6 else max(0,(1.9-z)/.3)),.25*(z<.8)*(math.sin(t*24)>0))
+    koy(im,gemi,GX,gy,GS,(gemi_y(t+.05)-gemi_y(t-.05))*-.35,1,.7 if t-gv<.07 else 0)
+    if t-ats<.05:parla(im,GX+118,gy,34,(255,190,90),.9)
+    for a in at:
+        z=t-a['t'];u=z/.95
+        if a['tp'] in('spor','kaya') and not a['vur']:
+            tx,ty=GX+80,gemi_y(a['t']+.95);e=u**1.5;X=a['x']+(tx-a['x'])*e;Y=a['y']+(ty-a['y'])*e-math.sin(u*math.pi)*30;an=-math.degrees(math.atan2(ty-a['y'],a['x']-tx))*-.0+math.degrees(math.atan2(ty-a['y'],a['x']-tx))
+            if a['tp']=='spor':parla(im,X,Y,75,MG,.7);koy(im,SPR,X,Y,min(1,u*4)*.85,an,1,0,.16,.5)
+            else:
+                for g in range(5):parla(im,X+g*20*(.4+u),Y-g*3,58-g*8,OR,.75-g*.13)
+                koy(im,PRC[a['i']],X,Y,min(1,u*4)*.42,z*300)
+        if a['tp']=='isin' and z<2.3 and t<FZ['son']:
+            ex,ey=(x-105*s,y-2) if t<FZ['yara'] else (x-112*s,y+25*s)
+            if z<1.15:
+                u=z/1.15;parla(im,ex,ey,40+110*u,(150,130,255),1.1*u);parla(im,ex,ey,18+40*u,WH,1.3*u);random.seed(int(a['t']*10))
+                for _ in range(26):
+                    f=(z*1.5+random.random())%1;an=random.random()*6.28;r=(1-f)*random.uniform(90,190);cv2.circle(im,(int(ex+math.cos(an)*r),int(ey+math.sin(an)*r)),2,(235*f+20,130,255),-1,cv2.LINE_AA)
+            elif z<2.15:
+                k=min(1,(z-1.15)/.09)*(1 if z<1.95 else (2.15-z)/.2);hx,hy=GX+100,gy;isinl(im,ex,ey,hx,hy,k,t);parla(im,ex,ey,130,(200,120,255),1.2*k);parla(im,ex,ey,55,WH,1.3*k);parla(im,hx,hy,120,MG,1.1*k);koy(im,CAR[3+int(t*18)%2],hx+15,hy,1.15,0,k)
+    for e in etk[:]:
+        z=t-e[3]
+        if e[0]=='kiv':
+            if z<.12:parla(im,e[1],e[2],30,(255,190,170),1.2*(1-z/.12))
+            else:etk.remove(e)
+        elif e[0]=='car':
+            i=3+int(z/.075)
+            if i<8:koy(im,CAR[i],e[1],e[2],e[4],0,1);parla(im,e[1],e[2],90,MG,.8*max(0,1-z/.2))
+            else:etk.remove(e)
+        elif e[0]=='kes':
+            i=int(z/.07)
+            if i<7:koy(im,KES[i],e[1],e[2],e[4],0,1);parla(im,e[1]-20,e[2],150,MG,.7*max(0,1-z/.3))
+            else:etk.remove(e)
+    for p in parca:
+        z=t-p[7]
+        if 0<=z<p[8]:e=(1-math.exp(-z*1.5))/1.5;X,Y=p[0]+p[2]*e,p[1]+p[3]*e+25*z*z;parla(im,X,Y,55*p[6]+15,OR,.5*max(0,1-z/1.1));koy(im,PRC[p[5]],X,Y,p[6],p[4]*z,min(1,(p[8]-z)/.6),max(0,.8-z*2))
+    for p in pir:
+        z=(t-p[4])/p[5]
+        if 0<z<1:e=(1-math.exp(-z*2.5))/2.5*p[5]*1.4;X,Y=int(p[0]+p[2]*e),int(p[1]+p[3]*e+40*z*z);q=int(5*(1-z))+1;cv2.rectangle(im,(X,Y),(X+q,Y+q),((60,170,255) if z>.3 else (170,235,255)) if p[6] else ((190,60,225) if z>.3 else (245,170,255)),-1)
+    # ofke kenari
+    of=0 if t<FZ['yara'] or t>FZ['pat'] else (.32+.16*math.sin(t*3.2))*min(1,(t-FZ['yara'])/.6)
+    if of>0:im+=KN*MG*np.array([.55,.6,1.05],np.float32)*of
+    # can bari
+    if 3.4<t<FZ['pat']:
+        al=min(1,(t-3.4)/.5)*(1 if t<FZ['son']+1.5 else max(0,1-(t-FZ['son']-1.5)/.4));n,o=can(t);rk={3:(215,60,215),2:(40,130,255),1:(60,50,240)}[n];x0,y0,w=560,40,430;ov=im.copy();P=np.array([(x0-12,y0-6),(x0+w+4,y0-6),(x0+w+12,y0+4),(x0+w+12,y0+20),(x0-4,y0+20),(x0-12,y0+10)]);cv2.fillPoly(ov,[P],(26,10,20));cv2.polylines(ov,[P],True,tuple(int(v*.75+50) for v in rk),2,cv2.LINE_AA)
+        if n>1:cv2.rectangle(ov,(x0,y0),(x0+w,y0+14),tuple(int(v*.42) for v in {3:(40,130,255),2:(60,50,240)}[n]),-1)
+        cv2.rectangle(ov,(x0,y0),(x0+int(w*o),y0+14),rk,-1);cv2.rectangle(ov,(x0,y0),(x0+int(w*o),y0+4),tuple(min(255,v+70) for v in rk),-1);im[:]=im*(1-al)+ov*al
+        yaz(im,'ORGANIX',x0-6,y0-22,22,(235,190,250),al,1,'ExtraBold',0);yaz(im,f'×{n}',x0+w+42,y0+6,28,(235,235,255),al)
+    for a,b,s_,rk in((.7,3.2,'GEZEGEN UYANIYOR',(245,190,255)),(FZ['goz']+.3,2.2,'GÖZÜNÜ AÇTI',(190,205,255)),(FZ['yara']+.3,2.2,'ÇEKİRDEK ÇATLADI',(120,190,255)),(FZ['pat']+2.6,4.6,'GEZEGEN YOK EDİLDİ',(180,225,255))):
+        z=t-a
+        if 0<z<b:yaz(im,s_,775,150 if a<FZ['pat'] else 215,44 if a>FZ['pat'] or a<1 else 34,rk,min(1,z/.25,(b-z)/.5),1+.35*max(0,1-z/.25))
+    if t>FZ['cok']:
+        z=t-FZ['pat'];k=max(0,1+z/.3)*.35 if z<0 else .92*math.exp(-z*3.4);kk=(k*(.12+.88*np.clip(1.15-np.hypot(X_-PCX,Y_-PCY)/820,0,1)))[...,None];im=im+np.array([190,215,255],np.float32)*kk**1.5*1.15
+    im=np.clip(im,0,255);a=0
+    for t0,g in sars:
+        if 0<=t-t0<.7:a=max(a,g*(1-(t-t0)/.7)**1.5)
+    if a>.6:im=cv2.warpAffine(im,np.array([[1,0,math.cos(t*83)*a],[0,1,math.sin(t*97)*a*.7]],np.float32),(W,H),borderMode=cv2.BORDER_REPLICATE)
+    random.setstate(rs);return im
+def halk(im,x,y,r,g,c,b=.8):
+    o=np.zeros((H//2,W//2,3),np.float32);cv2.ellipse(o,(int(x/2),int(y/2)),(max(1,int(r/2)),max(1,int(r*b/2))),0,0,360,c,max(2,int(9*g)),cv2.LINE_AA);im+=cv2.resize(cv2.GaussianBlur(o,(0,0),2.5)*1.4+o*.4,(W,H))*g
+Y_,X_=np.mgrid[0:H,0:W];KN=(np.clip(1-np.minimum(np.minimum(X_,W-1-X_)/150,np.minimum(Y_,H-1-Y_)/75),0,1)**2)[...,None].astype(np.float32)
+if __name__=='__main__':
+    on='oniz' in sys.argv;kar=[]
+    if not on:p_=subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 19 -pix_fmt yuv420p -movflags +faststart organix_savasi.mp4'.split(),stdin=subprocess.PIPE)
+    AN=[float(v) for v in sys.argv[2].split(',')] if on and len(sys.argv)>2 else [1.2,6.4,9.0,15.4,15.9,18.8,24,28,30.4,32.1,35,41.6,42.8,43.1,43.7,45,47,50]
+    for i in range(SN*FPS):
+        t=i/FPS
+        for j in range(2):adim(t+j/60,1/60)
+        if on:
+            if any(abs(t-a)<.017 for a in AN):kar.append(cv2.resize(ciz(t+1/60),None,fx=.55,fy=.55,interpolation=cv2.INTER_AREA))
+        else:p_.stdin.write(ciz(t+1/60).astype(np.uint8).tobytes())
+    if on:
+        if len(kar)%2:kar.append(kar[-1]*0)
+        cv2.imwrite('oniz.jpg',np.vstack([np.hstack(kar[i:i+2]) for i in range(0,len(kar),2)]).astype(np.uint8))
+    else:p_.stdin.close();p_.wait()

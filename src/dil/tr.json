@@ -1780,7 +1780,14 @@
   "hurdaci.dlc": "Pazar DLC:",
   "hurdaci.dlc.kisa": "günde {hak} satış, vergi {vergi} yerine {dlcVergi}",
   "hurdaci.dlc.aciklama": "Pazar DLC'siyle günde {hak} satış",
-  "hurdaci.yakinda": "Alışveriş sonraki adımda açılacak",
+  "hurdaci.yakinda": "Satış sonraki adımda açılacak",
   "reset.hurdaci": "Hurdacıdan aldığın eşya ve materyaller de silinir.",
-  "hurdaci.kart": "Veri Kartı"
+  "hurdaci.kart": "Veri Kartı",
+  "hata.cantadaYerAc": "Çantada yer aç",
+  "hata.tezgahYenilendi": "Tezgâh yenilendi, bir daha bak",
+  "hurdaci.baglanti": "Tezgâh hazırlanıyor. İlk açılışta internet gerekir.",
+  "hurdaci.baglantiYok": "Bağlantı gelince yenilenir",
+  "hurdaci.alindiBildirim": "{ad} alındı",
+  "hurdaci.onay": "{altin} altın gidecek, geri alınmaz. Emin misin?",
+  "hurdaci.satinAl": "Satın al"
 }
