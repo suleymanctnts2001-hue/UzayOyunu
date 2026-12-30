@@ -123,5 +123,7 @@ export class DenemeSunucusu implements SiralamaKaynagi, SkorYazici {
   }
 }
 
-type HamSatir = Pick<Satir, 'id' | 'ad' | 'sira' | 'puan' | 'yonetici'> & { ek: number[] };
-const satirYap = ({ id, ad, sira, puan, ek, yonetici }: HamSatir): Satir => ({ id, ad, sira, puan, resim: null, ek: ekOku(ek), yonetici: yonetici === true });
+type HamSatir = Pick<Satir, 'id' | 'ad' | 'sira' | 'puan' | 'yonetici' | 'unvan' | 'rozet'> & { ek: number[] };
+const satirYap = ({ id, ad, sira, puan, ek, yonetici, unvan, rozet }: HamSatir): Satir => ({
+  id, ad, sira, puan, resim: null, ek: ekOku(ek), yonetici: yonetici === true, ...([1, 2, 3].includes(unvan!) && { unvan }), ...(rozet === true && { rozet }),
+});

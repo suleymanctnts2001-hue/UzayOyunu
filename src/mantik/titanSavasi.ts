@@ -18,7 +18,11 @@ export type TitanOlayi =
   | { tur: 'titanKesildi'; hedef: number };
 
 /** Savaşın 3 barlı bosstan istedikleri. Titan da aynı arayüzle savaşır. */
-export type AnaBoss = Pick<BossSavasi, 'korunma' | 'ofkeli' | 'hiz' | 'zirhli' | 'buzZirhli' | 'iyilesiyor' | 'goruntu' | 'ilerle' | 'zirhtanGecen' | 'hasarAl' | 'dene'>;
+export type AnaBoss = Pick<BossSavasi, 'korunma' | 'ofkeli' | 'hiz' | 'zirhli' | 'buzZirhli' | 'iyilesiyor' | 'goruntu' | 'ilerle' | 'zirhtanGecen' | 'hasarAl'
+  // #yonetici
+  | 'dene'
+  // #son
+>;
 interface TitanOrtami {
   vur(kat: number, kademe: Kademe): void;
   olay(o: TitanOlayi): void;
@@ -38,7 +42,9 @@ export class TitanSavasi implements AnaBoss {
   private bar = 3;
   private bekleme = S.ilkSkil;
   private sira = 0;
+  // #yonetici
   private istenen: Kademe | null = null;
+  // #son
   private etkin: { kademe: Kademe; gecen: number; vuran: number } | null = null;
 
   constructor(private readonly ortam: TitanOrtami) {}
@@ -51,12 +57,14 @@ export class TitanSavasi implements AnaBoss {
     };
   }
 
+  // #yonetici
   /** Sıradaki adımda bu skili başlatır. */
   dene(kademe: Kademe): void {
     this.etkin = null;
     this.bekleme = 0;
     this.istenen = kademe;
   }
+  // #son
   private basla(kademe: Kademe): void {
     this.etkin = { kademe, gecen: 0, vuran: 0 };
     this.ortam.olay({ tur: 'titanSkilli', kademe });
@@ -68,8 +76,16 @@ export class TitanSavasi implements AnaBoss {
     const e = this.etkin;
     if (!e) {
       if (!durdu && (this.bekleme -= dt) <= 0) {
-        this.basla(this.istenen ?? (S.sira[this.sira++ % S.sira.length] as Kademe));
-        this.istenen = null;
+        let kademe = S.sira[this.sira % S.sira.length] as Kademe;
+        // #yonetici
+        if (this.istenen !== null) {
+          kademe = this.istenen;
+          this.sira--;
+          this.istenen = null;
+        }
+        // #son
+        this.sira++;
+        this.basla(kademe);
       }
       return;
     }

@@ -120,3 +120,9 @@ Animasyon yaklaşık 3 sn: eşyalar borulardan reaktöre akar, `birlesme_8kare.p
 - Tek eşyada **Parçala** her nadirlikte önce onay açar: eşya, kesin altın, materyal adedi ve türlerin gerçek şansı yazar. Vazgeç ve Esc hiçbir şeyi parçalamaz.
 - Çantadaki materyale basınca kartı açılır: adı, sayısı, ne işe yaradığı, nereden geldiği ve harcandığı ekrana giden düğme.
 - Fareyle üstünde durulan altın, materyal, Yaşam Özü, sandık, özellik, boş yuva ve ağaç düğümünün açıklaması çıkar (`src/cizim/envanter/ipucu.ts`). Yeni kaynak görseli `materyal/` altındaysa açıklaması kendiliğinden bağlanır, yazısı dil dosyasına eklenir.
+
+## Dünya Bossu eklemeleri
+- Şerit menüsünde altın "Dünya Bossu" düğmesi, kırmızı sayı bugünkü kalan hak. Etkinliğin çalışmadığı derlemede (Steam) düğme yoktur.
+- Pencere `src/cizim/envanter/dunya.ts`, sonuç ve ödül kartı şeritte `src/cizim/etkinlikKarti.ts`. Hedef görünüm `referans/yildiz_yiyen/ekranlar/`.
+- Sıralama ekranında unvan adın yanında, gemi izi geminin arkasında, titan rozeti adın yanında görünür. Kürsüde unvan fareyle üstünde durunca yazar.
+- Etkinlik eşyasında titan damgası ve "Etkinlik eşyası, satılamaz" yazısı vardır.

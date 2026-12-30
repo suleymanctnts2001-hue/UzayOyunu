@@ -139,6 +139,9 @@ export interface Satir {
   ek: EkVeri | null;
   /** Arkadaş denemesindeki admin hesabı, adının yanında yazar. */
   yonetici?: boolean;
+  /** Dünya Bossu: bu haftanın ilk üçünün unvanı (1-3) ve kalıcı titan rozeti. */
+  unvan?: number;
+  rozet?: boolean;
 }
 export interface HamListe {
   satirlar: Satir[];

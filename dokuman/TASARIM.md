@@ -1002,7 +1002,7 @@ Kaynaklar: `gorseller/yildiz_yiyen/iskelet.json` (parçaların yeri, eklemler, s
 ### Savaş
 - Saldırı 90 saniyedir ve otomatiktir. Gemi ölürse saldırı biter, o ana kadarki hasar sayılır.
 - Ortak can yoktur. Her oyuncunun bossunun canı ayrıdır ve hafta boyunca saklanır.
-- Can sabit ve çok yüksektir: ilk haftalarda kimse kesemez, oyuncular güçlendikçe mümkün olur. Değer `arac/denge` ölçümüyle seçilir.
+- Can sabit ve çok yüksektir: ilk haftalarda kimse kesemez, oyuncular güçlendikçe mümkün olur. `arac/denge` ölçümüyle (DUNYA=1) 12 milyon seçildi: haftada 21 saldırının toplamı 1. hafta yaklaşık 0,45M, 2. hafta 1,7M, 3. hafta 3,5-9,4M, 4. hafta 5-10M. İlk kesmeler güçlü oyuncularda 5-6. haftada beklenir. Can hafta ortasında değişmez, yeni değer sonraki pazartesi geçer.
 - Boss ölürse aynı canla yeniden gelir, hasar sayılmaya devam eder.
 - Mevcut ×3 / ×2 / ×1 düzeni kalan canı gösterir. Can barında kırmızı bossun canı, sarı saldırının kalan süresidir.
 - **3. bölümden farkı:** NORMAL, ÖZEL ve RAGE saldırının başından itibaren açıktır, can barına bağlı değildir. Normal atışlar da sürer. Skiller sırayla gelir ve arka arkaya atılmaz: biri bitmeden ve aradaki bekleme dolmadan öteki başlamaz.
@@ -1019,7 +1019,7 @@ Kaynaklar: `gorseller/yildiz_yiyen/iskelet.json` (parçaların yeri, eklemler, s
 
 ### Ekranlar
 - Alt menüde altın renkli "Dünya Bossu" düğmesi. Kırmızı sayı bugünkü kalan haktır, hak bitince kaybolur.
-- Pencerede 3 sekme: Saldırı, Sıralama, Ödüller. Ödüller içeriği gelene kadar gizlidir.
+- Pencerede 3 sekme: Saldırı, Sıralama, Ödüller. Ödüller sekmesinde oyuncunun o anki basamağı vurgulanır.
 - SALDIR'a basınca pencere kapanır, savaş şeritte başlar. Bitince sonuç kartı çıkar: bu saldırının hasarı, yeni sıra, kalan hak. Normal oyun kaldığı yerden sürer.
 - Hak yoksa "Yarın 09.00'da yenilenir", pazartesi 08.00-09.00 arası "Yeni boss 09.00'da geliyor", internet yoksa "Bağlantı yok".
 - Oyun saldırı ortasında kapanırsa o ana kadarki hasar sayılır, hak geri verilmez.
@@ -1027,12 +1027,28 @@ Kaynaklar: `gorseller/yildiz_yiyen/iskelet.json` (parçaların yeri, eklemler, s
 ### Sıralama
 - Haftalık toplam hasar. İlk 100 ve oyuncunun kendi sırası görünür. 60 saniyede bir yenilenir, oyuncunun kendi hasarı hemen görünür. Botlar ve admin hesapları girmez.
 
-### Ödüller (altyapı; içerik ayrıca gelecek)
-- Basamaklar: 1, 2, 3, 4-10, 11-30, 31-50, 51-100. 101 ve sonrası en az 5 saldırı yaptıysa küçük ödül alır. Herkes yalnızca en yüksek basamağını alır.
-- Bossunu en az bir kez kesen ve 10'dan fazla saldırı yapan herkese ayrıca özel ödül.
-- Aynı ödül iki kez verilemez. Oyun kapalıysa sonraki açılışta verilir.
-- Etkinlikten gelen eşya ve sandıktan çıkanlar satılamaz, Steam'e Çek'e konamaz, üstünde yazar. Birleştirmede bir tanesi bile varsa çıkan eşya da satılamaz.
+### Ödüller
+| Sıra | Ödül |
+|---|---|
+| 1 | "Yıldız Kıran" unvanı, altın gemi izi, 5 boss sandığı |
+| 2 | "Titan Avcısı" unvanı, gümüş gemi izi, 4 boss sandığı |
+| 3 | "Gezegen Muhafızı" unvanı, bronz gemi izi, 3 boss sandığı |
+| 4-10 | 2 boss sandığı, 3 Veri Kartı |
+| 11-30 | 1 boss sandığı, 2 Veri Kartı |
+| 31-50 | 3 normal sandık, 1 Veri Kartı |
+| 51-100 | 2 normal sandık |
+| 101 ve sonrası, en az 5 saldırı | 1 normal sandık |
+| Bossunu en az 1 kez kesen ve 10'dan fazla saldıran | Kalıcı titan rozeti ve 1 boss sandığı, sıralama ödülüne ek |
+
+- Herkes yalnızca en yüksek basamağını alır. Unvan ve gemi izi 1 hafta sürer, sonra yeni kazananlara geçer. Yalnızca görünüştür. Unvan adın yanında, gemi izi şeritte ve sıralamada geminin arkasında görünür.
+- Titan rozeti bir kez alınır ve kalıcıdır. Sonraki haftalarda yeniden kesen yalnızca sandığı alır.
+- Ödüller pazartesi 08.00'de dağıtılır. Sunucu 08.00'den önce başlamış saldırıların son hasarını 3 dakika bekler, sonra dağıtır. Oyuncu girince şeritte ödül kartı çıkar: sırası, kazandıkları, "Al". Oyun kapalıysa sonraki açılışta çıkar.
+- Sandık sınırı yüzünden ödül kaybolmaz: "Al" denmemiş ve sığmayan sandıklar sınıra sayılmadan bekler, yer açıldıkça Ödüller sekmesinden alınır.
+- Aynı ödül iki kez verilemez: alınan hafta kayda yazılır, sonra sunucuya bildirilir.
+- Etkinlik sandığının eşya seviyesi, ödül alındığı anda oyuncunun ulaştığı en ileri bölümden gelir.
+- Etkinlikten gelen sandıktan çıkan eşya satılamaz, Steam'e Çek'e konamaz, üstünde yazar. Birleştirmede bir tanesi bile varsa çıkan eşya da satılamaz. İşaret (`bagli`) terfi, Özel Depo ve kayıt geri yükleme sonrasında da kalır.
 
 ### Güvenlik ve sunucu
+- Hasar tavanı oyuncunun seviyesine göre `sunucu.tavan` tablosundan gelir, ölçülen en iyi hasarın yaklaşık 5 katıdır ve geçen süreyle orantılıdır.
 - Olamayacak kadar yüksek hasarı ve günde 3'ten fazla saldırıyı sunucu reddeder. Sunucuya ulaşılamazsa yalnızca etkinlik kapalı görünür, oyun sürer. Mevcut kayıtlar ve sezon değişmez.
 - 13. bölümdeki "kendi sunucumuz yok" kuralı geçerlidir. Etkinlik şimdilik yalnız arkadaş denemesindeki sunucuyla çalışır. Steam sürümünde kapalıdır, ne olacağına çıkıştan önce karar verilir.

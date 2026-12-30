@@ -85,3 +85,17 @@ journalctl -u starbelt-siralama -n 30 --no-pager
 ## Kurulumun beklemesi
 `sunucu/kurulum.nsh` açık kalan oyunu `taskkill` ile kapatır, her komut en çok 5 sn sürer. electron-builder'ın kendi adımı PowerShell ve WMI kullanır, bazı bilgisayarlarda çok bekletir. Kurulum ekranı yüzde yerine geçen süreyi yazar, 20 sn'den sonra birkaç dakika sürebileceğini söyler.
 Güncellemede eski sürümün kaldırıcısı ve ekranı çalışır: bu değişiklik 0.42.0'dan sonraki güncellemelerde görünür.
+
+## Dünya Bossu
+
+`sunucu/etkinlik.mjs`, `siralama.mjs` içinden çalışır, ayrı kurulum istemez. Verisi aynı dosyada `etkinlik` alanındadır, sezondan etkilenmez. Sayılar `src/veri/yildizYiyen.json` içindedir, dosya değişince sunucu kendini yeniden başlatır.
+
+| İstek | İş |
+|---|---|
+| POST `/api/etkinlik/durum` | Sunucu saati, haklar, boss canı, sıra, alınmamış ödüller |
+| POST `/api/etkinlik/basla` | Bir hak düşer, saldırı numarası verir. Hak yoksa 429, pazartesi arasında 423 |
+| POST `/api/etkinlik/hasar` | O saldırının o ana kadarki hasarı, 5 saniyede bir gelir. Yinelenen istek iki kez sayılmaz, olamayacak hasar 422 alır |
+| POST `/api/etkinlik/odul` | Ödül oyunda kayda geçti, sunucudaki silinir |
+| GET `/api/etkinlik/liste?id=` | İlk 100, oyuncu ve komşuları |
+
+Sunucu bir pazartesi kapalı kalırsa ödüller açıldığında dağıtılır.

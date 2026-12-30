@@ -40,9 +40,9 @@
 .dbsatir { --k: 7px; --c: #1c4470; --z: #0a1834; flex: none; height: 31px; padding: 0 10px; display: flex; align-items: center; gap: 9px; font-size: 13px; }
 .dsira { width: 26px; text-align: center; color: #7cc4f5; } .ben > .dsira { color: #fff; }
 .dbgemi { position: relative; flex: none; width: 46px; height: 22px; display: grid; place-items: center; } .dbgemi img { position: relative; max-width: 100%; max-height: 100%; object-fit: contain; }
-.dbgemi[class*=iz]::before { content: ''; position: absolute; right: 78%; top: 18%; width: 95%; height: 64%; background: linear-gradient(90deg, #0000, color-mix(in srgb, var(--iz) 55%, #0000) 45%, var(--izAcik)); clip-path: polygon(0 50%, 100% 8%, 100% 92%); filter: blur(1.2px); }
+:is(.dbgemi[class*=iz], .diz)::before { content: ''; position: absolute; right: 78%; top: 18%; width: 95%; height: 64%; background: linear-gradient(90deg, #0000, color-mix(in srgb, var(--iz) 55%, #0000) 45%, var(--izAcik)); clip-path: polygon(0 50%, 100% 8%, 100% 92%); filter: blur(1.2px); }
 .iz1 { --iz: #ff9d1e; --izAcik: #ffcf66; } .iz2 { --iz: #8fc4ff; --izAcik: #dfe9f7; } .iz3 { --iz: #e0632a; --izAcik: #eba06c; }
-.dbgemi[class*=iz] img { filter: drop-shadow(0 0 3px var(--iz)); }
+:is(.dbgemi[class*=iz], .diz) img { position: relative; filter: drop-shadow(0 0 3px var(--iz)); }
 .dad { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; } .dad em { font-style: normal; overflow: hidden; text-overflow: ellipsis; } .dunya .dad small { font-size: 10.5px; font-weight: 700; }
 .drozet { flex: none; width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #ffb45c; background: #2a1208; } .drozet img { width: 13px; }
 .dhasar { font-variant-numeric: tabular-nums; }
@@ -91,3 +91,7 @@
 .dkosullar { left: 16px; right: 16px; top: 146px; } .dkosullar .dozet { height: 20px; font-size: 12px; } .dkosullar .dozet > span { color: #e8c6b4; } .dkosullar .oldu b { color: #9dffc0; }
 .dalt2 { left: 14px; top: 472px; width: 916px; height: 46px; padding: 0 16px; display: flex; align-items: center; gap: 9px; font-size: 12.5px; } .dunya .dalt2 > * { position: relative; } .dalt2 > img { height: 20px; } .dalt2 p { flex: 1; color: #b9cfec; } .dalt2.bekliyor { --c: #ffcf66; } .dalt2 .dugme { flex: 0 0 120px; height: 32px; font-size: 14px; }
 .kbagli { right: 12px; top: 55px; display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: #ffb48e; white-space: nowrap; } .kbagli img { width: 13px; }
+
+/* Normal sıralama ekranında unvan, rozet ve iz */
+.skursuGemi .diz { position: relative; display: grid; }
+.siralamaEkrani .sunvan { flex: none; font-size: 10.5px; font-weight: 700; color: var(--izAcik); }
