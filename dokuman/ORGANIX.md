@@ -74,5 +74,5 @@ Buz, Mantar, Lav ve Hiçlik henüz hazır değil ama yapı onlar gelecekmiş gib
    - 99'dan sonraki seviyeler uzundur, ama 2. galaksi 4 kat tecrübe verir (`ekonomi.json` `sonrakiSaat`, `galaksi2Kati`): asıl hız Organix'tedir.
    - Eşya seviyeleri ve seri `galaksi2.json`da gezegenin kaydındadır. Steam numarası seviyenin sırasından gelir, yeni gezegenin seviyeleri öncekilerden büyük olmalıdır.
    - Düşman 2. galakside bölüm başına 1. galaksinin %60'ı kadar güçlenir (`gucEgimi`), çünkü seviye ve eşya da daha yavaş artar. Kara Delik bundan etkilenmez.
-   - Ölçüm (`GEMI` ve `ORGANIX`, `arac/denge.ts`, 3 oyuncu): bölümler 45-105 saniye, Organix 4,1 / 6,7 / 7,3 gün, bitişte seviye 111-114, gezegen savaşı yaklaşık 3-4 dakika. Duvarlar aşamaların 10. bölümleridir.
+   - Ölçüm (`GEMI` ve `ORGANIX`, `arac/denge.ts`, 3 oyuncu): bölümler 45-105 saniye, Zor 33-41. günde 102-105. seviyede bitti, Organix 5,4 / 6,6 / 7,4 gün sürdü, bitişte seviye 112-114, gezegen savaşı yaklaşık 4 dakika. Duvarlar aşamaların 10. bölümleridir.
    - Terfi kapalı olduğu için terfi ile karşılaştırma yapılmadı.
