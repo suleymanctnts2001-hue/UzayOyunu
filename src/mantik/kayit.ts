@@ -2,7 +2,8 @@ import { korsanCoz, yeniKorsan, type KorsanKaydi } from './korsan';
 import { hurdaciCoz, yeniHurdaci, type HurdaciKaydi } from './hurdaci';
 import { bagliSandik, bosEtkinlikKaydi, etkinlikKaydiCoz, type EtkinlikKaydi } from './dunyaEtkinligi';
 import siniflar from '../veri/siniflar.json';
-import { BOLUM_SAYISI } from './bolum';
+import { BOLUM_SAYISI, Galaksi2, galaksi2Acik } from './bolum';
+import { gecilenleriCoz, type Gecilenler, type Yer } from './galaksi2';
 import {
   DESTEK_EN_YUKSEK, DESTEKLER, destekSecimiCoz, ilkDestekSeviyeleri, type DestekSecimi, type DestekSeviyeleri,
 } from './destek';
@@ -37,10 +38,14 @@ export interface OyunDurumu {
   materyal: Materyaller;
   /** Materyallerin çantadaki gözleri. */
   materyalGoz: Materyaller;
+  /** Oynanan bölüm. 150 ve sonrası 2. galaksidir ve diske numarayla değil yeriyle yazılır (`kayitMetni`). */
   n: number;
   /** Öteki sınıfların bırakıldığı bölüm. */
   sinifBolumu: Partial<Record<Sinif, number>>;
+  /** 1. galaksinin en ileri bölümü. */
   enYuksek: number;
+  /** 2. galaksinin ilerlemesi: gezegen > aşama > geçilen bölüm. */
+  galaksi2: Gecilenler;
   /** Bu turda ilk kez yenilen orta ve ana bossların bölümleri. */
   yenilenBosslar: number[];
   /** Son kazanılan bölüm ve ne kadar sürdüğü, kapalıyken kazanç için. */
@@ -99,6 +104,7 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   n: 0,
   sinifBolumu: {},
   enYuksek: 0,
+  galaksi2: {},
   yenilenBosslar: [],
   kararli: null,
   destekler: destekSecimiCoz(null),
@@ -250,6 +256,25 @@ function ekleriCoz(e: Esya): Partial<Esya> {
   };
 }
 
+/** 2. galaksideki yerler, numara yerine. */
+interface Yerler {
+  n?: Yer;
+  kararli?: { yer: Yer; sure: number };
+  sinif: Record<string, Yer>;
+}
+/** Diske yazılacak metin. 2. galaksinin numaraları yeni gezegen eklenince kayar, bu yüzden yere çevrilir. */
+export function kayitMetni(d: OyunDurumu): string {
+  const siniflar_ = Object.entries(d.sinifBolumu);
+  const yerler: Yerler = {
+    ...(Galaksi2.var(d.n) && { n: Galaksi2.yer(d.n) }),
+    ...(d.kararli && Galaksi2.var(d.kararli.n) && { kararli: { yer: Galaksi2.yer(d.kararli.n), sure: d.kararli.sure } }),
+    sinif: Object.fromEntries(siniflar_.filter(([, n]) => Galaksi2.var(n)).map(([s, n]) => [s, Galaksi2.yer(n)])),
+  };
+  if (!yerler.n && !yerler.kararli && !Object.keys(yerler.sinif).length) return JSON.stringify(d);
+  const kis = (n: number) => Math.min(n, BOLUM_SAYISI - 1);
+  return JSON.stringify({ ...d, n: kis(d.n), kararli: yerler.kararli ? null : d.kararli, sinifBolumu: Object.fromEntries(siniflar_.map(([s, n]) => [s, kis(n)])), yerler });
+}
+
 /** Diskten gelen metni oyuna hazırlar. Anlaşılmıyorsa hata fırlatır, o zaman yedeğe bakılır. */
 export function kayitCoz(metin: string): OyunDurumu {
   const ham: unknown = JSON.parse(metin);
@@ -315,7 +340,14 @@ export function kayitCoz(metin: string): OyunDurumu {
     .map(([s, y]) => [s, yetenekCoz(y, s as Sinif, seviyeBul(tecrube[s as Sinif] ?? 0))]);
   const sinifBolumu: OyunDurumu['sinifBolumu'] = Object.fromEntries(Object.entries((k['sinifBolumu'] ?? {}) as object).filter(([s]) => s in siniflar).map(([s, n]) => [s, bolum(n, 'sinifBolumu')]));
   const kayitli = typeof k['sinif'] === 'string' && k['sinif'] in siniflar ? (k['sinif'] as Sinif) : 'avci';
-  const n = bolum(k['n'], 'n');
+  const galaksi2 = gecilenleriCoz(k['galaksi2']);
+  const g2 = galaksi2Acik({ yenilenBosslar });
+  if (g2) Galaksi2.ac(galaksi2);
+  const yerler = (g2 && (k['yerler'] as Yerler | undefined)) || { sinif: {} };
+  const yerNo = (y: Yer | undefined) => { const no = Galaksi2.no(y); return no !== null && Galaksi2.acikMi(galaksi2, no) ? no : null; };
+  for (const [s, y] of Object.entries(yerler.sinif ?? {})) { const no = yerNo(y); if (no !== null && s in siniflar) sinifBolumu[s as Sinif] = no; }
+  const n = yerNo(yerler.n) ?? bolum(k['n'], 'n');
+  const kararliYeri = yerNo(yerler.kararli?.yer);
   // Seçimi kapalı sınıfla kalmış kayıt Avcı'yla, onun kaldığı bölümden sürer. Öteki sınıfın ilerlemesi saklanır.
   const sinif = siniflar[kayitli].acik ? kayitli : 'avci';
   if (sinif !== kayitli) sinifBolumu[kayitli] = n;
@@ -333,8 +365,10 @@ export function kayitCoz(metin: string): OyunDurumu {
     sinifBolumu,
     // Son bölümü geçmiş eski kayıtta, sonradan eklenen sektör hemen açılır.
     enYuksek: bolum(enYuksek + (yenilenBosslar.includes(enYuksek) ? 1 : 0), 'enYuksek'),
+    galaksi2,
     yenilenBosslar,
-    kararli: kararli && sinif === kayitli ? { n: bolum(kararli.n, 'kararli'), sure: Math.max(1, sayi(kararli.sure, 'kararli')) } : null,
+    kararli: sinif === kayitli && kararliYeri !== null ? { n: kararliYeri, sure: Math.max(1, sayi(yerler.kararli!.sure, 'kararli')) }
+      : kararli && sinif === kayitli ? { n: bolum(kararli.n, 'kararli'), sure: Math.max(1, sayi(kararli.sure, 'kararli')) } : null,
     destekler: destekSecimiCoz(k['destekler']),
     destekSeviye: Object.fromEntries(
       DESTEKLER.map((d) => [d, tamSayi((k['destekSeviye'] as DestekSeviyeleri | undefined)?.[d], 1, DESTEK_EN_YUKSEK, 'destekSeviye')]),

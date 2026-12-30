@@ -1882,5 +1882,18 @@
   "ozelDepo.kilitli.terfisiz": "Unlocked by the Private Storage DLC. Gives 4 separate slots for your items.",
   "ozelDepo.silinmez.terfisiz": "4 separate slots",
   "kaynakNereden.altin.terfisiz": "Dropped by all enemies, most by bosses. Also from salvaging items.",
-  "kaynakNereden.oz.terfisiz": "{seviye} per ship level, {orta} for the first win over a mid boss, {ana} for a main boss."
+  "kaynakNereden.oz.terfisiz": "{seviye} per ship level, {orta} for the first win over a mid boss, {ana} for a main boss.",
+  "serit.galaksiAcildi": "GALAXY 2 UNLOCKED",
+  "galaksi2.savas": "{gezegen} battle",
+  "asama.yuzey": "Surface",
+  "asama.tuneller": "Tunnels",
+  "asama.cekirdek": "Core",
+  "asamaHarfi.yuzey": "S",
+  "asamaHarfi.tuneller": "T",
+  "asamaHarfi.cekirdek": "C",
+  "gezegen.organix": "Organix",
+  "gezegen.buz": "Ice",
+  "gezegen.mantar": "Fungus",
+  "gezegen.lav": "Lava",
+  "gezegen.hiclik": "Void"
 }

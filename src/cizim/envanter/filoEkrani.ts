@@ -1,5 +1,5 @@
 import { sayiYaz, type Anahtar, type Cevir } from '../../dil';
-import { BOLUM_SAYISI, bolumAdi } from '../../mantik/bolum';
+import { puanAdi } from '../../mantik/bolum';
 import {
   bekleyenKisiler, degisimAni, etiketCoz, FILO, filoAltinBonusu, filoBedeli, stilCoz, seviyeIlerlemesi, uyeIslemleri, uyeleriSirala, type Filo, type FiloGorevi, type GorevTuru, type FiloCevabi, type FiloIslemi, type FiloIstegi, type FiloOlayi, type FiloOzeti, type FiloRengi, type FiloStili, type FiloUyesi, type KatilimTuru, type UyeSirasi,
 } from '../../mantik/filo';
@@ -278,7 +278,7 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
     }
     const basvurular = g.basvurular ?? [];
     const basvuru = (b: (typeof basvurular)[number]) => el('div', { className: 'fsatir kutu' }, gemisi(b), el('span', { title: rutbeAdi(b.rutbe, t) }, resim(rutbeGorseli(b.rutbe), 'frutbe')),
-      el('div', {}, stilliAd('em', b.ad, b.adStil), el('small', {}, `${t('esya.seviye', { seviye: b.seviye })} · ${bolumAdi(Math.max(0, Math.min(BOLUM_SAYISI, b.bolum) - 1), t)}`)),
+      el('div', {}, stilliAd('em', b.ad, b.adStil), el('small', {}, `${t('esya.seviye', { seviye: b.seviye })} · ${puanAdi(b.bolum, t)}`)),
       el('button', { className: 'kutu fd yesil', disabled: a.bekliyor || g.uye >= g.sinir, onclick: () => void yap({ is: 'kabul', kim: b.id }, 'filo.kabulEdildi') }, `✓ ${t('filo.kabul')}`),
       el('button', { className: 'kutu fd kirmizi', disabled: a.bekliyor, onclick: () => void yap({ is: 'ret', kim: b.id }) }, t('filo.reddet')));
 

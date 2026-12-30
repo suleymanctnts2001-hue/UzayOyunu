@@ -1,4 +1,4 @@
-import { BOLUM_SAYISI, bolumAdi, bolumBul } from '../../mantik/bolum';
+import { BOLUM_SAYISI, bolumBul, puanAdi } from '../../mantik/bolum';
 import type { Sinif } from '../../mantik/kayit';
 import { haftalikMi, sinifliMi, TABLOLAR, type Satir, type SiralamaCevabi, type SiralamaIstegi, type Tablo } from '../../mantik/siralama';
 import type { Anahtar, Cevir, Dil } from '../../dil';
@@ -47,7 +47,7 @@ export function degerYaz(tablo: Tablo, x: number, t: Cevir, dil: Dil): string {
   const tam = (n: number) => Math.floor(n).toLocaleString(dil);
   switch (tablo) {
     case 'seviye': return t('bilgi.seviye', { n: x });
-    case 'bolum': return bolumAdi(Math.max(0, Math.min(BOLUM_SAYISI, x) - 1), t);
+    case 'bolum': return puanAdi(x, t);
     case 'sure': return x >= 3600 ? t('siralama.saat', { n: tam(x / 3600) }) : t('sure.dakika', { dakika: Math.floor(x / 60) });
     case 'rutbe': return rutbeAdi(x, t);
     case 'hizli_boss': {

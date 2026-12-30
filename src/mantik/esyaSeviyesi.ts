@@ -1,5 +1,5 @@
 import veri from '../veri/ilerleme.json';
-import { BOLUM_SAYISI, bolumBul, SEKTOR_BOLUMU } from './bolum';
+import { bolumBul, SEKTOR_BOLUMU } from './bolum';
 import type { Rastgele } from './rastgele';
 
 /** Küçükten büyüğe bütün eşya seviyeleri. */
@@ -11,7 +11,8 @@ export const seviyeSerisi = (seviye: number): number => SERI.get(seviye)!;
 
 /** Bu bölümde düşen eşyanın seviyesi. İki seviyeli sektörde ilk yarı birinciyi, ikinci yarı ikinciyi düşürür. */
 export function bolumSeviyesi(n: number): number {
-  const { zorluk, sektor, bolum } = bolumBul(n);
+  const { zorluk, sektor, bolum, yer } = bolumBul(n);
+  if (yer) return SEVIYELER.at(-1)!; // Gezegenlerin kendi eşya serileri gelene kadar en yüksek seviye
   const liste = veri.seviyeler[zorluk - 1]![sektor - 1]!;
   return liste[Math.floor(((bolum - 1) * liste.length) / SEKTOR_BOLUMU)]!;
 }
@@ -25,7 +26,7 @@ export function sandikSeviyesi(tur: 'normal' | 'boss', n: number, rastgele: Rast
 
 /** Oyuncunun ulaştığı, üretebileceği seviyeler. */
 export const ulasilanSeviyeler = (enYuksek: number): number[] => {
-  const son = bolumSeviyesi(Math.min(enYuksek, BOLUM_SAYISI - 1));
+  const son = bolumSeviyesi(enYuksek);
   return SEVIYELER.filter((s) => s <= son);
 };
 

@@ -1882,5 +1882,18 @@
   "ozelDepo.kilitli.terfisiz": "Özel Depo DLC'si ile açılır. Eşyaların için ayrı 4 göz verir.",
   "ozelDepo.silinmez.terfisiz": "4 ayrı göz",
   "kaynakNereden.altin.terfisiz": "Bütün düşmanlardan düşer, en çok bosslardan. Eşya parçalayınca da gelir.",
-  "kaynakNereden.oz.terfisiz": "Gemin her seviye atlayınca {seviye}, orta bossu ilk yenişte {orta}, ana bossu ilk yenişte {ana} tane."
+  "kaynakNereden.oz.terfisiz": "Gemin her seviye atlayınca {seviye}, orta bossu ilk yenişte {orta}, ana bossu ilk yenişte {ana} tane.",
+  "serit.galaksiAcildi": "2. GALAKSİ AÇILDI",
+  "galaksi2.savas": "{gezegen} savaşı",
+  "asama.yuzey": "Yüzey",
+  "asama.tuneller": "Tüneller",
+  "asama.cekirdek": "Çekirdek",
+  "asamaHarfi.yuzey": "Y",
+  "asamaHarfi.tuneller": "T",
+  "asamaHarfi.cekirdek": "Ç",
+  "gezegen.organix": "Organix",
+  "gezegen.buz": "Buz",
+  "gezegen.mantar": "Mantar",
+  "gezegen.lav": "Lav",
+  "gezegen.hiclik": "Hiçlik"
 }

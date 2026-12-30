@@ -1,3 +1,4 @@
+import { enIleriBolum } from './bolum';
 import type { Anahtar } from '../dil';
 import veri from '../veri/yildizYiyen.json';
 import { bolumDalgalari } from './dalga';
@@ -161,13 +162,13 @@ export function filoSandiginiAl(d: OyunDurumu, hafta: number, sinir: number): 'o
   if (d.etkinlik.filoAlinan.includes(hafta)) return 'alinmis';
   if (d.sandiklar.normal.length >= sinir) return 'yerYok';
   d.etkinlik.filoAlinan = [...d.etkinlik.filoAlinan, hafta].slice(-20);
-  d.sandiklar.normal.push(bagliSandik(bolumSeviyesi(d.enYuksek)));
+  d.sandiklar.normal.push(bagliSandik(bolumSeviyesi(enIleriBolum(d))));
   return 'oldu';
 }
 /** Bekleyen sandıklardan yeri olanları alır, alınanları döner. Beklerken sınıra sayılmazlar. */
 export function bekleyenleriAl(d: OyunDurumu, sinir: (tur: SandikTuru) => number): Record<SandikTuru, number> {
   const alinan = { normal: 0, boss: 0 };
-  const seviye = bagliSandik(bolumSeviyesi(d.enYuksek));
+  const seviye = bagliSandik(bolumSeviyesi(enIleriBolum(d)));
   for (const tur of SANDIK_TURLERI) {
     const adet = Math.max(0, Math.min(d.etkinlik.bekleyen[tur], sinir(tur) - d.sandiklar[tur].length));
     for (let i = 0; i < adet; i++) d.sandiklar[tur].push(seviye);

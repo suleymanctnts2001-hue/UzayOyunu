@@ -464,6 +464,9 @@ export class SavasCizimi {
         this.duyuru = { metin: this.t('serit.turBitti'), bitis: saniye + 10 };
         continue;
       }
+      if (olay.tur === 'galaksiAcildi') {
+        this.kutlama = { metin: this.t('serit.galaksiAcildi'), bas: saniye };
+      }
       if (olay.tur === 'zorlukAcildi') {
         this.kutlama = { metin: this.t('serit.zorlukAcildi', { zorluk: zorlukAdi(olay.zorluk, this.t).toLocaleUpperCase(this.dil) }), bas: saniye };
         for (const x of [0.3, 0.5, 0.7]) this.efektEkle(this.r.isilti, { x: ayar.genislik * x * this.olcek, y: 70 * this.olcek }, 1.2);

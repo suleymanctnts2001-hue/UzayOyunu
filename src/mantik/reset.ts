@@ -80,6 +80,7 @@ export function yeniTur(d: OyunDurumu, b: HayatBonusu): void {
   d.kusanilan = {};
   d.sandiklar = { normal: [], boss: [] };
   d.n = d.enYuksek = 0;
+  d.galaksi2 = {};
   d.sinifBolumu = {};
   d.yenilenBosslar = [];
   d.kararli = null;

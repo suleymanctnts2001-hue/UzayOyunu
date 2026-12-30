@@ -1,0 +1,13 @@
+{
+  "aciklama": "2. galaksi, dokuman/ORGANIX.md. acik: false iken oyunda hiç görünmez. Kapalı gezegenler haritada Yakında yazar. Yeni gezegen listenin sonuna eklenir, sırası değişmez: kayıt ve sıralama bu sıraya bağlıdır.",
+  "acik": false,
+  "asamalar": ["yuzey", "tuneller", "cekirdek"],
+  "asamaBolumu": 10,
+  "gezegenler": [
+    { "ad": "organix", "acik": true },
+    { "ad": "buz", "acik": false },
+    { "ad": "mantar", "acik": false },
+    { "ad": "lav", "acik": false },
+    { "ad": "hiclik", "acik": false }
+  ]
+}

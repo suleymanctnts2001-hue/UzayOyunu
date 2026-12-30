@@ -44,6 +44,7 @@ function olaySesi(olay: OyunOlayi, sinif: Sinif): Efekt | null {
     case 'guc': return 'guc';
     case 'sandik': return 'sandikDustu';
     case 'seviye':
+    case 'galaksiAcildi':
     case 'zorlukAcildi': return 'seviye';
     default: return null;
   }

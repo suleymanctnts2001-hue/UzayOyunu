@@ -4,7 +4,7 @@ import siniflar from '../veri/siniflar.json';
 import hurdaci from '../veri/hurdaci.json';
 import { esyaFiyati, gunSonu, haftaSonu, HURDA_URUNLERI, hurdaciGunu, hurdaciHaftasi, kalanStok, SATILABILIR, satisHakki, satisTutari, tezgahKur, urunFiyati, yuvaAdedi, type Alim, type HurdaciGoruntusu, type Satis, type Tezgah } from './hurdaci';
 import { savasGoruntusu } from './savasGoruntusu';
-import { BOLUM_SAYISI, bolumBul, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
+import { BOLUM_SAYISI, bolumAcik, bolumBul, bolumPuani, enIleriBolum, Galaksi2, galaksi2Acik, sonrakiBolum, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
 import { ekle, gemiGucu, haftayiIsle, rekor, vurusIsle } from './istatistik';
 // #yonetici
@@ -145,6 +145,8 @@ export type OyunOlayi =
   | { tur: 'turBitti' }
   /** Zorluğun son bossu ilk kez yenildi. */
   | { tur: 'zorlukAcildi'; zorluk: number }
+  /** Zor Boşluk Efendisi ilk kez yenildi, 2. galaksi açıldı. */
+  | { tur: 'galaksiAcildi' }
   /** Amiral Gemisi'nin sandığından eşya çıktı. */
   | { tur: 'korsanEsyasi'; esya: Esya };
 
@@ -333,12 +335,12 @@ export class Oyun {
   }
 
   bolumeGit(n: number): void {
-    this.savasBaslat(Math.max(0, Math.min(n, BOLUM_SAYISI - 1)));
+    this.savasBaslat(Galaksi2.var(n) && galaksi2Acik(this.durum) ? n : Math.max(0, Math.min(n, BOLUM_SAYISI - 1)));
   }
 
   /** Haritadan seçim: yalnızca ulaşılmış bölümlere gidilir. */
   bolumSec(n: number): Sonuc {
-    if (!Number.isInteger(n) || n < 0 || n > this.durum.enYuksek) return { tamam: false, hata: 'hata.bolumKilitli' };
+    if (!bolumAcik(this.durum, n)) return { tamam: false, hata: 'hata.bolumKilitli' };
     this.bolumeGit(n);
     return { tamam: true };
   }
@@ -372,7 +374,8 @@ export class Oyun {
   }
   /** Ekran açıkken çağrılır: ilk açılışta ve yeni haftada tezgâhı kurar. */
   hurdaciyaBak(): void {
-    const { hurdaci, enYuksek } = this.durum;
+    const { hurdaci } = this.durum;
+    const enYuksek = enIleriBolum(this.durum);
     const an = this.hurdaciSaati();
     if (an === null) return;
     const hafta = hurdaciHaftasi(an);
@@ -504,7 +507,7 @@ export class Oyun {
       this.ara += dt;
       if (this.ara >= veri.bolumArasi) {
         if (durum.kal) this.bolumeGit(durum.n);
-        else this.bolumeGit(savas.sonuc === 'kazandi' ? durum.n + 1 : yenilgiBolumu(durum.n, veri.yenilgideGeri - this.hayat.yenilgiGeri));
+        else this.bolumeGit(savas.sonuc === 'kazandi' ? sonrakiBolum(durum, durum.n) : yenilgiBolumu(durum.n, veri.yenilgideGeri - this.hayat.yenilgiGeri));
       }
       return depodan;
     }
@@ -522,8 +525,12 @@ export class Oyun {
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
       if (olay.tip === 'ortaboss' || olay.tip === 'boss') {
         if (this.bossOdulu(olay.tip) && (durum.n + 1) % ZORLUK_BOLUMU === 0) {
-          if (resetAcik(durum)) olaylar.push({ tur: 'turBitti' });
-          else {
+          if (durum.n === BOLUM_SAYISI - 1) {
+            if (galaksi2Acik(durum)) {
+              Galaksi2.ac(durum.galaksi2);
+              olaylar.push({ tur: 'galaksiAcildi' });
+            } else if (resetAcik(durum)) olaylar.push({ tur: 'turBitti' });
+          } else {
             durum.enYuksek = Math.max(durum.enYuksek, durum.n + 1); // "Bu bölümde kal" açıkken de zorluk açılır
             olaylar.push({ tur: 'zorlukAcildi', zorluk: bolumBul(durum.n + 1).zorluk });
           }
@@ -534,6 +541,7 @@ export class Oyun {
     }
     if (this.savas.bitti('kazandi')) {
       durum.kararli = { n: durum.n, sure: savas.sure + veri.bolumArasi };
+      if (Galaksi2.var(durum.n)) Galaksi2.gec(durum.galaksi2, durum.n);
       ekle(durum.istatistik, 'gecilen', 1);
     }
     return olaylar;
@@ -645,7 +653,7 @@ export class Oyun {
   dunyaBaslat(boss: DunyaBossu, asama: number): void {
     const { durum } = this;
     // Bossun saldırısı oyuncunun ulaştığı en yüksek bölüme göredir: herkes savaşın çoğunda ayakta kalabilsin
-    const savas = new Savas(durum.enYuksek, this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri(), durum.reset, boss);
+    const savas = new Savas(enIleriBolum(durum), this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri(), durum.reset, boss);
     savas.destekSeviyeleri = { ...durum.destekSeviye };
     savas.hayat = this.hayat;
     savas.ekipman = ekipmanEtkisi(this.takili);
@@ -718,7 +726,7 @@ export class Oyun {
     return [{ tur: 'korsanEsyasi', esya }];
   }
   private get korsanSeviyesi(): number {
-    return korsanEsyaSeviyesi(this.durum.enYuksek, this.enIyiGemi.seviye);
+    return korsanEsyaSeviyesi(enIleriBolum(this.durum), this.enIyiGemi.seviye);
   }
   /** Yeni haftada stok dolar. Saat Hurdacı'nınkidir, bilinmiyorsa null döner. */
   private korsanHaftasi(): number | null {
@@ -762,7 +770,7 @@ export class Oyun {
       else return hata('hata.islemOlmadi');
       durum.canta.push(esya);
     } else if (urun === 'yasamOzu') durum.yasamOzu++;
-    else if (urun === 'veriKarti') materyalEkle(durum.materyal, { [kartSec(bolumBul(durum.enYuksek).zorluk, this.rastgele)]: 1 });
+    else if (urun === 'veriKarti') materyalEkle(durum.materyal, { [kartSec(bolumBul(enIleriBolum(durum)).zorluk, this.rastgele)]: 1 });
     else korsan.yagma += korsanVerisi.magaza.yagma.saat * 3600;
     korsan.para -= korsanFiyati(urun);
     korsan.alinan[urun]++;
@@ -793,7 +801,7 @@ export class Oyun {
   private savasBaslat(n: number): void {
     const { durum } = this;
     durum.n = n;
-    durum.enYuksek = Math.max(durum.enYuksek, n);
+    if (!Galaksi2.var(n)) durum.enYuksek = Math.max(durum.enYuksek, n);
     this.ara = 0;
     this.savasNo++;
     this.savas = new Savas(n, this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri(), durum.reset);
@@ -805,7 +813,7 @@ export class Oyun {
     const { durum } = this;
     const r = rekor(durum.istatistik, durum.sinif);
     r.seviye = Math.max(r.seviye, this.seviye);
-    r.bolum = Math.max(r.bolum, durum.n + 1);
+    r.bolum = Math.max(r.bolum, bolumPuani(durum.n));
     r.guc = Math.max(r.guc, gemiGucu(this.ozellikler));
   }
 

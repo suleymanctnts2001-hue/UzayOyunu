@@ -1,5 +1,5 @@
 import veri from '../veri/siralama.json';
-import { BOLUM_SAYISI } from './bolum';
+import { BOLUM_SAYISI, bolumPuani, enIleriBolum, puanGecerli } from './bolum';
 import ekonomi from '../veri/ekonomi.json';
 import { haftaBul, type Istatistik, type SinifRekoru, type ToplamAdi } from './istatistik';
 import type { OyunDurumu, Sinif } from './kayit';
@@ -74,7 +74,7 @@ export interface Skor {
 }
 
 /** Oyuncunun o anki bütün skorları. Yenilmemiş boss gibi boş olanlar yoktur. */
-export function skorlar(d: Pick<OyunDurumu, 'istatistik' | 'sinif' | 'reset' | 'enYuksek'>): Skor[] {
+export function skorlar(d: Pick<OyunDurumu, 'istatistik' | 'sinif' | 'reset' | 'enYuksek' | 'yenilenBosslar' | 'galaksi2'>): Skor[] {
   const i = d.istatistik;
   const siniflar = Object.entries(i.sinif) as [Sinif, SinifRekoru][];
   const toplamSeviye = siniflar.reduce((t, [, r]) => t + r.seviye, 0);
@@ -100,7 +100,7 @@ export function skorlar(d: Pick<OyunDurumu, 'istatistik' | 'sinif' | 'reset' | '
     }
     if (enIyi) cikti.push(skor(tablo, puan(enIyi[1]), enIyi[1], enIyi[0]));
   }
-  cikti.push(skor('rutbe', d.reset * 1000 + d.enYuksek + 1, d.reset, d.sinif));
+  cikti.push(skor('rutbe', d.reset * 1000 + bolumPuani(enIleriBolum(d)), d.reset, d.sinif));
   for (const ad of ['hasar', 'sure', 'boss', 'dusman', 'altin', 'efsanevi', 'sandik'] satisfies ToplamAdi[]) {
     const bol = ad === 'altin' ? veri.altinBoleni : 1;
     if (ad !== 'hasar' && i.tum[ad] >= 1) cikti.push(skor(ad, i.tum[ad] / bol, i.tum[ad], d.sinif));
@@ -116,7 +116,7 @@ export function supheler(i: Istatistik, simdi: number): string[] {
   for (const [ad, r] of Object.entries(i.sinif)) {
     if (!r) continue;
     if (!Number.isInteger(r.seviye) || r.seviye < 1 || r.seviye > ekonomi.enYuksekSeviye) s.push(`${ad}: seviye`);
-    if (!Number.isInteger(r.bolum) || r.bolum < 1 || r.bolum > BOLUM_SAYISI) s.push(`${ad}: bölüm`);
+    if (!puanGecerli(r.bolum)) s.push(`${ad}: bölüm`);
     if (r.hasar > r.guc * veri.hasarSiniri) s.push(`${ad}: hasar`);
     if (r.hizliBoss !== null && (r.hizliBoss < 100 || r.bolum < BOLUM_SAYISI)) s.push(`${ad}: hızlı boss`);
   }

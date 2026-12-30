@@ -1,6 +1,6 @@
 import { closeSync, copyFileSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, writeFileSync, writeSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { KAYIT_SURUMU, kayitCoz, SEZON, yeniDurum, YeniSurumHatasi, type OyunDurumu } from '../mantik/kayit';
+import { KAYIT_SURUMU, kayitCoz, kayitMetni, SEZON, yeniDurum, YeniSurumHatasi, type OyunDurumu } from '../mantik/kayit';
 
 /**
  * Kayıt önce geçici dosyaya yazılır, sonra yerine taşınır: elektrik kesilse de yarım kayıt kalmaz.
@@ -46,7 +46,7 @@ export class KayitDosyasi {
   resetYedegi(durum: OyunDurumu): boolean {
     try {
       const dosya = `${this.yol}.reset-${durum.reset + 1}`;
-      writeFileSync(`${dosya}.gecici`, JSON.stringify(durum), { flush: true });
+      writeFileSync(`${dosya}.gecici`, kayitMetni(durum), { flush: true });
       renameSync(`${dosya}.gecici`, dosya);
       return true;
     } catch (hata) {
@@ -77,7 +77,7 @@ export class KayitDosyasi {
       const gecici = `${this.yol}.gecici`;
       const d = openSync(gecici, 'w');
       try {
-        writeSync(d, JSON.stringify(durum));
+        writeSync(d, kayitMetni(durum));
         fsyncSync(d);
       } finally {
         closeSync(d);

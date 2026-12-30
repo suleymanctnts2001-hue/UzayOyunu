@@ -46,3 +46,13 @@ Buz, Mantar, Lav ve Hiçlik henüz hazır değil ama yapı onlar gelecekmiş gib
 ### Seviye ve terfi (kullanıcı kararı 30.12.2026)
 - Öteki 4 gezegenin eşyaları henüz hazır değil, kullanıcı sonra verecek. Seviye eğrisi, eşya seviyeleri ve güç hesabı şimdiden 5 gezegene (seviye 150'ye) göre kurulur, yalnızca açık gezegenlerin payı kullanılır.
 - Terfi şimdilik KAPALI (kullanıcı kararı 30.12.2026, `ekonomi.json` `terfiAcik`). Zor Boşluk Efendisi'nden sonraki tek yol 2. galaksidir. Terfi, yeni gezegenler ve seviyeler geldikten sonra yeniden ele alınır. O gün 2. galaksiye geçen oyuncunun daha hızlı terfi etmesi isteniyor.
+
+## Adımlar
+
+1. Kayıt ve ilerleme yapısı: BİTTİ (30.12.2026). `src/veri/galaksi2.json`, `src/mantik/galaksi2.ts`, `test/galaksi2.test.ts`.
+   - `galaksi2.json` içindeki `acik: false` olduğu sürece 2. galaksi oyunda hiç görünmez. Hepsi bitince `true` olur.
+   - Bölüm numaraları oyun açıkken 150'den sürer, diske `gezegen + aşama + bölüm` yazılır (`kayitMetni`). Gezegen savaşı son aşamanın 11. yeridir.
+   - Aşama bitince sırada bitmemiş olana geçilir, bitmiş aşamalar yeniden dolaşılmaz.
+   - Sıralama puanı 1. galakside 1-150, 2. galakside 200 + aşama × 100 + gezegen × 20 + bölümdür.
+   - Yaratıklar gelene kadar düşman ve sahne Zor Boşluk'unkidir, düşen eşya seviye 95'tir.
+2. Harita ekranları: sırada.

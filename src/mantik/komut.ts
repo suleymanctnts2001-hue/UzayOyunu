@@ -12,6 +12,8 @@ import { seviyeBul, type Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
 import { sandiginSeviyesi } from './dunyaEtkinligi';
 import type { HayatBonusu } from './hayat';
+import { galaksi2Acik } from './bolum';
+import type { Gecilenler } from './galaksi2';
 import type { KorsanAlimi, KorsanGoruntusu } from './korsan';
 // #gelistirici
 import type { KorsanGemisi } from './korsan';
@@ -106,6 +108,8 @@ export interface EnvanterGoruntusu {
   otomatikKalan: number;
   n: number;
   enYuksek: number;
+  /** 2. galaksi açıldıysa gezegen ve aşama başına geçilen bölüm, yoksa null. */
+  galaksi2: Gecilenler | null;
   yenilenBosslar: number[];
   kal: boolean;
   destekSeviye: OyunDurumu['destekSeviye'];
@@ -153,6 +157,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     otomatikKalan: oyun.depo.otomatikKalan,
     n: durum.n,
     enYuksek: durum.enYuksek,
+    galaksi2: galaksi2Acik(durum) ? durum.galaksi2 : null,
     yenilenBosslar: durum.yenilenBosslar,
     kal: durum.kal,
     destekSeviye: durum.destekSeviye,
