@@ -9,13 +9,14 @@ import type { EkipmanEtkisi } from '../src/mantik/ekipman';
 import type { Ozellikler } from '../src/mantik/formuller';
 import type { HayatBonusu } from '../src/mantik/hayat';
 import { KORSAN_GEMILERI, type KorsanGemisi } from '../src/mantik/korsan';
+import type { Sinif } from '../src/mantik/kayit';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
 import type { SavasYetenekleri } from '../src/mantik/yetenek';
 import veri from '../src/veri/korsan.json';
 
 export interface AvGemisi {
-  sinif: string;
+  sinif: Sinif;
   seviye: number;
   n: number;
   reset: number;
@@ -30,7 +31,7 @@ const ADIM = 0.05;
 const HEDEF: Record<KorsanGemisi, [number, number, number]> = { mekik: [0.6, 0.85, 1], avci: [0.35, 0.65, 0.9], yuk: [0.15, 0.45, 0.75], amiral: [0.05, 0.2, 0.5] };
 
 function avKur(g: AvGemisi, guc: number, tohum: number): Savas {
-  const s = new Savas(g.n, { ...g.guc, saldiri: g.guc.saldiri * guc }, rastgeleKur(tohum), g.destekler, g.yetenek, g.reset, null, null, () => g.seviye);
+  const s = new Savas(g.n, { ...g.guc, saldiri: g.guc.saldiri * guc }, rastgeleKur(tohum), g.destekler, g.yetenek, g.reset, null, null, () => g);
   Object.assign(s, { destekSeviyeleri: g.destekSeviye, hayat: g.hayat, ekipman: g.ekipman });
   for (let t = 0; t < 45; t += ADIM) s.ilerle(ADIM); // Beklerken yetenekler dolar
   return s;

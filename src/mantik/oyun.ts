@@ -674,7 +674,7 @@ export class Oyun {
   }
   private avKur(): void {
     const { durum } = this;
-    this.av = new Savas(durum.n, this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri(), durum.reset, null, null, () => this.seviye);
+    this.av = new Savas(durum.n, this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri(), durum.reset, null, null, () => ({ sinif: durum.sinif, seviye: this.seviye }));
     this.savasiAyarla();
     this.savasNo++;
   }

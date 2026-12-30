@@ -11,6 +11,7 @@ const oyunKur = (tohum = 1) => {
   let no = 0;
   return new Oyun(yeniDurum(0), rastgeleKur(tohum), new YerelKaynak(rastgeleKur(tohum + 1), () => `e${no++}`));
 };
+const avci = (seviye: number) => ({ sinif: 'avci' as const, seviye });
 const yurut = (oyun: Oyun, sn: number, dur: (o: OyunOlayi) => boolean = () => false) => {
   const olaylar: OyunOlayi[] = [];
   for (let t = 0; t < sn; t += 0.05) {
@@ -38,9 +39,9 @@ describe('Geminin gelişi', () => {
     for (const [ad, g] of Object.entries(veri.gemiler)) expect(say[ad as KorsanGemisi]! / 20_000).toBeCloseTo(g.sans, 1);
   });
   it('gemi seviyeyle güçlenir, para ve süre değişmez', () => {
-    expect(ortalamaHasar(50)).toBeGreaterThan(ortalamaHasar(25));
-    expect(ortalamaHasar(99)).toBeGreaterThanOrEqual(ortalamaHasar(95));
-    expect(gemiCani('mekik', 40, 1) / gemiCani('mekik', 40, 0)).toBeCloseTo(1.3 / 0.7, 5);
+    expect(ortalamaHasar('mekik', avci(50))).toBeGreaterThan(ortalamaHasar('mekik', avci(25)));
+    expect(ortalamaHasar('mekik', avci(99))).toBeGreaterThanOrEqual(ortalamaHasar('mekik', avci(95)));
+    expect(gemiCani('mekik', avci(40), 1) / gemiCani('mekik', avci(40), 0)).toBeCloseTo(1.3 / 0.7, 5);
   });
 });
 

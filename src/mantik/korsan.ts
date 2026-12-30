@@ -1,4 +1,5 @@
 import veri from '../veri/korsan.json';
+import type { Sinif } from './kayit';
 import type { Rastgele } from './rastgele';
 import { bolumSeviyesi, SEVIYELER } from './esyaSeviyesi';
 import { agirlikliSec, esyaYap, YUVALAR, type Esya, type SinifSilahi, type Yuva } from './esya';
@@ -39,23 +40,32 @@ export function gemiSec(rastgele: Rastgele): KorsanGemisi {
   return KORSAN_GEMILERI.find((g) => (r -= veri.gemiler[g].sans) < 0) ?? KORSAN_GEMILERI[0]!;
 }
 
-/** O seviyedeki ortalama ekipmanlı oyuncunun saniyelik hasarı, `arac/avDenge` ile ölçüldü. Ara seviyeler oranla bulunur. */
-export function ortalamaHasar(seviye: number): number {
-  const { seviye: S, sn } = veri.hasar;
+/** Gemiyle karşılaşan oyuncu. */
+export interface AvOyuncusu {
+  sinif: Sinif;
+  seviye: number;
+}
+/**
+ * O seviyedeki ortalama ekipmanlı oyuncunun bu gemiye saniyelik hasarı, `arac/avDenge` ile ölçüldü. Ara seviyeler oranla bulunur.
+ * Sınıfların hasarı ve yeteneklerinin süresi farklı olduğundan her sınıfın ortalaması ayrıdır.
+ */
+export function ortalamaHasar(gemi: KorsanGemisi, { sinif, seviye }: AvOyuncusu): number {
+  const S = veri.hasar.seviye;
+  const sn: number[] = veri.hasar.sn[sinif][gemi];
   const i = Math.max(1, Math.min(S.length - 1, S.findIndex((s) => s >= seviye) < 0 ? S.length - 1 : S.findIndex((s) => s >= seviye)));
   const p = Math.max(0, (seviye - S[i - 1]!) / (S[i]! - S[i - 1]!));
   return sn[i - 1]! * (sn[i]! / sn[i - 1]!) ** p;
 }
-/** Geminin canı oyuncunun kendi hasarına değil, seviyesinin ortalamasına göredir: iyi ekipman daha çok gemi patlatır. */
-export const gemiCani = (gemi: KorsanGemisi, seviye: number, zar: number) => {
+/** Geminin canı oyuncunun kendi hasarına değil, sınıfının ve seviyesinin ortalamasına göredir: iyi ekipman daha çok gemi patlatır. */
+export const gemiCani = (gemi: KorsanGemisi, oyuncu: AvOyuncusu, zar: number) => {
   const { kacis, katsayi } = veri.gemiler[gemi];
   const [az, cok] = veri.canSapmasi as [number, number];
-  return ortalamaHasar(seviye) * kacis * katsayi * (az + (cok - az) * zar);
+  return ortalamaHasar(gemi, oyuncu) * kacis * katsayi * (az + (cok - az) * zar);
 };
 
 interface AvBaglari {
   rastgele: Rastgele;
-  seviye: () => number;
+  oyuncu: () => AvOyuncusu;
   /** Limandan çıkan gemiyi sahneye koyar, kimliğini döner. */
   ekle: (can: number) => number;
   /** Gemi yerini aldı, vurulabilir. */
@@ -99,7 +109,7 @@ export class KorsanAvi {
         return b.olay({ tur: 'korsanUyari' });
       case 'uyari':
         if (this.an < veri.sure.uyari) return;
-        this.kimlik = b.ekle(gemiCani(this.gemi!, b.seviye(), b.rastgele()));
+        this.kimlik = b.ekle(gemiCani(this.gemi!, b.oyuncu(), b.rastgele()));
         // #gelistirici
         if (this.kolay) b.zayiflat?.(this.kimlik);
         // #son

@@ -8,7 +8,7 @@ import { BOSS_GIRISI, bossKunyesi, BossSavasi, type BossGoruntusu, type BossOlay
 import { TitanSavasi, type AnaBoss, type DunyaBossu, type TitanOlayi } from './titanSavasi';
 import type { KapiEkleri } from './karaDelik';
 import { esBolum, KaraDelikSavasi, type KapiOlayi, type Yaratik } from './karaDelikSavasi';
-import { KorsanAvi, type AvOlayi, type KorsanGemisi } from './korsan';
+import { KorsanAvi, type AvOlayi, type AvOyuncusu, type KorsanGemisi } from './korsan';
 import karaDelik from '../veri/karaDelik.json';
 import yildizYiyen from '../veri/yildizYiyen.json';
 import { bolumBul, type Bolum } from './bolum';
@@ -277,15 +277,15 @@ export class Savas {
     private readonly dunya: DunyaBossu | null = null,
     /** Verilirse savaş Kara Delik Geçidi'dir, bu dalgadan başlar. Sektörün etkileri ve bölümün düşmanları gelmez. */
     private readonly kapiGirisi: ({ dalga: number } & Partial<KapiEkleri>) | null = null,
-    /** Verilirse savaş korsan avıdır: gemi bu seviyenin ortalamasına göredir, bölümün düşmanları gelmez, av kendiliğinden bitmez. */
-    avSeviyesi: (() => number) | null = null,
+    /** Verilirse savaş korsan avıdır: gemi bu sınıfın ve seviyenin ortalamasına göredir, bölümün düşmanları gelmez, av kendiliğinden bitmez. */
+    avOyuncusu: (() => AvOyuncusu) | null = null,
   ) {
     this.bolum = bolumBul(n);
     const { sektor, zorluk } = this.bolum;
     const s = sektorler[sektor - 1]!;
     const kapida = kapiGirisi !== null;
-    this.etkiler = dunya || kapida || avSeviyesi ? {} : s.etki;
-    this.dalgalar = kapida || avSeviyesi ? [] : dunya ? [['boss']] : bolumDalgalari(n);
+    this.etkiler = dunya || kapida || avOyuncusu ? {} : s.etki;
+    this.dalgalar = kapida || avOyuncusu ? [] : dunya ? [['boss']] : bolumDalgalari(n);
     if (!dunya && sektor === ozelAv.sektor) {
       // Nadir av, dalganın ilk küçük düşmanının yerine gelir.
       for (const d of this.dalgalar) {
@@ -296,14 +296,14 @@ export class Savas {
     const { tur } = this.bolum;
     // Orta boss 1. zorlukta 1, sonrakilerde 2 mekanik kullanır. 3 barlı bossun kuralları BossSavasi'ndadır.
     this.bossCani = tur === 'boss' ? bossKunyesi(this.bolum).can : s[tur === 'normal' ? 'miniboss' : 'ortaboss'].can;
-    this.bossMekanikleri = tur === 'ortaboss' && !dunya && !kapida && !avSeviyesi ? s.ortaboss.mekanikler.slice(0, zorluk) : [];
-    this.dalgaSayisi = kapida ? karaDelik.dalgaSayisi : avSeviyesi ? 1 : this.dalgalar.length;
+    this.bossMekanikleri = tur === 'ortaboss' && !dunya && !kapida && !avOyuncusu ? s.ortaboss.mekanikler.slice(0, zorluk) : [];
+    this.dalgaSayisi = kapida ? karaDelik.dalgaSayisi : avOyuncusu ? 1 : this.dalgalar.length;
     this.can = oyuncu.can;
     for (const d of destekler) this.destekCani[d] = 1;
     this.yetenekleriKur(yetenekler);
-    if (avSeviyesi) {
+    if (avOyuncusu) {
       this.av = new KorsanAvi({
-        rastgele, seviye: avSeviyesi,
+        rastgele, oyuncu: avOyuncusu,
         ekle: (can) => this.korsanEkle(can),
         hazir: (id) => { for (const d of this.dusmanlar) if (d.id === id) d.giris = 1; },
         kaldir: (id) => {
