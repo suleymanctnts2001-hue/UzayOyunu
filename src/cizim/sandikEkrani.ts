@@ -39,14 +39,15 @@ export class SandikEkrani {
   private no = 0;
   /** Yavaş bilgisayarda küçülür, sonraki oyunda hatırlanır. */
   private kalite = Number(localStorage.getItem('sandikKalitesi')) || 1;
-  private atla: (() => boolean) | null = null;
+  /** Canlandırma sürerken tıklama hiçbir şey yapmaz. */
+  private oynuyor = false;
 
   constructor(private readonly kok: HTMLElement, private readonly t: Cevir, private readonly ses: (ad: PencereSesi) => void, private readonly karart = true) {
     this.tekrar = el('button', { className: 'dugme kutu', onclick: (olay) => {
       olay.stopPropagation();
       if (this.istek) void this.oynat(this.istek, 2); // Art arda açılış yarı sürede oynar
     } }, t('sandik.tekrarAc'));
-    this.perde = el('div', { className: 'sperde', onclick: () => { if (!this.atla?.()) this.kapat(); } }, this.tuval, this.yazi, this.tekrar, el('small', {}, t('sandik.kapat')));
+    this.perde = el('div', { className: 'sperde', onclick: () => { if (!this.oynuyor) this.kapat(); } }, this.tuval, this.yazi, this.tekrar, el('small', {}, t('sandik.kapat')));
   }
 
   get acik(): boolean {
@@ -70,7 +71,8 @@ export class SandikEkrani {
     const { istek } = this;
     if (!istek) return;
     this.no++;
-    this.istek = this.atla = null;
+    this.istek = null;
+    this.oynuyor = false;
     this.perde.remove();
     istek.kapaninca();
   }
@@ -78,7 +80,7 @@ export class SandikEkrani {
   async oynat(istek: SandikIstegi, hiz = 1): Promise<void> {
     const no = ++this.no;
     this.istek = istek;
-    this.atla = () => true; // Hazırlanırken gelen tıklama perdeyi kapatmasın
+    this.oynuyor = true;
     const { tur, ayar } = istek;
     this.yazi.classList.remove('gor');
     this.perde.classList.remove('bitti');
@@ -111,14 +113,6 @@ export class SandikEkrani {
       this.ad.style.color = renk;
       this.alt.textContent = `${this.t(`nadirlik.${ad}` as Anahtar)} · ${this.t('esya.seviye', { seviye: esya.seviye })}`;
     });
-    this.atla = () => {
-      if (bitti) return false;
-      if (hazir) {
-        bas = performance.now() - 60_000; // Sona atlar
-        sesCal();
-      }
-      return true;
-    };
 
     const araliklar: number[] = [];
     let onceki = 0;
@@ -144,6 +138,7 @@ export class SandikEkrani {
       if (s >= yaziAni(tur)) this.yazi.classList.add('gor');
       if (!bitti && hazir && s >= bitisAni(tur, hazir.materyaller.length)) {
         bitti = true;
+        this.oynuyor = false;
         this.kalite = sonrakiKalite(this.kalite, araliklar);
         localStorage.setItem('sandikKalitesi', String(this.kalite));
         this.perde.classList.add('bitti');

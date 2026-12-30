@@ -95,7 +95,7 @@ Animasyon yaklaşık 3 sn: eşyalar borulardan reaktöre akar, `birlesme_8kare.p
 
 ## 9. Düzen (duzen_1_gemi, duzen_2_destek)
 - 7 gemi kartı: sınıf renginde ışık, seviye veya DLC etiketi, 3 önemli skill, düğme. 8. yerde DLC kartı Steam sayfasını açar, hepsine sahip olanda görünmez. Açılır reklam yok.
-- 5 destek kartı: seçililer 1 ve 2 numaralı, altın çerçeveli. Geliştirme bedeli kartta. İki seçiliyken üçüncüyü seçmek hangisinin çıkacağını sorar.
+- 5 destek kartı: seçililer altın çerçeveli, numara yazmaz (30.12.2026). Geliştirme bedeli kartta. İki seçiliyken üçüncüyü seçmek hangisinin çıkacağını sorar.
 
 ## 10. Sıralama (siralama.png)
 - Kurallar aynı, pencere ortak boya gelir. Kürsü resmi eski pencere.png'den kesilir. Satır yüksekliği 30, yazılar en az 11.

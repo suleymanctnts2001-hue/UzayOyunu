@@ -32,7 +32,7 @@ Bütün ışıklar çıkan eşyanın nadirlik rengindedir; oyunun mevcut nadirli
 - Oranlar DEĞİŞMEZ, bu yalnızca görüntüdür. Eşya açılış başlamadan belirlenir ve kaydedilir; oyun yarıda kapanırsa eşya kaybolmaz, iki kez verilmez.
 
 ## Kullanım
-- Bir kez basınca animasyon sona atlar, ikinci basışta kapanır. Kapanmazsa sonuç ekranda kalır, kendiliğinden kaybolmaz.
+- Animasyon bitene kadar tıklama hiçbir şey yapmaz (30.12.2026), bitince basınca kapanır. Kapanmazsa sonuç ekranda kalır, kendiliğinden kaybolmaz.
 - "Tekrar aç" düğmesi varsa art arda açılışta süre yarıya iner.
 - Otomatik aç bu ekranı AÇMAZ. Şeritteki sandık simgesinde küçük ışık ve mevcut bildirim yeter. Oyuncunun işini bölmez.
 - Ayarlarda sarsıntı kapalıysa titreme ve ekran sarsıntısı olmaz; hareketi azalt açıksa beyaz parlama da olmaz. Parlama saniyede 3'ü geçmez, şimşekler tam ekran parlatmaz.

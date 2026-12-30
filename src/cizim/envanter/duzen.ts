@@ -131,7 +131,7 @@ function destekGemileri(o: DuzenOrtak, a: DuzenArayuzu, secim: readonly (Destek 
       const altin = d.altin >= bedel.altin;
       const disli = (d.materyal.disli ?? 0) >= bedel.disli;
       return el('section', { className: `destek kutu${yer >= 0 ? ' secili' : ''}`, stil: `--r:${DESTEK_RENGI[x]}` },
-        resim(destekVerisi[x].gorselYan, 'gemi'), yer >= 0 && el('em', { className: 'dno' }, String(yer + 1)),
+        resim(destekVerisi[x].gorselYan, 'gemi'),
         el('b', {}, t(`destek.${x}`)), el('span', { className: 'dseviye' }, t('destek.seviye', { seviye })),
         el('p', { title: destekEtkisi(o, x) }, destekEtkisi(o, x, true)),
         el('button', { className: `dugme kutu${yer >= 0 ? ' ana' : ''}`, ariaPressed: String(yer >= 0), onclick: () => sec(x) }, t(yer >= 0 ? 'dugme.destekCikar' : 'dugme.destekSec')),
