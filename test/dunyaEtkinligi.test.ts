@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { etkinlikKur } from '../sunucu/etkinlik.mjs';
-import { bekleyenleriAl, oduluYaz, type EtkinlikDurumu, type HaftaOdulu } from '../src/mantik/dunyaEtkinligi';
+import { bekleyenleriAl, oduluYaz, saldiriYazisi, type EtkinlikDurumu, type HaftaOdulu } from '../src/mantik/dunyaEtkinligi';
 import { esyaYap } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { kayitCoz, yeniDurum } from '../src/mantik/kayit';
@@ -13,12 +13,13 @@ import ayar from '../src/veri/yildizYiyen.json';
 const PZT = Date.parse('2027-01-04T09:00:00+03:00');
 const SAAT = 3_600_000;
 const GUN = 24 * SAAT;
+let dlc = false;
 let an: number;
 let depo: { etkinlik?: unknown };
 let oyuncular: Record<string, { ad: string; bot?: boolean; yonetici?: boolean; engelli?: boolean }>;
 let s: ReturnType<typeof etkinlikKur>;
 const kur = () => etkinlikKur(ayar, depo, {
-  siniflar: Object.keys(siniflar), degisti: () => {}, oyuncu: (id) => oyuncular[id] ?? null, kendisi: (b) => oyuncular[b.id] ?? 404, seviye: () => 99, reset: () => 0,
+  siniflar: Object.keys(siniflar), degisti: () => {}, oyuncu: (id) => oyuncular[id] ?? null, kendisi: (b) => oyuncular[b.id] ?? 404, seviye: () => 99, reset: () => 0, dlc: () => dlc,
 }, () => an);
 const durum = (id: string) => s.durum({ id }) as EtkinlikDurumu;
 const saldir = (id: string, hasar: number) => {
@@ -29,6 +30,7 @@ const saldir = (id: string, hasar: number) => {
 
 beforeEach(() => {
   an = PZT + SAAT;
+  dlc = false;
   depo = {};
   oyuncular = Object.fromEntries(['a', 'b', 'c'].map((id) => [id, { ad: id }]));
   s = kur();
@@ -205,4 +207,16 @@ describe('Dünya Bossu ödülleri', () => {
     expect(d.altin).toBeGreaterThan(0);
     expect(d.etkinlik.bekleyen.boss).toBe(4);
   });
+});
+
+it("Giriş Hakkı DLC'si günde 4 saldırı verir, dördü de toplama yazılır", () => {
+  expect(durum('a')).toMatchObject({ hak: 3, enCok: 3 });
+  dlc = true;
+  expect(durum('a')).toMatchObject({ hak: 4, enCok: 4 });
+  for (const kalan of [3, 2, 1, 0]) expect(saldir('a', 100).hak).toBe(kalan);
+  expect(s.basla({ id: 'a', sinif: 'avci' })).toBe(429);
+  expect(durum('a')).toMatchObject({ toplam: 400, saldiri: 4 });
+  dlc = false; // Hak eksiye düşmez
+  expect(durum('a')).toMatchObject({ hak: 0, enCok: 3 });
+  expect([saldiriYazisi(21), saldiriYazisi(22), saldiriYazisi(5, 4)]).toEqual(['21 / 21', '22 / 28', '5 / 28']);
 });

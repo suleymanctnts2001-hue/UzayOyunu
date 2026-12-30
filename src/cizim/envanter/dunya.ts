@@ -1,5 +1,5 @@
 import { sayiYaz, type Cevir } from '../../dil';
-import { odulKartNadirligi, basamakBul, FILO_ODULU, HAFTALIK_HAK, ODULLER, type EtkinlikCevabi, type EtkinlikIstegi, type EtkinlikSatiri, type FiloSatiri } from '../../mantik/dunyaEtkinligi';
+import { odulKartNadirligi, basamakBul, FILO_ODULU, ODULLER, saldiriYazisi, type EtkinlikCevabi, type EtkinlikIstegi, type EtkinlikSatiri, type FiloSatiri } from '../../mantik/dunyaEtkinligi';
 import { gezegenAsamasi } from '../../mantik/yildizYiyen';
 import siniflar from '../../veri/siniflar.json';
 import veri from '../../veri/yildizYiyen.json';
@@ -118,13 +118,14 @@ export function dunyaPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolea
         el('div', { className: 'dafisAlt' }, el('div', {}, el('b', {}, t('etkinlik.bossCani')), el('span', {}, el('b', {}, say(kalan)), ` / ${say(e.can)}`)),
           el('div', { className: 'dcan' }, el('i', { stil: `width:${(kalan / e.can) * 100}%;background-image:url("${gorselAdresi('yildiz_yiyen/can_bari/can.png')}")` })))),
       el('section', { className: 'dhak kutu' }, el('h3', {}, t('etkinlik.hakkin')),
-        el('div', { className: 'delmas' }, ...Array.from({ length: veri.zaman.gunlukHak }, (_, i) => el('i', { className: i < e.hak ? '' : 'yok' })), el('b', {}, `${e.hak} / ${veri.zaman.gunlukHak}`)),
+        el('div', { className: 'delmas' }, ...Array.from({ length: e.enCok }, (_, i) => el('i', { className: i < e.hak ? '' : 'yok' })), 
+          e.enCok === veri.zaman.gunlukHak && el('span', { className: 'kdlc kutu', title: t('etkinlik.dlc.aciklama', { n: veri.zaman.gunlukHak + veri.zaman.dlcHak }) }, resim('menu/kilit.png'), t('kapi.dlc')), el('b', {}, `${e.hak} / ${e.enCok}`)),
         el('small', {}, ...(e.acik ? [`${t('etkinlik.yenilenmesine')} `, el('b', {}, kalanYaz(e.yenilenme - an, t)), t('etkinlik.birikmez')] : [])),
         el('div', { className: 'dbas' }, ...dugme())),
       el('section', { className: 'dilk kutu' }, el('h3', {}, t('etkinlik.haftaSiralamasi')), el('button', { className: 'dtumu', onclick: () => { Object.assign(a, { sekme: 'siralama', filolar: false }); ciz(); } }, t('etkinlik.tumu')),
         el('div', {}, ...(satirlar.length === 0 ? [el('p', {}, t('etkinlik.bosListe'))] : uzak ? [...satirlar.slice(0, 3).map(satir), el('i', {}, '•••'), ...cevre.map(satir)] : satirlar.slice(0, 6).map(satir)))),
       el('section', { className: 'ddurum kutu' }, el('h3', {}, t('etkinlik.durumun')),
-        ozet(t('etkinlik.toplam'), say(e.toplam)), ozet(t('etkinlik.enIyi'), say(e.enIyi)), ozet(t('etkinlik.yapilan'), `${e.saldiri} / ${HAFTALIK_HAK}`), el('hr'),
+        ozet(t('etkinlik.toplam'), say(e.toplam)), ozet(t('etkinlik.enIyi'), say(e.enIyi)), ozet(t('etkinlik.yapilan'), saldiriYazisi(e.saldiri, e.enCok)), el('hr'),
         el('div', { className: 'dozet' }, el('span', { className: 'dbasamak' }, bossSandigi(), el('b', {}, e.sonraki ? t('etkinlik.odulu', { basamak: ilk(e.sonraki.son) }) : t(e.sira === 1 ? 'etkinlik.zirve' : 'etkinlik.ilkSaldiri'))),
           e.sonraki && el('small', {}, t('etkinlik.hasarKaldi', { hasar: say(e.sonraki.kalan) }))),
         el('div', { className: 'dyol' }, el('i', { stil: `width:${e.sonraki ? (e.toplam / (e.toplam + e.sonraki.kalan)) * 100 : e.sira === 1 ? 100 : 0}%` }))),
@@ -134,7 +135,7 @@ export function dunyaPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolea
   const siralamaEkrani = (): Cocuk[] => {
     const satir = (s: EtkinlikSatiri) => el('div', { className: `dbsatir kutu${s.ben ? ' ben' : ''}` },
       el('b', { className: 'dsira' }, String(s.sira)), gemi(s), adi(s), el('span', { className: 'dsinif' }, resim(`sembol/sinif_${s.sinif}.png`), t(`sinif.${s.sinif}`)),
-      el('span', { className: 'dadet' }, `${s.saldiri} / ${HAFTALIK_HAK}`), el('span', { className: 'dbest' }, say(s.enIyi)), el('span', { className: 'dbas2' }, ...basamakYazisi(s.sira, s.saldiri)), el('b', { className: 'dhasar' }, say(s.toplam)));
+      el('span', { className: 'dadet' }, saldiriYazisi(s.saldiri)), el('span', { className: 'dbest' }, say(s.enIyi)), el('span', { className: 'dbas2' }, ...basamakYazisi(s.sira, s.saldiri)), el('b', { className: 'dhasar' }, say(s.toplam)));
     const ben = cevap!.liste?.cevre.find((s) => s.ben);
     return [
       el('section', { className: 'dkursu kutu' }, sahne(KURSU), el('div', { className: 'dperde' }), ...KURSU_SIRASI.flatMap((i): Cocuk[] => {
@@ -145,7 +146,7 @@ export function dunyaPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolea
       el('div', { className: 'dbaslik' }, ...(['sira', 'oyuncu', 'sinif', 'saldiri'] as const).map((k) => el('span', {}, t(`etkinlik.kolon.${k}`))), el('span', {}, t('etkinlik.enIyi')), el('span', {}, t('etkinlik.kolon.odul')), el('span', {}, t('etkinlik.toplam'))),
       el('div', { className: 'dliste' }, ...(satirlar.length === 0 ? [el('p', {}, t('etkinlik.bosListe'))] : satirlar.slice(3).map(satir))),
       el('section', { className: 'dben kutu' }, ...(ben ? [
-        el('div', { className: 'dsira' }, el('b', {}, String(ben.sira)), el('small', {}, t('siralama.seninSiran'))), gemi(ben), adi(ben), el('span', { className: 'dadet' }, t('etkinlik.saldiriSayisi', { n: ben.saldiri })),
+        el('div', { className: 'dsira' }, el('b', {}, String(ben.sira)), el('small', {}, t('siralama.seninSiran'))), gemi(ben), adi(ben), el('span', { className: 'dadet' }, t('etkinlik.saldiriSayisi', { sayi: saldiriYazisi(ben.saldiri, e.enCok) })),
         el('span', { className: 'dbas2' }, ...basamakYazisi(ben.sira, ben.saldiri), e.sonraki && ` · ${t('etkinlik.icinKaldi', { basamak: ilk(e.sonraki.son), hasar: say(e.sonraki.kalan) })}`),
         el('div', { className: 'dhasar' }, el('b', {}, say(ben.toplam)), cevap!.yukselis > 0 && el('small', {}, t('siralama.yukseldin', { n: cevap!.yukselis }))),
       ] : [el('p', {}, t('etkinlik.ilkSaldiri'))])),

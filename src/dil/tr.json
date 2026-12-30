@@ -1298,7 +1298,7 @@
   "etkinlik.ilkSaldiri": "Sıralamaya girmek için saldır",
   "etkinlik.bosListe": "Bu hafta daha kimse saldırmadı.",
   "etkinlik.saldiriKesme": "{saldiri} saldırı · {kesme} kesme",
-  "etkinlik.saldiriSayisi": "{n} / 21 saldırı",
+  "etkinlik.saldiriSayisi": "{sayi} saldırı",
   "etkinlik.kolon.sira": "Sıra",
   "etkinlik.kolon.oyuncu": "Oyuncu",
   "etkinlik.kolon.sinif": "Sınıf",
@@ -1793,5 +1793,6 @@
   "hurdaci.bugunSatis": "satış",
   "hurdaci.satildiBildirim": "{ad} satıldı: +{altin} altın",
   "hurdaci.satOnay": "{ad} {altin} altına satılacak, geri alınmaz. Emin misin?",
-  "hurdaci.satEvet": "Sat"
+  "hurdaci.satEvet": "Sat",
+  "etkinlik.dlc.aciklama": "Giriş Hakkı DLC'siyle günde {n} saldırı"
 }

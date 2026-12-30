@@ -1007,7 +1007,7 @@ Kaynaklar: `gorseller/yildiz_yiyen/iskelet.json` (parçaların yeri, eklemler, s
 
 ### Zaman
 - Pazartesi 09.00'da başlar, sonraki pazartesi 08.00'de biter (Türkiye saati, UTC+3). Saat sunucudan alınır, oyuncunun bilgisayar saatine güvenilmez.
-- Günde 3 saldırı hakkı vardır, 09.00'da yenilenir, birikmez. Haftada en çok 21 saldırı.
+- Günde 3 saldırı hakkı vardır, 09.00'da yenilenir, birikmez. Haftada en çok 21 saldırı. **Giriş Hakkı DLC'si** günde 4, haftada 28 yapar ve dördü de sıralamaya sayılır (kullanıcı kararı, 30.12.2026).
 
 ### Savaş
 - Saldırı 90 saniyedir ve otomatiktir. Gemi ölürse saldırı biter, o ana kadarki hasar sayılır.
@@ -1060,7 +1060,7 @@ Kaynaklar: `gorseller/yildiz_yiyen/iskelet.json` (parçaların yeri, eklemler, s
 
 ### Güvenlik ve sunucu
 - Hasar tavanı oyuncunun seviyesine göre `sunucu.tavan` tablosundan gelir, ölçülen en iyi hasarın yaklaşık 5 katıdır ve geçen süreyle orantılıdır.
-- Olamayacak kadar yüksek hasarı ve günde 3'ten fazla saldırıyı sunucu reddeder. Sunucuya ulaşılamazsa yalnızca etkinlik kapalı görünür, oyun sürer. Mevcut kayıtlar ve sezon değişmez.
+- Olamayacak kadar yüksek hasarı ve günlük haktan fazla saldırıyı sunucu reddeder. Sunucuya ulaşılamazsa yalnızca etkinlik kapalı görünür, oyun sürer. Mevcut kayıtlar ve sezon değişmez.
 - 13. bölümdeki "kendi sunucumuz yok" kuralı geçerlidir. Etkinlik şimdilik yalnız arkadaş denemesindeki sunucuyla çalışır. Steam sürümünde kapalıdır, ne olacağına çıkıştan önce karar verilir.
 
 ## 21. FİLO (KURAL, 30.12.2026)

@@ -1298,7 +1298,7 @@
   "etkinlik.ilkSaldiri": "Attack to enter the ranking",
   "etkinlik.bosListe": "Nobody has attacked this week yet.",
   "etkinlik.saldiriKesme": "{saldiri} attacks · {kesme}× killed",
-  "etkinlik.saldiriSayisi": "{n} / 21 attacks",
+  "etkinlik.saldiriSayisi": "{sayi} attacks",
   "etkinlik.kolon.sira": "Rank",
   "etkinlik.kolon.oyuncu": "Player",
   "etkinlik.kolon.sinif": "Class",
@@ -1793,5 +1793,6 @@
   "hurdaci.bugunSatis": "sales",
   "hurdaci.satildiBildirim": "Sold {ad}: +{altin} gold",
   "hurdaci.satOnay": "Sell {ad} for {altin} gold? This can't be undone.",
-  "hurdaci.satEvet": "Sell"
+  "hurdaci.satEvet": "Sell",
+  "etkinlik.dlc.aciklama": "{n} attacks a day with the Extra Entry DLC"
 }

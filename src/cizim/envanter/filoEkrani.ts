@@ -3,7 +3,7 @@ import { BOLUM_SAYISI, bolumAdi } from '../../mantik/bolum';
 import {
   bekleyenKisiler, degisimAni, etiketCoz, FILO, filoAltinBonusu, filoBedeli, stilCoz, seviyeIlerlemesi, uyeIslemleri, uyeleriSirala, type Filo, type FiloGorevi, type GorevTuru, type FiloCevabi, type FiloIslemi, type FiloIstegi, type FiloOlayi, type FiloOzeti, type FiloRengi, type FiloStili, type FiloUyesi, type KatilimTuru, type UyeSirasi,
 } from '../../mantik/filo';
-import { HAFTALIK_HAK } from '../../mantik/dunyaEtkinligi';
+import { saldiriYazisi } from '../../mantik/dunyaEtkinligi';
 import siniflar from '../../veri/siniflar.json';
 import { gorselAdresi } from '../gorseller';
 import { rutbeAdi, rutbeGorseli } from '../rutbe';
@@ -238,7 +238,7 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
     const sirali = uyeleriSirala(g.uyeler, a.sirala);
     const secili = g.uyeler.find((u) => u.id === a.secili) ?? g.uyeler.find((u) => u.ben)!;
     const satir = (u: FiloUyesi) => el('button', { className: `fsatir kutu${u.ben ? ' ben' : ''}${u === secili ? ' secili' : ''}`, onclick: () => { a.secili = u.id; ciz(); } },
-      resim(rutbeGorseli(u.rutbe), 'frutbe'), gemisi(u), stilliAd('em', adi(u), u.adStil), rol(u), el('span', {}, `${u.saldiri} / ${HAFTALIK_HAK}`), el('span', {}, say(u.katki)),
+      resim(rutbeGorseli(u.rutbe), 'frutbe'), gemisi(u), stilliAd('em', adi(u), u.adStil), rol(u), el('span', {}, saldiriYazisi(u.saldiri)), el('span', {}, say(u.katki)),
       el('span', { className: u.cevrimici ? 'acik' : '' }, u.cevrimici ? t('filo.cevrimici') : onceYaz(an - u.son, t)), el('b', {}, say(u.hasar)));
     const bilgi = (yazi: string, deger: string) => el('div', { className: 'dozet' }, el('span', {}, yazi), el('b', {}, deger));
     const yer = uyeleriSirala(g.uyeler, 'hasar').indexOf(secili) + 1;
@@ -263,7 +263,7 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
         el('div', { className: 'fliste' }, ...sirali.map(satir))),
       el('section', { className: 'fkart kutu' }, el('div', { className: 'fkartArka', stil: `background-image:linear-gradient(#0000 45%,#071126),url("${gorselAdresi('acilis/arka_plan.png')}")` }), el('div', { className: 'fkartGemi' }, gemisi(secili)),
         el('div', { className: 'fkartYazi' }, el('div', { className: 'fkartAd' }, el('span', { title: rutbeAdi(secili.rutbe, t) }, resim(rutbeGorseli(secili.rutbe))), stilliAd('h2', adi(secili), secili.adStil, true), rol(secili)),
-          bilgi(t('filo.haftaHasari'), secili.hasar > 0 ? t('filo.filoda', { hasar: say(secili.hasar), n: yer }) : '0'), bilgi(t('filo.saldirilar'), `${secili.saldiri} / ${HAFTALIK_HAK}`), bilgi(t('filo.gorevPayi'), say(secili.katki)),
+          bilgi(t('filo.haftaHasari'), secili.hasar > 0 ? t('filo.filoda', { hasar: say(secili.hasar), n: yer }) : '0'), bilgi(t('filo.saldirilar'), saldiriYazisi(secili.saldiri)), bilgi(t('filo.gorevPayi'), say(secili.katki)),
           bilgi(t('filo.katilma'), onceYaz(an - secili.katildi, t)), el('hr'), ...dugmeler)),
     ];
   };

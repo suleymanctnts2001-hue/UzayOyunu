@@ -1,5 +1,5 @@
 {
-  "zaman": { "utcFarki": 3, "baslangicSaati": 9, "bitisSaati": 8, "gunlukHak": 3 },
+  "zaman": { "utcFarki": 3, "baslangicSaati": 9, "bitisSaati": 8, "gunlukHak": 3, "dlcHak": 1 },
   "gezegenAsamalari": [1, 1, 2, 2, 3, 3, 4],
   "kareHizi": 60,
   "savas": {

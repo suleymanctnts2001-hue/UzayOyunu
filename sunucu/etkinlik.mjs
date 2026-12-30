@@ -5,7 +5,7 @@ const SAAT = 3_600_000;
 const GUN = 24 * SAAT;
 const HAFTA = 7 * GUN;
 
-/** `depo`: { etkinlik } alanı kaydedilen nesne. `ortam`: kendisi, oyuncu, seviye, reset ve degisti sorguları. */
+/** `depo`: { etkinlik } alanı kaydedilen nesne. `ortam`: kendisi, oyuncu, seviye, reset, dlc ve degisti sorguları. */
 export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
   const { zaman, savas, sunucu, oduller } = ayar;
   // Hafta pazartesi 09.00'da başlar. 1 Ocak 1970 perşembeydi, haftası üç gün önce başlamıştı
@@ -116,7 +116,9 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
   }
 
   const kayit = (id) => (e().oyuncular[id] ??= { toplam: 0, enIyi: 0, saldiri: 0, gun: 0, adet: 0, an: 0 });
-  const hak = (k, an) => zaman.gunlukHak - (k?.gun === gunNo(an) ? k.adet : 0);
+  /** Giriş Hakkı DLC'sinin saldırısı da sıralamaya sayılır (kullanıcı kararı). */
+  const gunlukHak = (b) => zaman.gunlukHak + (ortam.dlc?.(b, 'girisHakki') ? zaman.dlcHak : 0);
+  const hak = (b, k, an) => gunlukHak(b) - (k?.gun === gunNo(an) ? k.adet : 0);
   const kisi = (b) => ortam.kendisi(b);
 
   function durum(b) {
@@ -131,7 +133,7 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
     const ust = i < 0 ? null : oduller.basamaklar.findLast((x) => x.son < i + 1);
     return {
       simdi: an, hafta: d.hafta, acik, bitis: haftaSonu(d.hafta), acilis: haftaBasi(d.hafta + 1),
-      hak: acik ? hak(k, an) : 0, yenilenme: (gunNo(an) + 1) * GUN + kayma,
+      hak: acik ? Math.max(0, hak(b, k, an)) : 0, enCok: gunlukHak(b), yenilenme: (gunNo(an) + 1) * GUN + kayma,
       toplam: k?.toplam ?? 0, enIyi: k?.enIyi ?? 0, saldiri: k?.saldiri ?? 0, can: d.can, kesim: k ? kesim(k) : 0,
       sira: i < 0 ? null : i + 1, sonraki: ust ? { son: ust.son, kalan: s[ust.son - 1][1].toplam - k.toplam + 1 } : null,
       unvan: d.unvanlar?.[b.id] ?? 0, rozet: !!d.rozetler?.[b.id], oduller: d.oduller?.[b.id] ?? [],
@@ -145,7 +147,7 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
     if (an >= haftaSonu(e().hafta)) return 423;
     if (!ortam.siniflar.includes(b.sinif)) return 400;
     const k = kayit(b.id);
-    if (hak(k, an) <= 0) return 429;
+    if (hak(b, k, an) <= 0) return 429;
     const gun = gunNo(an);
     k.adet = k.gun === gun ? k.adet + 1 : 1;
     k.gun = gun;

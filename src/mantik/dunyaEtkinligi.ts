@@ -34,6 +34,8 @@ export interface EtkinlikDurumu {
   /** Sıradaki haftanın başı. */
   acilis: number;
   hak: number;
+  /** Günlük hak, Giriş Hakkı DLC'siyle bir fazla. */
+  enCok: number;
   yenilenme: number;
   toplam: number;
   enIyi: number;
@@ -130,7 +132,9 @@ export function dakikalikAltin(d: OyunDurumu): number {
 /** Filosu bu sırada bitiren üyenin altını. */
 export const filoAltini = (d: OyunDurumu, sira: number) => Math.round(dakikalikAltin(d) * (veri.filo.basamaklar.find((b) => sira <= b.son)?.dakika ?? 0));
 
-export const HAFTALIK_HAK = veri.zaman.gunlukHak * 7;
+const HAFTALIK_HAK = veri.zaman.gunlukHak * 7;
+/** "12 / 21". Yalnızca Giriş Hakkı DLC'si olan 21'i geçebilir. */
+export const saldiriYazisi = (n: number, enCok = n > HAFTALIK_HAK ? veri.zaman.gunlukHak + veri.zaman.dlcHak : veri.zaman.gunlukHak) => `${n} / ${enCok * 7}`;
 const SANDIK_TURLERI = ['normal', 'boss'] as const;
 
 /** Etkinlik sandığı satılamaz eşya verir. `sandiklar` listesinde eksi seviyeyle durur. */

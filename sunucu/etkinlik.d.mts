@@ -17,6 +17,7 @@ interface Ortam {
   kendisi(b: Istek): object | number;
   seviye(id: string): number;
   reset(id: string): number;
+  dlc?(b: Istek, ad: 'girisHakki'): boolean;
   /** Oyuncunun filosunun numarası ve filonun herkese görünen bilgisi. */
   filosu?(id: string): number | null;
   filoOzeti?(no: number): FiloOzeti | null;

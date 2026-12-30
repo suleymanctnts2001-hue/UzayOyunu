@@ -126,9 +126,9 @@ const gorunus = (id) => {
   const ek = veri.listeler.seviye?.[id]?.ek ?? [];
   return { gemi: siniflar[ek[4]] ?? 'avci', rutbe: ek[3] ?? 0 };
 };
-const etkinlik = etkinlikKur(JSON.parse(readFileSync(ETKINLIK_AYARI, 'utf8')), veri, ortam);
 /** Arkadaş denemesinde bütün DLC'ler açıktır. Steam'e geçince sahiplik burada Steam'e sorulur, oyunun sözüne güvenilmez. */
 const dlc = (_b, _ad) => true;
+const etkinlik = etkinlikKur(JSON.parse(readFileSync(ETKINLIK_AYARI, 'utf8')), veri, { ...ortam, dlc });
 const filo = filoKur(JSON.parse(readFileSync(FILO_AYARI, 'utf8')), veri, {
   ...ortam,
   oyuncuBul: (ad) => Object.keys(veri.oyuncular).find((id) => sade(veri.oyuncular[id].ad) === sade(ad)) ?? null,
