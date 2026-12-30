@@ -5,6 +5,7 @@
  * ZAMAN=dosya.json ile tek tohumun saat saat gelişimi yazılır: seviye, derece, birleştirme, boss yenilgileri.
  * DUNYA=1 ile tek tohumun her günkü gücüyle Yıldız Yiyen'e 90 saniyelik saldırının hasarı yazılır.
  * KAPI=dosya.json ile tek tohumun her günkü gemisi yazılır, Kara Delik'te kaçıncı dalgaya ulaştığını `arac/kapiDenge.ts` ölçer. TUR ile birlikte terfiler de sürer.
+ * MARKET=al|sat|satdlc|hepsi ile oyuncu Hurdacı'dan alabildiği her şeyi alır, günlük hakkıyla fazla materyalini satar ya da ikisini birden yapar.
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
 import { writeFileSync } from 'node:fs';
@@ -25,6 +26,7 @@ import { Savas } from '../src/mantik/savas';
 import { agac, agacPasifleri, bosPuan, savasYetenekleri, type Aktif, type PasifTuru, type SavasYetenekleri, type Usta, type Yetenek } from '../src/mantik/yetenek';
 import destekVerisi from '../src/veri/destekler.json';
 import { birlestirmeAdaylari, seviyeGrubu } from '../src/mantik/uretim';
+import { kalanStok, SATILABILIR, satisHakki, satisTutari, yuvaAdedi, type Alim } from '../src/mantik/hurdaci';
 import veri from '../src/veri/savas.json';
 import siniflar from '../src/veri/siniflar.json';
 import yetenekVerisi from '../src/veri/yetenekler.json';
@@ -156,6 +158,48 @@ async function sandiklariAc(oyun: Oyun): Promise<void> {
   oyun.gucuYenile();
 }
 
+const MARKET = process.env.MARKET ?? 'hic';
+/** Oyuncu haftanın bir gününde başlar, tohuma göre değişir. Oyunun 12 saati takvimde bir gündür. */
+const marketAni = (saat: number, tohum: number) => (4 + (tohum * 3) % 7) * 86_400_000 + 6 * 3_600_000 + (saat / GUNLUK_SAAT) * 86_400_000;
+/** Satarken elde bırakılan: desteklere ve yuvalara lazım olanı satmaz. */
+const YEDEK = { disli: 100, kristalMavi: 40, kristalMor: 20, kart: 4 };
+
+/** Yarım saatte bir markete bakar. `hesap`: harcanan ve satıştan gelen altın, alınan ürünler. */
+function marketeUgra(oyun: Oyun, saat: number, tohum: number, hesap: { harcanan: number; satis: number; alinan: Record<string, number> }): void {
+  const { durum } = oyun;
+  oyun.hurdaciSaati = () => marketAni(saat, tohum);
+  oyun.pazarAcik = MARKET === 'satdlc' || MARKET === 'hepsi';
+  oyun.hurdaciyaBak();
+  const tezgah = durum.hurdaci.tezgah!;
+  if (MARKET !== 'al') {
+    while (durum.hurdaci.satilan.length < satisHakki(oyun.pazarAcik)) {
+      const [en] = SATILABILIR.map((ad) => {
+        const adet = Math.min(yuvaAdedi(ad), (durum.materyal[ad] ?? 0) - (YEDEK[ad as keyof typeof YEDEK] ?? YEDEK.kart));
+        return { ad, adet, altin: adet > 0 ? satisTutari(ad, adet, tezgah.sv, true).alacak : 0 };
+      }).sort((a, b) => b.altin - a.altin);
+      if (!en || en.adet < 1) break;
+      const sonuc = oyun.hurdaciyaSat({ hafta: tezgah.hafta, sira: durum.hurdaci.satilan.length, ad: en.ad, adet: en.adet });
+      if (!sonuc.tamam) break;
+      hesap.satis += sonuc.altin;
+    }
+  }
+  if (MARKET !== 'al' && MARKET !== 'hepsi') return;
+  const al = (ad: string, alim: Alim) => {
+    const once = durum.altin;
+    if (!oyun.hurdacidanAl(alim).tamam) return false;
+    hesap.harcanan += once - durum.altin;
+    hesap.alinan[ad] = (hesap.alinan[ad] ?? 0) + 1;
+    return true;
+  };
+  for (const urun of ['yasamOzu', 'kart', 'disli', 'kristalMor', 'kristalMavi'] as const) while (al(urun, { hafta: tezgah.hafta, urun, kalan: kalanStok(tezgah, urun) }));
+  // Seviyesine yakın kötü eşyaya altın harcamaz, takılıdan iyiyse alır
+  tezgah.esyalar.forEach(({ esya }, i) => {
+    const takili = durum.kusanilan[SINIF]?.[esya.yuva];
+    if (esya.seviye <= oyun.seviye && (!takili || deger(esya) > deger(takili)) && al('esya', { hafta: tezgah.hafta, esya: i })) depoyaTak(oyun, esya.id);
+  });
+}
+const depoyaTak = (oyun: Oyun, id: string) => { oyun.depo.kusan(id); oyun.gucuYenile(); };
+
 /** O günkü gemiyle Yıldız Yiyen'e saldırıların ortalaması. */
 function dunyaOlc(oyun: Oyun, gun: number) {
   const { durum } = oyun;
@@ -184,6 +228,7 @@ async function oyna(tohum: number) {
   let sure = 0;
   let yenilgi = 0;
   let gun = 0;
+  const hesap = { harcanan: 0, satis: 0, alinan: {} as Record<string, number> };
   let oncekiTurlar = 0; // Biten turların süresi
   while (!gecis.has(BOLUM_SAYISI - 1) && sure < EN_COK_SAAT * 3600) {
     const suruyordu = oyun.savas.sonuc === 'suruyor';
@@ -207,6 +252,7 @@ async function oyna(tohum: number) {
     }
     if (bosPuan(oyun.yetenek, oyun.seviye) > 0) puanDagit(oyun);
     if (sure % 60 < ADIM) agaciGelistir(oyun);
+    if (MARKET !== 'hic' && sure % 1800 < ADIM) marketeUgra(oyun, (oncekiTurlar + sure) / 3600, tohum, hesap);
     // Elindeki altın bedelin 2 katını geçince desteği geliştirir, hepsini harcamaz.
     for (const d of destekler) {
       if (oyun.durum.altin > 2 * destekBedeli(oyun.durum.destekSeviye[d]).altin) oyun.destekGelistir(d);
@@ -231,7 +277,7 @@ async function oyna(tohum: number) {
       }
     }
   }
-  return { oyun, gecis, sure, yenilgi };
+  return { oyun, gecis, sure, yenilgi, hesap };
 }
 
 const hayatOzu = (oyun: Oyun) => DAL_DUGUMLERI.reduce((t, d) => t + d.oz * seviyesi(oyun.durum.hayat, d.id), 0);
@@ -319,10 +365,11 @@ console.table(HEDEF.slice(0, ZORLUK_SAYISI).map(([hedefSeviye, hedefGun], i) => 
   const goster = (f: (g: { saat: number; seviye: number }) => number) => oyunlar.map((o) => (o.gecis.has(son) ? f(o.gecis.get(son)!) : '-')).join(' / ');
   return { zorluk: bolumYazisi(son), 'hedef seviye': hedefSeviye, seviye: goster((g) => g.seviye), 'hedef gün': hedefGun, gün: goster((g) => +(g.saat / GUNLUK_SAAT).toFixed(1)) };
 }));
-for (const { oyun, gecis: g, sure, yenilgi } of oyunlar) {
+for (const { oyun, gecis: g, sure, yenilgi, hesap } of oyunlar) {
   const { altin, yasamOzu, materyal } = oyun.durum;
   console.log(
     `Tur ${g.has(BOLUM_SAYISI - 1) ? 'bitti' : `BİTMEDİ (${bolumYazisi(oyun.durum.enYuksek)})`}: ${(sure / 3600).toFixed(1)} saat, ` +
       `seviye ${oyun.seviye}, ${yenilgi} yenilgi, altın ${Math.round(altin)}, öz ${yasamOzu}, ağaçta ${hayatOzu(oyun)} öz, ${JSON.stringify(materyal)}`,
   );
+  if (MARKET !== 'hic') console.log(`  Market: kazanılan altın ${Math.round(oyun.durum.istatistik.tum.altin)}, harcanan ${Math.round(hesap.harcanan)}, satıştan ${hesap.satis}, alınan ${JSON.stringify(hesap.alinan)}`);
 }
