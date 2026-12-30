@@ -1235,5 +1235,8 @@
   "statNe.nadirMateryal": "Mavi ve Mor Kristal bulma şansını artırır.",
   "statNe.veriKarti": "Bosslardan Veri Kartı düşme şansını artırır.",
   "statNe.yavaslatma": "Yavaşlatılan düşmanlar daha seyrek ateş eder.",
-  "hayat.herSeviye": "her seviye"
+  "hayat.herSeviye": "her seviye",
+  "admin.yildizYiyen": "Yıldız Yiyen (sahne denemesi)",
+  "admin.gezegen": "Gezegen {asama}",
+  "admin.kapat": "Kapat"
 }

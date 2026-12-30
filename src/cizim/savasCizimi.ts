@@ -11,6 +11,7 @@ import sektorler from '../veri/sektorler.json';
 import ayar from '../veri/serit.json';
 import { agac, agacAktifleri, aktifTanimi, type Aktif } from '../mantik/yetenek';
 import { bossOdasiMi } from '../mantik/sesler';
+import { EtkinlikSahnesi } from './yildizYiyen/sahne';
 import { SINIFLAR, type Sinif } from '../mantik/kayit';
 import siniflar from '../veri/siniflar.json';
 import type { Filo, Yerlesim } from './filo';
@@ -220,6 +221,8 @@ export class SavasCizimi {
   private readonly kalkanParlamasi = new Map<number, number>();
   private readonly golgeler = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
   private gelisAni = 0;
+  /** Yıldız Yiyen'in sahnesi, ilk açılışta yüklenir. */
+  private etkinlikSahnesi: EtkinlikSahnesi | Promise<void> | null = null;
   private izler = new Map<number, DusmanIzi>();
   private efektler: Efekt[] = [];
   private yazilar: Yazi[] = [];
@@ -253,6 +256,7 @@ export class SavasCizimi {
   ayarla({ efektAzalt, sarsinti }: { efektAzalt: boolean; sarsinti: boolean }): void {
     this.azalt = this.tamir.azalt = this.lazer.azalt = this.carpma.azalt = efektAzalt;
     this.sarsintiAcik = sarsinti;
+    if (this.etkinlikSahnesi instanceof EtkinlikSahnesi) this.etkinlikSahnesi.azalt = efektAzalt;
   }
 
   static async yukle(filo: Filo, olcek: number, t: Cevir, dil: Dil, sahne = SERIT): Promise<SavasCizimi> {
@@ -294,10 +298,20 @@ export class SavasCizimi {
   }
 
   zeminCiz(c: CanvasRenderingContext2D, saniye: number): void {
+    if (this.etkinlik) return this.etkinlik.sahne.zeminCiz(c, saniye, this.etkinlik.g);
     (this.bossOdasi ? this.sektor?.bossHaritasi : this.sektor?.harita)?.ciz(c, saniye);
   }
 
-  get bossOdasi(): boolean {
+  /** Sahnesi hazırsa süren etkinlik. */
+  private get etkinlik() {
+    const g = this.g?.etkinlik;
+    return g && this.etkinlikSahnesi instanceof EtkinlikSahnesi ? { g, sahne: this.etkinlikSahnesi } : null;
+  }
+  /** Zemin değişince değişen ad. */
+  get zeminAdi(): string {
+    return this.etkinlik ? 'etkinlik' : this.bossOdasi ? 'boss' : 'sektor';
+  }
+  private get bossOdasi(): boolean {
     return this.g !== null && bossOdasiMi(this.g);
   }
 
@@ -325,6 +339,11 @@ export class SavasCizimi {
     }
     this.tamir.al(this.g, goruntu, saniye);
     this.g = goruntu;
+    if (goruntu.etkinlik) this.etkinlikSahnesi ??= EtkinlikSahnesi.yukle(this.olcek).then((s) => {
+      s.azalt = this.azalt;
+      this.etkinlikSahnesi = s;
+    });
+    else this.etkinlikSahnesi = null; // Büyük görseller yalnızca etkinlikte bellekte durur
     const oda = bolumBul(goruntu.n);
     this.sektoruHazirla(oda);
     this.boss.hazirla(oda);
@@ -579,6 +598,7 @@ export class SavasCizimi {
       if (bossIzi) this.boss.skilleriCiz(c, bossIzi.yer, g, (kimlik) => this.bitis?.yerler.get(kimlik ?? OYUNCU) ?? this.gemiYeri(kimlik ?? OYUNCU, saniye)!, saniye, dt, this.azalt, kat);
     };
     if (!bossIzi) this.boss.cekim = 0;
+    this.etkinlik?.sahne.titanCiz(c, saniye);
     bossSkilleri('dip');
     this.cizilen.clear();
     if (boss) this.derindekiDusman(c, boss, saniye, dt, gecen);
@@ -660,6 +680,7 @@ export class SavasCizimi {
       if (g.can < g.enCokCan || g.kalkan > 0) this.inceBar(c, x, y - 42 * olcek, 70, DESTEK_BARI, g.can / g.enCokCan);
       if (g.kalkan > 0) this.inceBar(c, x, y - 50 * olcek, 70, KALKAN_BARI, Math.min(1, g.kalkan / (g.enCokCan * 0.4)));
     } else this.arayuz(c, g, dt, saniye);
+    this.etkinlik?.sahne.barCiz(c, this.etkinlik.g);
   }
 
   /** Düşman ve üstünde patlayanlar tek derinliktedir. Çekilen düşman uzaklaşır gibi küçülür. */

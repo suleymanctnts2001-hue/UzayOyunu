@@ -11,6 +11,7 @@ import { el, resim } from './envanter/el';
 import { kaynakYazisi } from './envanter/ipucu';
 import { SEKME_IKONU } from './sekmeler';
 import ayar from '../veri/serit.json';
+import etkinlikVerisi from '../veri/yildizYiyen.json';
 import { fareAyarla, fareKur } from './fare';
 import { Filo } from './filo';
 import { SavasCizimi } from './savasCizimi';
@@ -239,7 +240,7 @@ async function basla(): Promise<void> {
   });
 
   let onceki = performance.now() / 1000;
-  let oncekiOda = false;
+  let oncekiOda = 'sektor';
   let odaDegisimi = -1;
   const ciz = () => {
     if (!sahne) return;
@@ -249,10 +250,11 @@ async function basla(): Promise<void> {
     c.clearRect(0, 0, tuval.width, tuval.height);
     c.save();
     c.clip(dis);
-    const oda = sahne.bossOdasi;
+    const oda = sahne.zeminAdi;
     if (oda !== oncekiOda) {
       oncekiOda = oda;
       odaDegisimi = saniye;
+      gorunurluk(acik); // Etkinlik sahnesi daha akıcı çizilir
     }
     sahne.zeminCiz(c, saniye);
     const karartma = 1 - (saniye - odaDegisimi) / 0.6; // Harita değişimi sert görünmesin
@@ -271,7 +273,7 @@ async function basla(): Promise<void> {
   let cizici: number | undefined = window.setInterval(ciz, 1000 / kareHizi);
   gorunurluk = (gorunur) => {
     clearInterval(cizici);
-    cizici = gorunur ? window.setInterval(ciz, 1000 / kareHizi) : undefined;
+    cizici = gorunur ? window.setInterval(ciz, 1000 / (oncekiOda === 'etkinlik' ? etkinlikVerisi.kareHizi : kareHizi)) : undefined;
   };
   gorunurluk(acik);
   window.serit.yuklendi();

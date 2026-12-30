@@ -31,6 +31,7 @@ import {
   type Aktif, type Yetenek, type SinifKurallari, type YetenekDurumu,
 } from './yetenek';
 import { OYUNCU, Savas, type YetenekGoruntusu, type BossDurumu, type OyuncuDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
+import type { EtkinlikGoruntusu } from './yildizYiyen';
 
 /** Çizim tarafına giden anlık görüntü. Düz veridir, süreçler arasında kopyalanabilir. */
 export interface Goruntu {
@@ -75,6 +76,8 @@ export interface Goruntu {
   /** Terfi hazırsa kazanılacak rütbenin sırası, değilse null. */
   terfi: number | null;
   bildirimler: Bildirimler;
+  /** Yıldız Yiyen sahnesi. Açıkken normal savaş kaldığı yerde bekler. */
+  etkinlik: EtkinlikGoruntusu | null;
 }
 
 /** Menü düğmelerindeki kırmızı sayılar. */
@@ -106,6 +109,7 @@ export class Oyun {
   readonly depo: Depo;
   /** Steam'e Çek. Bağlantı kurulana kadar null. */
   steam: SteamCekme | null = null;
+  private etkinlik: EtkinlikGoruntusu | null = null;
   // #gelistirici
   sahteSteam: SahteSteam | null = null;
   // #son
@@ -334,6 +338,7 @@ export class Oyun {
     depo.ilerle(dt);
     const depodan = this.depoOlaylari;
     this.depoOlaylari = [];
+    if (this.etkinlik) return depodan;
     if (savas.sonuc !== 'suruyor') {
       this.ara += dt;
       if (this.ara >= veri.bolumArasi) {
@@ -392,6 +397,8 @@ export class Oyun {
       savasNo: this.savasNo,
       n: durum.n,
       ...savasGoruntusu(s, durum.destekler),
+      ...(this.etkinlik && { dusmanlar: [], mermiler: [], boss: null, bossDurumlari: [], etkinSkiller: [], isaretli: null }),
+      etkinlik: this.etkinlik,
       sinif: durum.sinif,
       yuvalar: Array.from({ length: YETENEK_YUVASI }, (_, i) => {
         const id = this.yetenek.yuvalar[i];
@@ -446,6 +453,12 @@ export class Oyun {
     const kart = ilk && odul.ilkKart > 0 ? odul.ilkKart : this.rastgele() < odul.kartSansi * (1 + this.depo.hayat.veriKarti) ? 1 : 0;
     materyalEkle(durum.materyal, { veriKarti: kart });
     return ilk;
+  }
+
+  /** Yıldız Yiyen'i açar, `null` normal savaşa döner. */
+  etkinligiAc(etkinlik: EtkinlikGoruntusu | null): void {
+    this.etkinlik = etkinlik;
+    this.savasNo++;
   }
 
   private savasBaslat(n: number): void {

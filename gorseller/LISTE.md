@@ -830,3 +830,60 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 - `bar_ici_maske.png` 2062×197
 - `enerji.png` 1823×76
 - `yerlesim.json` ölçüler ve süreler
+
+## yildiz_yiyen
+
+- `iskelet.json` parçaların yeri, eklemler, süreler ve çizim sırası, tek kaynak
+- `amblem.png` 300×300
+- `arka_kol.png` 349×262
+- `arka_plan.png` 2172×724
+- `bas_kapali.png` 318×317
+- `bas_kukreme.png` 313×318
+- `duman.png` 644×357
+- `el_acik.png` 595×595
+- `el_isaret.png` 529×495
+- `el_pence.png` 516×569
+- `el_yumruk.png` 489×495
+- `govde.png` 765×625
+- `omuz_zirhi.png` 310×405
+- `on_kol.png` 310×405
+- `titan_kareler.png` 1280×1360
+- `zemin.png` 2172×724
+- `can_bari/can.png` 1485×68
+- `can_bari/cerceve.png` 2172×724
+- `can_bari/sure.png` 1102×56
+- `gezegen/gezegen_1.png` 540×540
+- `gezegen/gezegen_2.png` 540×540
+- `gezegen/gezegen_3.png` 540×540
+- `gezegen/gezegen_4.png` 540×540
+- `skiller/isin.png` 2338×79
+- `skiller/kara_delik.png` 2338×83
+- `skiller/kuyruklu_kure.png` 2338×70
+- `skiller/meteor.png` 2338×84
+- `skiller/mizrak.png` 2338×87
+- `skiller/sok_dalgasi.png` 2338×80
+- `skiller/supernova.png` 2338×114
+- `skiller/tas_halkasi.png` 2338×82
+- `taslar/tas_0.png` 44×44
+- `taslar/tas_1.png` 30×33
+- `taslar/tas_2.png` 18×19
+- `taslar/tas_3.png` 20×27
+- `taslar/tas_4.png` 14×15
+- `taslar/tas_5.png` 16×16
+- `taslar/tas_6.png` 25×24
+- `taslar/tas_7.png` 27×32
+- `taslar/tas_8.png` 17×19
+- `vurus/catlak.png` 1480×123
+- `vurus/isik_sutunu.png` 1480×122
+- `vurus/kaya_kubbe.png` 1480×104
+- `vurus/kilic_izi.png` 1480×123
+- `vurus/patlama.png` 1480×122
+- `vurus/sarmal.png` 1480×151
+- `vurus/yildiz_halka.png` 1480×121
+- `vurus/zemin_halkasi.png` 1480×110
+- `yan_pozlar/don.png` 618×724
+- `yan_pozlar/firlat.png` 865×724
+- `yan_pozlar/geri.png` 622×724
+- `yan_pozlar/kaldir.png` 605×724
+- `yan_pozlar/kukre.png` 702×724
+- `yan_pozlar/yumruk.png` 917×724

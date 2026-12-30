@@ -1235,5 +1235,8 @@
   "statNe.nadirMateryal": "Raises the chance to find Blue and Purple Crystals.",
   "statNe.veriKarti": "Raises the chance for bosses to drop a Data Card.",
   "statNe.yavaslatma": "Slowed enemies fire less often.",
-  "hayat.herSeviye": "per level"
+  "hayat.herSeviye": "per level",
+  "admin.yildizYiyen": "Star Eater (scene test)",
+  "admin.gezegen": "Planet {asama}",
+  "admin.kapat": "Close"
 }

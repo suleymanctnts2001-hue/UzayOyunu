@@ -1,0 +1,489 @@
+{
+ "aciklama": "Piksel, parcanin sol ustunden. eklem: parcanin donme noktasi. govdede: govde resmindeki baglanti yeri. aci: durus acisi, saat yonu arti. Cizim sirasi listedeki gibi, arkadan one.",
+ "govde_donme_noktasi": [
+  470,
+  560
+ ],
+ "parcalar": [
+  {
+   "ad": "duman",
+   "eklem": [
+    360,
+    30
+   ],
+   "govdede": [
+    455,
+    500
+   ],
+   "olcek": 1.0,
+   "aci": 0
+  },
+  {
+   "ad": "arka_kol",
+   "eklem": [
+    75,
+    60
+   ],
+   "govdede": [
+    700,
+    250
+   ],
+   "olcek": 1.0,
+   "aci": 35
+  },
+  {
+   "ad": "govde"
+  },
+  {
+   "ad": "bas_kapali",
+   "eklem": [
+    170,
+    285
+   ],
+   "govdede": [
+    405,
+    115
+   ],
+   "olcek": 1.05,
+   "aci": 0
+  },
+  {
+   "ad": "bas_kukreme",
+   "eklem": [
+    160,
+    285
+   ],
+   "govdede": [
+    405,
+    115
+   ],
+   "olcek": 1.05,
+   "aci": 0
+  },
+  {
+   "ad": "on_kol",
+   "eklem": [
+    150,
+    130
+   ],
+   "govdede": [
+    120,
+    150
+   ],
+   "olcek": 1.05,
+   "aci": 52,
+   "el_noktasi_eklemden": [
+    -75,
+    220
+   ],
+   "not": "el_noktasi olceklenmeden, aci kadar dondurulur"
+  },
+  {
+   "ad": "el_acik",
+   "eklem": [
+    440,
+    420
+   ],
+   "olcek": 0.78
+  },
+  {
+   "ad": "el_pence",
+   "eklem": [
+    420,
+    395
+   ],
+   "olcek": 0.78
+  },
+  {
+   "ad": "el_yumruk",
+   "eklem": [
+    395,
+    320
+   ],
+   "olcek": 0.78
+  },
+  {
+   "ad": "el_isaret",
+   "eklem": [
+    435,
+    320
+   ],
+   "olcek": 0.78
+  },
+  {
+   "ad": "omuz_zirhi",
+   "eklem": [
+    150,
+    130
+   ],
+   "govdede": [
+    120,
+    150
+   ],
+   "olcek": 1.05,
+   "aci": 52,
+   "not": "En son, elden de sonra cizilir. on_kol donusunun yalnizca %18'i kadar doner; zirh omuzda kalir, kol altinda hareket eder"
+  }
+ ],
+ "bekleme": {
+  "dongu_sn": 18,
+  "bas_donusu": "cok hafif, 4.5 sn'de bir. Yuz +-9 px, tac +-6 px, sac ters yone 3 px; ustune +-0.9 derece",
+  "gogus_yildizi": "cok yavas: 4.5 sn'de bir, parlaklik 0.85-1.15. Asla tamamen sonmez, hizli yanip sonme yok",
+  "merkez_yildiz_govdede": [
+   527,
+   245
+  ],
+  "arka_kol": "4.5 sn'de bir +-11 derece ve +-12 px asagi yukari",
+  "duman": "dalga yukaridan asagi akar; ust kenar sabit, alta indikce yatay 26+12 px, dikey 17+9 px",
+  "on_kol_inisi": "ara ara: 1.5 sn'de iner (on_kol acisi -34, el -20 derece, el_pence), 1 sn bekler, 1.5 sn'de kalkar. Bazen yarim iner. Oyunda 6-10 sn'de bir rastgele, saldiri baslarken yapilmaz"
+ },
+ "kareler": {
+  "dosya": "titan_kareler.png",
+  "hucre": [
+   160,
+   170
+  ],
+  "satirlar": [
+   "govde",
+   "bas_agiz",
+   "on_kol",
+   "el",
+   "arka_kol",
+   "duman",
+   "yildiz",
+   "tas_halka"
+  ],
+  "agiz_acilisi": "bas_kapali -> satir 1 kare 2 -> kare 3 -> bas_kukreme; ara kareler 0.08 sn. Kapanis tersi",
+  "el_kapanisi": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   7
+  ],
+  "el_notu": "5 ve 6. karelerde bir parmak eksik, kullanma. Duran pozlarda buyuk el_*.png dosyalari, kareler yalnizca hizli geciste",
+  "not": "Kareler kucuktur (hucre basina ~150 px); boss oyundaki boyundan buyuk gosterilecekse duran hallerde buyuk parcalari kullan"
+ },
+ "taslar": "taslar/ icindeki parcalar titanin cevresinde egik bir halkada doner, 12 sn'de bir tur; yarisi arkasindan yarisi onunden gecer",
+ "skiller": {
+  "kare_boyu": {
+   "mizrak": [
+    334,
+    87
+   ],
+   "meteor": [
+    334,
+    84
+   ],
+   "kara_delik": [
+    334,
+    83
+   ],
+   "isin": [
+    334,
+    79
+   ],
+   "kuyruklu_kure": [
+    334,
+    70
+   ],
+   "sok_dalgasi": [
+    334,
+    80
+   ],
+   "tas_halkasi": [
+    334,
+    82
+   ],
+   "supernova": [
+    334,
+    114
+   ]
+  },
+  "kare_sayisi": 7,
+  "yon": "sola ucar",
+  "son_kare": "mizrak, meteor, kara_delik, kuyruklu_kure, sok_dalgasi ve tas_halkasi satirlarinda 7. karenin sagindaki halka cikis yeridir, vurus degil. Ucusta 7. kareyi kullanma",
+  "videoda": {
+   "NORMAL": "sok_dalgasi, yumruk aninda elden cikar",
+   "OZEL": "meteor, avucta toplanir sonra firlatilir",
+   "RAGE": "supernova gogus yildizinda guc toplar, isin gemiye 2 sn vurur"
+  },
+  "onerilen_dagilim": {
+   "NORMAL": [
+    "sok_dalgasi",
+    "mizrak"
+   ],
+   "OZEL": [
+    "meteor",
+    "kuyruklu_kure",
+    "tas_halkasi"
+   ],
+   "RAGE": [
+    "isin",
+    "kara_delik",
+    "supernova"
+   ]
+  }
+ },
+ "gezegen": {
+  "dosyalar": "gezegen/gezegen_1..4",
+  "yer": "titanin solunda, gemi ile titan arasinda; yarisindan fazlasi hep acikta. Alt kenari zeminin arkasinda. Isirik sagda, titanin eline bakar",
+  "videodaki_yer": {
+   "sahne": [
+    1200,
+    530
+   ],
+   "merkez": [
+    470,
+    298
+   ],
+   "olcek": 0.62
+  },
+  "asama": "haftanin gunune gore: 1 pzt-sal, 2 car-per, 3 cum-cmt, 4 pazar. Videodaki hizli degisim yalnizca gosterim icindir",
+  "parlaklik": 0.8
+ },
+ "can_bari": {
+  "cerceve": "cerceve.png",
+  "can": {
+   "dosya": "can.png",
+   "yer": [
+    551,
+    285
+   ],
+   "anlami": "bossun kalan cani"
+  },
+  "sure": {
+   "dosya": "sure.png",
+   "yer": [
+    664,
+    417
+   ],
+   "anlami": "saldirinin kalan suresi, 90 sn"
+  },
+  "azalma": "dolgu sagdan kirpilir, esnetilmez"
+ },
+ "sahne_sirasi": [
+  "arka_plan",
+  "gezegen",
+  "zemin",
+  "titanin golgesi ve zemine vuran isigi",
+  "taslarin arkadaki yarisi",
+  "titan (zeminin ONUNDE cizilir)",
+  "taslarin ondeki yarisi",
+  "skiller",
+  "vurus efektleri",
+  "gemi",
+  "can_bari"
+ ],
+ "zemin": {
+  "dosya": "zemin.png",
+  "not": "arka_plan ile ayni boy ve yer. Gezegenin altini kapatir, titani KAPATMAZ"
+ },
+ "aciklama_genel": "Titan beklerken bize donuktur (parcali iskelet). Skil atarken yan_pozlar'a gecer, bitince yeniden bize doner.",
+ "yan_pozlar": {
+  "klasor": "yan_pozlar",
+  "olcek_videoda": 0.61,
+  "bel_videoda": [
+   965,
+   328
+  ],
+  "not": "Bekleme durusuyla ayni yukseklikte suzulur. Pozlar bel cevresinde doner",
+  "pozlar": {
+   "don": {
+    "bel": [
+     350,
+     520
+    ],
+    "kay": -20
+   },
+   "geri": {
+    "bel": [
+     317,
+     505
+    ],
+    "kay": -62,
+    "el": [
+     512,
+     150
+    ]
+   },
+   "yumruk": {
+    "bel": [
+     590,
+     520
+    ],
+    "kay": 0,
+    "el": [
+     35,
+     290
+    ]
+   },
+   "kaldir": {
+    "bel": [
+     262,
+     545
+    ],
+    "kay": -100,
+    "el": [
+     515,
+     40
+    ],
+    "asagi": 16
+   },
+   "firlat": {
+    "bel": [
+     560,
+     545
+    ],
+    "kay": -10,
+    "el": [
+     85,
+     255
+    ]
+   },
+   "kukre": {
+    "bel": [
+     245,
+     545
+    ],
+    "kay": -95,
+    "yildiz": [
+     220,
+     300
+    ]
+   }
+  },
+  "diziler_sn": {
+   "NORMAL": [
+    [
+     "don",
+     0.27
+    ],
+    [
+     "geri",
+     0.88
+    ],
+    [
+     "yumruk",
+     0.75
+    ],
+    [
+     "don",
+     0.33
+    ]
+   ],
+   "OZEL": [
+    [
+     "don",
+     0.27
+    ],
+    [
+     "kaldir",
+     1.38
+    ],
+    [
+     "firlat",
+     0.8
+    ],
+    [
+     "don",
+     0.33
+    ]
+   ],
+   "RAGE": [
+    [
+     "don",
+     0.27
+    ],
+    [
+     "kukre",
+     3.43
+    ],
+    [
+     "don",
+     0.33
+    ]
+   ]
+  },
+  "gecis": "Bekleme pozu 0.16 sn'de yatayda %16 daralir, don pozu %86 genislikten acilir. Poz degisiminde 2 kare hareket izi ve toz. Yumruk ve firlatma hedefi hafif asip yerine oturur",
+  "cikis": {
+   "sok_dalgasi": "yumruk.el, ucu yumruktan",
+   "meteor": "kaldir.el ustunde toplanir, firlat.el'den cikar",
+   "isin": "kukre.yildiz, gemiye dogru; 1 sn guc toplama, 1.9 sn isin"
+  }
+ },
+ "suzulme": "KURAL: Titan zeminin USTUNDE, havada suzulur; bekleme ve yan pozlarda zemin hicbir yerini kapatmaz. Dumaninin alt ucu ile zemin ufku arasinda bosluk kalir (videoda duman ucu ~421, ufuk 432). 4.5 sn'de bir +-7 px yukselip alcalir. Zeminde altinda yumusak oval golge vardir: titan yukselince kuculur; cevresini gogus yildizi altin renginde aydinlatir",
+ "vurus_efektleri": {
+  "klasor": "vurus",
+  "kare_boyu": {
+   "yildiz_halka": [
+    185,
+    121
+   ],
+   "kilic_izi": [
+    185,
+    123
+   ],
+   "isik_sutunu": [
+    185,
+    122
+   ],
+   "patlama": [
+    185,
+    122
+   ],
+   "zemin_halkasi": [
+    185,
+    110
+   ],
+   "kaya_kubbe": [
+    185,
+    104
+   ],
+   "catlak": [
+    185,
+    123
+   ],
+   "sarmal": [
+    185,
+    151
+   ]
+  },
+  "kare_sayisi": 8,
+  "videoda": {
+   "sok_dalgasi_degince": [
+    "yildiz_halka 0.5 sn",
+    "catlak 0.55 sn"
+   ],
+   "meteor_degince": [
+    "patlama 0.65 sn",
+    "yildiz_halka 0.4 sn"
+   ],
+   "isin_degerken": "patlama 4. ve 5. kare sirayla",
+   "isin_bitince": "patlama 0.6 sn",
+   "yumruk_ve_firlatma_ani": "yildiz_halka 0.3 sn, elde",
+   "rage_guc_toplama": "sarmal, gogus yildizinda doner",
+   "gezegenden_parca_kopunca": "catlak 0.7 sn"
+  },
+  "bos_kalanlar": "kilic_izi, isik_sutunu, zemin_halkasi, kaya_kubbe: ileride baska skiller icin"
+ },
+ "ekranlar": {
+  "klasor": "ekranlar",
+  "not": "PNG'ler hedef gorunumdur, HTML ve CSS olculer icindir (944x532). Sayilar ve oyuncu adlari ornektir",
+  "amblem": "amblem.png menu dugmesi ve pencere basligi",
+  "sahne": "sahne_ui.png yalnizca ornektir; oyunda canli bekleme animasyonu ve o gunun gezegen asamasi cizilir"
+ },
+ "on_durus_yeri": {
+  "sahne": [
+   1200,
+   530
+  ],
+  "olcek": 0.395,
+  "not": "iskelet pikseli x 0.395 = video pikseli",
+  "govde_sol_ust_videoda": [
+   774,
+   90
+  ]
+ }
+}

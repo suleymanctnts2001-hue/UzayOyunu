@@ -29,7 +29,9 @@ export type AdminIslemi =
   | { is: 'skill'; id: Aktif }
   | { is: 'boss' | 'dusman'; sektor: number; sira: number }
   | { is: 'bossSkilli'; sektor: number; sira: number; kademe: Kademe }
-  | { is: 'olumsuz'; acik: boolean };
+  | { is: 'olumsuz'; acik: boolean }
+  /** Yıldız Yiyen sahnesi, 0 kapatır. */
+  | { is: 'yildizYiyen'; asama: number };
 
 export interface AdminDurumu {
   /** `gecici`: geliştirici sürümü, kayıt durur. `kalici`: arkadaş denemesindeki admin hesabı. */
@@ -155,6 +157,10 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       break;
     case 'olumsuz':
       admin.olumsuz = k.acik === true;
+      break;
+    case 'yildizYiyen':
+      if (![0, 1, 2, 3, 4].includes(k.asama)) return false;
+      oyun.etkinligiAc(k.asama ? { asama: k.asama, can: 0.7, sure: 0.8 } : null);
       break;
     case 'oz':
       durum.yasamOzu += 500;

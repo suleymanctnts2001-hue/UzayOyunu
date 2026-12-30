@@ -1,0 +1,21 @@
+{
+  "zaman": { "utcFarki": 3, "baslangicSaati": 9, "bitisSaati": 8, "gunlukHak": 3 },
+  "gezegenAsamalari": [1, 1, 2, 2, 3, 3, 4],
+  "kareHizi": 60,
+  "serit": {
+    "zemin": { "olcek": 0.51, "x": -110, "ufuk": 160 },
+    "titan": { "olcek": 0.388, "x": 412, "y": -3 },
+    "gezegen": { "x": 574, "y": 106, "olcek": 0.245 },
+    "bar": { "x": 291, "y": 1, "genislik": 222 }
+  },
+  "bekleme": {
+    "periyot": 4.5,
+    "suzulme": 7,
+    "bas": { "aci": 0.9, "yuz": 9, "sac": -3 },
+    "yildiz": { "az": 0.85, "cok": 1.15 },
+    "arkaKol": { "aci": 11, "y": 12 },
+    "duman": { "x": [26, 12], "y": [17, 9] },
+    "inis": { "in": 1.5, "bekle": 1, "kalk": 1.5, "aci": -34, "el": -20, "arasi": [6, 10], "yarimSansi": 0.35 },
+    "taslar": { "tur": 12, "merkez": [930, 265], "rx": 345, "ry": 76, "egim": -13 }
+  }
+}

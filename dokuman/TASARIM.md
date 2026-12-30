@@ -990,3 +990,49 @@ Uygulama (12. adım, DENEME):
 - Fiyat ve DLC paketleri
 - Tur süresi (sabit özelliklerden önceki ölçüm, o günkü hedef 30 gündü), set ve Yeniden İşle kullanmayan simülasyon oyuncusuyla: Tank + Şifacı 27-32, Güçlendirici + Şifacı 32, Tank + Güçlendirici 25 gün (zor üretim ve birleştirmeyle).
 - Admin paneli yalnız geliştirici sürümündedir, oyuncu sürümüne girmez (14. bölüm).
+
+## 20. Yıldız Yiyen: haftalık dünya bossu (KURAL, 30.12.2026)
+
+Kaynaklar: `gorseller/yildiz_yiyen/iskelet.json` (parçaların yeri, eklemler, süreler, çizim sırası; tek kaynak), `referans/yildiz_yiyen/titan_skiller.mp4` (hedef görünüm ve hareket), `referans/yildiz_yiyen/ekranlar/` (hedef ekranlar, içlerindeki ad ve sayılar örnektir). Sayılar DENEME'dir ve `src/veri/yildizYiyen.json` içindedir.
+
+### Zaman
+- Pazartesi 09.00'da başlar, sonraki pazartesi 08.00'de biter (Türkiye saati, UTC+3). Saat sunucudan alınır, oyuncunun bilgisayar saatine güvenilmez.
+- Günde 3 saldırı hakkı vardır, 09.00'da yenilenir, birikmez. Haftada en çok 21 saldırı.
+
+### Savaş
+- Saldırı 90 saniyedir ve otomatiktir. Gemi ölürse saldırı biter, o ana kadarki hasar sayılır.
+- Ortak can yoktur. Her oyuncunun bossunun canı ayrıdır ve hafta boyunca saklanır.
+- Can sabit ve çok yüksektir: ilk haftalarda kimse kesemez, oyuncular güçlendikçe mümkün olur. Değer `arac/denge` ölçümüyle seçilir.
+- Boss ölürse aynı canla yeniden gelir, hasar sayılmaya devam eder.
+- Mevcut ×3 / ×2 / ×1 düzeni kalan canı gösterir. Can barında kırmızı bossun canı, sarı saldırının kalan süresidir.
+- **3. bölümden farkı:** NORMAL, ÖZEL ve RAGE saldırının başından itibaren açıktır, can barına bağlı değildir. Normal atışlar da sürer. Skiller sırayla gelir ve arka arkaya atılmaz: biri bitmeden ve aradaki bekleme dolmadan öteki başlamaz.
+
+### Sahne ve animasyon
+- Titan beklerken bize dönük parçalı iskelettir. Skil atarken `yan_pozlar`a geçer, bitince geri döner.
+- NORMAL: yumruk ve şok dalgası. ÖZEL: meteorları avucunda toplayıp fırlatır. RAGE: göğüs yıldızında güç toplar, ışın atar.
+- Titan zeminin önünde çizilir ve havada süzülür. Zemin hiçbir yerini kapatmaz, altında gölgesi vardır.
+- Göğüs yıldızı yavaş parlar, hızlı yanıp sönmez. Hasar ve vuruş efekti skil gemiye değdiği anda işler.
+- Gezegen haftanın gününe göre 4 aşamada yenir: 1 pazartesi-salı, 2 çarşamba-perşembe, 3 cuma-cumartesi, 4 pazar. Gün 09.00'da değişir.
+- Şerit videodan basıktır: gezegen, titan ve can barı birbirini kapatmaz.
+- Çizim sırası `sahne_sirasi`dır. Tek istisna 16. bölümdeki derinliktir: skiller ve vuruş efektleri geminin hem arkasından hem önünden geçer.
+- Etkinlik sahnesi 60 kare/sn çizilir, oyunun geri kalanı ayardaki hızda kalır. "Efektleri azalt" açıkken hareket küçülür, taşlar ve kol durur.
+
+### Ekranlar
+- Alt menüde altın renkli "Dünya Bossu" düğmesi. Kırmızı sayı bugünkü kalan haktır, hak bitince kaybolur.
+- Pencerede 3 sekme: Saldırı, Sıralama, Ödüller. Ödüller içeriği gelene kadar gizlidir.
+- SALDIR'a basınca pencere kapanır, savaş şeritte başlar. Bitince sonuç kartı çıkar: bu saldırının hasarı, yeni sıra, kalan hak. Normal oyun kaldığı yerden sürer.
+- Hak yoksa "Yarın 09.00'da yenilenir", pazartesi 08.00-09.00 arası "Yeni boss 09.00'da geliyor", internet yoksa "Bağlantı yok".
+- Oyun saldırı ortasında kapanırsa o ana kadarki hasar sayılır, hak geri verilmez.
+
+### Sıralama
+- Haftalık toplam hasar. İlk 100 ve oyuncunun kendi sırası görünür. 60 saniyede bir yenilenir, oyuncunun kendi hasarı hemen görünür. Botlar ve admin hesapları girmez.
+
+### Ödüller (altyapı; içerik ayrıca gelecek)
+- Basamaklar: 1, 2, 3, 4-10, 11-30, 31-50, 51-100. 101 ve sonrası en az 5 saldırı yaptıysa küçük ödül alır. Herkes yalnızca en yüksek basamağını alır.
+- Bossunu en az bir kez kesen ve 10'dan fazla saldırı yapan herkese ayrıca özel ödül.
+- Aynı ödül iki kez verilemez. Oyun kapalıysa sonraki açılışta verilir.
+- Etkinlikten gelen eşya ve sandıktan çıkanlar satılamaz, Steam'e Çek'e konamaz, üstünde yazar. Birleştirmede bir tanesi bile varsa çıkan eşya da satılamaz.
+
+### Güvenlik ve sunucu
+- Olamayacak kadar yüksek hasarı ve günde 3'ten fazla saldırıyı sunucu reddeder. Sunucuya ulaşılamazsa yalnızca etkinlik kapalı görünür, oyun sürer. Mevcut kayıtlar ve sezon değişmez.
+- 13. bölümdeki "kendi sunucumuz yok" kuralı geçerlidir. Etkinlik şimdilik yalnız arkadaş denemesindeki sunucuyla çalışır. Steam sürümünde kapalıdır, ne olacağına çıkıştan önce karar verilir.
