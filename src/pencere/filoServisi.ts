@@ -35,6 +35,12 @@ export class FiloServisi {
     this.al(kod === 200 ? govde as FiloDurumu : null);
   }
 
+  /** Cevabı gelmeyen bedelli işlem yine de olmuş mu? */
+  private olmus(islem: FiloIslemi): boolean {
+    const f = this.durum?.filo;
+    if (f?.rol !== 'amiral') return false;
+    return ((islem.is === 'kur' || islem.is === 'ad') && f.ad === islem.ad.trim()) || (islem.is === 'etiket' && f.etiket === islem.etiket);
+  }
   /** Bedel önce ayrılır, olmazsa geri verilir: cevap beklenirken aynı altın başka yere harcanamaz. */
   private async islem(islem: FiloIslemi): Promise<Ret | null> {
     const bedel = filoBedeli(islem.is);
@@ -43,8 +49,8 @@ export class FiloServisi {
     durum.altin -= bedel;
     const { kod, govde } = await this.sunucu.filo<FiloDurumu & Ret>('islem', islem);
     if (kod === 200) this.al(govde);
-    else if (kod === 0) await this.yenile(); // Cevap yolda kaybolmuş olabilir
-    const oldu = kod === 200 || (islem.is === 'kur' && this.durum?.filo?.rol === 'amiral' && this.durum.filo.ad === islem.ad.trim());
+    else await this.yenile(); // Cevap yolda kaybolmuş ya da ekrandaki bilgi eskimiş olabilir
+    const oldu = kod === 200 || (kod === 0 && this.olmus(islem));
     if (!oldu) durum.altin += bedel;
     else if (bedel > 0) this.kaydet();
     if (oldu) return null;

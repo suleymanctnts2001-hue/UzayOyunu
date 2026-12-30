@@ -1110,4 +1110,5 @@ Filo da 13. bölüme göre yalnızca arkadaş denemesinin sunucusuyla çalışı
 - Şeridin menüsünde Dünya Bossu ile Sıralama arasında **Filo** düğmesi vardır. Yanında Ayarlar yalnızca simgesiyle durur. Kırmızı sayı amiral ve kaptana bekleyen başvuruları, filosu olmayana davetleri gösterir.
 - **Genel:** simge, ad, duyuru, en çok hasar veren 7 üyenin yavaşça süzülen gemileri ("Hareketi azalt" açıksa durur), Yıldız Yiyen'deki filo hasarı (en iyi 10 üyenin toplamı), haftanın 3 yıldızı, son 5 olay.
 - **Üyeler:** Hasar, Görev ya da Son görülme sırası. Karttaki düğmeler yetkiye göre çıkar. 5 dakika içinde oyunu açık olan "Çevrimiçi" görünür.
+- **Yönetim** (3. adım, yalnızca amiral ve kaptan): başvurular, oyuncu davet etme, duyuru, son yönetim işlemleri. Filo kimliği (ad, etiket, simge, katılım türü) ve Filoyu dağıt yalnızca amirale görünür. Ad ve etiket altın bedelini gösterip onay ister, dağıtmak için filonun adı yazılır. Simge penceresinde 6 açık, 20 DLC simgesi ve 6 ışık rengi vardır.
 - **Filosu olmayan:** Filo ara, Filo kur, Davetler. Bedel cevap gelmeden ayrılır, filo kurulmazsa geri verilir.

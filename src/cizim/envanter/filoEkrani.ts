@@ -1,6 +1,7 @@
 import { sayiYaz, type Anahtar, type Cevir } from '../../dil';
+import { BOLUM_SAYISI, bolumAdi } from '../../mantik/bolum';
 import {
-  etiketCoz, FILO, filoHasari, uyeIslemleri, uyeleriSirala, type Filo, type FiloCevabi, type FiloIslemi, type FiloIstegi, type FiloOlayi, type FiloOzeti, type FiloRengi, type FiloUyesi, type KatilimTuru, type UyeSirasi,
+  degisimAni, etiketCoz, FILO, filoBedeli, filoBildirimi, filoHasari, uyeIslemleri, uyeleriSirala, type Filo, type FiloCevabi, type FiloIslemi, type FiloIstegi, type FiloOlayi, type FiloOzeti, type FiloRengi, type FiloUyesi, type KatilimTuru, type UyeSirasi,
 } from '../../mantik/filo';
 import { HAFTALIK_HAK } from '../../mantik/dunyaEtkinligi';
 import siniflar from '../../veri/siniflar.json';
@@ -11,10 +12,14 @@ import { kalanYaz } from './dunya';
 import { el, resim, type Cocuk } from './el';
 import type { EsyaOrtak } from './isleme';
 
-const ICERIDE = ['genel', 'uyeler', 'ara'] as const;
+const ICERIDE = ['genel', 'uyeler', 'yonetim', 'ara'] as const;
 const DISARIDA = ['ara', 'kur', 'davetler'] as const;
 type FiloSekmesi = (typeof ICERIDE)[number] | (typeof DISARIDA)[number];
-type Onay = { is: 'at' | 'devret'; kim: string; ad: string } | { is: 'ayril'; tek: boolean };
+type Simge = Pick<FiloOzeti, 'simge' | 'renk'>;
+type Onay =
+  | { is: 'at' | 'devret'; kim: string; ad: string } | { is: 'ayril'; tek: boolean } | { is: 'dagit' | 'davet' }
+  | { is: 'ad' | 'etiket'; deger: string } | ({ is: 'simge' } & Simge);
+const ALANLAR = { ara: 40, ad: FILO.ad.enCok, etiket: FILO.etiket.enCok, yeniAd: FILO.ad.enCok, yeniEtiket: FILO.etiket.enCok, duyuru: FILO.duyuru, davet: 16, dagit: FILO.ad.enCok };
 type AramaSonucu = NonNullable<FiloCevabi['arama']>;
 
 export interface FiloArayuzu {
@@ -31,15 +36,13 @@ export interface FiloArayuzu {
   sonuc: AramaSonucu | null;
   yeriOlan: boolean;
   /** Yazarken ekran yenilenirse yazı kaybolmasın diye alanlar saklanır. */
-  alan: Record<'ara' | 'ad' | 'etiket', HTMLInputElement>;
-  kur: { simge: string; renk: FiloRengi; katilim: KatilimTuru };
+  alan: Record<keyof typeof ALANLAR, HTMLInputElement>;
+  kur: Simge & { katilim: KatilimTuru };
   sahne: PencereSahnesi;
 }
 export const yeniFiloArayuzu = (): FiloArayuzu => ({
   sekme: null, cevap: null, alindi: 0, istenen: -Infinity, bekliyor: false, sirala: 'hasar', secili: null, onay: null, sonuc: null, yeriOlan: true,
-  alan: {
-    ara: el('input', { maxLength: 40, spellcheck: false }), ad: el('input', { maxLength: FILO.ad.enCok, spellcheck: false }), etiket: el('input', { maxLength: FILO.etiket.enCok, spellcheck: false }),
-  },
+  alan: Object.fromEntries(Object.entries(ALANLAR).map(([ad, maxLength]) => [ad, el('input', { maxLength, spellcheck: false })])) as FiloArayuzu['alan'],
   kur: { simge: 'kartal', renk: 'mavi', katilim: 'acik' }, sahne: new PencereSahnesi(),
 });
 
@@ -99,12 +102,13 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
     return cevap;
   };
   const ara = () => iste({ tur: 'ara', q: a.alan.ara.value, yeriOlan: a.yeriOlan });
-  const yap = async (islem: FiloIslemi, oldu?: Anahtar) => {
+  const yap = async (islem: FiloIslemi, oldu?: Anahtar): Promise<boolean> => {
     const cevap = await iste({ tur: 'islem', islem });
-    if (!cevap || cevap.hata) return;
+    if (!cevap || cevap.hata) return false;
     if (oldu) o.bildir(t(oldu));
     a.sonuc = null; // Üye sayıları değişti
     ciz();
+    return true;
   };
   if (!a.bekliyor && performance.now() - a.istenen > YENILEME) setTimeout(() => void iste({ tur: 'durum' }));
   clearTimeout(a.zamanlayici);
@@ -119,12 +123,12 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
   }
   const an = a.cevap!.an + performance.now() - a.alindi;
   const f = durum.filo;
-  const sekmeler: readonly FiloSekmesi[] = f ? ICERIDE : DISARIDA;
+  const sekmeler: readonly FiloSekmesi[] = f ? ICERIDE.filter((s) => s !== 'yonetim' || f.rol !== 'pilot') : DISARIDA;
   const sekme = a.sekme && sekmeler.includes(a.sekme) ? a.sekme : sekmeler[0]!;
   const git = (s: FiloSekmesi) => { a.sekme = s; a.onay = null; ciz(); };
   const ust: Cocuk[] = [
-    el('nav', { className: 'dsekmeler fsekmeler' }, ...sekmeler.map((s) => el('button', { className: `kutu${sekme === s ? ' secili' : ''}`, ariaPressed: String(sekme === s), onclick: () => git(s) }, t(`filo.sekme.${s}`),
-      s === 'davetler' && !f && durum.davetler.length > 0 && el('i', { className: 'fsayi' }, String(durum.davetler.length))))),
+    el('nav', { className: 'dsekmeler fsekmeler' }, ...sekmeler.map((s) => el('button', { className: `kutu${sekme === s ? ' secili' : ''}${s === 'yonetim' ? ' fyonetimSekme' : ''}`, ariaPressed: String(sekme === s), onclick: () => git(s) }, t(`filo.sekme.${s}`),
+      ((s === 'davetler' && !f) || s === 'yonetim') && filoBildirimi(durum) > 0 && el('i', { className: 'fsayi' }, String(filoBildirimi(durum)))))),
     !!f && el('div', { className: 'fno' }, t('filo.no'), el('b', {}, ` #${f.no}`)),
   ];
   const bildirDugmesi = (x: FiloOzeti) => x.duyuru !== '' && el('button', { className: 'fbildir', title: t('filo.bildir'), ariaLabel: t('filo.bildir'), onclick: () => void yap({ is: 'bildir', no: x.no }, 'filo.bildirildi') }, '⚑');
@@ -135,6 +139,28 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
     const anahtar = `filo.olay.${x.tur}` as Anahtar;
     return el('div', {}, el('small', {}, sureYaz(an - x.an, t)), el('span', {}, ...kalinli(t(anahtar), { kim: x.kim ?? '', hedef: x.hedef ?? '', yazi: x.yazi ?? '' })));
   };
+  /** Etiket kutusu yalnızca büyük harf tutar. */
+  const buyukHarf = (alan: HTMLInputElement) => {
+    const yer = alan.selectionStart;
+    alan.value = alan.value.toUpperCase().slice(0, FILO.etiket.enCok);
+    alan.setSelectionRange(yer, yer);
+  };
+  /** 6 herkese açık, 20 DLC simgesi ve ışık renkleri. */
+  const simgeSecici = (secim: Simge): Cocuk[] => {
+    const simge = (s: string) => {
+      const kilitli = DLC.has(s) && !durum.dlc;
+      const ad = t(`filo.simge.${s}` as Anahtar);
+      return el('button', { className: `kutu fsec${secim.simge === s ? ' secili' : ''}`, disabled: kilitli, ariaPressed: String(secim.simge === s), title: kilitli ? `${ad}\n${t('filo.dlcKilit')}` : ad, onclick: () => { secim.simge = s; ciz(); } },
+        resim(simgeYolu(s)), kilitli && resim('menu/kilit.png', 'fkilit'));
+    };
+    return [
+      el('div', { className: 'fizgara' }, ...FILO.simgeler.map(simge)),
+      el('h3', {}, t('filo.dlcSimgeleri'), el('em', { className: 'dlc kutu' }, t('duzen.dlc')), !durum.dlc && el('small', {}, t('filo.dlcKilit'))), el('div', { className: 'fizgara kucuk' }, ...FILO.dlcSimgeler.map(simge)),
+      el('div', { className: 'frenkler' }, el('span', {}, t('filo.isik')), ...(Object.keys(FILO.renkler) as FiloRengi[]).map((r) => el('button', { className: secim.renk === r ? 'secili' : '', title: t(`filo.renk.${r}`), ariaLabel: t(`filo.renk.${r}`), ariaPressed: String(secim.renk === r), stil: `background:${FILO.renkler[r]}`, onclick: () => { secim.renk = r; ciz(); } }))),
+    ];
+  };
+  const katilimDugmeleri = (secili: KatilimTuru, sec: (k: KatilimTuru) => void) => el('nav', {}, ...(FILO.katilim as KatilimTuru[]).map((k) => el('button', { className: `kutu fd${secili === k ? ' acik' : ''}`, disabled: a.bekliyor, ariaPressed: String(secili === k), onclick: () => { if (k !== secili) sec(k); } }, t(`filo.katilim.${k}`))));
+
   const genel = (g: Filo): Cocuk[] => {
     const sirali = uyeleriSirala(g.uyeler, 'hasar');
     const yildizlar = sirali.filter((u) => u.hasar > 0).slice(0, 3);
@@ -197,6 +223,66 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
     ];
   };
 
+  const yonetim = (g: Filo): Cocuk[] => {
+    const { alan } = a;
+    const yapabilir = (is: Filo['yetkiler'][number]) => g.yetkiler.includes(is);
+    // Kutu, yazan kişi dokunmadıkça filonun şu anki değerini gösterir
+    for (const [kutu, deger] of [[alan.yeniAd, g.ad], [alan.yeniEtiket, g.etiket], [alan.duyuru, g.duyuru]] as const) {
+      if (kutu.dataset['asil'] === deger) continue;
+      kutu.value = kutu.dataset['asil'] = deger;
+    }
+    const basvurular = g.basvurular ?? [];
+    const basvuru = (b: (typeof basvurular)[number]) => el('div', { className: 'fsatir kutu' }, gemisi(b), el('span', { title: rutbeAdi(b.rutbe, t) }, resim(rutbeGorseli(b.rutbe), 'frutbe')),
+      el('div', {}, el('em', {}, b.ad), el('small', {}, `${t('esya.seviye', { seviye: b.seviye })} · ${bolumAdi(Math.max(0, Math.min(BOLUM_SAYISI, b.bolum) - 1), t)}`)),
+      el('button', { className: 'kutu fd yesil', disabled: a.bekliyor || g.uye >= FILO.uye, onclick: () => void yap({ is: 'kabul', kim: b.id }, 'filo.kabulEdildi') }, `✓ ${t('filo.kabul')}`),
+      el('button', { className: 'kutu fd kirmizi', disabled: a.bekliyor, onclick: () => void yap({ is: 'ret', kim: b.id }) }, t('filo.reddet')));
+
+    const kimlikAlani = (ne: 'ad' | 'etiket', kutu: HTMLInputElement) => {
+      const acilis = degisimAni(g, ne);
+      const kapali = () => a.bekliyor || acilis > an || kutu.value.trim() === g[ne] || [...kutu.value.trim()].length < FILO[ne].enAz;
+      const dugme = el('button', { className: 'kutu fd', disabled: kapali(), onclick: () => { a.onay = { is: ne, deger: kutu.value.trim() }; ciz(); } }, t('filo.degistir'));
+      kutu.disabled = acilis > an;
+      kutu.oninput = () => {
+        if (ne === 'etiket') buyukHarf(kutu);
+        dugme.disabled = kapali();
+      };
+      return el('div', { className: 'falanSatiri' }, el('span', {}, t(ne === 'ad' ? 'filo.adi' : 'filo.etiket'), el('small', {}, acilis > an ? t('filo.sonraDegisir', { sure: kalanYaz(acilis - an, t) }) : t('filo.gundeBir', { gun: FILO[ne].gun, altin: filoBedeli(ne).toLocaleString(dil) }))),
+        el('div', {}, el('span', { className: 'kutu falan' }, kutu), dugme));
+    };
+    const simgeAni = degisimAni(g, 'simge');
+    const kimlik = yapabilir('ad') && el('section', { className: 'fkimlik kutu' }, el('h3', {}, t('filo.kimlik'), el('small', {}, t('filo.yalnizAmiral'))),
+      el('div', { className: 'fkimlikSimge' }, filoSimgesi(g, 112), el('button', { className: 'kutu fd acik', disabled: a.bekliyor || simgeAni > an, onclick: () => { a.onay = { is: 'simge', simge: g.simge, renk: g.renk }; ciz(); } }, t('filo.simgeDegistir')),
+        simgeAni > an && el('small', {}, t('filo.sonraDegisir', { sure: kalanYaz(simgeAni - an, t) }))),
+      el('div', { className: 'fkimlikAlanlari' }, kimlikAlani('ad', alan.yeniAd), kimlikAlani('etiket', alan.yeniEtiket),
+        el('div', { className: 'falanSatiri' }, el('span', {}, t('filo.katilimTuru')), katilimDugmeleri(g.katilim, (k) => void yap({ is: 'katilim', katilim: k })), el('small', {}, t(`filo.katilimNot.${g.katilim}`)))));
+
+    const sayac = el('small', { className: 'fsayac' });
+    const yayinla = el('button', { className: 'kutu fd acik', onclick: () => void yap({ is: 'duyuru', yazi: alan.duyuru.value }, 'filo.yayinlandi') }, t('filo.yayinla'));
+    const say80 = () => {
+      sayac.textContent = `${[...alan.duyuru.value].length} / ${FILO.duyuru}`;
+      yayinla.disabled = a.bekliyor || alan.duyuru.value.trim() === g.duyuru;
+    };
+    alan.duyuru.placeholder = t('filo.duyuruYeri');
+    alan.duyuru.oninput = say80;
+    alan.duyuru.onkeydown = (o2) => { if (o2.key === 'Enter' && !yayinla.disabled) yayinla.click(); };
+    say80();
+    const islem = (x: FiloOlayi): Cocuk => {
+      const yazi = x.tur === 'katilim' ? t(`filo.katilim.${x.yazi as KatilimTuru}`) : (x.yazi ?? '');
+      const anahtar = `filo.islem.${x.tur}${x.ben ? '.ben' : ''}` as Anahtar;
+      return el('div', {}, el('small', {}, sureYaz(an - x.an, t)), el('span', {}, ...(x.kim ? [el('b', {}, x.ben ? t('siralama.sen') : x.kim), ', '] : []), ...kalinli(t(anahtar), { hedef: x.hedef ?? '', yazi })));
+    };
+    return [
+      el('section', { className: 'fbasvurular kutu' }, el('h3', {}, `${t('filo.basvurular')} `, el('span', {}, String(basvurular.length))),
+        el('button', { className: 'kutu fd acik', disabled: g.uye >= FILO.uye, onclick: () => { a.alan.davet.value = ''; a.onay = { is: 'davet' }; ciz(); } }, t(g.uye >= FILO.uye ? 'filo.dolu' : 'filo.davetEt')),
+        el('div', { className: 'fbasvuruListe' }, ...(basvurular.length ? basvurular.map(basvuru) : [el('p', {}, t(g.katilim === 'basvuru' ? 'filo.basvuruYok' : 'filo.basvuruKapali'))]))),
+      kimlik,
+      el('section', { className: 'fyenile kutu' }, el('h3', {}, t('filo.gorevYenile')), el('p', {}, t('filo.gorevYakinda'))),
+      el('section', { className: `fduyuruYaz kutu${kimlik ? '' : ' uzun'}` }, el('h3', {}, t('filo.duyuru')), sayac, el('span', { className: 'kutu falan' }, alan.duyuru), yayinla,
+        el('h3', { className: 'fislemBaslik' }, t('filo.sonIslemler')), el('div', { className: 'fislemler' }, ...(g.islemler?.length ? g.islemler.map(islem) : [el('p', {}, t('filo.islemYok'))])),
+        yapabilir('dagit') && el('button', { className: 'kutu fd kirmizi fdagit', onclick: () => { a.alan.dagit.value = ''; a.onay = { is: 'dagit' }; ciz(); } }, t('filo.is.dagit'))),
+    ];
+  };
+
   const araEkrani = (): Cocuk[] => {
     if (!a.sonuc && !a.bekliyor) setTimeout(() => { if (!a.sonuc && !a.bekliyor) void ara(); });
     a.alan.ara.placeholder = t('filo.araYeri');
@@ -234,9 +320,7 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
     const hazir = () => !engel && !a.bekliyor && [...alan.ad.value.trim()].length >= FILO.ad.enAz && [...alan.etiket.value].length >= FILO.etiket.enAz;
     alan.ad.oninput = onizle;
     alan.etiket.oninput = () => {
-      const yer = alan.etiket.selectionStart;
-      alan.etiket.value = alan.etiket.value.toUpperCase().slice(0, FILO.etiket.enCok);
-      alan.etiket.setSelectionRange(yer, yer);
+      buyukHarf(alan.etiket);
       onizle();
     };
     const dugme = el('button', { className: 'kutu fd altin fkurDugme', disabled: !hazir(), onclick: () => {
@@ -247,24 +331,16 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
         ciz();
       });
     } }, t('filo.kur'), resim('materyal/altin.png'), FILO.kurma.altin.toLocaleString(dil));
-    const simge = (s: string) => {
-      const kilitli = DLC.has(s) && !durum.dlc;
-      const ad = t(`filo.simge.${s}` as Anahtar);
-      return el('button', { className: `kutu fsec${kur.simge === s ? ' secili' : ''}`, disabled: kilitli, ariaPressed: String(kur.simge === s), title: kilitli ? `${ad}\n${t('filo.dlcKilit')}` : ad, onclick: () => { kur.simge = s; ciz(); } },
-        resim(simgeYolu(s)), kilitli && resim('menu/kilit.png', 'fkilit'));
-    };
     return [
       el('section', { className: 'fkunye kutu' },
         el('div', { className: 'fonizleme' }, filoSimgesi(kur, 118), el('h2', {}, ...filoAdi({ ad: alan.ad.value.trim() || t('filo.adi'), etiket: alan.etiket.value || 'STAR' }))),
         el('div', { className: 'fikili' }, el('label', {}, el('span', {}, t('filo.adi'), el('small', {}, t('filo.adKural'))), el('span', { className: 'kutu falan' }, alan.ad)),
           el('label', {}, el('span', {}, t('filo.etiket'), el('small', {}, t('filo.etiketKural'))), el('span', { className: 'kutu falan' }, alan.etiket))),
         el('span', { className: 'fbaslik' }, t('filo.katilimTuru')),
-        el('nav', {}, ...FILO.katilim.map((k) => el('button', { className: `kutu fd${kur.katilim === k ? ' acik' : ''}`, ariaPressed: String(kur.katilim === k), onclick: () => { kur.katilim = k as KatilimTuru; ciz(); } }, t(`filo.katilim.${k as KatilimTuru}`)))),
+        katilimDugmeleri(kur.katilim, (k) => { kur.katilim = k; ciz(); }),
         el('small', {}, t(`filo.katilimNot.${kur.katilim}`)),
         dugme, el('small', { className: engel ? 'fengel' : '' }, engel ?? '')),
-      el('section', { className: 'fsimgeler kutu' }, el('h3', {}, t('filo.simge')), el('div', { className: 'fizgara' }, ...FILO.simgeler.map(simge)),
-        el('h3', {}, t('filo.dlcSimgeleri'), el('em', { className: 'dlc kutu' }, t('duzen.dlc')), !durum.dlc && el('small', {}, t('filo.dlcKilit'))), el('div', { className: 'fizgara kucuk' }, ...FILO.dlcSimgeler.map(simge)),
-        el('div', { className: 'frenkler' }, el('span', {}, t('filo.isik')), ...(Object.keys(FILO.renkler) as FiloRengi[]).map((r) => el('button', { className: kur.renk === r ? 'secili' : '', title: t(`filo.renk.${r}`), ariaLabel: t(`filo.renk.${r}`), ariaPressed: String(kur.renk === r), stil: `background:${FILO.renkler[r]}`, onclick: () => { kur.renk = r; ciz(); } })))),
+      el('section', { className: 'fsimgeler kutu' }, el('h3', {}, t('filo.simge')), ...simgeSecici(kur)),
     ];
   };
 
@@ -278,16 +354,48 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
       el('button', { className: 'kutu fd kirmizi', disabled: a.bekliyor, onclick: () => void yap({ is: 'davetRet', no: x.no }) }, t('filo.reddet')))), engel && el('p', {}, t('filo.bekleme', { sure: kalanYaz(durum.bekleme - an, t) })))];
   };
 
-  const onayKutusu = (y: Onay): HTMLElement => {
+  const onayKutusu = (y: Onay, g: Filo): HTMLElement => {
     const kapat = () => { a.onay = null; ciz(); };
-    const [soru, not] = y.is === 'ayril' ? [t('filo.sor.ayril'), t(y.tek ? 'filo.sor.dagilir' : 'filo.sor.ayrilNot')] : [t(`filo.sor.${y.is}`, { ad: y.ad }), t(`filo.sor.${y.is}Not`)];
-    return el('div', { className: 'fonay' }, el('section', { className: 'kutu' }, el('h2', {}, soru), el('p', {}, not), el('div', {},
-      el('button', { className: 'kutu fd', onclick: kapat }, t('filo.vazgec')),
-      el('button', { className: `kutu fd ${y.is === 'devret' ? 'altin' : 'kirmizi'}`, onclick: () => {
-        a.onay = null;
-        void (y.is === 'ayril' ? yap({ is: 'ayril' }, 'filo.ayrildin') : yap({ is: y.is, kim: y.kim }));
-      } }, t(`filo.is.${y.is}`)))));
+    /** Olunca kapanır, olmazsa açık kalır ki yazı düzeltilebilsin. */
+    const gonder = async (islem: FiloIslemi, oldu?: Anahtar) => { if (await yap(islem, oldu)) kapat(); };
+    const vazgec = el('button', { className: 'kutu fd', onclick: kapat }, t('filo.vazgec'));
+    if (y.is === 'simge') {
+      return el('div', { className: 'fonay' }, el('section', { className: 'kutu fsimgePenceresi' }, el('h2', {}, t('filo.simgeSec')), el('div', { className: 'fsimgeSol' }, ...simgeSecici(y)),
+        el('div', { className: 'fsimgeSag' }, filoSimgesi(y, 150), el('h2', {}, el('span', { className: 'fetiket' }, `[${g.etiket}]`), el('br'), g.ad), el('small', {}, t('filo.simgeNot')),
+          el('div', {}, vazgec, el('button', { className: 'kutu fd altin', disabled: a.bekliyor || (y.simge === g.simge && y.renk === g.renk), onclick: () => void gonder({ is: 'simge', simge: y.simge, renk: y.renk }, 'filo.simgeDegisti') }, t('filo.kaydet'))))));
+    }
+    const kutu = (soru: string, not: string, dugme: HTMLElement, alan?: HTMLInputElement) => el('div', { className: 'fonay' }, el('section', { className: 'kutu' }, el('h2', {}, soru), el('p', {}, not), !!alan && el('span', { className: 'kutu falan' }, alan), el('div', {}, vazgec, dugme)));
+    const dugme = (renk: string, yazi: string, onclick: () => void) => el('button', { className: `kutu fd ${renk}`, disabled: a.bekliyor, onclick }, yazi);
+    /** Yazı kutulu soru: düğme yazı uygun olunca açılır, Enter da basar. */
+    const yazili = (soru: string, not: string, alan: HTMLInputElement, uygun: () => boolean, d: HTMLButtonElement) => {
+      alan.oninput = () => { d.disabled = a.bekliyor || !uygun(); };
+      alan.onkeydown = (olay) => { if (olay.key === 'Enter' && !d.disabled) d.click(); };
+      d.disabled = a.bekliyor || !uygun();
+      requestAnimationFrame(() => alan.focus());
+      return kutu(soru, not, d, alan);
+    };
+    switch (y.is) {
+      case 'davet':
+        a.alan.davet.placeholder = t('filo.oyuncuAdi');
+        return yazili(t('filo.davetEt'), t('filo.davetNot', { gun: FILO.davet.gun }), a.alan.davet, () => a.alan.davet.value.trim().length >= 3, dugme('acik', t('filo.davetGonder'), () => void gonder({ is: 'davet', ad: a.alan.davet.value.trim() }, 'filo.davetGitti')));
+      case 'dagit':
+        a.alan.dagit.placeholder = g.ad;
+        return yazili(t('filo.sor.dagit'), t('filo.sor.dagitNot', { ad: g.ad }), a.alan.dagit, () => a.alan.dagit.value.trim() === g.ad, dugme('kirmizi', t('filo.is.dagit'), () => void gonder({ is: 'dagit', ad: a.alan.dagit.value }, 'filo.dagildi')));
+      case 'ad':
+      case 'etiket': {
+        const bedel = filoBedeli(y.is);
+        const yeter = oyuncu.altin >= bedel;
+        const d = dugme('altin', t('filo.degistir'), () => void gonder(y.is === 'ad' ? { is: 'ad', ad: y.deger } : { is: 'etiket', etiket: y.deger }, 'filo.degisti'));
+        d.append(resim('materyal/altin.png'), bedel.toLocaleString(dil));
+        d.disabled ||= !yeter;
+        return kutu(t(y.is === 'ad' ? 'filo.sor.ad' : 'filo.sor.etiket', { yeni: y.deger }), yeter ? t('filo.sor.degisimNot', { gun: FILO[y.is].gun }) : t('filo.kosulAltin'), d);
+      }
+      case 'ayril':
+        return kutu(t('filo.sor.ayril'), t(y.tek ? 'filo.sor.dagilir' : 'filo.sor.ayrilNot'), dugme('kirmizi', t('filo.is.ayril'), () => void gonder({ is: 'ayril' }, 'filo.ayrildin')));
+      default:
+        return kutu(t(`filo.sor.${y.is}`, { ad: y.ad }), t(`filo.sor.${y.is}Not`), dugme(y.is === 'devret' ? 'altin' : 'kirmizi', t(`filo.is.${y.is}`), () => void gonder({ is: y.is, kim: y.kim })));
+    }
   };
-  const EKRAN: Record<FiloSekmesi, () => Cocuk[]> = { genel: () => genel(f!), uyeler: () => uyeler(f!), ara: araEkrani, kur: kurEkrani, davetler: davetEkrani };
-  return el('div', { className: 'filo' }, ...ust, ...EKRAN[sekme](), a.onay !== null && f !== null && onayKutusu(a.onay));
+  const EKRAN: Record<FiloSekmesi, () => Cocuk[]> = { genel: () => genel(f!), uyeler: () => uyeler(f!), yonetim: () => yonetim(f!), ara: araEkrani, kur: kurEkrani, davetler: davetEkrani };
+  return el('div', { className: 'filo' }, ...ust, ...EKRAN[sekme](), a.onay !== null && f !== null && onayKutusu(a.onay, f));
 }

@@ -488,7 +488,7 @@ function terfiGoster(reset: number, odul: string): void {
 }
 
 /** Yeniden çizimde kaydırması korunan bölüm. */
-const kayanlar = ['.izgara', '.uizgara', '.agenel .asatirlar', '.tesyalar', '.siraListe', '.sizgara', '.skartlar', '.fliste', '.ffilolar'];
+const kayanlar = ['.izgara', '.uizgara', '.agenel .asatirlar', '.tesyalar', '.siraListe', '.sizgara', '.skartlar', '.fliste', '.ffilolar', '.fbasvuruListe'];
 // #yonetici
 kayanlar.push('.admin');
 // #son

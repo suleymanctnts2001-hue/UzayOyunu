@@ -77,7 +77,12 @@ export interface FiloKurma {
 export type FiloIslemi =
   | ({ is: 'kur' } & FiloKurma)
   | { is: 'katil' | 'basvuruGeri' | 'davetRet' | 'bildir'; no: number }
-  | { is: 'at' | 'terfi' | 'dusur' | 'devret'; kim: string }
+  | { is: 'at' | 'terfi' | 'dusur' | 'devret' | 'kabul' | 'ret'; kim: string }
+  | { is: 'davet' | 'ad' | 'dagit'; ad: string }
+  | { is: 'etiket'; etiket: string }
+  | { is: 'duyuru'; yazi: string }
+  | { is: 'simge'; simge: string; renk: FiloRengi }
+  | { is: 'katilim'; katilim: KatilimTuru }
   | { is: 'ayril' };
 export type FiloIstegi = { tur: 'durum' } | { tur: 'islem'; islem: FiloIslemi } | { tur: 'ara'; q: string; yeriOlan: boolean };
 export interface FiloCevabi {
@@ -95,6 +100,8 @@ export interface FiloCevabi {
 export const FILO = veri;
 /** İşlemin altın bedeli. Altın oyuncunun kaydındadır, sunucu görmez. */
 export const filoBedeli = (is: string): number => (is === 'kur' ? veri.kurma.altin : is === 'ad' ? veri.ad.altin : is === 'etiket' ? veri.etiket.altin : 0);
+/** Ad, etiket ya da simgenin yeniden değiştirilebileceği an. Hiç değişmemişse 0. */
+export const degisimAni = (f: Filo, ne: 'ad' | 'etiket' | 'simge'): number => (f.degisim?.[ne] ? f.degisim[ne] + veri[ne].gun * 86_400_000 : 0);
 /** Filonun haftalık puanı: en çok hasar veren 10 üyenin toplamı. */
 export const filoHasari = (f: Filo): number => f.uyeler.map((u) => u.hasar).sort((a, b) => b - a).slice(0, veri.siralananUye).reduce((a, b) => a + b, 0);
 /** Menüdeki kırmızı sayı: amiral ve kaptana başvurular, filosu olmayana davetler. */
