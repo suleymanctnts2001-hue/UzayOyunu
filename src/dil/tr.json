@@ -1675,5 +1675,9 @@
   "filo.filoSirasi": "filo sırası",
   "filo.sirasiz": "Filon bu hafta daha saldırmadı",
   "filo.siralamayaGit": "Filo sıralaması ›",
-  "etkinlik.enAzSaldiri": "En az {n} saldırı yap"
+  "etkinlik.enAzSaldiri": "En az {n} saldırı yap",
+  "kapi.ad": "Kara Delik",
+  "kapi.dalga": "DALGA",
+  "kapi.sureBitti": "Süre bitti",
+  "admin.kapi": "Kara Delik Geçidi (dalga)"
 }

@@ -1132,3 +1132,25 @@ Görünüş `referans/filo/ekranlar/ekran_4_filo_siralama.png`. Sayılar `src/ve
 - Hafta bitince ilk 3 filonun simgesi 1 hafta altın, gümüş ya da bronz çerçeveli görünür (simge çerçevenin %60'ı). Kürsüde o anki ilk 3 de böyledir.
 - İlk 10 filonun, hasarı o filoya yazılan ve en az 5 kez saldıran üyeleri altın alır: 1. filo 120, 2. filo 90, 3. filo 60, 4-10. filo 30 dakikalık normal kazanç, oyuncunun kendi bölümüne göre. Eşya verilmez. Oyuncunun haftalık ödülüyle aynı kartta gelir, bir kez alınır.
 - Ödüller sekmesinde de "Oyuncular / Filolar" seçimi vardır, filo ödülleri orada yazar.
+
+## 22. KARA DELİK GEÇİDİ (KURAL, 30.12.2026, sayılar DENEME)
+
+Hafta sonu etkinliği. Kaynak `referans/kara_delik/PROMPT.md` ve `dalgalar.json`, oyundaki sayılar `src/veri/karaDelik.json`. Yalnızca arkadaş denemesinde görünür (Yıldız Yiyen ve Filo gibi). Adımlar: 1) kara delik ve kurtçuk (yapıldı), 2) arı ve binici, 3) ekranlar, 4) sunucu ve altın, 5) denge.
+
+### Zaman ve giriş
+Cumartesi 09.00 - pazartesi 08.00 (Türkiye saati, sunucudan). Günde 2 giriş, 09.00'da yenilenir, birikmez. Pazartesi 08.00'e kadar pazar sayılır. Giriş başında 6 güçten o gün için sabit 3'ünden biri seçilir. Her hafta sonu 4 kuraldan biri sırayla geçerlidir.
+
+### Savaş
+- 60 dalga, herkese aynı zorluk. Temizlenen dalganın ardından sonraki hemen başlar. Gemi ölünce, 8 dakika dolunca ya da 60. dalga bitince giriş biter, yarım dalga sayılmaz. Normal savaş bekler ve kaldığı yerden sürer.
+- Başlangıç: son terfiden beri en iyi dalganın 10 gerisi, en az 1.
+- Dalganın gücü normal oyunun bir bölümüne denktir (`esBolum`), gemi savunması da ona göre işler. Oyuncunun bölümü ve rütbesi zorluğu değiştirmez.
+- Yalnızca ana gemi savaşır, destek gemileri gelmez (hedef videodaki gibi). Skiller, eşyalar ve hayat ağacı işler.
+- Her delikten tek düşman çıkar, çıkınca kapanır. Açık delik ve düşman sayısı dalganın sınırını aşmaz. Çıkan düşman tamamen çıkmadan vurulamaz. Her 10. dalga baskındır, 1,5 kat düşman gelir.
+- Gemi kendine en yakın düşmana ateş eder.
+- **Kurtçuk:** boş yere yapışıp ölene kadar ısırır. Yer yoksa dağınık bekler ve zayıf tükürür, yer açılınca en yakını gider.
+- **Ana Kurtçuk:** 30. dalgada 1, 60. dalgada 2. Üç kat büyüktür, kendi yerleri vardır, ölünce 6 kurtçuğa bölünür.
+- Hasar, efekt gemiye değdiği anda işler. Bu yüzden konumlar çizimde değil mantıktadır (`karaDelikSavasi.ts`).
+- Kaynaktan sapma: alttaki oyuncu çubuğu görünür kaldığı için gemi 14 piksel yukarıdadır ve delikler y 38-150 arasında açılır (kaynakta 38-182).
+
+### Ödül
+Yalnızca altın. Geçilen her dalga `0,5 + 0,05 × dalga` dakikalık altın, hafta sonunda bir kez 10/20/30/40/50/60. dalga rekoru 15/30/45/60/90/180 dakikalık altın. Dakikalık altın kapalıyken kazançtaki kazancın tamamıdır, giriş başında sabitlenir.

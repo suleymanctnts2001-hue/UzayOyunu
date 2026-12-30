@@ -1,0 +1,58 @@
+{
+  "aciklama": "Kara Delik Geçidi. Kaynağı referans/kara_delik/dalgalar.json. Yerler şerit pikselidir, ölçek kaynak kareye uygulanır. `kendi` ile başlayanlar kaynakta yoktur. Güç sayıları DENEME.",
+  "dalgaSayisi": 60,
+  "sure": 480,
+  "baslangicGeri": 10,
+  "gemi": {"x": 132, "y": 98, "vurus": [52, 10]},
+  "karisim": [
+    {"son": 10, "kurtcuk": 100, "ari": 0, "binici": 0, "zirhli": 0, "delik": 2, "dusman": 8},
+    {"son": 15, "kurtcuk": 100, "ari": 0, "binici": 0, "zirhli": 0, "delik": 3, "dusman": 10},
+    {"son": 20, "kurtcuk": 85, "ari": 15, "binici": 0, "zirhli": 0, "delik": 3, "dusman": 12},
+    {"son": 25, "kurtcuk": 70, "ari": 30, "binici": 0, "zirhli": 0, "delik": 4, "dusman": 14},
+    {"son": 30, "kurtcuk": 55, "ari": 45, "binici": 0, "zirhli": 30, "delik": 5, "dusman": 16},
+    {"son": 35, "kurtcuk": 45, "ari": 55, "binici": 0, "zirhli": 30, "delik": 5, "dusman": 17},
+    {"son": 40, "kurtcuk": 35, "ari": 65, "binici": 0, "zirhli": 30, "delik": 6, "dusman": 18},
+    {"son": 45, "kurtcuk": 30, "ari": 70, "binici": 0, "zirhli": 30, "delik": 6, "dusman": 19},
+    {"son": 50, "kurtcuk": 22, "ari": 50, "binici": 28, "zirhli": 30, "delik": 5, "dusman": 13},
+    {"son": 55, "kurtcuk": 18, "ari": 40, "binici": 42, "zirhli": 30, "delik": 4, "dusman": 12},
+    {"son": 60, "kurtcuk": 13, "ari": 27, "binici": 60, "zirhli": 30, "delik": 4, "dusman": 11}
+  ],
+  "sayi": {"temel": 8, "dalgaArtisi": 0.3, "baskinAraligi": 10, "baskinKati": 1.5},
+  "esBolum": {"ilk": 4, "artis": 4},
+  "gucKati": {"can": 1.2, "saldiri": 1},
+  "gucOrani": {"kurtcuk": {"can": 100, "yakin": 100, "uzak": 10}, "anaKurtcuk": {"can": 1500, "yakin": 300, "uzak": 30}},
+  "anaKurtcuk": {"adet": {"30": 1, "60": 2}, "boy": 3, "cikan": 6, "delikBoyu": 2.4, "yerler": [{"dx": 98, "dy": 2, "aci": 0}, {"dx": 74, "dy": -46, "aci": 28}]},
+  "delik": {
+    "olcek": 0.43,
+    "donus": 2,
+    "yatiklik": 15,
+    "basiklik": 0.7,
+    "acilma": 0.42,
+    "kapanma": 0.4,
+    "x": [505, 830],
+    "y": [38, 150],
+    "enAzAra": 100,
+    "aralik": 0.22
+  },
+  "kurtcuk": {
+    "yuzme": {"kare": 32, "hiz": 30, "olcek": 0.415, "capa": [0.17, 0.55]},
+    "isirma": {"kare": 16, "hiz": 20, "olcek": 0.23, "capa": [0.27, 0.55], "vurus": 9, "tekrar": 1.05},
+    "tukurme": {"kare": 8, "kareSuresi": 0.07, "olcek": 0.29, "capa": [0.27, 0.5], "atis": 0.27, "bekleme": 0.45, "mermiHizi": 380},
+    "olum": {"kare": 10, "sure": 0.62, "olcek": 0.3, "capa": [0.27, 0.52]},
+    "hiz": [150, 215],
+    "boy": 88,
+    "yerler": [
+      {"dx": 64, "dy": 2, "aci": 0},
+      {"dx": 44, "dy": -17, "aci": 24},
+      {"dx": 44, "dy": 21, "aci": -24},
+      {"dx": 14, "dy": -28, "aci": 46},
+      {"dx": 14, "dy": 32, "aci": -46},
+      {"dx": -26, "dy": -25, "aci": -40, "ters": true},
+      {"dx": -26, "dy": 29, "aci": 40, "ters": true},
+      {"dx": -56, "dy": 1, "aci": 0, "ters": true}
+    ],
+    "kapali": [{"dalga": 46, "yerler": [1, 2, 3, 4, 6]}, {"dalga": 16, "yerler": [2, 4, 6]}]
+  },
+  "bekleme": {"x": [300, 520], "y": [34, 150], "enAzAra": 52},
+  "efekt": {"isirik": {"kare": 16, "olcek": 0.2, "sure": 0.4}, "patlama": {"kare": 6, "olcek": 0.11, "sure": 0.3}}
+}

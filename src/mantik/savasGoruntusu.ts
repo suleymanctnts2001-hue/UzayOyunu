@@ -14,12 +14,13 @@ export function savasGoruntusu(s: Savas, destekler: readonly Destek[]) {
     can: s.can,
     enCokCan: s.oyuncu.can,
     kalkan: s.kalkan,
-    dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, zehir, kalkan, enCokKalkan, cabuk, ucus, nisan, atisaKalan }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, cabuk, ucus, nisan, atisaKalan, yanik: { ...yanik }, zehir: { ...zehir } })),
+    dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, zehir, kalkan, enCokKalkan, cabuk, ucus, nisan, atisaKalan, yaratik: y }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, cabuk, ucus, nisan, atisaKalan, yanik: { ...yanik }, zehir: { ...zehir }, ...(y && { yaratik: { tur: y.tur, x: y.x, y: y.y, aci: y.aci, ters: y.ters, hal: y.hal, an: y.an, boy: y.boy } }) })),
     mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek, dron }) => ({ id, kaynak, hedef, yol, yetenek, dron })),
     bossDurumlari: s.bossDurumlari,
     boss: s.bossGoruntusu,
     oyuncuDurumlari: s.oyuncuDurumlari,
     yetenekler: s.yetenekGoruntusu, etkinSkiller: s.etkinSkiller, isaretli: s.isaretli, dronSayisi: s.dronSayisi,
     guclu: s.guclu,
+    kapi: s.kapi?.goruntu ?? null,
   };
 }

@@ -30,6 +30,7 @@ import {
   agac, agacAktifleri, artirmaEngeli, bosYetenek, harcanabilirPuan, harcananPuan, pasifBonuslari, sifirlamaBedeli, savasYetenekleri, YETENEK_YUVASI,
   type Aktif, type Yetenek, type SinifKurallari, type YetenekDurumu,
 } from './yetenek';
+import type { KapiGoruntusu, YaratikGoruntusu } from './karaDelikSavasi';
 import { OYUNCU, Savas, type YetenekGoruntusu, type BossDurumu, type OyuncuDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
 import type { EtkinlikGoruntusu } from './yildizYiyen';
 import type { DunyaBossu } from './titanSavasi';
@@ -45,6 +46,8 @@ export interface DunyaSaldirisi {
   /** Bittikten sonra geçen saniye. */
   ara: number;
 }
+/** Süren Kara Delik girişi. */
+export type KapiGirisi = Omit<DunyaSaldirisi, 'asama' | 'destekler'>;
 const DUNYA_ARASI = 1.8;
 
 /** Çizim tarafına giden anlık görüntü. Düz veridir, süreçler arasında kopyalanabilir. */
@@ -65,7 +68,7 @@ export interface Goruntu {
   can: number;
   enCokCan: number;
   kalkan: number;
-  dusmanlar: Pick<Dusman, 'sersem' | 'yanik' | 'zehir' | 'kalkan' | 'enCokKalkan' | 'cabuk' | 'ucus' | 'nisan' | 'atisaKalan' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'>[];
+  dusmanlar: (Pick<Dusman, 'sersem' | 'yanik' | 'zehir' | 'kalkan' | 'enCokKalkan' | 'cabuk' | 'ucus' | 'nisan' | 'atisaKalan' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'> & { yaratik?: YaratikGoruntusu })[];
   mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol' | 'yetenek' | 'dron'>[];
   bossDurumlari: BossDurumu[];
   /** 3 barlı boss sahnede değilse null. */
@@ -90,6 +93,8 @@ export interface Goruntu {
   /** Terfi hazırsa kazanılacak rütbenin sırası, değilse null. */
   terfi: number | null;
   bildirimler: Bildirimler;
+  /** Kara Delik Geçidi, açık değilse null. Açıkken normal savaş kaldığı yerde bekler. */
+  kapi: KapiGoruntusu | null;
   /** Yıldız Yiyen sahnesi. Açıkken normal savaş kaldığı yerde bekler. */
   etkinlik: EtkinlikGoruntusu | null;
   /** Geçen haftanın ilk üçünün gemi izi: 1 altın, 2 gümüş, 3 bronz, 0 yok. */
@@ -131,6 +136,9 @@ export class Oyun {
   steam: SteamCekme | null = null;
   private etkinlik: EtkinlikGoruntusu | null = null;
   dunya: DunyaSaldirisi | null = null;
+  /** Süren Kara Delik girişi. */
+  kapi: KapiGirisi | null = null;
+  kapiBitti: (savas: Savas) => void = () => {};
   /** Saldırı bitip normal oyuna dönülünce. */
   dunyaBitti: (savas: Savas) => void = () => {};
   /** Sunucudan gelen etkinlik bilgisi: bugün kalan saldırı ve gemi izi. */
@@ -365,6 +373,7 @@ export class Oyun {
     depo.ilerle(dt);
     const depodan = this.depoOlaylari;
     this.depoOlaylari = [];
+    if (this.kapi) return [...depodan, ...this.kapiIlerle(this.kapi, dt)];
     if (this.dunya) return [...depodan, ...this.dunyaIlerle(this.dunya, dt)];
     if (this.etkinlik) return depodan;
     if (savas.sonuc !== 'suruyor') {
@@ -425,16 +434,16 @@ export class Oyun {
   }
 
   goruntu(): Goruntu {
-    const { durum, dunya } = this;
-    const s = dunya?.savas ?? this.savas;
+    const { durum, dunya, kapi } = this;
+    const s = kapi?.savas ?? dunya?.savas ?? this.savas;
     return {
       savasNo: this.savasNo,
       n: durum.n,
-      ...savasGoruntusu(s, dunya?.destekler ?? durum.destekler),
-      ...(this.etkinlik && !dunya && { dusmanlar: [], mermiler: [], boss: null, bossDurumlari: [], etkinSkiller: [], isaretli: null }),
-      etkinlik: dunya ? this.dunyaGoruntusu(dunya) : this.etkinlik,
-      sinif: dunya?.sinif ?? durum.sinif,
-      yuvalar: dunya?.yuvalar ?? this.yuvaGoruntusu,
+      ...savasGoruntusu(s, kapi ? [] : dunya?.destekler ?? durum.destekler),
+      ...(this.etkinlik && !dunya && !kapi && { dusmanlar: [], mermiler: [], boss: null, bossDurumlari: [], etkinSkiller: [], isaretli: null }),
+      etkinlik: kapi ? null : dunya ? this.dunyaGoruntusu(dunya) : this.etkinlik,
+      sinif: (kapi ?? dunya)?.sinif ?? durum.sinif,
+      yuvalar: (kapi ?? dunya)?.yuvalar ?? this.yuvaGoruntusu,
       iz: this.dunyaBilgisi.iz,
       seviye: this.seviye,
       seviyeYolu: seviyeYolu(durum.tecrube[durum.sinif] ?? 0),
@@ -510,6 +519,26 @@ export class Oyun {
     savas.ekipman = ekipmanEtkisi(this.takili);
     this.dunya = { savas, asama, sinif: durum.sinif, destekler: durum.destekler, yuvalar: this.yuvaGoruntusu, ara: 0 };
     this.savasNo++;
+  }
+  /** Kara Delik Geçidi'ne giriş: yalnızca ana gemi savaşır, destekler gelmez. Altını giriş bitince sunucuyla birlikte verilir. */
+  kapiBaslat(dalga: number): void {
+    const { durum } = this;
+    const savas = new Savas(durum.n, this.ozellikler, this.rastgele, [], this.savasYetenekleri(), durum.reset, null, dalga);
+    savas.hayat = this.hayat;
+    savas.ekipman = ekipmanEtkisi(this.takili);
+    // #yonetici
+    savas.olumsuz = this.admin.olumsuz;
+    // #son
+    this.kapi = { savas, sinif: durum.sinif, yuvalar: this.yuvaGoruntusu, ara: 0 };
+    this.savasNo++;
+  }
+  private kapiIlerle(k: KapiGirisi, dt: number): OyunOlayi[] {
+    if (k.savas.sonuc === 'suruyor') return k.savas.ilerle(dt);
+    if ((k.ara += dt) < DUNYA_ARASI) return [];
+    this.kapi = null;
+    this.savasNo++;
+    this.kapiBitti(k.savas);
+    return [];
   }
   private dunyaIlerle(d: DunyaSaldirisi, dt: number): OyunOlayi[] {
     if (d.savas.sonuc === 'suruyor') return d.savas.ilerle(dt);

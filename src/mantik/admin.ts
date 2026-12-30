@@ -13,6 +13,7 @@ import { esyaYap, sec, SETLER, YUVALAR, type SandikTuru, type SetAdi } from './e
 import { DUGUMLER } from './hayat';
 import type { Oyun } from './oyun';
 import { bosYetenek, type Aktif } from './yetenek';
+import karaDelik from '../veri/karaDelik.json';
 import yildizYiyen from '../veri/yildizYiyen.json';
 import yetenekVerisi from '../veri/yetenekler.json';
 
@@ -35,7 +36,9 @@ export type AdminIslemi =
   | { is: 'yildizYiyen'; asama: number }
   /** Sunucusuz deneme saldırısı, hak harcamaz. */
   | { is: 'dunyaSaldir'; asama: number }
-  | { is: 'titanSkilli'; kademe: Kademe };
+  | { is: 'titanSkilli'; kademe: Kademe }
+  /** Sunucusuz Kara Delik girişi, hak harcamaz, altın vermez. */
+  | { is: 'kapi'; dalga: number };
 
 export interface AdminDurumu {
   /** `gecici`: geliştirici sürümü, kayıt durur. `kalici`: arkadaş denemesindeki admin hesabı. */
@@ -174,6 +177,10 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       if (![0, 1, 2].includes(k.kademe)) return false;
       if (!oyun.dunya) oyun.dunyaBaslat({ can: yildizYiyen.savas.can, kalan: yildizYiyen.savas.can }, 1);
       oyun.dunya!.savas.adminBossSkilli(k.kademe);
+      break;
+    case 'kapi':
+      if (!Number.isInteger(k.dalga) || k.dalga < 1 || k.dalga > karaDelik.dalgaSayisi) return false;
+      oyun.kapiBaslat(k.dalga);
       break;
     case 'oz':
       durum.yasamOzu += 500;

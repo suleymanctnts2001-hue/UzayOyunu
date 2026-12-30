@@ -13,6 +13,8 @@ import sektorler from '../veri/sektorler.json';
 import ayar from '../veri/serit.json';
 import { agac, agacAktifleri, aktifTanimi, type Aktif } from '../mantik/yetenek';
 import { bossOdasiMi } from '../mantik/sesler';
+import { KapiSahnesi, yaratikli } from './karaDelik';
+import karaDelik from '../veri/karaDelik.json';
 import { EtkinlikSahnesi } from './yildizYiyen/sahne';
 import { SINIFLAR, type Sinif } from '../mantik/kayit';
 import siniflar from '../veri/siniflar.json';
@@ -68,6 +70,8 @@ interface Yazi {
   sure: number;
   /** Kenar çizgisinin kalınlığı, şerit pikseli. */
   kenar?: number;
+  /** Yakın gelen vuruşları toplayan sayının ham değeri. */
+  toplam?: number;
 }
 /** Düşmanın yalnızca çizimi ilgilendiren hâli. */
 interface DusmanIzi {
@@ -227,6 +231,8 @@ export class SavasCizimi {
   private gelisAni = 0;
   /** Yıldız Yiyen'in sahnesi, ilk açılışta yüklenir. */
   private etkinlikSahnesi: EtkinlikSahnesi | Promise<void> | null = null;
+  /** Kara Delik Geçidi'nin sahnesi, ilk girişte yüklenir. */
+  private kapiSahnesi: KapiSahnesi | Promise<void> | null = null;
   private izler = new Map<number, DusmanIzi>();
   private efektler: Efekt[] = [];
   private yazilar: Yazi[] = [];
@@ -261,6 +267,7 @@ export class SavasCizimi {
     this.azalt = this.tamir.azalt = this.lazer.azalt = this.carpma.azalt = efektAzalt;
     this.sarsintiAcik = sarsinti;
     if (this.etkinlikSahnesi instanceof EtkinlikSahnesi) this.etkinlikSahnesi.azalt = efektAzalt;
+    if (this.kapiSahnesi instanceof KapiSahnesi) this.kapiSahnesi.azalt = efektAzalt;
   }
 
   static async yukle(filo: Filo, olcek: number, t: Cevir, dil: Dil, sahne = SERIT): Promise<SavasCizimi> {
@@ -302,6 +309,7 @@ export class SavasCizimi {
   }
 
   zeminCiz(c: CanvasRenderingContext2D, saniye: number): void {
+    if (this.kapi) return this.kapi.zeminCiz(c, saniye);
     if (this.etkinlik) return this.etkinlik.sahne.zeminCiz(c, saniye, this.etkinlik.g);
     (this.bossOdasi ? this.sektor?.bossHaritasi : this.sektor?.harita)?.ciz(c, saniye);
   }
@@ -311,9 +319,12 @@ export class SavasCizimi {
     const g = this.g?.etkinlik;
     return g && this.etkinlikSahnesi instanceof EtkinlikSahnesi ? { g, sahne: this.etkinlikSahnesi } : null;
   }
+  private get kapi(): KapiSahnesi | null {
+    return this.g?.kapi && this.kapiSahnesi instanceof KapiSahnesi ? this.kapiSahnesi : null;
+  }
   /** Zemin değişince değişen ad. */
   get zeminAdi(): string {
-    return this.etkinlik ? 'etkinlik' : this.bossOdasi ? 'boss' : 'sektor';
+    return this.etkinlik || this.kapi ? 'etkinlik' : this.bossOdasi ? 'boss' : 'sektor';
   }
   private get bossOdasi(): boolean {
     return this.g !== null && bossOdasiMi(this.g);
@@ -327,6 +338,9 @@ export class SavasCizimi {
       this.yol.temizle();
       this.carpma.temizle();
       this.etkinlik?.sahne.temizle();
+      if (this.kapiSahnesi instanceof KapiSahnesi) this.kapiSahnesi.temizle();
+      const { oyuncu } = ayar.yerlesim;
+      this.filo.oteleme = goruntu.kapi ? { x: karaDelik.gemi.x - oyuncu.x, y: karaDelik.gemi.y - oyuncu.y } : { x: 0, y: 0 };
       this.bitis = this.orta = null;
       this.simsekler = [];
       this.akislar = [];
@@ -349,6 +363,14 @@ export class SavasCizimi {
       this.etkinlikSahnesi = s;
     });
     else this.etkinlikSahnesi = null; // Büyük görseller yalnızca etkinlikte bellekte durur
+    if (goruntu.kapi) this.kapiSahnesi ??= KapiSahnesi.yukle(this.olcek, this.t).then((s) => {
+      s.azalt = this.azalt;
+      this.kapiSahnesi = s;
+    });
+    else this.kapiSahnesi = null;
+    // Ölenler görüntüden silinmeden dağılma karelerine geçer
+    if (this.kapi) for (const o of olaylar) if (o.tur === 'olum') this.kapi.oldu(o.hedef, saniye);
+    if (goruntu.kapi) this.kapi?.al(goruntu.kapi, goruntu.dusmanlar, saniye);
     const oda = bolumBul(goruntu.n);
     this.sektoruHazirla(oda);
     this.boss.hazirla(oda);
@@ -357,12 +379,16 @@ export class SavasCizimi {
     this.skill.hazirla([...goruntu.yetenekler.map((y) => y.id), ...goruntu.etkinSkiller]);
     for (const d of goruntu.dusmanlar) {
       if (this.izler.has(d.id)) continue;
-      this.izler.set(d.id, { yer: this.yuvaYeri(d.yuva), parlama: 0, tepme: 0, can: 1, hayalet: 1 });
+      this.izler.set(d.id, { yer: this.dusmanYeri(d, saniye), parlama: 0, tepme: 0, can: 1, hayalet: 1 });
       if (d.tip === 'boss' && !goruntu.etkinlik) this.boss.gir(saniye);
       if (d.tip === 'dikenliAv') this.yaziEkle(this.t('serit.dikenliAv'), '#ffd34d', 13, { x: this.yuvaYeri(d.yuva).x, y: 40 * this.olcek }, 2);
     }
     for (const olay of olaylar) {
       if (olay.tur === 'altin') continue; // Sayaç görüntüden okunur
+      if (olay.tur === 'yaratikVurdu' || olay.tur === 'kapiDalgasi') {
+        this.kapi?.olay(olay, saniye);
+        continue;
+      }
       if (olay.tur === 'barKirildi') {
         this.boss.barKirildi(saniye);
         this.sarsinti = { bas: saniye, guc: 6, sure: 0.45 };
@@ -475,7 +501,7 @@ export class SavasCizimi {
           if (efekt?.vurus) {
             this.vurusEkle(efekt.vurus, kimlik, yer, olay.yetenek === 'hali_bombardimani' ? 2 : 1);
             this.carpma.ekle(kimlik, yuzey, this.skilRengi(olay.yetenek!), Math.min(govde.en, 120 * this.olcek), buyuk ? 2 : 1, Math.PI, saniye);
-          } else if (!olay.yetenek || olay.yetenek === 'hayalet_kopya') {
+          } else if ((!olay.yetenek || olay.yetenek === 'hayalet_kopya') && !(bizden && goruntu.kapi)) {
             const resim = bizden ? this.r.vurusTuruncu : olay.kritik ? this.r.kritik : this.r.vurusMavi;
             this.efektler.push({ resim, kare: 1, boy: resim.width, gecen: 0, sure: 0.18, kat: 'katli', ...(bizden ? { ...yuzey, gemi: kimlik } : { x: yer.x + yuzey.x, y: yer.y + yuzey.y, hedef: kimlik }) });
             this.carpma.ekle(kimlik, yuzey, ortakRenk(resim), Math.min(govde.en, 120 * this.olcek), olay.kritik ? 1 : 0, bizden ? 0 : Math.PI, saniye);
@@ -485,6 +511,13 @@ export class SavasCizimi {
           if (kimlik === OYUNCU && goruntu.etkinSkiller.some((id) => skillEfekti(id).ozel === 'yansima') && this.sektor) {
             // Ayna Zırh: gelen mermi geri döner.
             this.efektler.push({ resim: this.sektor.mermi, kare: 1, boy: this.sektor.mermi.width, ...this.filo.ana.burun(saniye), gecen: 0, sure: 0.5, hiz: { x: 720 * this.olcek, y: this.sapma(160) } });
+          }
+          if (goruntu.kapi && kimlik === OYUNCU) {
+            // Çok düşman aynı anda ısırır: yakın gelen vuruşlar tek sayıda toplanır
+            const son = this.yazilar.findLast((y) => y.toplam !== undefined && y.gecen < 0.45);
+            if (son) son.metin = `-${this.sayi.format(Math.max(1, Math.round((son.toplam! += olay.hasar))))}`;
+            else this.yazilar.push({ metin: `-${this.sayi.format(Math.max(1, Math.round(olay.hasar)))}`, renk: HASAR.alinan, boy: 15, x: yer.x + this.sapma(20), y: yer.y - 30 * this.olcek, gecen: 0, sure: 1, kenar: HASAR_KENARI, toplam: olay.hasar });
+            break;
           }
           const sayi = this.sayi.format(Math.max(1, Math.round(olay.hasar)));
           const boy = bizden ? 13 : olay.kritik ? 21 : buyuk ? 19 : olay.yetenek ? 14 : 15;
@@ -557,6 +590,7 @@ export class SavasCizimi {
           break;
         case 'olum': {
           const tip = olay.tip;
+          if (goruntu.kapi && iz) break; // Dağılmasını kapı sahnesi çizer
           if (iz && tip && this.sektor && this.delik?.bitis === null && !dusmanVerisi.tipler[tip].boss) {
             iz.yutuluyor = { gecen: 0, resim: this.sektor.dusman[tip as SahneTipi].resim };
             break;
@@ -622,6 +656,7 @@ export class SavasCizimi {
     };
     if (!bossIzi) this.boss.cekim = 0;
     this.etkinlik?.sahne.titanCiz(c, saniye);
+    this.kapi?.delikleriCiz(c, saniye);
     bossSkilleri('dip');
     this.cizilen.clear();
     if (boss) this.derindekiDusman(c, boss, saniye, dt, gecen);
@@ -637,7 +672,7 @@ export class SavasCizimi {
     // Ölenin patlaması da aynı sıradadır, öndeki düşmanın üstüne binmez.
     const yasayan = new Set(g.dusmanlar.map((d) => d.id));
     const patlamalar = this.efektler.filter((e) => e.derin || (e.hedef !== undefined && !yasayan.has(e.hedef)));
-    for (const { d, e } of [...kucukler.map((d) => ({ y: this.yuvaYeri(d.yuva).y, d, e: null })), ...patlamalar.map((e) => ({ y: e.y, d: null, e }))].sort((x, y) => x.y - y.y)) {
+    for (const { d, e } of [...kucukler.filter((d) => d.yaratik?.hal !== 'isiriyor').map((d) => ({ y: this.dusmanYeri(d, saniye).y, d, e: null })), ...patlamalar.map((e) => ({ y: e.y, d: null, e }))].sort((x, y) => x.y - y.y)) {
       if (d) this.derindekiDusman(c, d, saniye, dt, gecen);
       else for (const kat of ['arka', 'on'] as const) this.efektCiz(c, e, kat);
     }
@@ -658,6 +693,10 @@ export class SavasCizimi {
     dronCiz(0);
     if (ozel('kopya')) this.filo.ana.kopyaCiz(c, saniye, KOPYA_YERI); // İkiz, geminin arkasında uçar
     this.filo.ciz(c, saniye, g.destekler, g.destekCanlari, g.sonuc !== 'yenildi', (d) => this.tamir.enkaz(c, this.filo, d, saniye, g), (d, kat) => this.gemiKatmani(c, g, d, saniye, kat, !!bossIzi));
+    // Gemiye yapışanlar onun önündedir
+    for (const d of kucukler) if (d.yaratik?.hal === 'isiriyor') this.derindekiDusman(c, d, saniye, dt, gecen);
+    this.kapi?.olenleriCiz(c, saniye);
+    this.kapi?.ustCiz(c, saniye, this.kapiKaymasi(saniye));
     this.tamir.ust(c, this.filo, saniye, g);
     dronCiz(1);
     dronCiz(2);
@@ -703,6 +742,7 @@ export class SavasCizimi {
       if (g.can < g.enCokCan || g.kalkan > 0) this.inceBar(c, x, y - 42 * olcek, 70, DESTEK_BARI, g.can / g.enCokCan);
       if (g.kalkan > 0) this.inceBar(c, x, y - 50 * olcek, 70, KALKAN_BARI, Math.min(1, g.kalkan / (g.enCokCan * 0.4)));
     } else this.arayuz(c, g, dt, saniye);
+    this.kapi?.gostergeCiz(c, saniye, dt);
     if (this.etkinlik) {
       this.etkinlik.sahne.barCiz(c, this.etkinlik.g);
       this.etkinlikYazilari(c, g);
@@ -718,7 +758,7 @@ export class SavasCizimi {
     }
     this.dusmanCiz(c, d, saniye, dt, gecen);
     const { yer } = this.izler.get(d.id)!;
-    if (d.tip !== 'boss') {
+    if (d.tip !== 'boss' && !d.yaratik) {
       const { beyaz } = this.sektor!.dusman[d.tip];
       const [sol, ust] = [Math.round(yer.x - beyaz.width / 2), Math.round(yer.y - beyaz.height / 2)];
       for (const i of this.carpma.isiklar(d.id, saniye)) govdeIsigi(c, beyaz, sol, ust, { x: beyaz.width / 2 + i.yer.x, y: beyaz.height / 2 + i.yer.y }, i.renk, i.alfa, i.yaricap);
@@ -776,6 +816,7 @@ export class SavasCizimi {
     if (destek) return this.filo.gemiler[destek].boyut;
     if (kimlik === OYUNCU) return this.filo.ana.boyut;
     const d = g.dusmanlar.find((x) => x.id === kimlik);
+    if (this.kapi && kimlik > OYUNCU) return this.kapi.boyut(kimlik);
     if (d?.tip === 'boss' && g.etkinlik) return { en: 150 * this.olcek, boy: 150 * this.olcek };
     if (d?.tip === 'boss') return { en: this.boss.boyut.x, boy: this.boss.boyut.y };
     const govde = this.sektor && this.govde(d ?? { tip: 'suru' });
@@ -849,6 +890,15 @@ export class SavasCizimi {
       iz.yer.x += iz.tepme * 3 * olcek;
       this.boss.ciz(c, iz.yer, this.g!, iz.parlama, saniye, dt, this.azalt);
       if (d.sersem > 0) this.kivilcim(c, iz.yer, this.boss.boyut.y, saniye, d.id);
+      return;
+    }
+    if (yaratikli(d)) {
+      iz.yer = this.dusmanYeri(d, saniye);
+      this.kapi?.yaratikCiz(c, d, saniye, dt, iz.parlama, this.kapiKaymasi(saniye));
+      if (d.sersem > 0) this.kivilcim(c, iz.yer, 40 * olcek, saniye, d.id);
+      if (d.yanik.kalan > 0) this.alev(c, iz.yer, 20 * olcek, saniye, d.id);
+      iz.can += (d.can / d.enCokCan - iz.can) * Math.min(1, dt * 12);
+      iz.hayalet = izle(iz.hayalet, iz.can, dt);
       return;
     }
     const { resim, beyaz, govde } = this.sektor!.dusman[d.tip];
@@ -993,7 +1043,7 @@ export class SavasCizimi {
 
   /** Düşmanın can barının üst kenarı, tuval pikseli. */
   private barUstu(d: Pick<Goruntu['dusmanlar'][number], 'id' | 'tip'>): number {
-    return Math.max(2 * this.olcek, this.izler.get(d.id)!.yer.y - this.govde(d).height / 2 - 9 * this.olcek);
+    return Math.max(2 * this.olcek, this.izler.get(d.id)!.yer.y - this.govde(d).height / 2 - (this.g?.kapi ? 5 : 9) * this.olcek);
   }
   private barEni(tip: Goruntu['dusmanlar'][number]['tip']): number {
     return dusmanVerisi.tipler[tip].genislik >= DUSMAN_BARI.genisGemi ? DUSMAN_BARI.genisEn : DUSMAN_BARI.en;
@@ -1012,9 +1062,10 @@ export class SavasCizimi {
 
   private dusmanBariCiz(c: CanvasRenderingContext2D, d: Goruntu['dusmanlar'][number], dt: number): void {
     if (dusmanVerisi.tipler[d.tip].boss || d.giris < 1) return;
+    if (d.yaratik && d.can >= d.enCokCan) return; // Kalabalıkta yalnızca yaralıların barı görünür
     const o = this.olcek;
     const iz = this.izler.get(d.id)!;
-    const en = this.barEni(d.tip);
+    const en = d.yaratik ? 26 * Math.sqrt(d.yaratik.boy) : this.barEni(d.tip);
     const y = this.barUstu(d);
     this.inceBar(c, iz.yer.x, y, en, DUSMAN_BARI, iz.can, iz.hayalet);
     if (d.kalkan > 0) {
@@ -1102,7 +1153,9 @@ export class SavasCizimi {
     c.save();
     if (this.bitis) c.globalAlpha *= Math.min(1, (1 - yol) / 0.2);
     if (yol > 0.7 && m.hedef !== OYUNCU || m.kaynak > OYUNCU) this.yuzeydeKes(c, bas, son);
-    c.drawImage(resim, bas.x + (son.x - bas.x) * yol - resim.width / 2, bas.y + (son.y - bas.y) * yol - resim.height / 2);
+    c.translate(bas.x + (son.x - bas.x) * yol, bas.y + (son.y - bas.y) * yol);
+    if (g.kapi && oyuncudan) c.rotate(Math.atan2(son.y - bas.y, son.x - bas.x)); // Hedefler her yandadır
+    c.drawImage(resim, -resim.width / 2, -resim.height / 2);
     c.restore();
   }
 
@@ -1147,8 +1200,8 @@ export class SavasCizimi {
     if (sira < 0 || g.destekCanlari[sira]! <= 0 || g.sonuc !== 'suruyor' || hedefler.length === 0) return;
     const bas = this.filo.gemiler.bozucu.burun(saniye);
     const son = {
-      x: Math.min(...hedefler.map((d) => this.yuvaYeri(d.yuva).x)),
-      y: hedefler.reduce((t, d) => t + this.yuvaYeri(d.yuva).y, 0) / hedefler.length,
+      x: Math.min(...hedefler.map((d) => this.dusmanYeri(d, saniye).x)),
+      y: hedefler.reduce((t, d) => t + this.dusmanYeri(d, saniye).y, 0) / hedefler.length,
     };
     const { bozmaDalgasi: resim } = this.r;
     for (const faz of [0, 0.5]) {
@@ -1180,7 +1233,7 @@ export class SavasCizimi {
 
   /** Görünen düşmanların ortası, hiç yoksa düşman alanının ortası. */
   private dusmanOrtasi(g: Goruntu): Nokta {
-    const yerler = g.dusmanlar.filter((d) => d.giris >= 1).map((d) => this.yuvaYeri(d.yuva));
+    const yerler = g.dusmanlar.filter((d) => d.giris >= 1).map((d) => this.dusmanYeri(d, this.simdi));
     if (yerler.length === 0) return this.delikYeri;
     return { x: yerler.reduce((t, n) => t + n.x, 0) / yerler.length, y: yerler.reduce((t, n) => t + n.y, 0) / yerler.length };
   }
@@ -1691,7 +1744,8 @@ export class SavasCizimi {
     }
     if (g.sonuc !== 'suruyor') {
       const kazandi = g.sonuc === 'kazandi';
-      if (g.etkinlik) this.yaz(c, this.t(kazandi ? 'etkinlik.sureBitti' : 'etkinlik.gemiDustu'), YAZI_X * o, 104 * o, 20, '#ffe28a');
+      if (g.kapi) this.yaz(c, this.t(kazandi ? 'kapi.sureBitti' : 'etkinlik.gemiDustu'), YAZI_X * o, 104 * o, 20, '#ffe28a');
+      else if (g.etkinlik) this.yaz(c, this.t(kazandi ? 'etkinlik.sureBitti' : 'etkinlik.gemiDustu'), YAZI_X * o, 104 * o, 20, '#ffe28a');
       else if (!this.kutlama) this.yaz(c, this.t(kazandi ? 'serit.kazandi' : 'serit.yenildi'), YAZI_X * o, 88 * o, 20, kazandi ? '#8ff0b5' : '#ff9d8f');
     }
   }
@@ -1724,6 +1778,16 @@ export class SavasCizimi {
   private destekBul(kimlik: number): Destek | undefined {
     return DESTEKLER.find((d) => DESTEK_KIMLIGI[d] === kimlik);
   }
+  /** Kara Delik'ten çıkanın yeri mantıktan gelir, ötekiler yuvasındadır. */
+  private dusmanYeri(d: Goruntu['dusmanlar'][number], saniye: number): Nokta {
+    if (!yaratikli(d)) return this.yuvaYeri(d.yuva);
+    return this.kapi?.merkez(d.id, saniye, this.kapiKaymasi(saniye)) ?? { x: d.yaratik.x * this.olcek, y: d.yaratik.y * this.olcek };
+  }
+  /** Geminin, düşmanların hesabındaki duruşundan kayması: süzülme, giriş ve kaçış. */
+  private kapiKaymasi(saniye: number): Nokta {
+    const { x, y } = this.filo.ana.merkez(saniye);
+    return { x: x - karaDelik.gemi.x * this.olcek, y: y - karaDelik.gemi.y * this.olcek };
+  }
   private yuvaYeri(yuva: number): Nokta {
     const { yuvalar, yuvaCikisi, bossYavrulari } = this.sahne.yerlesim;
     const y = [...yuvalar, ...yuvaCikisi, ...bossYavrulari][yuva]!;
@@ -1740,7 +1804,11 @@ export class SavasCizimi {
     const ana = this.g?.dusmanlar.find((d) => d.tip === 'yuva');
     return (ana && this.izler.get(ana.id)?.yer) ?? this.yuvaYeri(2);
   }
-  private govde(d: Pick<Goruntu['dusmanlar'][number], 'tip'>): DusmanResmi['govde'] {
+  private govde(d: Pick<Goruntu['dusmanlar'][number], 'tip'> & { id?: number }): Pick<DusmanResmi['govde'], 'width' | 'height'> {
+    if (this.kapi) {
+      const { en, boy } = this.kapi.boyut(d.id ?? -1);
+      return { width: en, height: boy };
+    }
     return this.sektor!.dusman[d.tip === 'boss' ? 'miniboss' : d.tip].govde;
   }
   private sapma(miktar: number): number {

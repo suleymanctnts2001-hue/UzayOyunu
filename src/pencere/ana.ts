@@ -366,7 +366,7 @@ async function baslat(): Promise<void> {
     bekleyen.push(...oyun.zamaniIsle(Date.now()));
     const olaylar: Kare['olaylar'] = [];
     for (; birikmis >= tik; birikmis -= tik) {
-      for (let i = 0; i < (oyun.dunya ? 1 : hiz()); i++) olaylar.push(...oyun.ilerle(tik));
+      for (let i = 0; i < (oyun.dunya || oyun.kapi ? 1 : hiz()); i++) olaylar.push(...oyun.ilerle(tik));
     }
     if (!p.isDestroyed() && p.isVisible()) {
       if (hazir) {

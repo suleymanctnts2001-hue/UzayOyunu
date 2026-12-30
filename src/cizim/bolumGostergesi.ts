@@ -1,3 +1,4 @@
+import karaDelik from '../veri/karaDelik.json';
 import { bolumAdi, bolumBul, SEKTOR_BOLUMU } from '../mantik/bolum';
 import type { Goruntu } from '../mantik/oyun';
 import { sayiYaz, type Cevir, type Dil } from '../dil';
@@ -40,6 +41,7 @@ export class BolumGostergesi {
 
   ciz(c: CanvasRenderingContext2D, g: Goruntu, saniye: number, yaz: Yaz): void {
     const o = this.olcek;
+    if (g.kapi) return this.kapiCiz(c, g.kapi, yaz);
     if (g.etkinlik) return this.etkinlikCiz(c, g.etkinlik, yaz);
     const { sektor, zorluk, bolum } = bolumBul(g.n);
     const ortala = (resim: HTMLCanvasElement, x: number, y: number) => c.drawImage(resim, Math.round(x * o - resim.width / 2), Math.round(y * o - resim.height / 2));
@@ -70,6 +72,19 @@ export class BolumGostergesi {
         c.globalAlpha = 1;
       }
       c.fill(yol);
+    }
+  }
+
+  /** Kara Delik'te: ad, kalan süre ve süre çizgisi. */
+  private kapiCiz(c: CanvasRenderingContext2D, { sure }: NonNullable<Goruntu['kapi']>, yaz: Yaz): void {
+    const o = this.olcek;
+    const sol = GEZEGEN.x - 10;
+    const kalan = Math.ceil(sure);
+    yaz(this.t('kapi.ad'), sol * o, SATIR * o, 12.5, '#d9a8ff', 'left');
+    yaz(`${Math.floor(kalan / 60)}:${String(kalan % 60).padStart(2, '0')}`, YAZI_SAG * o, SATIR * o, 12, '#ffecc4', 'right');
+    for (const [oran, renk] of [[1, '#2a1a44'], [sure / karaDelik.sure, '#a45cff']] as const) {
+      c.fillStyle = renk;
+      if (oran > 0.01) c.fill(egik(o, sol, CIZGI.ust, (CIZGI.sol + CIZGI.en - sol) * oran, CIZGI.boy, 2));
     }
   }
 

@@ -1675,5 +1675,9 @@
   "filo.filoSirasi": "fleet rank",
   "filo.sirasiz": "Your fleet has not attacked this week",
   "filo.siralamayaGit": "Fleet ranking ›",
-  "etkinlik.enAzSaldiri": "Make at least {n} attacks"
+  "etkinlik.enAzSaldiri": "Make at least {n} attacks",
+  "kapi.ad": "Black Hole",
+  "kapi.dalga": "WAVE",
+  "kapi.sureBitti": "Time's up",
+  "admin.kapi": "Black Hole Gate (wave)"
 }

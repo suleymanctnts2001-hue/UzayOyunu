@@ -47,6 +47,8 @@ export class Filo {
   geri = 0;
   /** Işınlanma: ana gemi yerinden bu kadar uzakta, şerit birimi. */
   isin = { x: 0, y: 0 };
+  /** Ana geminin yerleşimdeki yerinden uzaklığı: Kara Delik'te daha solda ve aşağıda durur. Şerit birimi. */
+  oteleme = { x: 0, y: 0 };
   /** Filonun yatay kayması, dronlar da onunla gider. */
   kayma = 0;
 
@@ -87,7 +89,7 @@ export class Filo {
       };
     });
     this.kayma = kayma + this.cekilme * 0.45 - this.geri;
-    this.ana.kayma = { x: this.kayma + this.isin.x, y: this.isin.y };
+    this.ana.kayma = { x: this.kayma + this.isin.x + this.oteleme.x, y: this.isin.y + this.oteleme.y };
     // Canı biten destek yerinde enkaz olarak kalır, süresi dolunca döner
     const destekCiz = (d: Destek) => (canlar[secim.indexOf(d)]! > 0 ? this.gemiler[d].ciz(c, saniye) : enkaz(d));
     // Yukarıdaki uzakta, aşağıdaki yakındadır. Her geminin efektleri kendi derinliğinde kalır.

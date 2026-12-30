@@ -937,3 +937,17 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 - `cerceve_altin.png` 702×702
 - `cerceve_bronz.png` 702×702
 - `cerceve_gumus.png` 702×702
+
+## kara_delik
+
+Kara Delik Geçidi (TASARIM.md 22). Kareler 1'den başlar, düşmanlar sola bakar.
+
+- `arka_plan.png` 2172×724
+- `dalga_gostergesi.svg` dalga göstergesinin ölçüleri ve renkleri, oyunda kodla çizilir
+- `ari/{normal,zirhli}_ucus{1-4}_kanat{1-4}.png`, `ari/{normal,zirhli}_sokma{1-8}_kanat{1-4}.png` 242×210
+- `binici/{ucus_1-16,firlat_1-8,mizrak_1-8,isir_1-8,olum_1-8}.png` 186×131
+- `kurtcuk/yuz_1-32.png` 256×200
+- `kurtcuk/isir_1-16.png` 272×280, `kurtcuk/tukur_1-8.png` 214×152, `kurtcuk/olum_1-10.png` 203×162
+- `efekt/kara_delik.png` 222×152, `efekt/tukuruk.png` 185×95
+- `efekt/isirik_1-16.png` 268×290, `efekt/patlama_1-6.png` 300×320, `efekt/sokma_1-8.png` 132×122
+- `efekt/darbe_1-8.png` 128×71, `efekt/igne_1-4.png` 126×76, `efekt/mizrak_1-2.png` 126×52
