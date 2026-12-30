@@ -29,6 +29,7 @@ import { SIRALAMA_OLCUTLERI } from '../../mantik/depo';
 import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
 import { steamPaneli, yeniSteamArayuzu, yuvayaKoy, zincirCiz } from './steamCek';
+import { korsanPaneli, yeniKorsanArayuzu } from './korsanEkrani';
 import { hurdaciPaneli, hurdaciYeterler, yeniHurdaciArayuzu } from './hurdaciEkrani';
 import { karaDelikPaneli, yeniKaraDelikArayuzu } from './karaDelikEkrani';
 import { dunyaPaneli, yeniDunyaArayuzu } from './dunya';
@@ -92,6 +93,7 @@ const siralamaArayuzu = yeniSiralamaArayuzu();
 const dunyaArayuzu = yeniDunyaArayuzu();
 const karaDelikArayuzu = yeniKaraDelikArayuzu();
 const hurdaciArayuzu = yeniHurdaciArayuzu();
+const korsanArayuzu = yeniKorsanArayuzu();
 const filoArayuzu = yeniFiloArayuzu();
 const filoSiralamasi = () => {
   Object.assign(dunyaArayuzu, { sekme: 'siralama', filolar: true });
@@ -204,11 +206,8 @@ const kusan = (id: string) => void gonder({ tur: 'kusan', id });
 const takabilir = (e: Esya) => takilabilir(e, siniflar[d!.sinif]) && !yuksek(e) && !e.zincir;
 
 /** Boş yuvada görünecek parçanın görseli. */
-const ornekParca = (yuva: Yuva) => {
-  const sinif = siniflar[d!.sinif];
-  const model = yuva === 'anaSilah' || yuva === 'yanSilah' ? sinif[yuva] : (veri.parcalar[yuva] as { model: string }).model;
-  return resim(modelGorseli(model));
-};
+const ornekModel = (yuva: Yuva) => (yuva === 'anaSilah' || yuva === 'yanSilah' ? siniflar[d!.sinif][yuva] : (veri.parcalar[yuva] as { model: string }).model);
+const ornekParca = (yuva: Yuva) => resim(modelGorseli(ornekModel(yuva)));
 function yuvaKutusu(yuva: Yuva): HTMLElement {
   const e = d!.kusanilan[yuva];
   const hedef = suruklenen?.yuva === yuva ? ' hedef' : '';
@@ -524,6 +523,7 @@ function ciz(): void {
     : sekme === 'dunya' ? [dunyaPaneli({ ...ortak, bildir }, dunyaArayuzu)]
     : sekme === 'karaDelik' ? [karaDelikPaneli({ ...ortak, bildir }, karaDelikArayuzu)]
     : sekme === 'hurdaci' ? [hurdaciPaneli({ ...ortak, bildir, kart: (esya, dugmeler) => kart({ esya, takili: false, dugmeler }), steamSayfasi: () => void steamSayfasi('pazar') }, hurdaciArayuzu)]
+    : sekme === 'korsan' ? [korsanPaneli({ ...ortak, bildir, model: ornekModel }, korsanArayuzu)]
     : sekme === 'filo' ? [filoPaneli({ ...ortak, bildir, filoSiralamasi }, filoArayuzu)]
     : sekme === 'siralama' ? [siralamaPaneli(t, dil, siralamaArayuzu, ciz)]
     // #yonetici
@@ -555,7 +555,7 @@ function ciz(): void {
   if (toplu) secili = null; // Bu sırada açılan sandığın eşyası
   kok.className = `kutu${yeniOlcu ? ' yeni' : ''}${toplu ? ' topluda' : ''}${d.ayarlar.efektAzalt ? ' sakin' : ''}`;
   kok.replaceChildren(el('header', {}, resim(terfide ? 'menu/reset.png' : SEKME_IKONU[sekme]), el('h1', {}, t(terfide ? 'reset.ekran' : sekme === 'dunya' ? 'etkinlik.baslik' : sekme === 'karaDelik' ? 'kapi.baslik' : `sekme.${sekme}`))), ...(basDugme ? [basDugme] : []), kapat, el('main', {}, ...icerik),
-    sekme === 'yetenek' || sekme === 'siralama' || sekme === 'dunya' || sekme === 'karaDelik' || sekme === 'filo' || sekme === 'hurdaci' ? bildirimYazisi() : altBar());
+    sekme === 'yetenek' || sekme === 'siralama' || sekme === 'dunya' || sekme === 'karaDelik' || sekme === 'filo' || sekme === 'hurdaci' || sekme === 'korsan' ? bildirimYazisi() : altBar());
   const islenen = esyaBul(islemeArayuzu.id);
   if (islenen) kok.append(islemePenceresi(ortak, islenen.esya, islemeArayuzu));
   if (perde) kok.append(perde);
@@ -598,6 +598,9 @@ window.addEventListener('keydown', (olay) => {
   } else if (sekme === 'hurdaci' && (hurdaciArayuzu.esya !== null || hurdaciArayuzu.satis)) {
     if (hurdaciArayuzu.esya !== null) hurdaciArayuzu.esya = null;
     else hurdaciArayuzu.satis = null;
+    ciz();
+  } else if (sekme === 'korsan' && (korsanArayuzu.onay || korsanArayuzu.parca)) {
+    Object.assign(korsanArayuzu, { onay: null, parca: null });
     ciz();
   } else if (sekme === 'filo' && filoArayuzu.onay) {
     filoArayuzu.onay = null;
@@ -679,6 +682,7 @@ olcekle();
 window.envanter.sekmeGelince((yeni, terfi) => {
   sekme = yeni;
   Object.assign(hurdaciArayuzu, yeniHurdaciArayuzu());
+  Object.assign(korsanArayuzu, yeniKorsanArayuzu());
   karaDelikArayuzu.istenen = -Infinity; // Giriş az önce bitmiş olabilir
   uretimiKapat();
   Object.assign(duzenArayuzu, { secim: null, giren: null, incelenen: null });

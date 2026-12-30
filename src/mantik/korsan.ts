@@ -1,5 +1,7 @@
 import veri from '../veri/korsan.json';
 import type { Rastgele } from './rastgele';
+import { bolumSeviyesi, SEVIYELER } from './esyaSeviyesi';
+import { agirlikliSec, esyaYap, YUVALAR, type Esya, type SinifSilahi, type Yuva } from './esya';
 
 export type KorsanGemisi = keyof typeof veri.gemiler;
 export const KORSAN_GEMILERI = Object.keys(veri.gemiler) as KorsanGemisi[];
@@ -155,6 +157,11 @@ export interface KorsanKaydi {
   /** Bugüne kadar kazanılan. */
   toplam: number;
   avlar: Record<KorsanGemisi, number>;
+  kacan: number;
+  /** Avda geçen saniye. */
+  sure: number;
+  /** Amiral Gemisi'nden çıkıp çantada yer bekleyen Korsan Sandıkları. */
+  sandik: number;
   /** Son alışverişin haftası, sunucu saatiyle. Hafta ilerleyince stok dolar. */
   hafta: number;
   alinan: Record<HaftalikUrun, number>;
@@ -164,7 +171,7 @@ export interface KorsanKaydi {
 }
 const sifirla = <T extends string>(adlar: readonly T[]) => Object.fromEntries(adlar.map((a) => [a, 0])) as Record<T, number>;
 export const yeniStok = () => sifirla(HAFTALIK_URUNLER);
-export const yeniKorsan = (): KorsanKaydi => ({ para: 0, toplam: 0, avlar: sifirla(KORSAN_GEMILERI), hafta: 0, alinan: yeniStok(), kalici: [], yagma: 0 });
+export const yeniKorsan = (): KorsanKaydi => ({ para: 0, toplam: 0, avlar: sifirla(KORSAN_GEMILERI), kacan: 0, sure: 0, sandik: 0, hafta: 0, alinan: yeniStok(), kalici: [], yagma: 0 });
 
 /** Diskteki kaydı denetler. */
 export function korsanCoz(ham: unknown): KorsanKaydi {
@@ -174,9 +181,44 @@ export function korsanCoz(ham: unknown): KorsanKaydi {
     para: adet(k.para),
     toplam: Math.max(adet(k.para), adet(k.toplam)),
     avlar: Object.fromEntries(KORSAN_GEMILERI.map((g) => [g, adet(k.avlar?.[g])])) as KorsanKaydi['avlar'],
+    kacan: adet(k.kacan),
+    sure: Number.isFinite(k.sure) ? Math.max(0, k.sure as number) : 0,
+    sandik: adet(k.sandik),
     hafta: adet(k.hafta),
     alinan: Object.fromEntries(HAFTALIK_URUNLER.map((u) => [u, adet(k.alinan?.[u], veri.magaza.haftalik[u].stok)])) as KorsanKaydi['alinan'],
     kalici: KALICI_URUNLER.filter((u) => Array.isArray(k.kalici) && k.kalici.includes(u)),
     yagma: Number.isFinite(k.yagma) ? Math.max(0, k.yagma as number) : 0,
   };
+}
+
+export const korsanFiyati = (u: HaftalikUrun | KaliciUrun) => (u in veri.magaza.haftalik ? veri.magaza.haftalik[u as HaftalikUrun] : veri.magaza.kalici[u as KaliciUrun]).para;
+export const korsanStogu = (k: Pick<KorsanKaydi, 'alinan'>, u: HaftalikUrun) => veri.magaza.haftalik[u].stok - k.alinan[u];
+/** Haftalık alımda `kalan` oyuncunun gördüğü stoktur: ilk basış işlendiyse ikincisi almaz. `yuva` yalnızca set parçasında. */
+export type KorsanAlimi = { urun: HaftalikUrun; kalan: number; yuva?: Yuva } | { urun: KaliciUrun };
+
+/** Mağaza ve ganimet eşyasının seviyesi: ulaşılan en ileri bölümünki, ama en yüksek gemisinin takabileceği kadar. */
+export function korsanEsyaSeviyesi(enYuksek: number, sv: number): number {
+  const enCok = Math.min(bolumSeviyesi(enYuksek), sv);
+  return SEVIYELER.filter((s) => s <= enCok).at(-1) ?? SEVIYELER[0]!;
+}
+const kimlik = (rastgele: Rastgele) => `k${Math.floor(rastgele() * 1e9).toString(36)}${Math.floor(rastgele() * 1e9).toString(36)}`;
+/** Sandıktan çıkan eşya. Buradan gelen hiçbir eşya Steam'de satılamaz. */
+export function korsanSandigi(tur: 'korsanSandigi' | 'amiralSandigi', seviye: number, silahlar: readonly SinifSilahi[], rastgele: Rastgele): Esya {
+  const nadirlik = agirlikliSec(veri.magaza.haftalik[tur].sans, rastgele);
+  const yuva = YUVALAR[Math.floor(rastgele() * YUVALAR.length)]!;
+  return { ...esyaYap(kimlik(rastgele), yuva, seviye, nadirlik, silahlar[Math.floor(rastgele() * silahlar.length)]!, rastgele), bagli: true };
+}
+/** Oyuncunun seçtiği yerin Efsanevi Korsan parçası. Silahların seti yoktur, oynanan geminin silahı gelir. */
+export function korsanParcasi(yuva: Yuva, seviye: number, silahlar: SinifSilahi, rastgele: Rastgele): Esya {
+  const e = esyaYap(kimlik(rastgele), yuva, seviye, 4, silahlar, rastgele);
+  return { ...e, set: e.set && 'korsan', bagli: true };
+}
+
+/** Pencerenin gördüğü av ve mağaza. */
+export interface KorsanGoruntusu extends KorsanKaydi {
+  avda: boolean;
+  /** Haftalık ürünlerin yenilenmesine kalan dakika, sunucunun saati bilinmiyorsa null. */
+  kalanDk: number | null;
+  /** Şimdi alınacak eşyanın seviyesi. */
+  esyaSeviyesi: number;
 }

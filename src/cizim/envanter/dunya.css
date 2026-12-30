@@ -94,7 +94,7 @@
 
 /* Normal sıralama ekranında unvan, rozet ve iz */
 .skursuGemi .diz { position: relative; display: grid; }
-.siralamaEkrani .sunvan { flex: none; font-size: 10.5px; font-weight: 700; color: var(--izAcik); }
+.siralamaEkrani .korsanUnvani { --izAcik: #ff9a6a; } .siralamaEkrani .sunvan { flex: none; font-size: 10.5px; font-weight: 700; color: var(--izAcik); }
 
 /* Filo sıralaması ve ödülleri */
 .dunya > .dsecim { left: 452px; gap: 0; } .dsecim .secili { --c: #ffcf66; --z: linear-gradient(#8a5a17, #5c3a0c); }

@@ -58,7 +58,7 @@ export const KANAL = {
 
 /** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
 export const SEKMELER = [
-  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'hurdaci', 'harita', 'dunya', 'karaDelik', 'filo', 'siralama', 'ayarlar', 'steam',
+  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'hurdaci', 'korsan', 'harita', 'dunya', 'karaDelik', 'filo', 'siralama', 'ayarlar', 'steam',
   // #yonetici
   'admin',
   // #son

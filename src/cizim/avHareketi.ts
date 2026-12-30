@@ -75,3 +75,14 @@ export function sikkeYeri(s: Sikke, an: number): { x: number; y: number; vardi: 
   const e = u * u * (3 - 2 * u);
   return { x: x + (sx - 26 - x) * e, y: y + (sy - y) * e - Math.sin(u * Math.PI) * 18, vardi: u >= 1 };
 }
+
+const IZ = { adet: 6, sure: 1.5, uzak: 62 };
+/** Ganimet izinin sikkeleri: geminin arkasında geriye savrulur, düşerken söner. Şerit birimi. */
+export function izSikkeleri(saniye: number): { geri: number; y: number; boy: number; alfa: number; kare: number }[] {
+  return Array.from({ length: IZ.adet }, (_, i) => {
+    const tur = saniye / IZ.sure + i / IZ.adet;
+    const p = tur % 1;
+    const sapma = Math.sin((Math.floor(tur) * IZ.adet + i) * 12.9898); // Her sikkenin yolu başka
+    return { geri: 6 + IZ.uzak * p, y: sapma * (3 + 11 * p) + 9 * p * p, boy: 8.5 - 2.5 * p, alfa: Math.min(1, p * 8) * (1 - p) ** 0.7, kare: Math.floor((p + i / IZ.adet) * 16) % 8 };
+  });
+}

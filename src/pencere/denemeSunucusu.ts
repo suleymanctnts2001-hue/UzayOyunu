@@ -43,6 +43,9 @@ export class DenemeSunucusu implements SiralamaKaynagi, SkorYazici {
     });
   }
 
+  /** Oyuncu Korsan Avcısı unvanını aldı mı, skorla birlikte gider. */
+  korsanUnvani = () => false;
+
   get ad(): string {
     return this.kimlik.ad;
   }
@@ -66,7 +69,7 @@ export class DenemeSunucusu implements SiralamaKaynagi, SkorYazici {
   }
 
   async yaz({ liste, puan, ek }: Skor): Promise<boolean> {
-    const skor = { liste, puan, ek, sezon: SEZON };
+    const skor = { liste, puan, ek, sezon: SEZON, ...(this.korsanUnvani() && { korsan: true }) };
     let kod = await this.gonder('skor', skor);
     // Sunucu sıfırlanmışsa ad yeniden kaydedilir
     if (kod === 404 && (await this.gonder('isim', { ad: this.kimlik.ad })) === 200) kod = await this.gonder('skor', skor);
@@ -143,7 +146,7 @@ export class DenemeSunucusu implements SiralamaKaynagi, SkorYazici {
   }
 }
 
-type HamSatir = Pick<Satir, 'id' | 'ad' | 'sira' | 'puan' | 'yonetici' | 'unvan' | 'rozet' | 'etiket' | 'stil' | 'adStil'> & { ek: number[] };
-const satirYap = ({ id, ad, sira, puan, ek, yonetici, unvan, rozet, etiket, stil, adStil }: HamSatir): Satir => ({
-  id, ad, sira, puan, resim: null, ek: ekOku(ek), yonetici: yonetici === true, ...([1, 2, 3].includes(unvan!) && { unvan }), ...(rozet === true && { rozet }), ...(etiketCoz(etiket) && { etiket }), ...(stilCoz(stil) && { stil }), ...(stilCoz(adStil) && { adStil }),
+type HamSatir = Pick<Satir, 'id' | 'ad' | 'sira' | 'puan' | 'yonetici' | 'unvan' | 'rozet' | 'korsan' | 'etiket' | 'stil' | 'adStil'> & { ek: number[] };
+const satirYap = ({ id, ad, sira, puan, ek, yonetici, unvan, rozet, korsan, etiket, stil, adStil }: HamSatir): Satir => ({
+  id, ad, sira, puan, resim: null, ek: ekOku(ek), yonetici: yonetici === true, ...([1, 2, 3].includes(unvan!) && { unvan }), ...(rozet === true && { rozet }), ...(korsan === true && { korsan }), ...(etiketCoz(etiket) && { etiket }), ...(stilCoz(stil) && { stil }), ...(stilCoz(adStil) && { adStil }),
 });

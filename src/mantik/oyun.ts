@@ -21,13 +21,14 @@ import type { SahteSteam } from './sahteSteam';
 import type { BossGoruntusu } from './bossSavasi';
 import { kartSec, materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
 import { ekipmanEtkisi, genelBonus, setBonuslari } from './ekipman';
-import { cantadakiler, esyaBonuslari, type Kusanilan, type SandikTuru } from './esya';
+import type { Anahtar } from '../dil';
+import { cantadakiler, esyaBonuslari, YUVALAR, type Esya, type Kusanilan, type SandikTuru } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type DusmanTipi, type Ozellikler } from './formuller';
 import { DUGUMLER, dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import { beklenenBolum } from './gelisimProfili';
-import type { AvGoruntusu, KorsanGemisi } from './korsan';
+import { HAFTALIK_URUNLER, KALICI_URUNLER, korsanEsyaSeviyesi, korsanFiyati, korsanParcasi, korsanSandigi, korsanStogu, yeniStok, type AvGoruntusu, type KorsanAlimi, type KorsanGemisi, type KorsanGoruntusu } from './korsan';
 import korsanVerisi from '../veri/korsan.json';
 import { kapiOzellikleri, type KapiEkleri } from './karaDelik';
 import { SINIFLAR, type OyunDurumu, type Sinif } from './kayit';
@@ -105,6 +106,9 @@ export interface Goruntu {
   kapi: KapiGoruntusu | null;
   /** Korsan avı, avda değilse null. Avdayken normal savaş kaldığı yerde bekler. */
   av: AvGoruntusu | null;
+  /** Korsan mağazasından alınan görünümler, ayardan kapatılabilir. */
+  korsanIzi: boolean;
+  korsanKaplamasi: boolean;
   /** Yıldız Yiyen sahnesi. Açıkken normal savaş kaldığı yerde bekler. */
   etkinlik: EtkinlikGoruntusu | null;
   /** Geçen haftanın ilk üçünün gemi izi: 1 altın, 2 gümüş, 3 bronz, 0 yok. */
@@ -140,7 +144,9 @@ export type OyunOlayi =
   /** Son boss bu turda ilk kez yenildi, reset açıldı. */
   | { tur: 'turBitti' }
   /** Zorluğun son bossu ilk kez yenildi. */
-  | { tur: 'zorlukAcildi'; zorluk: number };
+  | { tur: 'zorlukAcildi'; zorluk: number }
+  /** Amiral Gemisi'nin sandığından eşya çıktı. */
+  | { tur: 'korsanEsyasi'; esya: Esya };
 
 /** Savaşları arka arkaya yürütür, kazancı ve ilerlemeyi `durum` içinde tutar. */
 export class Oyun {
@@ -503,13 +509,16 @@ export class Oyun {
       return depodan;
     }
     const savastan = savas.ilerle(dt);
-    const olaylar: OyunOlayi[] = [...depodan, ...savastan];
+    const yagma = durum.korsan.yagma > 0 ? 1 + korsanVerisi.magaza.yagma.kat : 1; // Yağma Kartı yalnızca burada işler ve azalır
+    durum.korsan.yagma = Math.max(0, durum.korsan.yagma - dt);
+    const olaylar: OyunOlayi[] = [...depodan, ...savastan, ...this.korsanSandigiAc()];
     for (const olay of savastan) {
       if (olay.tur === 'vurus' && olay.hedef > OYUNCU && !olay.yanma) vurusIsle(durum.istatistik, durum.sinif, olay.hasar);
       if (olay.tur !== 'olum' || !olay.tip || olay.odulsuz) continue;
       this.oldurmeSay(olay.tip);
       const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, durum.reset, this.hayat, savas.yagma, olay.pay);
-      kazanc.altin *= 1 + this.filoBilgisi.altin;
+      kazanc.altin *= (1 + this.filoBilgisi.altin) * yagma;
+      kazanc.tecrube *= yagma;
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
       if (olay.tip === 'ortaboss' || olay.tip === 'boss') {
         if (this.bossOdulu(olay.tip) && (durum.n + 1) % ZORLUK_BOLUMU === 0) {
@@ -566,6 +575,7 @@ export class Oyun {
       yuvalar: (kapi ?? dunya)?.yuvalar ?? this.yuvaGoruntusu,
       iz: this.dunyaBilgisi.iz,
       av: av?.av?.goruntu(durum.korsan.para, this.korsanDlc) ?? null,
+      korsanIzi: durum.korsan.kalici.includes('iz'), korsanKaplamasi: durum.korsan.kalici.includes('kaplama'),
       seviye: this.seviye,
       seviyeYolu: seviyeYolu(durum.tecrube[durum.sinif] ?? 0),
       altin: durum.altin,
@@ -678,9 +688,11 @@ export class Oyun {
   }
   private avKazanci: { an: number; para: number }[] = [];
   private avIlerle(savas: Savas, dt: number): OyunOlayi[] {
-    const olaylar = savas.ilerle(dt);
+    const olaylar: OyunOlayi[] = savas.ilerle(dt);
     const { korsan } = this.durum;
+    korsan.sure += dt;
     for (const o of olaylar) {
+      if (o.tur === 'korsanKacti') korsan.kacan++;
       if (o.tur !== 'korsanPatladi') continue;
       // Bir saatte olamayacak kadar para sayılmaz
       const an = this.durum.sayac.oynanan;
@@ -690,8 +702,72 @@ export class Oyun {
       korsan.para += o.para;
       korsan.toplam += o.para;
       korsan.avlar[o.gemi]++;
+      if (o.gemi === 'amiral') korsan.sandik++;
     }
-    return olaylar;
+    return [...olaylar, ...this.korsanSandigiAc()];
+  }
+  /** Amiral Gemisi'nin sandığı hemen açılır, çantada yer yoksa yer açılana kadar bekler. */
+  private korsanSandigiAc(): OyunOlayi[] {
+    const { durum, depo } = this;
+    if (durum.korsan.sandik < 1 || depo.islem || depo.cantaDolu) return [];
+    durum.korsan.sandik--;
+    const esya = korsanSandigi('korsanSandigi', this.korsanSeviyesi, depo.silahlar ?? [siniflar[durum.sinif]], this.rastgele);
+    durum.canta.push(esya);
+    durum.yeniEsya++;
+    depo.duzelt();
+    return [{ tur: 'korsanEsyasi', esya }];
+  }
+  private get korsanSeviyesi(): number {
+    return korsanEsyaSeviyesi(this.durum.enYuksek, this.enIyiGemi.seviye);
+  }
+  /** Yeni haftada stok dolar. Saat Hurdacı'nınkidir, bilinmiyorsa null döner. */
+  private korsanHaftasi(): number | null {
+    const an = this.hurdaciSaati();
+    if (an === null) return null;
+    const { korsan } = this.durum;
+    if (hurdaciHaftasi(an) > korsan.hafta) Object.assign(korsan, { hafta: hurdaciHaftasi(an), alinan: yeniStok() });
+    return an;
+  }
+  korsanGoruntusu(): KorsanGoruntusu {
+    const an = this.korsanHaftasi();
+    const { korsan } = this.durum;
+    // Saniyeler pencereyi her adımda yeniden çizdirmesin
+    return { ...korsan, sure: Math.floor(korsan.sure / 60) * 60, yagma: Math.ceil(korsan.yagma / 60) * 60, avda: this.av !== null, kalanDk: an === null ? null : Math.max(0, Math.ceil((haftaSonu(korsan.hafta) - an) / 60_000)), esyaSeviyesi: this.korsanSeviyesi };
+  }
+  /** Para ve ürün birlikte değişir. Sandık alınınca hemen açılır, sandık sınırına sayılmaz. */
+  korsandanAl(a: KorsanAlimi): Sonuc<{ esya?: Esya }> {
+    const { durum, depo } = this;
+    const { korsan } = durum;
+    const hata = (h: Anahtar) => ({ tamam: false, hata: h }) as const;
+    if (depo.islem) return hata('hata.bekle');
+    const kalici = KALICI_URUNLER.find((u) => u === a.urun);
+    if (kalici) {
+      if (korsan.kalici.includes(kalici)) return hata('hata.bekle');
+      if (korsan.para < korsanFiyati(kalici)) return hata('hata.korsanParasi');
+      korsan.para -= korsanFiyati(kalici);
+      korsan.kalici.push(kalici);
+      return { tamam: true };
+    }
+    const urun = HAFTALIK_URUNLER.find((u) => u === a.urun);
+    if (!urun || !('kalan' in a)) return hata('hata.islemOlmadi');
+    if (this.korsanHaftasi() === null) return hata('hurdaci.baglantiYok');
+    const kalan = korsanStogu(korsan, urun);
+    if (kalan < 1 || a.kalan !== kalan) return hata('hata.bekle');
+    if (korsan.para < korsanFiyati(urun)) return hata('hata.korsanParasi');
+    let esya: Esya | undefined;
+    if (urun === 'korsanSandigi' || urun === 'amiralSandigi' || urun === 'setParcasi') {
+      if (depo.cantaDolu) return hata('hata.cantadaYerAc');
+      if (urun !== 'setParcasi') esya = korsanSandigi(urun, this.korsanSeviyesi, depo.silahlar ?? [siniflar[durum.sinif]], this.rastgele);
+      else if (a.yuva && YUVALAR.includes(a.yuva)) esya = korsanParcasi(a.yuva, this.korsanSeviyesi, siniflar[durum.sinif], this.rastgele);
+      else return hata('hata.islemOlmadi');
+      durum.canta.push(esya);
+    } else if (urun === 'yasamOzu') durum.yasamOzu++;
+    else if (urun === 'veriKarti') materyalEkle(durum.materyal, { [kartSec(bolumBul(durum.enYuksek).zorluk, this.rastgele)]: 1 });
+    else korsan.yagma += korsanVerisi.magaza.yagma.saat * 3600;
+    korsan.para -= korsanFiyati(urun);
+    korsan.alinan[urun]++;
+    depo.duzelt();
+    return { tamam: true, ...(esya && { esya }) };
   }
   private kapiIlerle(k: KapiGirisi, dt: number): OyunOlayi[] {
     if (k.savas.sonuc === 'suruyor') return k.savas.ilerle(dt);

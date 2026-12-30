@@ -76,6 +76,7 @@ export function ayarPaneli({ d, t, gonder, yuzde, yedekAl }: Ortak, ayarlar: Aya
       satir(t('ayar.yedek'), null, el('button', { className: 'dugme kutu ayedek', title: t('ayar.yedek.aciklama'), onclick: yedekAl }, t('dugme.yedekAl'))),
       satir(t('ayar.sandik'), t('ayar.sandik.aciklama', { dk: d.otomatikAralik / 60 }), ackapa(t('ayar.sandik'), d.otomatikAcma, (acik) => void gonder({ tur: 'otomatikAcma', acik }))),
       acikAyar('oyunFaresi'), acikAyar('acilisAnimasyonu'),
+      ...(d.korsan.kalici.some((u) => u !== 'unvan') ? [acikAyar('korsanGorunumu')] : []),
       // #gelistirici
       satir(t('ayar.ozelDepo'), t('ayar.ozelDepo.aciklama'), ackapa(t('ayar.ozelDepo'), ayarlar.ozelDepoDeneme, (acik) => ayarla({ ozelDepoDeneme: acik }))),
       satir(t('ayar.dlcSinif'), t('ayar.dlcSinif.aciklama'), ackapa(t('ayar.dlcSinif'), ayarlar.dlcSinifDeneme, (acik) => ayarla({ dlcSinifDeneme: acik }))),

@@ -142,6 +142,8 @@ export interface Satir {
   /** Dünya Bossu: bu haftanın ilk üçünün unvanı (1-3) ve kalıcı titan rozeti. */
   unvan?: number;
   rozet?: boolean;
+  /** Korsan Avcısı unvanı. */
+  korsan?: boolean;
   /** Filosunun etiketi. */
   etiket?: string;
   /** Filosunun adının ve kendi adının stili. */

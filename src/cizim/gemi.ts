@@ -1,5 +1,6 @@
 import { alevBoyu, salinim } from '../mantik/hareket';
 import { govdeIsigi } from './carpisma';
+import { korsanResmi } from './korsanKaplama';
 import { boyutlandir, gorselYukle, kenarCizgisi, siluet, tuvalAc } from './gorseller';
 
 export interface GemiVerisi {
@@ -69,8 +70,19 @@ export class Gemi {
   /** Griye yakın koyu mavi hali, ilk vurulmada bir kez üretilir. */
   private karanlik: HTMLCanvasElement | null = null;
 
+  /** Asıl ve kaplanmış resim, kaplama ilk kez takılınca üretilir. */
+  private readonly asil: HTMLCanvasElement;
+  private kapli: HTMLCanvasElement | null = null;
+  /** Korsan kaplamasını takar ya da çıkarır. */
+  set korsan(acik: boolean) {
+    const yeni = acik ? (this.kapli ??= korsanResmi(this.asil)) : this.asil;
+    if (yeni === this.resim) return;
+    this.resim = yeni;
+    this.karanlik = null;
+  }
+
   private constructor(
-    private readonly resim: HTMLCanvasElement,
+    private resim: HTMLCanvasElement,
     private readonly alev: HTMLCanvasElement,
     private readonly motorlar: GemiVerisi['motorlar'],
     private readonly yer: GemiYeri,
@@ -79,6 +91,7 @@ export class Gemi {
     private readonly namlu = { x: 0.48, y: 0.06 },
     private readonly kenar?: string,
   ) {
+    this.asil = resim;
     this.beyaz = siluet(resim, '#ffffff');
     const pay = Math.round(ISIK_PAYI * olcek);
     const [tuval, c] = tuvalAc(resim.width + 2 * pay, resim.height + 2 * pay);

@@ -242,6 +242,8 @@ export class SavasCizimi {
   private yazilar: Yazi[] = [];
   /** Zorluk açılınca ortada büyüyen yazı. */
   private kutlama: { metin: string; bas: number } | null = null;
+  /** Ayar: satın alınan kaplama ve iz görünsün mü. */
+  korsanGorunumu = true;
   /** Şeride göre kaymalar: ana geminin ve düşmanların. */
   private readonly fark: { x: number; dusman: number };
   private readonly sayi: Intl.NumberFormat;
@@ -267,7 +269,8 @@ export class SavasCizimi {
     this.sayi = new Intl.NumberFormat(dil);
   }
 
-  ayarla({ efektAzalt, sarsinti }: { efektAzalt: boolean; sarsinti: boolean }): void {
+  ayarla({ efektAzalt, sarsinti, korsanGorunumu = true }: { efektAzalt: boolean; sarsinti: boolean; korsanGorunumu?: boolean }): void {
+    this.korsanGorunumu = korsanGorunumu;
     this.azalt = this.tamir.azalt = this.lazer.azalt = this.carpma.azalt = efektAzalt;
     this.sarsintiAcik = sarsinti;
     if (this.etkinlikSahnesi instanceof EtkinlikSahnesi) this.etkinlikSahnesi.azalt = efektAzalt;
@@ -369,6 +372,8 @@ export class SavasCizimi {
       this.bitis = { an: saniye, yerler: new Map([OYUNCU, ...Object.values(DESTEK_KIMLIGI)].map((k) => [k, this.gemiYeri(k, saniye)!])) };
       this.filo.cik(saniye, goruntu.sonuc);
     }
+    this.filo.ana.korsan = this.korsanGorunumu && goruntu.korsanKaplamasi;
+    this.filo.ganimetIzi = this.korsanGorunumu && goruntu.korsanIzi;
     for (const tur of ['normal', 'boss'] as const) { // Açılan sandığın simgesi parlar, otomatik açma ekranı bölmez
       if (this.g && goruntu.sandiklar[tur] < this.g.sandiklar[tur]) this.efektEkle(this.r.isilti, { x: SANDIK_X[tur] * this.olcek, y: SAYAC_Y * this.olcek }, 0.7);
     }

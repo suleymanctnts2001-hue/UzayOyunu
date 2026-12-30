@@ -1206,3 +1206,16 @@ Dişli, kristaller ve Veri Kartları. Günde 2 satış, Pazar DLC'siyle 5, 09.00
 
 ### Ekran
 `hurdaciEkrani.ts`, menüde Üretim'in yanında. Yeni tezgâh görülene kadar düğmede küçük nokta vardır. Dünya Bossu, Kara Delik ve Filo ile birlikteyken düğme yalnızca simgedir. Adam nefes alır, lambalar yavaşça parlar, "Efektleri azalt" ikisini de durdurur. Terfi onayında "Hurdacıdan aldığın eşya ve materyaller de silinir" yazar.
+
+## 24. Korsan Avı
+
+Tam kurallar `referans/korsan_avi/PROMPT.md`, sayılar `src/veri/korsan.json`.
+
+- **KURAL** Hep açıktır, sınırı yoktur. Avdayken normal savaş bekler; altın, tecrübe, materyal, sandık kazanılmaz. Oyun kapalıyken korsan parası gelmez.
+- **KURAL** Gemi en az 3, en çok 12 dakikada gelir (en olası 4). Kalan süre hiçbir yerde gösterilmez, yalnızca Korsan DLC'si olana 3 dakika kala uyarı yazılır.
+- Dört gemi: Kaçak Mekiği, Korsan Akıncısı, Ganimet Yük Gemisi, Amiral Gemisi. Ateş etmezler, süresi dolan ışık hızına geçip kaçar. Can, o seviyedeki ortalama oyuncuya göredir.
+- Amiral Gemisi ayrıca bir Korsan Sandığı verir. Sandık hemen açılır, çanta doluysa yer açılana kadar bekler.
+- Mağaza yalnızca korsan parasıyladır. Haftalık stok pazartesi 09.00'da (Türkiye) dolar, saat Hurdacı'nınkidir. Çıkan eşya satılamaz.
+- Yağma Kartı 4 saat altın ve tecrübeyi %50 artırır, yalnızca normal savaşta işler ve azalır.
+- Unvan, Ganimet izi ve Korsan kaplaması güç vermez, terfide kalır. İz ve kaplama Ayarlar'dan kapatılır. Kaplamayı `src/cizim/korsanKaplama.ts` geminin kendi resminden boyar.
+- Kalan iş: gemi canının dengesi. `korsan.json` içindeki `hasar` tablosu geçicidir.

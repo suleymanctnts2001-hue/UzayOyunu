@@ -95,6 +95,7 @@ async function baslat(): Promise<void> {
   steamKur(oyun, () => void kaydet(), kayitDurdu, () => sahipOlunanlar(ayarlar, denemeAdresi() !== null).ozelDepo);
   const siralama = new SiralamaServisi(oyun, join(app.getPath('userData'), 'siralama.json'),
     join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'steamworks_sdk'));
+  if (siralama.deneme) siralama.deneme.korsanUnvani = () => oyun.durum.korsan.kalici.includes('unvan');
   const etkinlik = siralama.deneme && new EtkinlikServisi(oyun, siralama.deneme, join(app.getPath('userData'), 'etkinlik.json'), kaydet);
   const filo = siralama.deneme && new FiloServisi(oyun, siralama.deneme, kaydet, join(app.getPath('userData'), 'filo.json'));
   const karaDelik = new KaraDelikServisi(oyun, siralama.deneme, join(app.getPath('userData'), 'karaDelik.json'), kaydet);

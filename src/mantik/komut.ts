@@ -12,7 +12,7 @@ import { seviyeBul, type Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
 import { sandiginSeviyesi } from './dunyaEtkinligi';
 import type { HayatBonusu } from './hayat';
-import type { KorsanGemisi } from './korsan';
+import type { KorsanAlimi, KorsanGemisi, KorsanGoruntusu } from './korsan';
 import type { Alim, HurdaciGoruntusu, Satis } from './hurdaci';
 import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
@@ -46,6 +46,7 @@ export type Komut =
   | { tur: 'korsanHemen'; gemi?: KorsanGemisi; kolay?: boolean }
   // #son
   | { tur: 'av'; cik: boolean }
+  | { tur: 'korsanAl'; al: KorsanAlimi }
   | { tur: 'hurdaciAl'; al: Alim }
   | { tur: 'hurdaciSat'; sat: Satis }
   | { tur: 'reset'; onay: true }
@@ -110,6 +111,9 @@ export interface EnvanterGoruntusu {
   steam: SteamGoruntusu;
   /** Hurdacı hiç açılmadıysa null. */
   hurdaci: HurdaciGoruntusu | null;
+  korsan: KorsanGoruntusu;
+  /** Korsan DLC'si var: gemi çıkmadan uyarı gelir. */
+  korsanDlc: boolean;
   // #yonetici
   admin: AdminDurumu;
   // #son
@@ -153,6 +157,8 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     reset: resetBilgisi(durum, oyun.hayat),
     steam: oyun.steam?.goruntu() ?? KAPALI_STEAM,
     hurdaci: oyun.hurdaciGoruntusu(),
+    korsan: oyun.korsanGoruntusu(),
+    korsanDlc: oyun.korsanDlc,
     // #yonetici
     admin: oyun.admin,
     // #son
@@ -209,6 +215,8 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
       return { tamam: true };
     case 'av':
       return k.cik === true ? oyun.avBaslat() : oyun.avdanCik();
+    case 'korsanAl':
+      return k.al ? oyun.korsandanAl(k.al) : gecersiz;
     case 'hurdaciAl':
       return k.al ? oyun.hurdacidanAl(k.al) : gecersiz;
     case 'hurdaciSat':

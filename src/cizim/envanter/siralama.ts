@@ -122,7 +122,7 @@ export function siralamaPaneli(t: Cevir, dil: Dil, a: SiralamaArayuzu, ciz: () =
   const unvanAdi = (s: Satir) => (s.unvan ? t(`etkinlik.unvan${s.unvan as 1 | 2 | 3}`) : '');
   const iz = (s: Satir) => (s.unvan ? ` diz iz${s.unvan}` : '');
   const rozeti = (s: Satir) => s.rozet === true && el('span', { className: 'drozet', title: t('etkinlik.rozet') }, resim('yildiz_yiyen/amblem.png'));
-  const susu = (s: Satir): Cocuk[] => [rozeti(s), !!s.unvan && el('small', { className: `sunvan iz${s.unvan}`, title: unvanAdi(s) }, unvanAdi(s))];
+  const susu = (s: Satir): Cocuk[] => [rozeti(s), s.korsan === true && el('small', { className: 'sunvan korsanUnvani' }, t('korsan.unvan')), !!s.unvan && el('small', { className: `sunvan iz${s.unvan}`, title: unvanAdi(s) }, unvanAdi(s))];
 
   const kategoriler = TABLOLAR.map((x) => el('button', {
     className: `kutu${x === tablo ? ' secili' : ''}`, ariaPressed: String(x === tablo), onclick: () => sec({ tablo: x }),

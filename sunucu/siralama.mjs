@@ -176,6 +176,7 @@ function skor(b) {
   if (!o || o.engelli) return 403;
   if (b.sezon !== SEZON) return 409; // Güncellenmemiş oyun eski ilerlemesini yollayamaz
   o.son = Date.now();
+  if (b.korsan === true && !o.korsan) o.korsan = degisti = true; // Korsan Avcısı unvanı, geri alınmaz
   const liste = (veri.listeler[b.liste] ??= {});
   const eski = liste[b.id];
   if (!eski || (artanMi(b.liste) ? b.puan < eski.puan : b.puan > eski.puan)) {
@@ -190,7 +191,7 @@ function liste(ad, id) {
   const yon = artanMi(ad) ? 1 : -1;
   const hepsi = Object.entries(veri.listeler[ad] ?? {}).filter(([x]) => Object.hasOwn(veri.oyuncular, x) && !veri.oyuncular[x].engelli)
     .sort((a, b) => yon * (a[1].puan - b[1].puan))
-    .map(([x, { puan, ek }], i) => ({ id: x, ad: veri.oyuncular[x].ad, sira: i + 1, puan, ek, ...(veri.oyuncular[x].yonetici && { yonetici: true }), ...etkinlik.suslu(x), ...filo.etiketi(x) }));
+    .map(([x, { puan, ek }], i) => ({ id: x, ad: veri.oyuncular[x].ad, sira: i + 1, puan, ek, ...(veri.oyuncular[x].yonetici && { yonetici: true }), ...(veri.oyuncular[x].korsan && { korsan: true }), ...etkinlik.suslu(x), ...filo.etiketi(x) }));
   return { satirlar: hepsi.slice(0, 100), ben: hepsi.find((s) => s.id === id) ?? null };
 }
 

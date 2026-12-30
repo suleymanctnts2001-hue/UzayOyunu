@@ -43,7 +43,7 @@ function menuKur(): (b: Bildirimler | null) => void {
     } }, resim(SEKME_IKONU[s]), el('span', {}, t(`sekme.${s}`)), sayi);
     dugme.classList.add(s);
     if (s === 'dunya' || s === 'filo' || s === 'karaDelik') dugme.hidden = true; // Yalnızca arkadaş denemesinde
-    if (s === 'ayarlar' || s === 'duzen' || s === 'hurdaci' || s === 'harita' || s === 'siralama') dugme.title = t(`sekme.${s}`); // Etkinlik düğmeleri varken yalnızca simgesi
+    if (s === 'ayarlar' || s === 'duzen' || s === 'uretim' || s === 'hurdaci' || s === 'korsan' || s === 'harita' || s === 'siralama') dugme.title = t(`sekme.${s}`); // Etkinlik düğmeleri varken yalnızca simgesi
     // #yonetici
     if (s === 'admin') { // Yalnızca simgesi, yalnızca yetkisi olana görünür
       dugme.hidden = true;
@@ -110,7 +110,7 @@ let acik = true;
 let gorunurluk = (_gorunur: boolean) => {};
 window.serit.sesGelince((sesler) => sesler.forEach((s) => ses.cal(s)));
 /** Sahne yeniden kurulunca da geçerli kalan efekt ayarı. */
-let efektAyari = { efektAzalt: VARSAYILAN_AYARLAR.efektAzalt, sarsinti: VARSAYILAN_AYARLAR.sarsinti };
+let efektAyari = { efektAzalt: VARSAYILAN_AYARLAR.efektAzalt, sarsinti: VARSAYILAN_AYARLAR.sarsinti, korsanGorunumu: true };
 let korsanAlarmi = VARSAYILAN_AYARLAR.korsanAlarmi;
 let bildirimAcik = VARSAYILAN_AYARLAR.menuBildirimleri;
 let sahneyiAyarla = () => {};
@@ -150,7 +150,7 @@ window.serit.ayarGelince((gelen) => {
   guncellemeyiGoster(gelen.guncelleme);
   for (const d of document.querySelectorAll<HTMLElement>('#menu :is(.dunya, .filo)')) d.hidden = !gelen.etkinlik;
   document.querySelector<HTMLElement>('#menu .karaDelik')!.hidden = !gelen.karaDelik;
-  const { gorunur, etkinlik: _e, karaDelik: _k, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, korsanAlarmi: alarm, korsanGorunumu: _g, guncelleme: _, ...ayari } = gelen;
+  const { gorunur, etkinlik: _e, karaDelik: _k, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, korsanAlarmi: alarm, korsanGorunumu, guncelleme: _, ...ayari } = gelen;
   // #yonetici
   const adminDugmesi = document.querySelector<HTMLElement>('#menu .admin');
   if (adminDugmesi) adminDugmesi.hidden = !gelen.admin;
@@ -159,7 +159,7 @@ window.serit.ayarGelince((gelen) => {
   bildirimAcik = menuBildirimleri;
   korsanAlarmi = alarm;
   ses.ayarla(ayari);
-  efektAyari = { efektAzalt, sarsinti };
+  efektAyari = { efektAzalt, sarsinti, korsanGorunumu };
   sahneyiAyarla();
   if (gorunur === acik) return;
   acik = gorunur;
