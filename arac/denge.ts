@@ -4,6 +4,7 @@
  * IKILI=1 ile bütün destek ikilileri aynı güçte karşılaştırılır.
  * ZAMAN=dosya.json ile tek tohumun saat saat gelişimi yazılır: seviye, derece, birleştirme, boss yenilgileri.
  * DUNYA=1 ile tek tohumun her günkü gücüyle Yıldız Yiyen'e 90 saniyelik saldırının hasarı yazılır.
+ * KAPI=dosya.json ile tek tohumun her günkü gemisi yazılır, Kara Delik'te kaçıncı dalgaya ulaştığını `arac/kapiDenge.ts` ölçer. TUR ile birlikte terfiler de sürer.
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
 import { writeFileSync } from 'node:fs';
@@ -15,6 +16,7 @@ import { ekipmanEtkisi, type EkipmanEtkisi } from '../src/mantik/ekipman';
 import { esyaOzellikleri, YUVALAR } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { DAL_DUGUMLERI, DALLAR, seviyesi, type HayatBonusu } from '../src/mantik/hayat';
+import type { KapiGemisi } from './kapiDenge';
 import type { Ozellikler } from '../src/mantik/formuller';
 import { yeniDurum, type Sinif } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
@@ -171,6 +173,9 @@ function dunyaOlc(oyun: Oyun, gun: number) {
   console.log(`gün ${gun}\tseviye ${oyun.seviye}\t${bolumYazisi(durum.enYuksek)}\treset ${durum.reset}\tsaldırı ${Math.round(oyun.savas.oyuncu.saldiri)}\thasar ${Math.round(hasar)}\tdayanma ${sure.toFixed(0)} sn`);
 }
 
+/** KAPI için her günün gemisi. */
+const gemiler: KapiGemisi[] = [];
+
 async function oyna(tohum: number) {
   let no = 0;
   const kaynak = new YerelKaynak(rastgeleKur(tohum + 99), () => String(no++));
@@ -179,6 +184,7 @@ async function oyna(tohum: number) {
   let sure = 0;
   let yenilgi = 0;
   let gun = 0;
+  let oncekiTurlar = 0; // Biten turların süresi
   while (!gecis.has(BOLUM_SAYISI - 1) && sure < EN_COK_SAAT * 3600) {
     const suruyordu = oyun.savas.sonuc === 'suruyor';
     oyun.ilerle(ADIM);
@@ -186,6 +192,11 @@ async function oyna(tohum: number) {
     zaman.saat = sure / 3600;
     zaman.seviye[oyun.seviye] ??= zaman.saat;
     if (process.env.DUNYA && zaman.saat >= gun * GUNLUK_SAAT + 1) dunyaOlc(oyun, gun++);
+    if (process.env.KAPI && oncekiTurlar + sure >= gemiler.length * GUNLUK_SAAT * 3600) {
+      const { durum } = oyun;
+      gemiler.push(structuredClone({ gun: gemiler.length, seviye: oyun.seviye, n: durum.enYuksek, reset: durum.reset, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac(SINIF), oyun.yetenek), hayat: oyun.hayat, ekipman: ekipmanEtkisi(durum.kusanilan[SINIF] ?? {}) }));
+      writeFileSync(process.env.KAPI, JSON.stringify(gemiler));
+    }
     if (zaman.saat >= zaman.saatlik.length) {
       const { saldiri, can } = oyun.savas.oyuncu;
       zaman.saatlik.push({ s: zaman.saatlik.length, seviye: oyun.seviye, n: oyun.durum.enYuksek, saldiri, can, altin: oyun.durum.altin, materyal: { ...oyun.durum.materyal }, destek: destekler.map((d) => oyun.durum.destekSeviye[d]), kazanilan: oyun.durum.istatistik.tum.altin, derece: Object.values(oyun.durum.kusanilan[SINIF] ?? {}).map((e) => e.nadirlik) });
@@ -215,6 +226,7 @@ async function oyna(tohum: number) {
         await oyun.depo.islem;
         console.log('Reset:', await oyun.resetle());
         gecis.clear();
+        oncekiTurlar += sure;
         sure = yenilgi = 0;
       }
     }
@@ -227,6 +239,7 @@ const hayatOzu = (oyun: Oyun) => DAL_DUGUMLERI.reduce((t, d) => t + d.oz * seviy
 console.log('Destekler:', destekler.join(' + '));
 const oyunlar = await Promise.all(tohumlar.map(oyna));
 const { gecis } = oyunlar[0]!;
+if (process.env.KAPI) process.exit();
 if (process.env.ZAMAN) {
   writeFileSync(process.env.ZAMAN, JSON.stringify({ sinif: SINIF, tohum: tohumlar[0], bitti: gecis.has(BOLUM_SAYISI - 1), ...zaman }));
   process.exit();
