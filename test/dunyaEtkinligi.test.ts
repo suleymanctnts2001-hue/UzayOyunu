@@ -150,7 +150,7 @@ describe('Dünya Bossu ödülleri', () => {
     expect(oduluYaz(d, ODUL)).toBe(false);
     const geri = kayitCoz(JSON.stringify(d));
     expect(oduluYaz(geri, ODUL)).toBe(false);
-    expect(geri).toMatchObject({ materyal: { veriKarti: 3 }, etkinlik: { bekleyen: { boss: 5 }, rozet: true } });
+    expect(geri).toMatchObject({ materyal: { kartNadir: 3 }, etkinlik: { bekleyen: { boss: 5 }, rozet: true } });
   });
   it('sandık yeri doluysa ödül bekler, yer açıldıkça alınır', async () => {
     const { durum: d, depo: dp } = oyunKur();

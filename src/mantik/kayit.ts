@@ -4,7 +4,7 @@ import { BOLUM_SAYISI } from './bolum';
 import {
   DESTEK_EN_YUKSEK, DESTEKLER, destekSecimiCoz, ilkDestekSeviyeleri, type DestekSecimi, type DestekSeviyeleri,
 } from './destek';
-import { eskiTecrubeyiCevir, MATERYALLER, seviyeEsigi, surumSeviyesi, seviyeBul, type Materyaller } from './ekonomi';
+import { eskiTecrubeyiCevir, kartAdi, materyalEkle, MATERYALLER, seviyeEsigi, surumSeviyesi, seviyeBul, type Materyaller } from './ekonomi';
 import { beklenenBolum } from './gelisimProfili';
 import ekonomi from '../veri/ekonomi.json';
 import siralamaVerisi from '../veri/siralama.json';
@@ -15,7 +15,7 @@ import { hayatCoz, type HayatDurumu } from './hayat';
 import { bosRekor, istatistikCoz, yeniIstatistik, type Istatistik } from './istatistik';
 import { yetenekCoz, type YetenekDurumu } from './yetenek';
 
-export const KAYIT_SURUMU = 15;
+export const KAYIT_SURUMU = 16;
 /** Artınca herkes sıfırdan başlar: kayıt ve sıralama yedeklenip boşaltılır, oyuncu adları kalır. */
 export const SEZON = siralamaVerisi.sezon;
 /** Oynanabilen sınıflar. Yenisi veri dosyasına eklenince buraya kendiliğinden gelir. */
@@ -125,6 +125,13 @@ function esikDegisti(eski: Ham, surum: 13 | 14): Ham {
   return { ...eski, tecrube: yeni, yasamOzu: yasamOzu + atlanan * ekonomi.seviyeOzu, yeniEsikte: true };
 }
 
+/** Kalkan sektör cevherleri dişliye katılır, dişli dörtte bire iner. Renksiz kartlar sırayla Nadir, Epik ve Efsanevi olur. */
+function materyalCevir({ disli = 0, veriKarti = 0, cevher1 = 0, cevher2 = 0, cevher3 = 0, cevher4 = 0, cevher5 = 0, ...kalan }: Record<string, number>): Materyaller {
+  const sonuc: Materyaller = { ...kalan };
+  materyalEkle(sonuc, { disli: Math.ceil((disli + cevher1 + cevher2 + cevher3 + cevher4 + cevher5) / 4) });
+  [kartAdi(2), kartAdi(3), kartAdi(4)].forEach((ad, i) => materyalEkle(sonuc, { [ad]: Math.floor((veriKarti + 2 - i) / 3) }));
+  return sonuc;
+}
 const GOCLER: Gocler = {
   // 2. sürüm: eşyalar ve sandıklar
   1: (eski) => ({ ...eski, ...bosDepo() }),
@@ -199,6 +206,8 @@ const GOCLER: Gocler = {
       kusanilan: Object.fromEntries(Object.entries(kusanilan ?? {}).map(([s, takili]) => [s, Object.fromEntries(Object.entries(takili).map(([y, e]) => [y, cevir(e)]))])),
     };
   },
+  // 16. sürüm: dişli ve destek bedeli dörtte bire indi, Veri Kartları renklendi
+  15: (eski) => ({ ...eski, materyal: materyalCevir((eski['materyal'] ?? {}) as Record<string, number>) }),
 };
 
 export class YeniSurumHatasi extends Error {}
@@ -243,16 +252,6 @@ export function kayitCoz(metin: string): OyunDurumu {
   const sayi = (deger: unknown, ad: string) => {
     if (typeof deger !== 'number' || !Number.isFinite(deger) || deger < 0) throw new Error(`Kayıtta bozuk değer: ${ad}`);
     return deger;
-  };
-  /** Kalkan sektör cevherleri 1'e 1 dişli olur. */
-  const cevherleriCevir = (eski: Record<string, number>): Materyaller => {
-    const { disli = 0, ...kalan } = eski;
-    let toplam = disli;
-    for (const ad of ['cevher1', 'cevher2', 'cevher3', 'cevher4', 'cevher5']) {
-      toplam += kalan[ad] ?? 0;
-      delete kalan[ad];
-    }
-    return { ...kalan, ...(toplam > 0 && { disli: toplam }) };
   };
   const sayilar = <T>(deger: unknown, ad: string) => {
     if (typeof deger !== 'object' || deger === null) throw new Error(`Kayıtta bozuk değer: ${ad}`);
@@ -321,7 +320,7 @@ export function kayitCoz(metin: string): OyunDurumu {
     tecrube,
     altin: sayi(k['altin'], 'altin'),
     yasamOzu: sayi(k['yasamOzu'], 'yasamOzu'),
-    materyal: cevherleriCevir(sayilar(k['materyal'], 'materyal')),
+    materyal: sayilar(k['materyal'], 'materyal'),
     materyalGoz: Object.fromEntries(MATERYALLER.flatMap((ad) => { const goz = (k['materyalGoz'] as Materyaller | undefined)?.[ad]; return Number.isInteger(goz) ? [[ad, goz]] : []; })),
     n: sinif === kayitli ? n : (sinifBolumu.avci ?? 0),
     sinifBolumu,

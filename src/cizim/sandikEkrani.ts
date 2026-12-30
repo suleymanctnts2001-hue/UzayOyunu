@@ -56,7 +56,7 @@ export class SandikEkrani {
 
   /** Görselleri belleğe alır. Pencere açılınca çağrılır, sandığa basılınca okunacak dosya kalmaz. */
   hazirla(): Promise<SandikSahnesi> {
-    return (this.sahne ??= SandikSahnesi.yukle(this.tuval, [...gorselYollari('esyalar/'), ...(['disli', 'kristalMavi', 'kristalMor', 'veriKarti'] as Materyal[]).map(materyalGorseli)], this.karart)
+    return (this.sahne ??= SandikSahnesi.yukle(this.tuval, [...gorselYollari('esyalar/'), ...(['disli', 'kristalMavi', 'kristalMor'] as Materyal[]).map(materyalGorseli)], this.karart)
       .then((sahne) => {
         this.boyutla(sahne);
         return sahne;

@@ -5,7 +5,8 @@ import { cekilebilir } from '../../mantik/steamCekme';
 import { ekYuvaSayisi } from '../../mantik/uretim';
 import veri from '../../veri/esyalar.json';
 import siniflar from '../../veri/siniflar.json';
-import { el, nadirlikTasi, resim, type Cocuk } from './el';
+import { kartAdi } from '../../mantik/ekonomi';
+import { el, materyalGorseli, nadirlikTasi, resim, type Cocuk } from './el';
 import { ekYaz, type EsyaOrtak } from './isleme';
 import { setListesi } from './setler';
 
@@ -68,7 +69,7 @@ export function esyaKarti(o: EsyaOrtak, { esya: e, takili }: KartBilgisi, y: Kar
     : [
       takili ? dugme(t('dugme.cikar'), { className: 'buyuk', onclick: () => y.cikar(e) })
         : dugme(erken && uygun ? t('kart.seviyede', { seviye: e.seviye }) : t('dugme.tak'), { className: `ana buyuk${erken && uygun ? ' erken' : ''}`, disabled: !y.takabilir(e), onclick: () => y.tak(e) }),
-      ekYuva > 0 && dugme(t(e.bekleyenEk ? 'isleme.secimBekliyor' : 'dugme.kartBas'), { onclick: () => y.isle(e) }, resim('materyal/veri_karti.png')),
+      ekYuva > 0 && dugme(t(e.bekleyenEk ? 'isleme.secimBekliyor' : 'dugme.kartBas'), { onclick: () => y.isle(e) }, resim(materyalGorseli(kartAdi(e.nadirlik)))),
       dugme(t(e.kilitli ? 'dugme.kilitAc' : 'dugme.kilitle'), { onclick: () => void gonder({ tur: 'kilitle', id: e.id, acik: !e.kilitli }) }, resim('menu/kilit.png')),
       !takili && d.ozelDepo.acik && dugme(t('ozelDepo.koy'), { disabled: !d.ozelDepo.esyalar.includes(null), onclick: () => void gonder({ tur: 'depoyaKoy', id: e.id }) }, resim('menu/depo.png')),
       !takili && e.nadirlik >= veri.satisEnAzNadirlik && steamDugmesi(''),

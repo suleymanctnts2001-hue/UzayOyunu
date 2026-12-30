@@ -1,9 +1,10 @@
 import type { Anahtar } from '../../dil';
 import { sayiYaz } from '../../dil';
+import { kartAdi } from '../../mantik/ekonomi';
 import type { EkOzellik, Esya } from '../../mantik/esya';
 import { bedelEngeli, ekYuvaSayisi, islemeBedeli, islemeEngeli, islemeHakki } from '../../mantik/uretim';
 import veri from '../../veri/esyalar.json';
-import { el, resim, type Cocuk } from './el';
+import { el, materyalGorseli, resim, type Cocuk } from './el';
 import type { PanelOrtak } from './yetenekler';
 
 /** Eşya gösteren panellerin ortak yardımcıları. */
@@ -29,7 +30,7 @@ export const ekYaz = ({ t, yuzde }: Pick<PanelOrtak, 't' | 'yuzde'>, { ad, deger
 /** Veri Kartı basma ve Yeniden İşle penceresi. */
 export function islemePenceresi(ortak: EsyaOrtak, e: Esya, a: IslemeArayuzu): HTMLElement {
   const { d, t, dil, gonder, ciz } = ortak;
-  const kart = d.materyal.veriKarti ?? 0;
+  const kart = d.materyal[kartAdi(e.nadirlik)] ?? 0;
   const ekler = e.ekler ?? [];
   const bedel = islemeBedeli(e, d.hayatBonusu);
   const kapat = () => {
@@ -46,7 +47,7 @@ export function islemePenceresi(ortak: EsyaOrtak, e: Esya, a: IslemeArayuzu): HT
     a.onay = false;
     await gonder({ tur: 'kartBas', id: e.id, onay: true });
   };
-  const kartBedeli = () => [resim('materyal/veri_karti.png'), '1'];
+  const kartBedeli = () => [resim(materyalGorseli(kartAdi(e.nadirlik))), '1'];
 
   const satir = (_: unknown, i: number): HTMLElement => {
     const ek = ekler[i];
@@ -77,7 +78,7 @@ export function islemePenceresi(ortak: EsyaOrtak, e: Esya, a: IslemeArayuzu): HT
         el('div', { className: 'resim kutu', stil: `--c:${ortak.renk(e)}` }, ortak.esyaResmi(e)),
         el('div', {}, el('h3', {}, ortak.esyaAdi(e)),
           el('span', { stil: `color:${ortak.renk(e)}` }, t(`nadirlik.${veri.nadirlikler[e.nadirlik]!.ad}` as Anahtar))),
-        el('span', { className: 'ikart' }, resim('materyal/veri_karti.png'), t('isleme.kartin', { adet: kart })),
+        el('span', { className: 'ikart' }, resim(materyalGorseli(kartAdi(e.nadirlik))), t('isleme.kartin', { kart: t(`materyal.${kartAdi(e.nadirlik)}`), adet: kart })),
         el('button', { className: 'kapat kutu', title: t('dugme.kapat'), ariaLabel: t('dugme.kapat'), onclick: kapat }, '✕')),
       ...Array.from({ length: ekYuvaSayisi(e) }, satir),
       a.onay

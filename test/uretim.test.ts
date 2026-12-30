@@ -12,6 +12,8 @@ import { birlestirmeAdaylari, islemeBedeli, islemeEngeli, parcaUcreti, seviyeGru
 import { bolumdeki, bolumSirasi } from '../src/cizim/envanter/birlesme';
 import siniflar from '../src/veri/siniflar.json';
 import { SEVIYELER } from '../src/mantik/esyaSeviyesi';
+import { KARTLAR, kartAdi, kartSec } from '../src/mantik/ekonomi';
+import ekonomi from '../src/veri/ekonomi.json';
 import veri from '../src/veri/esyalar.json';
 
 const esya = (ek: Partial<Esya> = {}): Esya => ({
@@ -20,7 +22,7 @@ const esya = (ek: Partial<Esya> = {}): Esya => ({
 const kur = (e?: Esya, kaynak?: EsyaKaynagi) => {
   let no = 0;
   const oyun = new Oyun(yeniDurum(0), rastgeleKur(3), kaynak ?? new YerelKaynak(rastgeleKur(5), () => `y${no++}`));
-  Object.assign(oyun.durum, { altin: 1e6, materyal: { veriKarti: 10, disli: 500, kristalMavi: 100, kristalMor: 50 } });
+  Object.assign(oyun.durum, { altin: 1e6, materyal: { ...Object.fromEntries(KARTLAR.map((ad) => [ad, 10])), disli: 500, kristalMavi: 100, kristalMor: 50 } });
   if (e) oyun.durum.canta.push(e);
   return oyun;
 };
@@ -45,18 +47,45 @@ describe('Veri Kartı', () => {
   it('satılabilir eşyaya onaysız basılmaz, kart da harcanmaz', async () => {
     const oyun = kur(esya({ satilabilir: true }));
     expect(await oyun.depo.kartBas('a', false)).toEqual({ tamam: false, hata: 'hata.onayGerek' });
-    expect(oyun.durum.materyal.veriKarti).toBe(10);
+    expect(oyun.durum.materyal.kartEfsanevi).toBe(10);
     expect(oyun.durum.canta[0]!.satilabilir).toBe(true);
     expect(await oyun.depo.kartBas('a', true)).toMatchObject({ tamam: true });
     expect(oyun.durum.canta[0]).toMatchObject({ satilabilir: false, ekler: [{}] });
-    expect(oyun.durum.materyal.veriKarti).toBe(9);
+    expect(oyun.durum.materyal.kartEfsanevi).toBe(9);
   });
   it('Steam eşyayı tüketmezse hiçbir şey değişmez', async () => {
     const kaynak = { ...new YerelKaynak(rastgeleKur(1), () => 'x'), tuket: async () => false } as unknown as EsyaKaynagi;
     const oyun = kur(esya({ satilabilir: true }), kaynak);
     expect((await oyun.depo.kartBas('a', true)).tamam).toBe(false);
     expect(oyun.durum.canta[0]).toEqual(esya({ satilabilir: true, goz: oyun.durum.canta[0]!.goz! }));
-    expect(oyun.durum.materyal.veriKarti).toBe(10);
+    expect(oyun.durum.materyal.kartEfsanevi).toBe(10);
+  });
+  it('her eşya yalnızca kendi renginin kartını harcar', async () => {
+    for (let nadirlik = 1; nadirlik < veri.nadirlikler.length; nadirlik++) {
+      const oyun = kur(esya({ nadirlik }));
+      const { materyal } = oyun.durum;
+      expect((await oyun.depo.kartBas('a', true)).tamam).toBe(true);
+      expect(KARTLAR.filter((ad) => materyal[ad] === 9)).toEqual([kartAdi(nadirlik)]);
+      materyal[kartAdi(nadirlik)] = 0; // Öteki renkler bol olsa da olmaz
+      if (nadirlik > 1) expect(await oyun.depo.kartBas('a', true)).toEqual({ tamam: false, hata: 'hata.kartYok' });
+      if (nadirlik >= 3) expect(oyun.depo.yenidenIsle('a', 0)).toEqual({ tamam: false, hata: 'hata.kartYok' });
+    }
+  });
+  it('bossun kartı zorluğun ağırlığına uyar', () => {
+    const r = rastgeleKur(6);
+    for (const [zorluk, agirlik] of ekonomi.kartAgirligi.entries()) {
+      const sayi = Object.fromEntries(KARTLAR.map((ad) => [ad, 0]));
+      for (let i = 0; i < 20_000; i++) sayi[kartSec(zorluk + 1, r)]!++;
+      const toplam = agirlik.reduce((a, b) => a + b, 0);
+      KARTLAR.forEach((ad, i) => expect(sayi[ad]! / 20_000).toBeCloseTo(agirlik[i]! / toplam, 1));
+      expect(KARTLAR.filter((ad, i) => agirlik[i] === 0 && sayi[ad]! > 0)).toEqual([]);
+    }
+  });
+  it('renksiz eski kartlar kaybolmadan renklenir, bir kez', () => {
+    const ham = { ...yeniDurum(0), surum: 15, materyal: { veriKarti: 8, kartEpik: 1 } };
+    const { materyal } = kayitCoz(JSON.stringify(ham));
+    expect(materyal).toEqual({ kartNadir: 3, kartEpik: 4, kartEfsanevi: 2 });
+    expect(kayitCoz(JSON.stringify({ ...ham, surum: 16, materyal })).materyal).toEqual(materyal);
   });
   it('yuva sayısını aşmaz, aynı özellik iki kez gelmez', async () => {
     for (const [nadirlik, { ekYuva }] of veri.nadirlikler.entries()) {
@@ -93,7 +122,7 @@ describe('Yeniden İşle', () => {
     const oyun = kur(esya({ nadirlik: 3, ekler: uc! }));
     expect(oyun.depo.yenidenIsle('a', 1).tamam).toBe(true);
     const e = oyun.durum.canta[0]!;
-    expect(oyun.durum.materyal.veriKarti).toBe(9);
+    expect(oyun.durum.materyal.kartEpik).toBe(9);
     expect(oyun.durum.altin).toBe(1e6 - islemeBedeli(e).altin);
     expect(e.ekler).toEqual(uc);
     expect(oyun.depo.yenidenIsle('a', 1)).toMatchObject({ hata: 'hata.onceSec' });
@@ -111,7 +140,7 @@ describe('Yeniden İşle', () => {
         oyun.depo.islemeSec('a', false);
       }
       expect(oyun.durum.canta[0]!.ekler).toEqual(uc);
-      expect(oyun.durum.materyal.veriKarti).toBe(10 - hak);
+      expect(oyun.durum.materyal[kartAdi(nadirlik)]).toBe(10 - hak);
       expect(oyun.depo.yenidenIsle('a', 0).tamam).toBe(true);
     }
   });
@@ -314,15 +343,15 @@ describe('birleştirme', () => {
     const liste = birlestirmeAdaylari(dokuz((i) => (i === 1 ? { ekler: [{ ad: 'altin', deger: 0.03 }] } : { seviye: i === 0 ? 15 : 10 })), 1, 2);
     expect(liste.slice(-2).map((e) => e.id)).toEqual(['b0', 'b1']);
   });
-  it('kalkan cevherler kayıtta 1\'e 1 dişli olur', () => {
-    const ham = { ...yeniDurum(0), materyal: { disli: 10, cevher1: 5, cevher5: 7, kristalMor: 3 } };
+  it('eski kayıtta cevher dişliye katılır, dişli dörtte bire iner, bir kez', () => {
+    const ham = { ...yeniDurum(0), surum: 15, materyal: { disli: 10, cevher1: 5, cevher5: 7, kristalMor: 3 } };
     const { materyal } = kayitCoz(JSON.stringify(ham));
-    expect(materyal).toEqual({ disli: 22, kristalMor: 3 });
-    expect(kayitCoz(JSON.stringify({ ...ham, materyal })).materyal).toEqual(materyal);
+    expect(materyal).toEqual({ disli: 6, kristalMor: 3 });
+    expect(kayitCoz(JSON.stringify({ ...ham, surum: 16, materyal })).materyal).toEqual(materyal);
   });
   it('Yeniden İşle bedelini ağaç düşürür', () => {
     const b = { ...genelBonus({}, {}), islemeMaliyeti: 0.25 };
-    expect(islemeBedeli(esya(), b)).toEqual({ altin: Math.round(veri.isleme.altin * 0.75 * veri.uretimAltinArtisi ** (-7 / 20)), materyal: { veriKarti: 1 } });
+    expect(islemeBedeli(esya(), b)).toEqual({ altin: Math.round(veri.isleme.altin * 0.75 * veri.uretimAltinArtisi ** (-7 / 20)), materyal: { kartEfsanevi: 1 } });
   });
 });
 

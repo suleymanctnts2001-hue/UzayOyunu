@@ -2,9 +2,13 @@ import type { Materyal } from '../../mantik/ekonomi';
 import { gorselAdresi } from '../gorseller';
 
 const MATERYAL: Record<Materyal, string> = {
-  disli: 'disli', kristalMavi: 'kristal_mavi', kristalMor: 'kristal_mor', veriKarti: 'veri_karti',
+  disli: 'disli', kristalMavi: 'kristal_mavi', kristalMor: 'kristal_mor',
+  kartSiradisi: 'veri_karti_siradisi', kartNadir: 'veri_karti_nadir', kartEpik: 'veri_karti_epik', kartEfsanevi: 'veri_karti_efsanevi', kartKadim: 'veri_karti_kadim', kartKozmik: 'veri_karti_kozmik',
 };
 export const materyalGorseli = (ad: Materyal) => `materyal/${MATERYAL[ad]}.png`;
+
+/** Görselin dosya adından materyali bulur. */
+export const gorselinMateryali = (dosya: string) => (Object.keys(MATERYAL) as Materyal[]).find((ad) => MATERYAL[ad] === dosya);
 
 export type Cocuk = Node | string | null | false;
 export function el<K extends keyof HTMLElementTagNameMap>(

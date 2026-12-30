@@ -1,5 +1,5 @@
 import { sayiYaz, type Cevir, type Dil } from '../dil';
-import type { EtkinlikKarti } from '../mantik/dunyaEtkinligi';
+import { odulKartNadirligi, type EtkinlikKarti } from '../mantik/dunyaEtkinligi';
 import { el, resim, type Cocuk } from './envanter/el';
 import { odulParcalari } from './envanter/odul';
 
@@ -34,7 +34,7 @@ export function etkinlikKartiniGoster(kutu: HTMLElement, kart: EtkinlikKarti | n
     const unvan = odul.sira <= 3 ? (odul.sira as 1 | 2 | 3) : null;
     icerik = [
       baslik(`${t('etkinlik.kartOdul')} · ${t('etkinlik.kartSiran', { n: odul.sira })}`),
-      el('div', {}, ...odulParcalari(odul), unvan && el('span', { className: 'sus' }, t('etkinlik.unvani', { unvan: t(`etkinlik.unvan${unvan}`) }), el('small', {}, t(`etkinlik.iz${unvan}`))),
+      el('div', {}, ...odulParcalari({ ...odul, kartNadirligi: odulKartNadirligi(odul.sira) }), unvan && el('span', { className: 'sus' }, t('etkinlik.unvani', { unvan: t(`etkinlik.unvan${unvan}`) }), el('small', {}, t(`etkinlik.iz${unvan}`))),
         odul.rozet === true && el('span', { className: 'sus' }, t('etkinlik.rozet'), el('small', {}, t('etkinlik.rozetAciklama')))),
       kart.sigmaz && el('small', {}, t('etkinlik.kartYer')),
       el('button', { onclick: () => kapat(true) }, t('etkinlik.al')),

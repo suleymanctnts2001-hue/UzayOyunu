@@ -1,5 +1,5 @@
 import { sayiYaz, type Cevir } from '../../dil';
-import { basamakBul, HAFTALIK_HAK, ODULLER, type EtkinlikCevabi, type EtkinlikIstegi, type EtkinlikSatiri } from '../../mantik/dunyaEtkinligi';
+import { odulKartNadirligi, basamakBul, HAFTALIK_HAK, ODULLER, type EtkinlikCevabi, type EtkinlikIstegi, type EtkinlikSatiri } from '../../mantik/dunyaEtkinligi';
 import { gezegenAsamasi } from '../../mantik/yildizYiyen';
 import siniflar from '../../veri/siniflar.json';
 import veri from '../../veri/yildizYiyen.json';
@@ -160,7 +160,7 @@ export function dunyaPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolea
     const kosul = (yazi: string, x: number, n: number) => el('div', { className: `dozet${x >= n ? ' oldu' : ''}` }, el('span', {}, yazi), el('b', {}, `${Math.min(x, n)} / ${n}`));
     const { bekleyen } = cevap!;
     const bekliyor = e.oduller.length > 0 || bekleyen.normal + bekleyen.boss > 0;
-    const toplam = e.oduller.reduce((x, y) => ({ normal: x.normal + y.normal, boss: x.boss + y.boss, kart: x.kart + y.kart }), { ...bekleyen, kart: 0 });
+    const toplam = e.oduller.reduce((x, y) => ({ normal: x.normal + y.normal, boss: x.boss + y.boss, kart: x.kart + y.kart, kartNadirligi: y.kart > 0 ? odulKartNadirligi(y.sira) : x.kartNadirligi }), { ...bekleyen, kart: 0, kartNadirligi: 2 });
     return [
       kart(0), kart(1), kart(2),
       el('section', { className: 'dtablo kutu' }, el('h3', {}, t('etkinlik.siralamaOdulleri')), el('div', {},

@@ -2,11 +2,9 @@ import type { Anahtar, Cevir, Dil } from '../../dil';
 import ekonomi from '../../veri/ekonomi.json';
 import veri from '../../veri/esyalar.json';
 import type { Yuva } from '../../mantik/esya';
-import type { Materyal } from '../../mantik/ekonomi';
-import { el } from './el';
+import { el, gorselinMateryali } from './el';
+import { iseYarar, nereden } from './materyalKarti';
 
-/** Görselin dosya adından kaynağın kimliği (`el.ts` `resim`). */
-const MATERYAL: Record<string, Materyal> = { disli: 'disli', kristal_mavi: 'kristalMavi', kristal_mor: 'kristalMor', veri_karti: 'veriKarti' };
 const BEKLEME = 220;
 
 /** İlk satır başlıktır, `Ad: yazı` satırlarının adı renkli çıkar. */
@@ -17,8 +15,8 @@ export function kaynakYazisi(t: Cevir, kaynak: string): string | null {
     const { seviyeOzu, resetOzu, boss } = ekonomi;
     return satirlar('hayat.oz', t('kaynakIse.oz'), t('kaynakNereden.oz', { seviye: seviyeOzu, orta: boss.ortaboss.ilkOz, ana: boss.boss.ilkOz, terfi: resetOzu }));
   }
-  const ad = MATERYAL[kaynak];
-  return ad ? satirlar(`materyal.${ad}`, t(`materyalIse.${ad}`, { adet: veri.birlestirmeKristali.yerBasina }), t(`materyalNereden.${ad}`)) : null;
+  const ad = gorselinMateryali(kaynak);
+  return ad ? satirlar(`materyal.${ad}`, iseYarar(t, ad), nereden(t, ad)) : null;
 }
 
 /** Yuvanın adı, verdiği özellikler ve parçanın nereden geldiği. */

@@ -1,7 +1,7 @@
 import type { Anahtar } from '../dil';
 import veri from '../veri/esyalar.json';
 import siniflar from '../veri/siniflar.json';
-import { MATERYALLER, materyalEkle, materyalKimligi, seviyeBul, type Materyal, type Materyaller } from './ekonomi';
+import { kartAdi, MATERYALLER, materyalEkle, materyalKimligi, seviyeBul, type Materyal, type Materyaller } from './ekonomi';
 import { bedelEngeli, birlestirmeEngeli, birlestirmeSansi, ekYuvaSayisi, islemeBedeli, islemeEngeli, kristalBedeli, parcaUcreti, type Bedel } from './uretim';
 import { cantadakiler, ekUret, esyaGucu, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type SinifSilahi, type Yuva } from './esya';
 import { sandikSeviyesi } from './esyaSeviyesi';
@@ -341,7 +341,7 @@ export class Depo {
   }
 
   /**
-   * Boş yuvaya 1 Veri Kartı ile rastgele ek özellik basar. Eşya artık satılamaz.
+   * Boş yuvaya eşyanın kendi rengindeki 1 Veri Kartı ile rastgele ek özellik basar. Eşya artık satılamaz.
    * `onay`, satılabilir eşyada oyuncunun uyarıyı gördüğünü belirtir.
    */
   async kartBas(id: string, onay: boolean): Promise<Sonuc<{ esya: Esya }>> {
@@ -351,13 +351,13 @@ export class Depo {
       if (!esya) return hata('hata.esyaYok');
       if (esya.zincir) return hata('hata.zincirli');
       if ((esya.ekler?.length ?? 0) >= ekYuvaSayisi(esya)) return hata('hata.ekYuvaYok');
-      if ((durum.materyal.veriKarti ?? 0) < 1) return hata('hata.kartYok');
+      if ((durum.materyal[kartAdi(esya.nadirlik)] ?? 0) < 1) return hata('hata.kartYok');
       if (esya.satilabilir) {
         if (!onay) return hata('hata.onayGerek');
         if (!(await this.kaynak.tuket(esya))) return hata('hata.islemOlmadi'); // Steam eşyası oyun içi eşyaya dönüşür
         esya.satilabilir = false;
       }
-      this.ode({ altin: 0, materyal: { veriKarti: 1 } });
+      this.ode({ altin: 0, materyal: { [kartAdi(esya.nadirlik)]: 1 } });
       esya.ekler = [...(esya.ekler ?? []), ekUret(esya, esya.ekler?.length ?? 0, this.rastgele)];
       return { tamam: true, esya };
     });
@@ -371,7 +371,7 @@ export class Depo {
     if (!esya) return hata('hata.esyaYok');
     if (esya.bekleyenEk) return hata('hata.onceSec');
     const bedel = islemeBedeli(esya, this.hayat);
-    const engel = islemeEngeli(esya, yuva) ?? ((durum.materyal.veriKarti ?? 0) < 1 ? 'hata.kartYok' : bedelEngeli(bedel, durum));
+    const engel = islemeEngeli(esya, yuva) ?? ((durum.materyal[kartAdi(esya.nadirlik)] ?? 0) < 1 ? 'hata.kartYok' : bedelEngeli(bedel, durum));
     if (engel) return hata(engel);
     this.ode(bedel);
     esya.islemeYuvalari = [...new Set([...(esya.islemeYuvalari ?? []), yuva])];

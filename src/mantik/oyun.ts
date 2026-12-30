@@ -14,7 +14,7 @@ import type { SteamCekme } from './steamCekme';
 import type { SahteSteam } from './sahteSteam';
 // #son
 import type { BossGoruntusu } from './bossSavasi';
-import { materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
+import { kartSec, materyalEkle, oldurmeKazanci, seviyeBul, seviyeEsigi, seviyeYolu, type Kazanc } from './ekonomi';
 import { ekipmanEtkisi, genelBonus, setBonuslari } from './ekipman';
 import { cantadakiler, esyaBonuslari, type Kusanilan, type SandikTuru } from './esya';
 import type { EsyaKaynagi } from './esyaKaynagi';
@@ -474,7 +474,7 @@ export class Oyun {
       durum.yasamOzu += odul.ilkOz;
     }
     const kart = ilk && odul.ilkKart > 0 ? odul.ilkKart : this.rastgele() < odul.kartSansi * (1 + this.depo.hayat.veriKarti) ? 1 : 0;
-    materyalEkle(durum.materyal, { veriKarti: kart });
+    for (let i = 0; i < kart; i++) materyalEkle(durum.materyal, { [kartSec(bolumBul(durum.n).zorluk, this.rastgele)]: 1 });
     return ilk;
   }
 

@@ -1,6 +1,6 @@
 import type { Anahtar } from '../dil';
 import veri from '../veri/esyalar.json';
-import type { Materyal, Materyaller } from './ekonomi';
+import { kartAdi, type Materyal, type Materyaller } from './ekonomi';
 import { esyaGucu, type Esya, type Yuva } from './esya';
 import { seviyeKati, SEVIYELER } from './esyaSeviyesi';
 import type { HayatBonusu } from './hayat';
@@ -22,7 +22,7 @@ export const ekYuvaSayisi = (e: Esya) => veri.nadirlikler[e.nadirlik]!.ekYuva;
 export const islemeHakki = (e: Esya) => veri.isleme.yuva[e.nadirlik]!;
 
 export const islemeBedeli = (e: Esya, b?: HayatBonusu): Bedel => ({
-  altin: indir(veri.isleme.altin * seviyeKati(e.seviye, veri.uretimAltinArtisi), b?.islemeMaliyeti ?? 0), materyal: { veriKarti: 1 },
+  altin: indir(veri.isleme.altin * seviyeKati(e.seviye, veri.uretimAltinArtisi), b?.islemeMaliyeti ?? 0), materyal: { [kartAdi(e.nadirlik)]: 1 },
 });
 
 /** Bu yuva yeniden işlenemiyorsa nedeni. Para durumuna bakmaz. */

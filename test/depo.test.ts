@@ -64,22 +64,22 @@ describe('çantada materyal', () => {
   const goz = (oyun: Oyun) => Object.fromEntries([...oyun.durum.canta.map((e) => [e.id, e.goz]), ...Object.entries(oyun.durum.materyalGoz)]);
   it('ilk boş göze girer, taşınır, eşyayla yer değiştirir, kaydedilir, bitince gözü boşalır', async () => {
     const { oyun, d, yap } = kur(esya('a', 0), esya('b', 1));
-    Object.assign(d.materyal, { disli: 5, veriKarti: 1 });
+    Object.assign(d.materyal, { disli: 5, kartNadir: 1 });
     oyun.depo.duzelt();
-    expect(goz(oyun)).toEqual({ a: 0, b: 1, disli: 2, veriKarti: 3 });
+    expect(goz(oyun)).toEqual({ a: 0, b: 1, disli: 2, kartNadir: 3 });
     await yap({ tur: 'tasi', id: 'm:disli', goz: 0 });
     await yap({ tur: 'tasi', id: 'b', goz: 3 });
     await yap({ tur: 'tasi', id: 'm:disli', goz: 9 });
-    expect(goz(oyun)).toEqual({ a: 2, b: 3, disli: 9, veriKarti: 1 });
-    expect(kayitCoz(JSON.stringify(d)).materyalGoz).toEqual({ disli: 9, veriKarti: 1 });
+    expect(goz(oyun)).toEqual({ a: 2, b: 3, disli: 9, kartNadir: 1 });
+    expect(kayitCoz(JSON.stringify(d)).materyalGoz).toEqual({ disli: 9, kartNadir: 1 });
     expect((await yap({ tur: 'tasi', id: 'm:kristalMor', goz: 5 })).tamam).toBe(false);
     await yap({ tur: 'duzenle' });
-    expect(goz(oyun)).toEqual({ veriKarti: 0, a: 1, b: 2, disli: 3 });
+    expect(goz(oyun)).toEqual({ kartNadir: 0, a: 1, b: 2, disli: 3 });
     await yap({ tur: 'sirala', olcut: 'guc' });
-    expect([d.materyalGoz.disli, d.materyalGoz.veriKarti]).toEqual([2, 3]);
+    expect([d.materyalGoz.disli, d.materyalGoz.kartNadir]).toEqual([2, 3]);
     d.materyal.disli = 0;
     oyun.depo.duzelt();
-    expect(d.materyalGoz).toEqual({ veriKarti: 3 });
+    expect(d.materyalGoz).toEqual({ kartNadir: 3 });
   });
   it('çantanın yerinden yemez', () => {
     const { oyun, d } = kur();

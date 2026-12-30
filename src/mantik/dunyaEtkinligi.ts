@@ -1,6 +1,6 @@
 import type { Anahtar } from '../dil';
 import veri from '../veri/yildizYiyen.json';
-import { materyalEkle } from './ekonomi';
+import { kartAdi, materyalEkle } from './ekonomi';
 import type { SandikTuru } from './esya';
 import { bolumSeviyesi } from './esyaSeviyesi';
 import type { OyunDurumu, Sinif } from './kayit';
@@ -89,13 +89,16 @@ export const bagliSandik = (seviye: number) => -seviye;
 export const sandiginSeviyesi = (s: number) => Math.abs(s);
 export const sandikBagliMi = (s: number) => s < 0;
 
+/** Bu sıranın aldığı Veri Kartı'nın rengi. */
+export const odulKartNadirligi = (sira: number): number => (ODULLER.basamaklar[basamakBul(sira)] as { kartNadirligi?: number } | undefined)?.kartNadirligi ?? 2;
+
 /** Haftanın ödülünü kayda geçirir. Aynı hafta ikinci kez verilmez, o zaman false. */
 export function oduluYaz(d: OyunDurumu, odul: HaftaOdulu): boolean {
   const { etkinlik } = d;
   if (etkinlik.alinan.includes(odul.hafta)) return false;
   etkinlik.alinan.push(odul.hafta);
   for (const tur of SANDIK_TURLERI) etkinlik.bekleyen[tur] += odul[tur];
-  if (odul.kart > 0) materyalEkle(d.materyal, { veriKarti: odul.kart });
+  if (odul.kart > 0) materyalEkle(d.materyal, { [kartAdi(odulKartNadirligi(odul.sira))]: odul.kart });
   if (odul.rozet) etkinlik.rozet = true;
   return true;
 }

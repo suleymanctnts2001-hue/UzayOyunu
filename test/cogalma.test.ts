@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bolumSeviyesi, sandikSeviyesi } from '../src/mantik/esyaSeviyesi';
+import { KARTLAR } from '../src/mantik/ekonomi';
 import type { Esya, SandikTuru, Yuva } from '../src/mantik/esya';
 import { YUVALAR } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
@@ -78,7 +79,7 @@ describe('rastgele işlemler', () => {
           tamam = a.tamam;
           if (a.tamam) [giden, gelen] = [idler, Number(!!a.esya)];
         } else if (ad === 'kartBas') {
-          durum.materyal.veriKarti = 1;
+          for (const ad of KARTLAR) durum.materyal[ad] = 1;
           tamam = (await depo.kartBas(id, true)).tamam;
         } else if (ad === 'sinif') tamam = oyun.sinifSec(bir(SINIFLAR, r)!).tamam;
         else if (ad === 'kapat') oyun = ac(kayitCoz(JSON.stringify(durum)));

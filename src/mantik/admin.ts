@@ -8,7 +8,7 @@ import { BOLUM_SAYISI, bolumBul, SEKTOR_BOLUMU, sektorBasi, ZORLUK_BOLUMU } from
 import { bolumSeviyesi, sandikSeviyesi, SEVIYELER } from './esyaSeviyesi';
 import type { Kademe } from './bossSavasi';
 import type { DusmanTipi } from './formuller';
-import { materyalEkle, seviyeEsigi, type Materyal } from './ekonomi';
+import { materyalEkle, MATERYALLER, seviyeEsigi } from './ekonomi';
 import { esyaYap, sec, SETLER, YUVALAR, type SandikTuru, type SetAdi } from './esya';
 import { DUGUMLER } from './hayat';
 import type { Oyun } from './oyun';
@@ -82,7 +82,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       durum.altin += 100_000;
       break;
     case 'materyal':
-      for (const ad of ['disli', 'kristalMavi', 'kristalMor', 'veriKarti'] satisfies Materyal[]) {
+      for (const ad of MATERYALLER) {
         materyalEkle(durum.materyal, { [ad]: 100 });
       }
       break;

@@ -6,7 +6,13 @@ import { beklenenBolum } from './gelisimProfili';
 import type { HayatBonusu } from './hayat';
 import type { Rastgele } from './rastgele';
 
-export const MATERYALLER = ['disli', 'kristalMavi', 'kristalMor', 'veriKarti'] as const;
+/** Veri Kartları, Sıra dışı'ndan Kozmik'e. Her kart yalnızca kendi nadirliğindeki eşyaya basılır. */
+export const KARTLAR = ['kartSiradisi', 'kartNadir', 'kartEpik', 'kartEfsanevi', 'kartKadim', 'kartKozmik'] as const;
+export type Kart = (typeof KARTLAR)[number];
+/** Bu nadirlikteki eşyanın kartı. Sıradan'da yuva yoktur, orada ilk kart döner. */
+export const kartAdi = (nadirlik: number): Kart => KARTLAR[Math.max(1, nadirlik) - 1]!;
+export const kartMi = (ad: Materyal): ad is Kart => (KARTLAR as readonly string[]).includes(ad);
+export const MATERYALLER = ['disli', 'kristalMavi', 'kristalMor', ...KARTLAR] as const;
 export type Materyal = (typeof MATERYALLER)[number];
 /** Çantada taşırken materyalin kimliği, eşya kimlikleriyle karışmaz. */
 export const materyalKimligi = (ad: Materyal) => `m:${ad}`;
@@ -33,6 +39,13 @@ function materyalOranlari(n: number, tip: DusmanTipi): [Materyal, number][] {
   const tablo: Record<string, Oranlar> = veri.materyal;
   const o = tablo[tip] ?? veri.materyal.normal;
   return [['disli', o.disli], ['kristalMavi', o.kristalMavi], ['kristalMor', o.kristalMor]];
+}
+
+/** Bossun bıraktığı kartın rengi, zorluğun (1'den başlar) ağırlıklarına göre. */
+export function kartSec(zorluk: number, rastgele: Rastgele): Kart {
+  const agirlik = veri.kartAgirligi[Math.min(zorluk, veri.kartAgirligi.length) - 1]!;
+  let kalan = rastgele() * agirlik.reduce((a, b) => a + b, 0);
+  return KARTLAR[agirlik.findIndex((x) => (kalan -= x) < 0)] ?? KARTLAR[0];
 }
 
 /** Tam kısmı kesin, kesirli kısmı şansla verilir: 2.3 → 2 ya da %30 ihtimalle 3. */

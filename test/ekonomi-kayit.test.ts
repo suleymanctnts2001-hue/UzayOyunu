@@ -50,9 +50,9 @@ describe('kazanç', () => {
   it('orta ve ana bossun ilk ödülü turda bir kez verilir', () => {
     const o = oyunKur({ ...yeniDurum(0), n: 9 }, () => 0.99);
     o['bossOdulu']('boss');
-    expect([o.durum.yasamOzu, o.durum.materyal.veriKarti]).toEqual([2, 1]);
+    expect([o.durum.yasamOzu, o.durum.materyal.kartEfsanevi]).toEqual([2, 1]);
     o['bossOdulu']('boss');
-    expect([o.durum.yasamOzu, o.durum.materyal.veriKarti]).toEqual([2, 1]);
+    expect([o.durum.yasamOzu, o.durum.materyal.kartEfsanevi]).toEqual([2, 1]);
   });
   it('savaşarak altın, tecrübe ve kararlı bölüm kazanılır', () => {
     const o = oyunKur(yeniDurum(0), rastgeleKur(1));
@@ -160,7 +160,7 @@ describe('kayıt', () => {
   it('1. sürüm kaydı eşyasız ve yeteneksiz olarak yeni sürüme taşınır', () => {
     const { canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, hayat, destekSeviye, kal, istatistik, ...eski } = oynanmis();
     const tecrube = { avci: eskiTecrubeyiCevir(Math.ceil((1234 * 0.31) / 0.24)) };
-    expect(kayitCoz(JSON.stringify({ ...eski, surum: 1 }))).toEqual({ ...oynanmis(), tecrube, canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, hayat, destekSeviye, kal,
+    expect(kayitCoz(JSON.stringify({ ...eski, surum: 1 }))).toEqual({ ...oynanmis(), materyal: { disli: 1 }, tecrube, canta, kusanilan, sandiklar, sayac, otomatikAcma, yetenek, hayat, destekSeviye, kal,
       istatistik: { ...istatistik, sinif: { avci: { seviye: 11, bolum: 8, hasar: 0, guc: 0, hizliBoss: null } } } });
   });
   it('13. sürümden taşınınca tecrübe durur, atlanan seviyelerin özü bir kez verilir', () => {

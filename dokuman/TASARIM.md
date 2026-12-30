@@ -497,7 +497,7 @@ Savaş başlayınca **Tank ana geminin önüne geçer**, öteki destekler arkada
 
 Yağmacı'lı ikililer altın toplar ama ana bossta zayıftır: bütün tur onlarla oynanınca son bossta (Z5-10) takılınabilir, orada destek değiştirmek gerekir.
 
-En yüksek seviye 99. Seviye maliyeti altın ve Dişli, ilk seviye 1.500 altın ve 12 Dişli (DENEME), seviye başına ×1,09.
+En yüksek seviye 99. Seviye maliyeti altın ve Dişli, ilk seviye 1.500 altın ve 5 Dişli (DENEME), seviye başına altın ×1,09, Dişli ×1,077. Dişli çok biriktiği için 30.12.2026'da düşen miktar ve bedel birlikte yaklaşık dörtte bire indi, gelişme hızı aynı kaldı. Eski kayıttaki Dişli de dörtte bire iner.
 
 ## 8. Ekipman (KURAL)
 
@@ -621,6 +621,16 @@ Eşyanın kendiliğinden gelen özellikleri Efsanevi'den sonra artar: Sıradan-E
 ### Ek özellik ve Veri Kartı
 - Eşyalar **ek özelliksiz** çıkar.
 - **Veri Kartı** bosslardan düşer: her bossun turdaki ilk yenilişinde kesin (mini 1, ana 2), sonrakilerde %25.
+- **Kartlar renklidir (KURAL, 30.12.2026):** Sıra Dışı yeşil, Nadir mavi, Epik mor, Efsanevi turuncu, Kadim kırmızı, Kozmik turkuaz. Her eşya yalnızca kendi nadirliğinin kartını kabul eder, Yeniden İşle de öyle. Kartlar birbirine çevrilmez.
+- Kartın rengi zorluğa göre şansla belirlenir (DENEME, `ekonomi.json` `kartAgirligi`):
+
+| Zorluk | Sıra Dışı | Nadir | Epik | Efsanevi | Kadim | Kozmik |
+|---|---|---|---|---|---|---|
+| Kolay | %38 | %42 | %16 | %4 | - | - |
+| Normal | %14 | %36 | %34 | %14 | %2 | - |
+| Zor | - | %20 | %40 | %30 | %8 | %2 |
+
+- Eski kayıttaki renksiz kartlar sırayla Nadir, Epik ve Efsanevi karta döner.
 - 1 kart, boş bir yuvaya 1 rastgele ek özellik basar.
 - Kart basılan eşya **artık Steam'e çekilemez**. Önce açık bir uyarı ve onay gösterilir.
 - **Yeniden İşle:** yalnızca Epik (1 yuva), Efsanevi (2 yuva), Kadim ve Kozmik (3 yuva). Değişecek yuva ilk seferde seçilir ve sabitlenir. Ücreti 1 Veri Kartı ve altın. Yeni sonuç beğenilmezse eskisi kalır, ücret iade edilmez.
@@ -1033,9 +1043,9 @@ Kaynaklar: `gorseller/yildiz_yiyen/iskelet.json` (parçaların yeri, eklemler, s
 | 1 | "Yıldız Kıran" unvanı, altın gemi izi, 5 boss sandığı |
 | 2 | "Titan Avcısı" unvanı, gümüş gemi izi, 4 boss sandığı |
 | 3 | "Gezegen Muhafızı" unvanı, bronz gemi izi, 3 boss sandığı |
-| 4-10 | 2 boss sandığı, 3 Veri Kartı |
-| 11-30 | 1 boss sandığı, 2 Veri Kartı |
-| 31-50 | 3 normal sandık, 1 Veri Kartı |
+| 4-10 | 2 boss sandığı, 3 Efsanevi Veri Kartı |
+| 11-30 | 1 boss sandığı, 2 Epik Veri Kartı |
+| 31-50 | 3 normal sandık, 1 Nadir Veri Kartı |
 | 51-100 | 2 normal sandık |
 | 101 ve sonrası, en az 5 saldırı | 1 normal sandık |
 | Bossunu en az 1 kez kesen ve 10'dan fazla saldıran | Kalıcı titan rozeti ve 1 boss sandığı, sıralama ödülüne ek |

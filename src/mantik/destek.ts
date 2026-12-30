@@ -34,7 +34,7 @@ export const yagmaOrani = (secim: readonly Destek[], seviyeler: DestekSeviyeleri
 
 /** `seviye`den bir sonrakine geçmenin bedeli. */
 export function destekBedeli(seviye: number, indirim = 0): { altin: number; disli: number } {
-  const { altin, disli, artis } = ekonomi.destek;
-  const kat = artis ** (seviye - 1) * (1 - indirim);
-  return { altin: Math.round(altin * kat), disli: Math.round(disli * kat) };
+  const { altin, disli, artis, disliArtis } = ekonomi.destek;
+  const bedel = (taban: number, kat: number) => Math.round(taban * kat ** (seviye - 1) * (1 - indirim));
+  return { altin: bedel(altin, artis), disli: bedel(disli, disliArtis) };
 }

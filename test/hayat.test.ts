@@ -117,7 +117,8 @@ describe('bonuslar', () => {
     const [az, cok] = [oldurmeKazanci(0, 'boss', () => 0.5), oldurmeKazanci(0, 'boss', () => 0.5, 0, b)];
     expect(cok.altin / az.altin).toBeCloseTo(1.65);
     expect(cok.tecrube / az.tecrube).toBeCloseTo(1.2);
-    expect([az.materyal.disli, cok.materyal.disli]).toEqual([4, 6]);
+    expect(oldurmeKazanci(0, 'boss', () => 0.4, 0, b).materyal.disli).toBe(2); // 1 × 1,5: yarısı şansa bağlı
+    expect(az.materyal.disli).toBe(1);
     expect(bolumKazanci(0, [['suru']], 0, { ...bosHayatBonusu(), ciftAltin: 0.05 }).altin).toBeCloseTo(5 * 1.05);
     const d = { ...yeniDurum(0), kararli: { n: 3, sure: 60 }, hayat: dolu() };
     expect(kapaliKazancHesapla(d, 30 * 3600e3, rastgeleKur(1))!.sure).toBe(13 * 3600);

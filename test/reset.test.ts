@@ -24,7 +24,7 @@ function kur(kaynak: Partial<EsyaKaynagi> = {}, hayat: Record<string, number> = 
   const durum = yeniDurum(0);
   Object.assign(durum, {
     tecrube: { avci: 5e6 }, altin: 1000, yasamOzu: 7, n: 149, enYuksek: 149, yenilenBosslar: [4, 149], hayat,
-    materyal: { disli: 50, veriKarti: 3 }, destekSeviye: { ...ilkDestekSeviyeleri(), sifaci: 9, tank: 9, guclendirici: 9 },
+    materyal: { disli: 50, kartNadir: 3 }, destekSeviye: { ...ilkDestekSeviyeleri(), sifaci: 9, tank: 9, guclendirici: 9 },
     canta: [esya('a', { goz: 0 }), esya('b', { goz: 1, seviye: 5, nadirlik: 0, satilabilir: false })],
     kusanilan: { avci: { zirh: esya('c') } }, sandiklar: { normal: [90, 90], boss: [85] },
   });
@@ -84,7 +84,7 @@ describe('reset', () => {
     expect(await oyun.resetle()).toEqual({ tamam: false, hata: 'hata.resetYarim' });
     expect(durum.altin).toBe(1000 + esyaAltini(esya('a')));
     expect(durum.canta.map((e) => e.id)).toEqual(['b']);
-    expect(durum).toMatchObject({ reset: 0, enYuksek: 149, materyal: { disli: 50, veriKarti: 3 } });
+    expect(durum).toMatchObject({ reset: 0, enYuksek: 149, materyal: { disli: 50, kartNadir: 3 } });
     expect(durum.kusanilan.avci?.zirh?.id).toBe('c');
   });
 

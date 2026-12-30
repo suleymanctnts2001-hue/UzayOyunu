@@ -165,7 +165,7 @@ describe('zincir', () => {
     const { depo, durum } = w.oyun;
     depo.ozelDepoAcik = true;
     durum.tecrube.avci = 1e9;
-    durum.materyal.veriKarti = 5;
+    durum.materyal.kartEfsanevi = 5;
     const z = { tamam: false, hata: 'hata.zincirli' };
     expect([depo.kusan('a'), depo.tasi('a', 50), depo.depoyaKoy('a')]).toEqual([z, z, z]);
     expect([await depo.parcala('a'), await depo.kartBas('a', true)]).toEqual([z, z]);

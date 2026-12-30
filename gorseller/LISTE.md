@@ -406,6 +406,12 @@ Her bossun yanında parlayan yerlerini gösteren `_isik.png` durur. Hareket değ
 - `kristal_mavi.png` 128×128
 - `kristal_mor.png` 128×128
 - `veri_karti.png` 128×128
+- `veri_karti_siradisi.png` 128×128
+- `veri_karti_nadir.png` 128×128
+- `veri_karti_epik.png` 128×128
+- `veri_karti_efsanevi.png` 128×128
+- `veri_karti_kadim.png` 128×128
+- `veri_karti_kozmik.png` 128×128
 - `yasam_ozu.png` 128×128
 
 ## materyal/yedek

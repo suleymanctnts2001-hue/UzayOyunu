@@ -1,6 +1,6 @@
 import { cevirici, dilSec, sayiYaz, yuzdeYaz, type Anahtar } from '../../dil';
 import { destekBedeli, DESTEKLER, type DestekSecimi } from '../../mantik/destek';
-import { MATERYALLER, materyalKimligi, type Materyal, type Materyaller } from '../../mantik/ekonomi';
+import { kartMi, MATERYALLER, materyalKimligi, type Materyal, type Materyaller } from '../../mantik/ekonomi';
 import { cantadakiler, esyaGucu, takilabilir, YUVALAR, type Esya, type EsyaOzelligi, type SandikTuru, type Yuva } from '../../mantik/esya';
 // #yonetici
 import { adminPaneli } from './admin';
@@ -526,7 +526,7 @@ function ciz(): void {
       return dugme;
     }), el('span', { className: 'yer', title: t('ipucu.cantaYeri') }, t('canta.yer', { dolu: cantadakiler(d.canta).length, yer: d.cantaYeri }))),
     ...(suzgec === 'depo' ? [ozelDepo(), izgara(false)] : seciliEsya ? [izgara(true), kart(seciliEsya), ...(parcalaOnayi === seciliEsya.esya.id ? [parcalamaSorusu(ortak, seciliEsya.esya, { vazgec: parcalamadanVazgec, parcala: () => void parcala(seciliEsya.esya) })] : [])]
-      : materyal && materyalAdet > 0 ? [izgara(true), materyalKarti(t, dil, materyal, materyalAdet, materyal === 'veriKarti' ? null : () => materyaleGit(materyal))] : [izgara(false)])]),
+      : materyal && materyalAdet > 0 ? [izgara(true), materyalKarti(t, dil, materyal, materyalAdet, kartMi(materyal) ? null : () => materyaleGit(materyal))] : [izgara(false)])]),
   ];
   ekranYeni = false;
   const perde = document.querySelector('.acilis');

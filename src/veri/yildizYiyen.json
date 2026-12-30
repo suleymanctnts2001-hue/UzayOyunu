@@ -14,8 +14,8 @@
   "oduller": {
     "basamaklar": [
       { "son": 1, "boss": 5 }, { "son": 2, "boss": 4 }, { "son": 3, "boss": 3 },
-      { "son": 10, "boss": 2, "kart": 3 }, { "son": 30, "boss": 1, "kart": 2 },
-      { "son": 50, "normal": 3, "kart": 1 }, { "son": 100, "normal": 2 }
+      { "son": 10, "boss": 2, "kart": 3, "kartNadirligi": 4 }, { "son": 30, "boss": 1, "kart": 2, "kartNadirligi": 3 },
+      { "son": 50, "normal": 3, "kart": 1, "kartNadirligi": 2 }, { "son": 100, "normal": 2 }
     ],
     "katilim": { "enAz": 5, "normal": 1 },
     "kesen": { "enAz": 11, "boss": 1 }

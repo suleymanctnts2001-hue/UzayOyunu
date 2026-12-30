@@ -1,8 +1,9 @@
-import { el, resim } from './el';
+import { kartAdi } from '../../mantik/ekonomi';
+import { el, materyalGorseli, resim } from './el';
 
 export const bossSandigi = () => resim('sandiklar/boss_kucuk_64.png');
 export const normalSandik = () => resim('sandiklar/normal_kucuk_64.png');
 /** Dünya Bossu ödülünün simgeleri ve sayıları. */
-export const odulParcalari = ({ boss = 0, normal = 0, kart = 0 }: { boss?: number; normal?: number; kart?: number }): HTMLElement[] =>
-  ([[boss, bossSandigi], [normal, normalSandik], [kart, () => resim('materyal/veri_karti.png')]] as const)
+export const odulParcalari = ({ boss = 0, normal = 0, kart = 0, kartNadirligi = 2 }: { boss?: number; normal?: number; kart?: number; kartNadirligi?: number }): HTMLElement[] =>
+  ([[boss, bossSandigi], [normal, normalSandik], [kart, () => resim(materyalGorseli(kartAdi(kartNadirligi)))]] as const)
     .filter(([n]) => n > 0).map(([n, simge]) => el('span', { className: 'dodul' }, simge(), el('b', {}, `×${n}`)));
