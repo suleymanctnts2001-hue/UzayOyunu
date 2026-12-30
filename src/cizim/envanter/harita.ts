@@ -63,7 +63,7 @@ function galaksiEkrani(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
     el('button', { className: 'gok', disabled: !galaksiler[hedef], ariaLabel: t(metin === '‹' ? 'harita.oncekiGalaksi' : 'harita.sonrakiGalaksi'), onclick: () => gec(hedef) }, metin);
   const baslikYap = (altYazi: string) => el('div', { className: 'gbaslik kutu' }, ok('‹', no - 1),
     el('div', {}, el('b', {}, t(`galaksi.${galaksi.ad}` as Anahtar)), el('span', {}, altYazi)), ok('›', no + 1));
-  if (galaksi.ad === 'ikinci' && veri2.acik) return galaksi2Ekrani(o, a, baslikYap);
+  if (galaksi.ad === 'ikinci' && (veri2.acik || veri2.onizleme)) return galaksi2Ekrani(o, a, baslikYap);
   const baslik = baslikYap(icindekiler.length ? t('harita.galaksiYolu', { gecilen: bitenBolum, toplam: icindekiler.length * SEKTOR_BOLUMU }) : t('harita.yakindaKisa'));
   if (icindekiler.length === 0) {
     const bos = arkaPlan('harita_ekrani/galaksi_arka_plan.png', baslik,

@@ -60,4 +60,5 @@ Buz, Mantar, Lav ve Hiçlik henüz hazır değil ama yapı onlar gelecekmiş gib
    - Gezegen: 10 bölüm, son aşamada ayrıca gezegen savaşı. "Bu bölümde kal" anahtarı sağ üstte kaldı, örnek resimde yoktu.
    - Bu ekranlarda alt çubuk (altın, sandıklar) görünmez.
    - Yaratık listesi hazırdır ama şeritte henüz Zor Boşluk düşmanları vardır. Kazançlar ve eşya seviyesi 7. adımda yerini bulur.
+   - Kullanıcı isteğiyle önizleme olarak yayında (`onizleme: true`): harita ve üç aşama ekranı gezilir, savaş "Yakında"dır. `acik: true` olunca önizleme kendiliğinden biter.
 3. Yüzey: sırada.
