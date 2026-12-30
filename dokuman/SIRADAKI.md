@@ -8,6 +8,11 @@
    - **Korsan DLC'si** (aynı gün kullanıcı ekledi): sahibine gemi çıkmadan 3 dakika önce uyarı yazısı görünür. DLC'si olmayan için PROMPT'taki "kalan süre gösterilmez" kuralı sürer. Kullanıcı kararı: gemi herkeste en erken 3 dakikada çıkar (2 değil), uyarı hep tam 3 dakika önce gelir.
 6. **2. Galaksi: Organix** (30.12.2026'da sıraya alındı): 3 aşama (Yüzey, Tüneller, Çekirdek) × 10 bölüm ve gezegen savaşı, seviye 114, "Organik" serisi. Kaynak `referans/organix/PROMPT.md`, `galaksi2.json`, `ekranlar/ekran_15` ve `ekran_16`, `kaynak/` (videoları çizen kod, çalıştırılmaz). Kareler, zeminler ve hedef videolar yüklenen `organix_galaksi.zip` içinde (85 MB), işe başlanınca küçültülerek `gorseller/organix/` altına alınacak. Kayıt yapısını, en yüksek seviyeyi (99) ve bölüm sayısını (150) değiştirdiği için en büyük iş budur: 7 adım, 99 ve 150'nin geçtiği yerler önce listelenip sorulacak.
 
+## Yayın bekleyenler (0.47.0'dan sonra)
+- Terfi sistemi kapalı (TASARIM.md 25).
+- Bölüm geçilince destek gemileri sağ kenarda takılı kalıyordu, artık tamamen çıkıyorlar.
+- Organix 1. adım (oyunda gizli). Sırada 2. adım, harita ekranları.
+
 ## Korsan Avı ve Hurdacı dengesi (30 Aralık)
 - Korsan Avı 1-4 bitti (sahne, patlama/kaçış, ekranlar, mağaza). Kalan: 5. adım denge.
 - **Karar: Hurdacı stokları böyle kalsın.** Ölçüm, ilk terfinin ortalaması, 9 tohum: marketsiz 424 saat, stokun hepsini alan 395 saat (%7 kısa, sınır %10). 480 saatte bitmeyen 1 marketsiz deneme 480 sayıldı. 6 tohumda satan %7 kısa, DLC'yle satan ve hem alıp hem satan belirgin fark yapmadı. Tohumlar arası fark büyük (294-480 saat).

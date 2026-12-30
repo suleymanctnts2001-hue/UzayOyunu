@@ -14,8 +14,11 @@ export type Yerlesim = typeof ayar.yerlesim;
 const GIRIS = 0.9; // Soldan sahneye giriş süresi
 const TOPLANMA = 0.8; // Zaferden sonra kalkışa kadar bekleme
 const KALKIS = 1.3; // Sağdan çıkış süresi
-const YOL = 740; // Sahnenin sağından çıkana kadar olan yol
+const PAY = 110; // Sağdan çıkan geminin gövdesi, alevi ve izi de görünmez olsun
 const GERI = 470; // Sahnenin solundan görünmez olana kadar olan yol
+
+/** En arkadaki gemi de sahnenin sağından tamamen çıkana kadar olan yol, şerit birimi. */
+export const cikisYolu = (genislik: number, yerler: readonly { x: number }[]): number => genislik + PAY - Math.min(...yerler.map((y) => y.x));
 
 const sinirla = (x: number) => Math.max(0, Math.min(1, x));
 const yumusak = (x: number) => x * x * (3 - 2 * x);
@@ -92,6 +95,7 @@ export class Filo {
 
   ciz(c: CanvasRenderingContext2D, saniye: number, secim: readonly Destek[], canlar: readonly number[], anaGemi: boolean, enkaz: (d: Destek) => void, katman: (d: Destek | null, kat: 'arka' | 'on') => void = () => {}): void {
     const gecen = saniye - this.girisAni;
+    const { destekler: yerler, tankOnde } = this.destekYerleri ?? this.yerlesim;
     let kayma = -GERI * (1 - yumusak(sinirla(gecen / GIRIS)));
     let one = yumusak(sinirla((gecen - GIRIS * 0.7) / 0.7)); // Tankın öne geçişi
     if (this.cikis) {
@@ -99,11 +103,10 @@ export class Filo {
       one *= 1 - yumusak(sinirla(t / 0.7));
       // Kazanınca hızlanarak sağdan çıkarlar, yenilince destekler sola çekilir.
       kayma +=
-        this.cikis.sonuc === 'kazandi' ? YOL * sinirla((t - TOPLANMA) / KALKIS) ** 2 : -GERI * sinirla((t - 0.3) / 1) ** 2;
+        this.cikis.sonuc === 'kazandi' ? cikisYolu(c.canvas.width / this.olcek, [...yerler, this.yerlesim.oyuncu]) * sinirla((t - TOPLANMA) / KALKIS) ** 2 : -GERI * sinirla((t - 0.3) / 1) ** 2;
     }
     kayma += this.cekilme * 0.55;
     const [ilk] = this.yerlesim.destekler;
-    const { destekler: yerler, tankOnde } = this.destekYerleri ?? this.yerlesim;
     secim.forEach((d, i) => {
       const yer = yerler[i]!;
       const onde = d === 'tank' ? one : 0;

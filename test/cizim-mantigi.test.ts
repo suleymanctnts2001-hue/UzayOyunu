@@ -1,3 +1,5 @@
+import { cikisYolu } from '../src/cizim/filo';
+import serit from '../src/veri/serit.json';
 import { expect, it } from 'vitest';
 import en from '../src/dil/en.json';
 import tr from '../src/dil/tr.json';
@@ -32,4 +34,10 @@ it('dikiş iki kenarı aynı tona getirir, ortaya dokunmaz', () => {
 it('iki dil dosyasında aynı anahtarlar var ve hiçbiri boş değil', () => {
   expect(Object.keys(en).sort()).toEqual(Object.keys(tr).sort());
   for (const yazi of [...Object.values(tr), ...Object.values(en)]) expect(yazi.trim()).not.toBe('');
+});
+
+it('bölüm geçilince en arkadaki gemi de şeridin sağından tamamen çıkar', () => {
+  const { genislik, yerlesim } = serit;
+  const yol = cikisYolu(genislik, [...yerlesim.destekler, yerlesim.oyuncu]);
+  for (const g of [...yerlesim.destekler, yerlesim.oyuncu]) expect(g.x + yol - g.genislik).toBeGreaterThan(genislik);
 });
