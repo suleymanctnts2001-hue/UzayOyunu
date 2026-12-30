@@ -1,8 +1,12 @@
 import type { Anahtar } from '../dil';
 import veri from '../veri/yildizYiyen.json';
-import { kartAdi, materyalEkle } from './ekonomi';
+import { bolumDalgalari } from './dalga';
+import { yagmaOrani } from './destek';
+import { genelBonus } from './ekipman';
+import { bolumKazanci, kartAdi, materyalEkle } from './ekonomi';
 import type { SandikTuru } from './esya';
 import { bolumSeviyesi } from './esyaSeviyesi';
+import type { FiloOzeti } from './filo';
 import type { OyunDurumu, Sinif } from './kayit';
 
 /** Dünya Bossu'nun oyun ile sunucu arasında gidip gelen verisi. Saatler sunucunundur (ms). */
@@ -16,6 +20,10 @@ export interface HaftaOdulu {
   kesen?: true;
   /** Titan rozeti ilk kez kazanıldı. */
   rozet?: true;
+  /** Filosu ilk 10'daysa sırası, altın ödülü bundandır. */
+  filoSira?: number;
+  /** Oyun hesaplar, sunucudan gelmez. */
+  altin?: number;
 }
 export interface EtkinlikDurumu {
   simdi: number;
@@ -57,7 +65,26 @@ export interface EtkinlikSatiri {
   adStil?: string;
   ben?: true;
 }
+export interface FiloSatiri extends Pick<FiloOzeti, 'no' | 'ad' | 'etiket' | 'simge' | 'renk' | 'stil' | 'uye' | 'sinir' | 'cerceve'> {
+  sira: number;
+  /** En çok hasar veren 10 üyenin toplamı. */
+  toplam: number;
+  saldiran: number;
+  ben?: true;
+}
+/** Oyuncunun kendi filosu. Hiç hasarı yoksa sırası yoktur. */
+export interface FilomSatiri extends Omit<FiloSatiri, 'sira'> {
+  sira: number | null;
+  yukselis: number;
+  /** Oyuncunun filoya yazılan hasarı ve filodaki yeri. */
+  katki: number;
+  yer: number;
+  /** Bu haftaki hasarı ilk saldırısını yaptığı yere yazılıyor. */
+  baskaFilo?: true;
+}
 export interface EtkinlikListesi {
+  filolar: FiloSatiri[];
+  filom: FilomSatiri | null;
   kisi: number;
   satirlar: EtkinlikSatiri[];
   /** Oyuncunun kendisi ve komşuları. */
@@ -89,6 +116,16 @@ export type Basamak = (typeof ODULLER.basamaklar)[number];
 /** Bu sıranın ödül basamağı, ilk 100'ün dışında -1. */
 export const basamakBul = (sira: number | null): number => (sira === null ? -1 : ODULLER.basamaklar.findIndex((b) => sira <= b.son));
 
+export const FILO_ODULU = veri.filo;
+/** Filosu bu sırada bitiren üyenin altını: oyuncunun şu anki bölümünde o kadar dakikada kazanacağı. */
+export function filoAltini(d: OyunDurumu, sira: number): number {
+  const dakika = veri.filo.basamaklar.find((b) => sira <= b.son)?.dakika ?? 0;
+  const n = d.kararli?.n ?? d.n;
+  const hayat = genelBonus(d.hayat, d.kusanilan[d.sinif] ?? {});
+  const { altin } = bolumKazanci(n, bolumDalgalari(n), d.reset, hayat, yagmaOrani(d.destekler, d.destekSeviye, hayat));
+  return Math.round((altin / (d.kararli?.sure ?? 60)) * dakika * 60);
+}
+
 export const HAFTALIK_HAK = veri.zaman.gunlukHak * 7;
 const SANDIK_TURLERI = ['normal', 'boss'] as const;
 
@@ -107,6 +144,7 @@ export function oduluYaz(d: OyunDurumu, odul: HaftaOdulu): boolean {
   etkinlik.alinan.push(odul.hafta);
   for (const tur of SANDIK_TURLERI) etkinlik.bekleyen[tur] += odul[tur];
   if (odul.kart > 0) materyalEkle(d.materyal, { [kartAdi(odulKartNadirligi(odul.sira))]: odul.kart });
+  d.altin += odul.altin ?? 0;
   if (odul.rozet) etkinlik.rozet = true;
   return true;
 }

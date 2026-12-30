@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { degisimAni, etiketCoz, filoBildirimi, filoHasari, uyeIslemleri, uyeleriSirala, type Filo, type FiloDurumu, type FiloUyesi } from '../src/mantik/filo';
+import { degisimAni, etiketCoz, filoBildirimi, uyeIslemleri, uyeleriSirala, type Filo, type FiloDurumu, type FiloUyesi } from '../src/mantik/filo';
 import { FiloServisi } from '../src/pencere/filoServisi';
 import { sandikBagliMi } from '../src/mantik/dunyaEtkinligi';
 import { yeniDurum, type OyunDurumu } from '../src/mantik/kayit';
@@ -11,7 +11,7 @@ import en from '../src/dil/en.json';
 import ayar from '../src/veri/filo.json';
 
 const uye = (id: string, ek: Partial<FiloUyesi> = {}): FiloUyesi => ({ id, ad: id, seviye: 1, bolum: 1, gemi: 'avci', rutbe: 0, rol: 'pilot', katildi: 0, katki: 0, son: 0, cevrimici: false, hasar: 0, saldiri: 0, ...ek });
-const filo = (ek: Partial<Filo> = {}): Filo => ({ no: 1, ad: 'Nova', etiket: 'NOVA', simge: 'kartal', renk: 'mavi', katilim: 'acik', duyuru: '', uye: 1, tecrube: 0, kuruldu: 0, rol: 'amiral', yetkiler: [], uyeler: [], olaylar: [], sinir: 20, seviye: 1, hafta: { gorevler: [], yenilendi: false, acik: true, bitis: 0 }, ...ek });
+const filo = (ek: Partial<Filo> = {}): Filo => ({ no: 1, ad: 'Nova', etiket: 'NOVA', simge: 'kartal', renk: 'mavi', katilim: 'acik', duyuru: '', uye: 1, tecrube: 0, kuruldu: 0, rol: 'amiral', yetkiler: [], uyeler: [], olaylar: [], sinir: 20, seviye: 1, siralama: null, hafta: { gorevler: [], yenilendi: false, acik: true, bitis: 0 }, ...ek });
 const disarida: FiloDurumu = { simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, buyutDlc: false, oduller: [], filo: null, bekleme: 0, kurabilir: true, davetler: [], basvurular: [] };
 const KUR = { is: 'kur', ad: 'Nova', etiket: 'NOVA', simge: 'kartal', renk: 'mavi', katilim: 'acik' } as const;
 
@@ -132,9 +132,8 @@ describe('filo mantığı', () => {
     expect(filoBildirimi({ simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, buyutDlc: false, oduller: [], filo: filo({ basvurular: [{ ...uye('a'), an: 0 }] }) })).toBe(1);
     expect(filoBildirimi({ ...disarida, davetler: [filo()] } as FiloDurumu)).toBe(1);
   });
-  it('filo hasarı en iyi 10 üyenin toplamıdır, sıralama doğrudur', () => {
+  it('üyeler hasara ve son görülmeye göre sıralanır', () => {
     const uyeler = Array.from({ length: 12 }, (_, i) => uye(`u${i}`, { hasar: i, son: 12 - i, cevrimici: i === 5 }));
-    expect(filoHasari(filo({ uyeler }))).toBe(65);
     expect(uyeleriSirala(uyeler, 'hasar')[0]!.id).toBe('u11');
     expect(uyeleriSirala(uyeler, 'son').slice(0, 2).map((u) => u.id)).toEqual(['u5', 'u0']);
   });

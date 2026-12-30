@@ -1,0 +1,34 @@
+{
+ "aciklama": "Sayilar DENEME. Konumlar 885x220 serit pikseli.",
+ "gelis": { "en_az_dk": 2, "en_cok_dk": 12, "en_olasi_dk": 4, "dagilim": "ucgen, ortalama 6 dk", "ekranda_gosterilmez": true },
+ "gemiler": [
+  { "ad": "Kaçak Mekiği",        "dosya": "mekik",  "sans": 0.55, "kacis_sn": 10, "para": 5,   "genislik": 107, "patlama_hedefi": { "zayif": 0.60, "orta": 0.85, "guclu": 1.00 } },
+  { "ad": "Korsan Akıncısı",     "dosya": "avci",   "sans": 0.28, "kacis_sn": 13, "para": 10,  "genislik": 132, "patlama_hedefi": { "zayif": 0.35, "orta": 0.65, "guclu": 0.90 } },
+  { "ad": "Ganimet Yük Gemisi",  "dosya": "yuk",    "sans": 0.13, "kacis_sn": 17, "para": 30,  "genislik": 165, "patlama_hedefi": { "zayif": 0.15, "orta": 0.45, "guclu": 0.75 } },
+  { "ad": "Korsan Amiral Gemisi","dosya": "amiral", "sans": 0.04, "kacis_sn": 25, "para": 100, "genislik": 220, "ek_odul": "korsan_sandigi", "patlama_hedefi": { "zayif": 0.05, "orta": 0.20, "guclu": 0.50 } }
+ ],
+ "can": { "formul": "ortalamaHasarSn(seviye) * kacis_sn * katsayi * rastgele(0.7, 1.3)", "katsayi": "gemi basina, patlama_hedefi'ne gore olculur" },
+ "sahne": {
+  "gezegen": { "genislik": 320, "x": 571, "y": -52, "liman": [696, 115], "gozler_kaynak": [[962, 410], [1118, 425], [800, 372]] },
+  "oyuncu": [125, 116], "gemi_durusu": [405, 116], "cikis_sn": 3.1, "cikis_olcegi": [0.42, 1.0],
+  "uyari_sn": 1.6, "liman_isigi": { "baslangic_sn": -0.55, "en_parlak_sn": 0.55, "bitis_sn": 2.3 }, "gemi_isikta_belirme_sn": [0.12, 0.62], "gemi_isik_solma_sn": 1.9,
+  "sayac": [68, 22]
+ },
+ "kacis": { "donus_baslangici": 0.5, "donus_kareleri": [2, 7], "donus_kare_sn": 0.17, "isinma_baslangici": 0.76, "isinma_kareleri": [7, 9], "atlama": { "10": 0.20, "11": 0.22, "12": 1.08 }, "derinlik_olcegi": [1.0, 0.8, 0.2] },
+ "patlama": { "sure_sn": 1.25, "kare": 8, "genislik_carpani": 1.5, "normal": "patlama/normal_*", "amiral": "patlama/sandikli_*" },
+ "magaza": {
+  "haftalik": [
+   { "urun": "korsan_sandigi", "para": 100, "stok": 5, "icerik": { "epik": 0.85, "efsanevi": 0.15 } },
+   { "urun": "amiral_sandigi", "para": 1000, "stok": 1, "icerik": { "efsanevi": 1 } },
+   { "urun": "korsan_seti_parcasi", "para": 1500, "stok": 1, "nadirlik": "efsanevi", "parca": "oyuncu secer" },
+   { "urun": "yasam_ozu", "para": 60, "stok": 10 },
+   { "urun": "veri_karti", "para": 40, "stok": 10 },
+   { "urun": "yagma_karti", "para": 100, "stok": 5, "etki": "4 saat altin ve tecrube +%50" }
+  ],
+  "kalici": [
+   { "urun": "unvan_korsan_avcisi", "para": 1500 },
+   { "urun": "iz_ganimet", "para": 3000 },
+   { "urun": "kaplama_korsan", "para": 8000 }
+  ]
+ }
+}

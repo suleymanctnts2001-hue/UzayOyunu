@@ -95,3 +95,13 @@
 /* Normal sıralama ekranında unvan, rozet ve iz */
 .skursuGemi .diz { position: relative; display: grid; }
 .siralamaEkrani .sunvan { flex: none; font-size: 10.5px; font-weight: 700; color: var(--izAcik); }
+
+/* Filo sıralaması ve ödülleri */
+.dunya > .dsecim { left: 452px; gap: 0; } .dsecim .secili { --c: #ffcf66; --z: linear-gradient(#8a5a17, #5c3a0c); }
+.dfad { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; } .dkursu .dfad { font-size: 13.5px; font-weight: 700; padding: 0 8px; }
+.dfkursu .dfsimge { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; } .dfkursu .dfsimge .dno { position: absolute; right: calc(100% + 6px); font-size: 27px; } .dunya .dfkursu .kutu, .dunya .dfkursu .dbasamak3 .kutu { height: 65px; padding-top: 5px; } .dfkursu .kutu > b { line-height: 18px; } .dunya .dfkursu .dbasamak1 .kutu { height: 70px; }
+.dfbaslik span:nth-child(3) { left: 344px; } .dfbaslik span:nth-child(4) { left: 483px; } .dfbaslik span:nth-child(5) { left: auto; right: 10px; }
+.dliste .dfad { flex: 0 0 266px; } .dfuye { flex: 0 0 130px; color: #b9cfec; } .dfsaldiran { flex: 1; color: #b9cfec; }
+.dfben .dfad { flex: 0 1 auto; font-size: 14.5px; } .dfkatki { flex: 1; font-size: 13px; font-weight: 600; color: #ffe09a; } .dfben .dugme { flex: 0 0 120px; height: 32px; }
+.dfkart > .fsimge { position: absolute; left: 96px; top: 5px; } .dfkart .dodul { font-size: 14px; } .dkart.dfkart > div > span { gap: 6px; } .dfkart .dodul img { height: 20px; }
+.dftablo p { margin: 7px 4px 0; font-size: 12.5px; line-height: 17px; color: #b9cfec; } .dtablo.dftablo .dbsatir { height: 34px; } .dfkosul { --c: #ffcf66; --z: linear-gradient(#231a0c, #0c0a12); } .dunya .dfkosul h3 { color: #ffcf66; } .dfkosul .dkosullar { top: 46px; bottom: auto; }

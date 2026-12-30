@@ -20,6 +20,11 @@
     "katilim": { "enAz": 5, "normal": 1 },
     "kesen": { "enAz": 11, "boss": 1 }
   },
+  "filo": {
+    "uye": 10,
+    "enAz": 5,
+    "basamaklar": [{ "son": 1, "dakika": 120 }, { "son": 2, "dakika": 90 }, { "son": 3, "dakika": 60 }, { "son": 10, "dakika": 30 }]
+  },
   "serit": {
     "skiller": { "dalga": 0.95, "meteor": 0.95, "isin": 0.78, "isinBoyu": 480, "kure": 0.34, "sarmal": 0.62, "vurus": 0.85, "el": 0.5 },
     "zemin": { "olcek": 0.51, "x": -110, "ufuk": 160 },

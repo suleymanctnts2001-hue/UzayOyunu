@@ -1110,7 +1110,7 @@ Filo da 13. bölüme göre yalnızca arkadaş denemesinin sunucusuyla çalışı
 
 ### Ekranlar (2. adım, 30.12.2026)
 - Şeridin menüsünde Dünya Bossu ile Sıralama arasında **Filo** düğmesi vardır. Yanında Ayarlar yalnızca simgesiyle durur. Kırmızı sayı amiral ve kaptana bekleyen başvuruları, filosu olmayana davetleri gösterir.
-- **Genel:** simge, ad, duyuru, en çok hasar veren 7 üyenin yavaşça süzülen gemileri ("Hareketi azalt" açıksa durur), Yıldız Yiyen'deki filo hasarı (en iyi 10 üyenin toplamı), haftanın 3 yıldızı, son 5 olay.
+- **Genel:** simge, ad, duyuru, en çok hasar veren 7 üyenin yavaşça süzülen gemileri ("Hareketi azalt" açıksa durur), Yıldız Yiyen'deki filo sırası, yükselişi ve hasarı (en iyi 10 üyenin toplamı), haftanın 3 yıldızı, son 5 olay.
 - **Üyeler:** Hasar, Görev ya da Son görülme sırası. Karttaki düğmeler yetkiye göre çıkar. 5 dakika içinde oyunu açık olan "Çevrimiçi" görünür.
 - **Yönetim** (3. adım, yalnızca amiral ve kaptan): başvurular, oyuncu davet etme, duyuru, son yönetim işlemleri. Filo kimliği (ad, etiket, simge, katılım türü) ve Filoyu dağıt yalnızca amirale görünür. Ad ve etiket altın bedelini gösterip onay ister, dağıtmak için filonun adı yazılır. Simge penceresinde 6 açık, 20 DLC simgesi ve 6 ışık rengi vardır.
 - **Filosu olmayan:** Filo ara, Filo kur, Davetler. Bedel cevap gelmeden ayrılır, filo kurulmazsa geri verilir.
@@ -1123,3 +1123,12 @@ Filo da 13. bölüme göre yalnızca arkadaş denemesinin sunucusuyla çalışı
 - Üçü bitince o hafta katkısı olan her üye 1 normal sandık alır, içinden çıkan satılamaz. Hafta bitmeden sonradan katkı yapan da alır. Bir oyuncu haftada en çok 1 filo sandığı alır, filo değiştirse de. Alınmayan sandık bekler.
 - Biten her görev 3.000 filo tecrübesi. Her hafta üç görevi bitiren filo 3. seviyeye 2, 6. seviyeye 9, 10. seviyeye 32 haftada ulaşır.
 - Altın bonusu düşman altınına ve kapalı kazanca uygulanır, parçalama ve satış altınına uygulanmaz. Sunucuya ulaşılamazsa son bilinen bonus 24 saat sürer.
+
+### Yıldız Yiyen filo sıralaması (5. adım, 30.12.2026, sayılar DENEME)
+Görünüş `referans/filo/ekranlar/ekran_4_filo_siralama.png`. Sayılar `src/veri/yildizYiyen.json` `filo` altındadır.
+- Puan, filoya o hafta en çok hasar yazdıran 10 üyenin toplamıdır. "Saldıran üye" hasarı yazılan herkestir. Eşitlikte önce ulaşan üsttedir.
+- Oyuncunun hasarı, o hafta ilk saldırısını yaptığı andaki filoya yazılır ve değişmez: ayrılanın hasarı eski filosunda kalır, filosuzken başlayanınki o hafta hiçbir filoya yazılmaz. Dağılan filo listeden düşer. Bot ve admin hasarı sayılmaz.
+- İlk 100 filo ve oyuncunun kendi filosu görünür. Yükseliş, 09.00'daki sıraya göredir.
+- Hafta bitince ilk 3 filonun simgesi 1 hafta altın, gümüş ya da bronz çerçeveli görünür (simge çerçevenin %60'ı). Kürsüde o anki ilk 3 de böyledir.
+- İlk 10 filonun, hasarı o filoya yazılan ve en az 5 kez saldıran üyeleri altın alır: 1. filo 120, 2. filo 90, 3. filo 60, 4-10. filo 30 dakikalık normal kazanç, oyuncunun kendi bölümüne göre. Eşya verilmez. Oyuncunun haftalık ödülüyle aynı kartta gelir, bir kez alınır.
+- Ödüller sekmesinde de "Oyuncular / Filolar" seçimi vardır, filo ödülleri orada yazar.

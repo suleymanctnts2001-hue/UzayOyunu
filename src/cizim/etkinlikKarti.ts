@@ -34,8 +34,9 @@ export function etkinlikKartiniGoster(kutu: HTMLElement, kart: EtkinlikKarti | n
     const unvan = odul.sira <= 3 ? (odul.sira as 1 | 2 | 3) : null;
     icerik = [
       baslik(`${t('etkinlik.kartOdul')} · ${t('etkinlik.kartSiran', { n: odul.sira })}`),
-      el('div', {}, ...odulParcalari({ ...odul, kartNadirligi: odulKartNadirligi(odul.sira) }), unvan && el('span', { className: 'sus' }, t('etkinlik.unvani', { unvan: t(`etkinlik.unvan${unvan}`) }), el('small', {}, t(`etkinlik.iz${unvan}`))),
+      el('div', {}, ...odulParcalari({ ...odul, kartNadirligi: odulKartNadirligi(odul.sira), altinYazi: !!odul.altin && sayiYaz(odul.altin, dil) }), unvan && el('span', { className: 'sus' }, t('etkinlik.unvani', { unvan: t(`etkinlik.unvan${unvan}`) }), el('small', {}, t(`etkinlik.iz${unvan}`))),
         odul.rozet === true && el('span', { className: 'sus' }, t('etkinlik.rozet'), el('small', {}, t('etkinlik.rozetAciklama')))),
+      odul.filoSira !== undefined && el('small', {}, t(odul.filoSira <= 3 ? 'etkinlik.kartFiloCerceve' : 'etkinlik.kartFilo', { n: odul.filoSira })),
       kart.sigmaz && el('small', {}, t('etkinlik.kartYer')),
       el('button', { onclick: () => kapat(true) }, t('etkinlik.al')),
     ];

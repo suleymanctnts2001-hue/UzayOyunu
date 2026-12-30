@@ -1,6 +1,6 @@
 import type veri from '../src/veri/filo.json';
 import type { Hafta } from './etkinlik.mjs';
-import type { FiloAramasi, FiloDurumu } from '../src/mantik/filo';
+import type { FiloAramasi, FiloDurumu, FiloOzeti, FiloSirasi } from '../src/mantik/filo';
 
 type Istek = { id: string; [alan: string]: unknown };
 export type Ret = { kod: number; hata: string; bitis?: number };
@@ -12,8 +12,11 @@ interface Ortam {
   bolum(id: string): number;
   seviye(id: string): number;
   gorunus(id: string): { gemi: string; rutbe: number };
+  filoSiralari(): Map<number, FiloSirasi>;
+  /** Geçen haftanın ilk üçüyse 1-3. */
+  cercevesi(no: number): number | undefined;
   hafta(): Hafta;
-  haftalik(id: string): { hasar: number; saldiri: number };
+  haftalik(id: string, no: number): { hasar: number; saldiri: number };
   dlc(b: Istek, ad: 'filoSimge' | 'filoStil' | 'adStil' | 'filoBuyut'): boolean;
 }
 export function filoKur(ayar: typeof veri, depo: { filo?: unknown }, ortam: Ortam, simdi?: () => number): {
@@ -21,6 +24,8 @@ export function filoKur(ayar: typeof veri, depo: { filo?: unknown }, ortam: Orta
   islem(b: Istek): FiloDurumu | Ret | number;
   ara(b: Istek): FiloAramasi | number;
   etiketi(id: string): { etiket?: string; stil?: string; adStil?: string };
+  filosu(id: string): number | null;
+  filoOzeti(no: number): FiloOzeti | null;
   /** Yıldız Yiyen'e saldırı başladı, hasarı arttı. */
   saldirdi(id: string): void;
   hasarVerdi(id: string, kimlik: string, hasar: number): void;

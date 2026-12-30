@@ -25,7 +25,7 @@ let s: ReturnType<typeof filoKur>;
 const kur = () => filoKur(ayar, depo, {
   degisti: () => {}, kendisi: (b) => oyuncular[b.id] ?? 404, oyuncu: (id) => oyuncular[id] ?? null,
   oyuncuBul: (ad) => Object.keys(oyuncular).find((id) => oyuncular[id]!.ad === ad) ?? null,
-  bolum: (id) => bolum[id] ?? 50, seviye: () => 40, gorunus: () => ({ gemi: 'avci', rutbe: 0 }), haftalik: () => ({ hasar: 0, saldiri: 0 }), hafta, dlc: (_b, ad) => ({ filoSimge: dlc, filoStil: filoStilDlc, adStil: adStilDlc, filoBuyut: buyutDlc })[ad],
+  bolum: (id) => bolum[id] ?? 50, seviye: () => 40, gorunus: () => ({ gemi: 'avci', rutbe: 0 }), haftalik: () => ({ hasar: 0, saldiri: 0 }), hafta, filoSiralari: () => new Map(), cercevesi: () => undefined, dlc: (_b, ad) => ({ filoSimge: dlc, filoStil: filoStilDlc, adStil: adStilDlc, filoBuyut: buyutDlc })[ad],
 }, () => an);
 const yap = (id: string, is: string, ek: object = {}) => s.islem({ id, is, ...ek }) as FiloDurumu & Ret;
 const hata = (id: string, is: string, ek: object = {}) => yap(id, is, ek).hata;

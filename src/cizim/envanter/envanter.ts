@@ -89,6 +89,10 @@ const uretimiKapat = () => { uretimArayuzu.oynayan?.canlandirma?.durdur(); Objec
 const siralamaArayuzu = yeniSiralamaArayuzu();
 const dunyaArayuzu = yeniDunyaArayuzu();
 const filoArayuzu = yeniFiloArayuzu();
+const filoSiralamasi = () => {
+  Object.assign(dunyaArayuzu, { sekme: 'siralama', filolar: true });
+  window.envanter.sekmeAc('dunya');
+};
 const steamArayuzu = yeniSteamArayuzu();
 const islemeArayuzu: IslemeArayuzu = { id: null, onay: false };
 let parcalaOnayi: string | null = null;
@@ -488,7 +492,7 @@ function terfiGoster(reset: number, odul: string): void {
 }
 
 /** Yeniden çizimde kaydırması korunan bölüm. */
-const kayanlar = ['.izgara', '.uizgara', '.agenel .asatirlar', '.tesyalar', '.siraListe', '.sizgara', '.skartlar', '.fliste', '.ffilolar', '.fbasvuruListe'];
+const kayanlar = ['.izgara', '.uizgara', '.agenel .asatirlar', '.tesyalar', '.siraListe', '.sizgara', '.skartlar', '.fliste', '.ffilolar', '.fbasvuruListe', '.dliste'];
 // #yonetici
 kayanlar.push('.admin');
 // #son
@@ -514,7 +518,7 @@ function ciz(): void {
     : sekme === 'ayarlar' ? [ayarPaneli({ ...ortak, yedekAl: () => void yedekAl() }, d.ayarlar)]
     : sekme === 'steam' ? [steamPaneli({ ...ortak, bildir }, steamArayuzu)]
     : sekme === 'dunya' ? [dunyaPaneli({ ...ortak, bildir }, dunyaArayuzu)]
-    : sekme === 'filo' ? [filoPaneli({ ...ortak, bildir }, filoArayuzu)]
+    : sekme === 'filo' ? [filoPaneli({ ...ortak, bildir, filoSiralamasi }, filoArayuzu)]
     : sekme === 'siralama' ? [siralamaPaneli(t, dil, siralamaArayuzu, ciz)]
     // #yonetici
     : sekme === 'admin' ? [adminPaneli(ortak, d.admin)]

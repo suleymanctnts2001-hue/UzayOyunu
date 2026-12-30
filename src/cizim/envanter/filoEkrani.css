@@ -9,6 +9,7 @@
 .fno { right: 58px; top: 14px; line-height: 30px; font-size: 11.5px; color: var(--soluk); } .fno b { color: var(--acik); }
 .fetiket { color: #7cc4f5; font-weight: 700; }
 .fsimge { position: relative; flex: none; display: inline-grid; place-items: center; } .fsimge::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(color-mix(in srgb, var(--isik) 60%, #0000), color-mix(in srgb, var(--isik) 13%, #0000) 55%, #0000 70%); }
+.cerceveli::before { inset: 22%; background: radial-gradient(#1b2c50, #060c1a); } .fsimge.cerceveli img { position: absolute; width: 60%; height: 60%; } .fsimge.cerceveli .fcerceve { inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 2px 4px #000); }
 .fsimge img { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
 .fd { --k: 7px; height: 28px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--soluk); white-space: nowrap; }
 .fd:not(:disabled):hover { filter: brightness(1.25); } .fd:disabled { opacity: .5; cursor: default; }
@@ -37,7 +38,7 @@
 .fbasvurular > .fd.fbuyut { right: 142px; } .filo .fbuyut .dlc { position: relative; inset: auto; font-size: 9px; }
 .ftitan, .fyildizlar, .folaylar { top: 348px; width: 300px; height: 170px; } .ftitan { left: 14px; } .fyildizlar { left: 322px; } .folaylar { left: 630px; }
 .ftitan canvas, .fperde { left: 2px; top: 2px; width: 296px; height: 166px; clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); } .fperde { background: linear-gradient(90deg, #071126 22%, #07112655); }
-.ftitan > div:last-child { left: 16px; top: 12px; display: grid; justify-items: start; } .ftitan h3 { color: #ffcf66; } .ftitan span { margin-top: 8px; font-size: 12px; color: #cfe0f7; } .ftitan b { font-size: 28px; font-weight: 800; line-height: 34px; } .ftitan small { width: 150px; font-size: 11px; line-height: 14px; } .ftitan .fd { margin-top: 8px; }
+.ftitan > div:last-child { left: 16px; top: 12px; display: grid; justify-items: start; } .ftitan h3 { color: #ffcf66; } .ftitan p { display: flex; align-items: center; gap: 12px; min-height: 38px; margin: 2px 0 4px; } .ftitan p b { font-size: 34px; font-weight: 800; line-height: 38px; } .ftitan p span { display: grid; } .ftitan p i { font-style: normal; font-weight: 600; color: #7df0a3; } .ftitan span { font-size: 12.5px; color: #cfe0f7; } .ftitan .fd { margin-top: 8px; }
 .fyildizlar > div { left: 10px; right: 10px; top: 37px; display: flex; flex-direction: column; gap: 5px; } .fyildizlar .fsatir { height: 37px; font-size: 13px; } .fyildizlar .fsatir em { flex: 1; font-weight: 600; } .fyildizlar img { width: 52px; height: 26px; } .fsira { width: 26px; text-align: center; font-size: 16px; } .fyildizlar p { padding: 34px 10px; text-align: center; color: var(--soluk); }
 .folaylar > div { left: 16px; right: 14px; top: 39px; font-size: 12.3px; line-height: 23.5px; } .folaylar > div > div { display: flex; gap: 9px; white-space: nowrap; } .folaylar small { flex: 0 0 54px; line-height: inherit; } .folaylar span { overflow: hidden; text-overflow: ellipsis; }
 
@@ -103,3 +104,4 @@
 .fonay .fstilPenceresi > div:last-child { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 4px 0 0; } .fstilPenceresi > div:last-child small { flex: 1; text-align: left; }
 /* Dar yerlerde süs düşer, adın tamamı sığsın */
 :is(.skursuYazi, .dbsatir .dad:not(.dliste *)) .fetiket.stilli i { display: none; }
+.ffilo .fyy { color: #ffcf66; }

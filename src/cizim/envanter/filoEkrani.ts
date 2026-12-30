@@ -1,7 +1,7 @@
 import { sayiYaz, type Anahtar, type Cevir } from '../../dil';
 import { BOLUM_SAYISI, bolumAdi } from '../../mantik/bolum';
 import {
-  bekleyenKisiler, degisimAni, etiketCoz, FILO, filoAltinBonusu, filoBedeli, filoHasari, stilCoz, seviyeIlerlemesi, uyeIslemleri, uyeleriSirala, type Filo, type FiloGorevi, type GorevTuru, type FiloCevabi, type FiloIslemi, type FiloIstegi, type FiloOlayi, type FiloOzeti, type FiloRengi, type FiloStili, type FiloUyesi, type KatilimTuru, type UyeSirasi,
+  bekleyenKisiler, degisimAni, etiketCoz, FILO, filoAltinBonusu, filoBedeli, stilCoz, seviyeIlerlemesi, uyeIslemleri, uyeleriSirala, type Filo, type FiloGorevi, type GorevTuru, type FiloCevabi, type FiloIslemi, type FiloIstegi, type FiloOlayi, type FiloOzeti, type FiloRengi, type FiloStili, type FiloUyesi, type KatilimTuru, type UyeSirasi,
 } from '../../mantik/filo';
 import { HAFTALIK_HAK } from '../../mantik/dunyaEtkinligi';
 import siniflar from '../../veri/siniflar.json';
@@ -59,9 +59,12 @@ const DLC = new Set(FILO.dlcSimgeler);
 const GEMI_YERLERI = [[628, 22, 96, 1], [560, 58, 86, .95], [716, 64, 82, .95], [606, 104, 80, .9], [790, 24, 76, .85], [800, 104, 72, .8], [508, 20, 66, .7]] as const;
 
 const simgeYolu = (simge: string) => `filo/simgeler/${DLC.has(simge) ? 'dlc/' : ''}${DLC.has(simge) || FILO.simgeler.includes(simge) ? simge : 'kartal'}.png`;
-/** Işığıyla birlikte filo simgesi. */
-export const filoSimgesi = ({ simge, renk }: Pick<FiloOzeti, 'simge' | 'renk'>, boy: number) =>
-  el('span', { className: 'fsimge', stil: `width:${boy}px;height:${boy}px;--isik:${FILO.renkler[renk] ?? FILO.renkler.mavi}` }, resim(simgeYolu(simge)));
+const CERCEVELER = ['altin', 'gumus', 'bronz'] as const;
+/** Işığıyla birlikte filo simgesi. İlk üçün simgesi `boy` kadar bir çerçevenin içindedir. */
+export const filoSimgesi = ({ simge, renk, cerceve }: Pick<FiloOzeti, 'simge' | 'renk' | 'cerceve'>, boy: number): HTMLElement => {
+  const ad = CERCEVELER[(cerceve ?? 0) - 1];
+  return el('span', { className: `fsimge${ad ? ' cerceveli' : ''}`, stil: `width:${boy}px;height:${boy}px;--isik:${FILO.renkler[renk] ?? FILO.renkler.mavi}` }, resim(simgeYolu(simge)), !!ad && resim(`filo/cerceveler/cerceve_${ad}.png`, 'fcerceve'));
+};
 /** Renk geçişli, parlak yazı. `canli` olanın üstünden ışık geçer: uzun listelerde kullanılmaz, her kare yeniden boyanır. */
 function boya(o: HTMLElement, stil: FiloStili, canli: boolean): HTMLElement {
   const { renk, isik } = FILO.stiller[stil];
@@ -87,7 +90,7 @@ export const filoEtiketi = (etiket: string | undefined, stil?: string, canli = f
   const e = etiketCoz(etiket);
   return e !== undefined && stilliEtiket(e, stil, canli);
 };
-const filoAdi = (f: Pick<FiloOzeti, 'ad' | 'etiket' | 'stil'>, canli = false): Cocuk[] => {
+export const filoAdi = (f: Pick<FiloOzeti, 'ad' | 'etiket' | 'stil'>, canli = false): Cocuk[] => {
   const s = stilCoz(f.stil);
   return [stilliEtiket(f.etiket, s, canli), ' ', s ? boya(el('span', {}, f.ad), s, canli) : f.ad];
 };
@@ -108,7 +111,7 @@ function kalinli(metin: string, yer: Record<string, string>): Cocuk[] {
 }
 
 /** Filo penceresi (`dokuman/TASARIM.md` 21). */
-export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean): void }, a: FiloArayuzu): HTMLElement {
+export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean): void; filoSiralamasi(): void }, a: FiloArayuzu): HTMLElement {
   const { d: oyuncu, t, dil, ciz } = o;
   const say = (x: number) => sayiYaz(x, dil);
   const iste = async (istek: FiloIstegi): Promise<FiloCevabi | null> => {
@@ -212,7 +215,7 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
           // Gecikme saatten gelir: ekran yeniden çizilince gemiler sıçramaz
           return el('span', { className: `fgemi${oyuncu.ayarlar.efektAzalt ? ' dur' : ''}`, title: u.ad, stil: `left:${x}px;top:${y}px;width:${en}px;opacity:${donuk};animation-duration:${sure}s;animation-delay:${-(saniye % (sure * 2)).toFixed(2)}s` }, gemisi(u));
         }),
-        el('div', { className: 'fafisSimge' }, filoSimgesi(g, 136)),
+        el('div', { className: 'fafisSimge' }, filoSimgesi(g, g.cerceve ? 144 : 136)),
         el('div', { className: 'fafisYazi' }, el('h2', {}, ...filoAdi(g, true)),
           el('p', {}, el('span', {}, `${t('filo.seviye')} `, el('b', {}, String(g.seviye))), bonus > 0 && el('b', { className: 'fbonus', title: t('filo.bonusNot') }, t('filo.bonus', { yuzde: Math.round(bonus * 100) })), el('span', {}, `${t('filo.uye')} `, el('b', {}, `${g.uye} / ${g.sinir}`))),
           el('div', { className: 'fseviyeYolu', title: t('filo.bonusNot') }, el('span', { className: 'fyol' }, el('i', { stil: `width:${yol ? (yol.var / yol.gereken) * 100 : 100}%` })), el('small', {}, yol ? `${yol.var.toLocaleString(dil)} / ${yol.gereken.toLocaleString(dil)}` : t('filo.enYuksek'))),
@@ -221,8 +224,9 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
       el('div', { className: 'fgorevOdul' }, ...(durum.oduller.length ? [sandikAl()] : [resim('sandiklar/normal_kucuk_64.png'), el('span', { title: t('filo.sandikNot') }, t(hafta.acik && !hafta.gorevler.every((x) => x.bitti) ? 'filo.gorevOdulu' : 'filo.gorevMola')), el('b', {}, kalanYaz(hafta.bitis - an, t))])),
       el('div', { className: `fgorevler${hafta.acik ? '' : ' molada'}` }, ...hafta.gorevler.map(gorev)),
       el('section', { className: 'ftitan kutu' }, a.sahne.goster(TITAN, 1, oyuncu.ayarlar.efektAzalt), el('div', { className: 'fperde' }),
-        el('div', {}, el('h3', {}, t('etkinlik.ad')), el('span', {}, t('filo.filoHasari')), el('b', {}, say(filoHasari(g))), el('small', {}, t('filo.hasarAciklama')),
-          el('button', { className: 'kutu fd altin', onclick: () => window.envanter.sekmeAc('dunya') }, t('filo.bossaGit')))),
+        el('div', {}, el('h3', {}, t('etkinlik.ad')), g.siralama ? el('p', {}, el('b', {}, t('filo.sirasi', { n: g.siralama.sira })), el('span', {}, t('filo.filoSirasi'), g.siralama.yukselis > 0 && el('i', {}, t('etkinlik.yukseldiniz', { n: g.siralama.yukselis })))) : el('p', {}, el('span', {}, t('filo.sirasiz'))),
+          el('span', { title: t('filo.hasarAciklama') }, `${t('filo.filoHasari')} `, el('b', {}, say(g.siralama?.hasar ?? 0))),
+          el('button', { className: 'kutu fd altin', onclick: o.filoSiralamasi }, t('filo.siralamayaGit')))),
       el('section', { className: 'fyildizlar kutu' }, el('h3', {}, t('filo.yildizlar')), el('div', {}, ...(yildizlar.length === 0 ? [el('p', {}, t('filo.yildizYok'))]
         : yildizlar.map((u, i) => el('div', { className: 'fsatir kutu' }, el('b', { className: 'fsira', stil: `color:${MADALYA[i]}` }, String(i + 1)), gemisi(u), stilliAd('em', adi(u), u.adStil), el('b', {}, say(u.hasar))))))),
       el('section', { className: 'folaylar kutu' }, el('h3', {}, t('filo.olaylar')), el('div', {}, ...g.olaylar.slice(0, 5).map(olay))),
@@ -343,7 +347,7 @@ export function filoPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolean
             : durum.basvurular.includes(no) ? dugme('filo.basvuruGeri', false, { is: 'basvuruGeri', no })
               : x.katilim === 'basvuru' ? dugme('filo.basvur', false, { is: 'katil', no }, 'filo.basvurdun') : dugme('filo.davetle', false);
       return el('div', { className: 'ffilo kutu' }, filoSimgesi(x, 44), el('div', {}, el('b', {}, ...filoAdi(x)), el('small', { title: x.duyuru }, x.duyuru, bildirDugmesi(x))),
-        el('span', {}, `${t('filo.seviye')} `, el('b', {}, String(x.seviye))), el('span', {}, `${t('filo.uye')} `, el('b', {}, `${x.uye} / ${x.sinir}`)), son);
+        el('span', {}, `${t('filo.seviye')} `, el('b', {}, String(x.seviye))), el('span', {}, `${t('filo.uye')} `, el('b', {}, `${x.uye} / ${x.sinir}`)), el('span', {}, `${t('etkinlik.baslik')} `, el('b', { className: 'fyy' }, x.sira ? t('filo.sirasi', { n: x.sira }) : '-')), son);
     };
     const bos = a.sonuc?.length === 0 ? t(a.alan.ara.value.trim() || a.yeriOlan ? 'filo.bulunamadi' : 'filo.hicYok') : !a.sonuc ? t('siralama.yukleniyor') : null;
     return [

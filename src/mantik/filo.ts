@@ -21,6 +21,14 @@ export interface FiloOzeti {
   seviye: number;
   /** Filo adının renkli stili, amiral seçer. */
   stil?: FiloStili;
+  /** Geçen haftanın filo sıralamasındaki yeri, 1-3. */
+  cerceve?: number;
+}
+/** Filonun bu haftaki Yıldız Yiyen sırası. */
+export interface FiloSirasi {
+  sira: number;
+  hasar: number;
+  yukselis: number;
 }
 interface FiloKisisi {
   id: string;
@@ -39,6 +47,7 @@ export interface FiloUyesi extends FiloKisisi {
   katki: number;
   son: number;
   cevrimici: boolean;
+  /** Bu haftaki hasarının bu filoya yazılanı. */
   hasar: number;
   saldiri: number;
   ben?: true;
@@ -60,6 +69,7 @@ export interface FiloGorevi {
 }
 export interface Filo extends FiloOzeti {
   tecrube: number;
+  siralama: FiloSirasi | null;
   kuruldu: number;
   rol: FiloRolu;
   /** Oyuncunun bu filoda yapabildikleri. Yalnızca düğmeleri göstermek içindir, sunucu her işlemde yeniden denetler. */
@@ -91,7 +101,7 @@ export type FiloDurumu = {
   | { filo: Filo }
   | { filo: null; bekleme: number; kurabilir: boolean; davetler: FiloOzeti[]; basvurular: number[] }
 );
-export type FiloAramasi = { filolar: (FiloOzeti & { basvurdun?: true; davetli?: true })[] };
+export type FiloAramasi = { filolar: (FiloOzeti & { sira?: number; basvurdun?: true; davetli?: true })[] };
 
 export interface FiloKurma {
   ad: string;
@@ -131,8 +141,6 @@ export const FILO = veri;
 export const filoBedeli = (is: string): number => (is === 'kur' ? veri.kurma.altin : is === 'ad' ? veri.ad.altin : is === 'etiket' ? veri.etiket.altin : 0);
 /** Ad, etiket ya da simgenin yeniden değiştirilebileceği an. Hiç değişmemişse 0. */
 export const degisimAni = (f: Filo, ne: 'ad' | 'etiket' | 'simge'): number => (f.degisim?.[ne] ? f.degisim[ne] + veri[ne].gun * 86_400_000 : 0);
-/** Filonun haftalık puanı: en çok hasar veren 10 üyenin toplamı. */
-export const filoHasari = (f: Filo): number => f.uyeler.map((u) => u.hasar).sort((a, b) => b - a).slice(0, veri.siralananUye).reduce((a, b) => a + b, 0);
 /** Amiral ve kaptana başvurular, filosu olmayana davetler. */
 export const bekleyenKisiler = (d: FiloDurumu): number => (d.filo ? (d.filo.basvurular?.length ?? 0) : d.davetler.length);
 /** Menüdeki kırmızı sayı: bekleyen kişiler ve alınmamış filo sandığı. */

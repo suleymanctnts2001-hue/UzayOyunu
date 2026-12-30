@@ -63,7 +63,7 @@ describe('deneme sıralama sunucusu', () => {
     expect(await yolla('etkinlik/basla', oyuncu(7))).toBe(404);
     expect(await yolla('etkinlik/hasar', { id: 'x' })).toBe(400);
     const l = await (await fetch(`${kok}/etkinlik/liste?id=${oyuncu(2).id}`)).json();
-    expect(l).toEqual({ kisi: 0, satirlar: [], cevre: [] });
+    expect(l).toEqual({ filolar: [], filom: null, kisi: 0, satirlar: [], cevre: [] });
   });
   it('yönetici şifresiz giremez, oyuncuyu gizler ve geri açar', async () => {
     const yonet = async (b: object) => { const y = await fetch(`${kok}/yonetim`, { method: 'POST', body: JSON.stringify(b) }); return { kod: y.status, ...(await y.json()) as { oyuncular?: { ad: string; engelli: boolean }[] } }; };

@@ -1,6 +1,6 @@
 import type { Anahtar } from '../dil';
 import {
-  bekleyenleriAl, oduluYaz, type EtkinlikCevabi, type EtkinlikDurumu, type EtkinlikIstegi, type EtkinlikKarti, type EtkinlikListesi, type HaftaOdulu,
+  bekleyenleriAl, filoAltini, oduluYaz, type EtkinlikCevabi, type EtkinlikDurumu, type EtkinlikIstegi, type EtkinlikKarti, type EtkinlikListesi, type HaftaOdulu,
 } from '../mantik/dunyaEtkinligi';
 import type { Oyun } from '../mantik/oyun';
 import { gezegenAsamasi } from '../mantik/yildizYiyen';
@@ -142,6 +142,7 @@ export class EtkinlikServisi {
         if (this.kaydet()) void this.sunucu.etkinlik('odul', { hafta: o.hafta });
       } else yeni.push(o);
     }
+    for (const o of yeni) o.altin = o.filoSira ? filoAltini(this.oyun.durum, o.filoSira) : 0;
     this.durum!.oduller = yeni;
     const [odul] = yeni;
     if (!odul || this.kart || this.saldirida || this.oyun.dunya) return;

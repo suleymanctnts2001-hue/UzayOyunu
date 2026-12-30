@@ -13,7 +13,7 @@ const ret = (hata, kod = 409) => ({ kod, hata });
 
 /**
  * `depo`: { filo } alanı kaydedilen nesne.
- * `ortam`: kendisi, oyuncu, oyuncuBul, bolum, seviye, gorunus, haftalik, hafta, dlc ve degisti. Oyuncunun kim olduğu yalnızca `kendisi` ile sorulur, Steam gelince orası değişir.
+ * `ortam`: kendisi, oyuncu, oyuncuBul, bolum, seviye, gorunus, haftalik, filoSiralari, cercevesi, hafta, dlc ve degisti. Oyuncunun kim olduğu yalnızca `kendisi` ile sorulur, Steam gelince orası değişir.
  */
 export function filoKur(ayar, depo, ortam, simdi = Date.now) {
   const v = (depo.filo ??= { sonNo: 1000, filolar: {}, cezalar: {} });
@@ -422,7 +422,7 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     }
   }
 
-  const ozet = (f) => ({ no: f.no, ad: f.ad, etiket: f.etiket, simge: f.simge, renk: f.renk, katilim: f.katilim, duyuru: f.duyuru, uye: uyeSayisi(f), sinir: siniri(f), seviye: seviyesi(f), ...(gecerliStil(f.stil) && { stil: f.stil }) });
+  const ozet = (f) => ({ no: f.no, ad: f.ad, etiket: f.etiket, simge: f.simge, renk: f.renk, katilim: f.katilim, duyuru: f.duyuru, uye: uyeSayisi(f), sinir: siniri(f), seviye: seviyesi(f), ...(gecerliStil(f.stil) && { stil: f.stil }), ...(ortam.cercevesi(f.no) && { cerceve: ortam.cercevesi(f.no) }) });
   const kisi = (id) => ({ id, ad: adi(id), seviye: ortam.seviye(id), bolum: ortam.bolum(id), ...ortam.gorunus(id), ...adStili(id) });
   /** Oyuncunun gördüğü her şey. Yönetim bilgisi yalnızca yetkilisine gider. */
   function durumu(b) {
@@ -445,10 +445,11 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
       ...ust,
       filo: {
         ...ozet(f), tecrube: f.tecrube, kuruldu: f.kuruldu, rol, yetkiler,
+        siralama: ortam.filoSiralari().get(f.no) ?? null,
         hafta: { gorevler: f.hafta.gorevler, yenilendi: f.hafta.yenilendi, acik: h.acik, bitis: h.acik ? h.bitis : h.sonraki },
         uyeler: Object.entries(f.uyeler).map(([x, u]) => {
           const son = ortam.oyuncu(x)?.son ?? 0;
-          return { ...kisi(x), rol: u.rol, katildi: u.katildi, katki: Math.ceil(f.hafta.katki[x] ?? 0), son, cevrimici: an - son < ayar.cevrimiciDakika * DAKIKA, ...ortam.haftalik(x), ...(x === id && { ben: true }) };
+          return { ...kisi(x), rol: u.rol, katildi: u.katildi, katki: Math.ceil(f.hafta.katki[x] ?? 0), son, cevrimici: an - son < ayar.cevrimiciDakika * DAKIKA, ...ortam.haftalik(x, f.no), ...(x === id && { ben: true }) };
         }),
         olaylar: f.islemler.filter((x) => !['ret', 'davet'].includes(x.tur)).slice(0, 10).map(satir),
         ...(rol !== 'pilot' && {
@@ -504,7 +505,8 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     const liste = Object.values(v.filolar)
       .filter((f) => (!b.yeriOlan || uyeSayisi(f) < siniri(f)) && (!q || String(f.no) === no || (sade !== '' && (sadeAd(f.ad).includes(sade) || sadeAd(f.etiket).startsWith(sade)))))
       .sort((x, y) => uyeSayisi(y) - uyeSayisi(x) || x.no - y.no);
-    return { filolar: liste.slice(0, 50).map((f) => ({ ...ozet(f), ...(Object.hasOwn(f.basvurular, b.id) && { basvurdun: true }), ...(Object.hasOwn(f.davetler, b.id) && { davetli: true }) })) };
+    const siralar = ortam.filoSiralari();
+    return { filolar: liste.slice(0, 50).map((f) => ({ ...ozet(f), ...(siralar.has(f.no) && { sira: siralar.get(f.no).sira }), ...(Object.hasOwn(f.basvurular, b.id) && { basvurdun: true }), ...(Object.hasOwn(f.davetler, b.id) && { davetli: true }) })) };
   }
 
   /** Sıralamalarda oyuncunun etiketi ve ad stilleri. */
@@ -531,5 +533,5 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     Object.assign(f, { duyuru: '', bildirenler: [] });
     ortam.degisti();
   }
-  return { saldirdi, hasarVerdi, durum, islem, ara, etiketi, oyuncuSil, bildirilenler, duyuruSil, guncelle };
+  return { filosu: (id) => yeri.get(id) ?? null, filoOzeti: (no) => { const f = filoBul(no); return f && ozet(f); }, saldirdi, hasarVerdi, durum, islem, ara, etiketi, oyuncuSil, bildirilenler, duyuruSil, guncelle };
 }

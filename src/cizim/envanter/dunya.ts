@@ -1,18 +1,20 @@
 import { sayiYaz, type Cevir } from '../../dil';
-import { odulKartNadirligi, basamakBul, HAFTALIK_HAK, ODULLER, type EtkinlikCevabi, type EtkinlikIstegi, type EtkinlikSatiri } from '../../mantik/dunyaEtkinligi';
+import { odulKartNadirligi, basamakBul, FILO_ODULU, HAFTALIK_HAK, ODULLER, type EtkinlikCevabi, type EtkinlikIstegi, type EtkinlikSatiri, type FiloSatiri } from '../../mantik/dunyaEtkinligi';
 import { gezegenAsamasi } from '../../mantik/yildizYiyen';
 import siniflar from '../../veri/siniflar.json';
 import veri from '../../veri/yildizYiyen.json';
 import { gorselAdresi } from '../gorseller';
 import { PencereSahnesi, type Kesit } from '../yildizYiyen/pencereSahnesi';
 import { el, resim, type Cocuk } from './el';
-import { filoEtiketi, stilliAd } from './filoEkrani';
+import { filoAdi, filoEtiketi, filoSimgesi, stilliAd } from './filoEkrani';
 import type { EsyaOrtak } from './isleme';
 import { bossSandigi, normalSandik, odulParcalari } from './odul';
 
 const SEKMELER = ['saldiri', 'siralama', 'oduller'] as const;
 export interface DunyaArayuzu {
   sekme: (typeof SEKMELER)[number];
+  /** Sıralama ve Ödüller'de oyuncular yerine filolar. */
+  filolar: boolean;
   cevap: EtkinlikCevabi | null;
   /** `cevap` geldiğindeki süreölçer, kalan süreler buradan sayılır. */
   alindi: number;
@@ -21,7 +23,7 @@ export interface DunyaArayuzu {
   zamanlayici?: ReturnType<typeof setTimeout>;
   sahne: PencereSahnesi;
 }
-export const yeniDunyaArayuzu = (): DunyaArayuzu => ({ sekme: 'saldiri', cevap: null, alindi: 0, istenen: -Infinity, bekliyor: false, sahne: new PencereSahnesi() });
+export const yeniDunyaArayuzu = (): DunyaArayuzu => ({ sekme: 'saldiri', filolar: false, cevap: null, alindi: 0, istenen: -Infinity, bekliyor: false, sahne: new PencereSahnesi() });
 const YENILEME = 10_000;
 const DAKIKA = 60_000;
 /** Afiş ve kürsü aynı sahnenin iki parçasıdır. */
@@ -67,6 +69,11 @@ export function dunyaPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolea
 
   const ust: Cocuk[] = [
     el('nav', { className: 'dsekmeler' }, ...SEKMELER.map((s) => el('button', { className: `kutu${a.sekme === s ? ' secili' : ''}`, ariaPressed: String(a.sekme === s), onclick: () => { a.sekme = s; ciz(); } }, t(`etkinlik.sekme.${s}`)))),
+    !!e && a.sekme !== 'saldiri' && el('nav', { className: 'dsekmeler dsecim' }, ...[false, true].map((x) => el('button', { className: `kutu${a.filolar === x ? ' secili' : ''}`, ariaPressed: String(a.filolar === x), onclick: () => {
+      a.filolar = x;
+      document.querySelector('.dliste')?.scrollTo(0, 0);
+      ciz();
+    } }, t(x ? 'etkinlik.filolar' : 'etkinlik.oyuncular')))),
     !!e?.acik && el('div', { className: 'dbitis' }, el('span', {}, t('etkinlik.bitisine')), el('b', {}, kalanYaz(e.bitis - an, t))),
   ];
   if (!e) {
@@ -114,7 +121,7 @@ export function dunyaPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolea
         el('div', { className: 'delmas' }, ...Array.from({ length: veri.zaman.gunlukHak }, (_, i) => el('i', { className: i < e.hak ? '' : 'yok' })), el('b', {}, `${e.hak} / ${veri.zaman.gunlukHak}`)),
         el('small', {}, ...(e.acik ? [`${t('etkinlik.yenilenmesine')} `, el('b', {}, kalanYaz(e.yenilenme - an, t)), t('etkinlik.birikmez')] : [])),
         el('div', { className: 'dbas' }, ...dugme())),
-      el('section', { className: 'dilk kutu' }, el('h3', {}, t('etkinlik.haftaSiralamasi')), el('button', { className: 'dtumu', onclick: () => { a.sekme = 'siralama'; ciz(); } }, t('etkinlik.tumu')),
+      el('section', { className: 'dilk kutu' }, el('h3', {}, t('etkinlik.haftaSiralamasi')), el('button', { className: 'dtumu', onclick: () => { Object.assign(a, { sekme: 'siralama', filolar: false }); ciz(); } }, t('etkinlik.tumu')),
         el('div', {}, ...(satirlar.length === 0 ? [el('p', {}, t('etkinlik.bosListe'))] : uzak ? [...satirlar.slice(0, 3).map(satir), el('i', {}, '•••'), ...cevre.map(satir)] : satirlar.slice(0, 6).map(satir)))),
       el('section', { className: 'ddurum kutu' }, el('h3', {}, t('etkinlik.durumun')),
         ozet(t('etkinlik.toplam'), say(e.toplam)), ozet(t('etkinlik.enIyi'), say(e.enIyi)), ozet(t('etkinlik.yapilan'), `${e.saldiri} / ${HAFTALIK_HAK}`), el('hr'),
@@ -145,6 +152,28 @@ export function dunyaPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolea
     ];
   };
 
+  const filoSiralamasi = (): Cocuk[] => {
+    const { filolar = [], filom = null } = cevap!.liste ?? {};
+    const uye = (f: Pick<FiloSatiri, 'uye' | 'sinir'>) => `${f.uye} / ${f.sinir}`;
+    const satir = (f: FiloSatiri) => el('div', { className: `dbsatir kutu${f.ben ? ' ben' : ''}` },
+      el('b', { className: 'dsira' }, String(f.sira)), filoSimgesi(f, 30), el('span', { className: 'dfad' }, ...filoAdi(f)), el('span', { className: 'dfuye' }, uye(f)), el('span', { className: 'dfsaldiran' }, String(f.saldiran)), el('b', { className: 'dhasar' }, say(f.toplam)));
+    const katki = (f: NonNullable<typeof filom>) => (f.katki > 0 ? t('etkinlik.katkin', { hasar: say(f.katki), n: f.yer }) : t(f.baskaFilo ? 'etkinlik.baskaFilo' : 'etkinlik.katkiYok'));
+    return [
+      el('section', { className: 'dkursu dfkursu kutu' }, sahne(KURSU), el('div', { className: 'dperde' }), ...KURSU_SIRASI.flatMap((i): Cocuk[] => {
+        const f = filolar[i];
+        return f ? [el('div', { className: `dbasamak${i + 1}`, stil: `--m:${MADALYA[i]}` }, el('div', { className: 'dfsimge' }, el('b', { className: 'dno' }, String(i + 1)), filoSimgesi({ ...f, cerceve: i + 1 }, i === 0 ? 110 : 94)),
+          el('div', { className: `kutu${f.ben ? ' ben' : ''}` }, el('div', { className: 'dfad' }, ...filoAdi(f)), el('b', {}, say(f.toplam)), el('small', {}, t('etkinlik.uyeli', { uye: uye(f) }))))] : [];
+      })),
+      el('div', { className: 'dbaslik dfbaslik' }, ...(['sira', 'filo', 'uye', 'saldiran', 'enIyi10'] as const).map((k) => el('span', {}, t(`etkinlik.kolon.${k}`)))),
+      el('div', { className: 'dliste' }, ...(filolar.length === 0 ? [el('p', {}, t('etkinlik.filoBos'))] : filolar.slice(3).map(satir))),
+      el('section', { className: 'dben dfben kutu' }, ...(filom ? [
+        el('div', { className: 'dsira' }, el('b', {}, filom.sira === null ? '-' : String(filom.sira)), el('small', {}, t('etkinlik.filonunSirasi'))), filoSimgesi(filom, 46), el('b', { className: 'dfad' }, ...filoAdi(filom)),
+        el('span', { className: 'dfkatki' }, katki(filom)),
+        el('div', { className: 'dhasar' }, el('b', {}, say(filom.toplam)), filom.yukselis > 0 && el('small', {}, t('etkinlik.yukseldiniz', { n: filom.yukselis }))),
+      ] : [el('p', {}, t('etkinlik.filonYok')), el('button', { className: 'dugme kutu', onclick: () => window.envanter.sekmeAc('filo') }, t('filo.sekme.ara'))])),
+    ];
+  };
+
   const odulEkrani = (): Cocuk[] => {
     const yerim = basamakBul(e.sira);
     const buradasin = () => el('span', { className: 'dburada' }, t('etkinlik.buradasin', { n: e.sira! }));
@@ -161,20 +190,37 @@ export function dunyaPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolea
     const kosul = (yazi: string, x: number, n: number) => el('div', { className: `dozet${x >= n ? ' oldu' : ''}` }, el('span', {}, yazi), el('b', {}, `${Math.min(x, n)} / ${n}`));
     const { bekleyen } = cevap!;
     const bekliyor = e.oduller.length > 0 || bekleyen.normal + bekleyen.boss > 0;
-    const toplam = e.oduller.reduce((x, y) => ({ normal: x.normal + y.normal, boss: x.boss + y.boss, kart: x.kart + y.kart, kartNadirligi: y.kart > 0 ? odulKartNadirligi(y.sira) : x.kartNadirligi }), { ...bekleyen, kart: 0, kartNadirligi: 2 });
+    const toplam = e.oduller.reduce((x, y) => ({ normal: x.normal + y.normal, boss: x.boss + y.boss, altin: x.altin + (y.altin ?? 0), kart: x.kart + y.kart, kartNadirligi: y.kart > 0 ? odulKartNadirligi(y.sira) : x.kartNadirligi }), { ...bekleyen, altin: 0, kart: 0, kartNadirligi: 2 });
+    const dakikalik = (dakika: number) => el('span', { className: 'dodul' }, resim('materyal/altin.png'), el('b', {}, t('etkinlik.dakikalikAltin', { n: dakika })));
+    const filoOdulleri = (): Cocuk[] => {
+      const { filolar = [], filom = null } = cevap!.liste ?? {};
+      const sira = filom?.sira ?? null;
+      const { basamaklar, enAz } = FILO_ODULU;
+      return [
+        ...basamaklar.slice(0, 3).map((b, i) => el('section', { className: `dkart dfkart kutu${sira === i + 1 ? ' ben' : ''}`, stil: `left:${14 + i * 308}px;--c:${MADALYA[i]};--m:${MADALYA[i]}` },
+          el('div', { className: 'dkartArka', stil: `background-image:linear-gradient(#050b1a22 35%,#050b1af2 72%),url("${gorselAdresi('acilis/arka_plan.png')}");background-position:0 0,${20 + i * 30}% 40%` }),
+          el('b', { className: 'dno' }, String(i + 1)), filoSimgesi({ ...(filolar[i] ?? { simge: 'kartal', renk: 'mavi' }), cerceve: i + 1 }, 108),
+          el('div', {}, el('h3', {}, t(`etkinlik.cerceve${(i + 1) as 1 | 2 | 3}`)), el('p', {}, t('etkinlik.cerceveNot')), dakikalik(b.dakika)))),
+        el('section', { className: 'dtablo dftablo kutu' }, el('h3', {}, t('etkinlik.filoOdulleri')), el('div', {},
+          ...basamaklar.slice(3).map((b, i) => el('div', { className: `dbsatir kutu${sira !== null && sira <= b.son && sira > basamaklar[i + 2]!.son ? ' ben' : ''}` }, el('b', {}, `${basamaklar[i + 2]!.son + 1} - ${b.son}`), dakikalik(b.dakika))),
+          el('p', {}, t('etkinlik.filoOdulNot', { n: enAz })), el('p', {}, t('etkinlik.filoYazilma')))),
+        el('section', { className: 'dkesen dfkosul kutu' }, el('h3', {}, t('etkinlik.odulKosulu')), el('div', { className: 'dkosullar' }, kosul(t('etkinlik.enAzSaldiri', { n: enAz }), e.saldiri, enAz),
+          el('div', { className: `dozet${sira !== null && sira <= basamaklar.at(-1)!.son && filom!.katki > 0 ? ' oldu' : ''}` }, el('span', {}, t('etkinlik.filonunSirasi')), el('b', {}, sira === null ? '-' : String(sira))))),
+      ];
+    };
     return [
-      kart(0), kart(1), kart(2),
+      ...(a.filolar ? filoOdulleri() : [kart(0), kart(1), kart(2),
       el('section', { className: 'dtablo kutu' }, el('h3', {}, t('etkinlik.siralamaOdulleri')), el('div', {},
         ...ODULLER.basamaklar.slice(3).map((b, i) => satir(`${ODULLER.basamaklar[i + 2]!.son + 1} - ${b.son}`, b, yerim === i + 3)),
         satir(t('etkinlik.sonrasi', { n: 101 }), ODULLER.katilim, e.sira !== null && yerim < 0, t('etkinlik.katilim', { n: ODULLER.katilim.enAz })))),
       el('section', { className: 'dkesen kutu' }, el('h3', {}, t('etkinlik.kesene')), el('div', { className: 'dbuyukRozet' }, resim('yildiz_yiyen/amblem.png')),
         el('div', { className: 'drozetYazi' }, el('b', {}, t('etkinlik.rozet')), el('small', {}, t(e.rozet ? 'etkinlik.rozetVar' : 'etkinlik.rozetAciklama')), el('span', {}, ...odulParcalari({ boss: ODULLER.kesen.boss }), el('small', {}, t('etkinlik.bossSandigi')))),
-        el('div', { className: 'dkosullar' }, kosul(t('etkinlik.kesKosul'), e.kesim, 1), kosul(t('etkinlik.saldiriKosul'), e.saldiri, ODULLER.kesen.enAz))),
+        el('div', { className: 'dkosullar' }, kosul(t('etkinlik.kesKosul'), e.kesim, 1), kosul(t('etkinlik.saldiriKosul'), e.saldiri, ODULLER.kesen.enAz)))]),
       el('section', { className: `dalt2 kutu${bekliyor ? ' bekliyor' : ''}` }, ...(bekliyor
-        ? [...odulParcalari(toplam), el('p', {}, t('etkinlik.bekliyor')), el('button', { className: 'dugme ana kutu', disabled: a.bekliyor, onclick: () => void iste('odulAl') }, t('etkinlik.al'))]
+        ? [...odulParcalari({ ...toplam, altinYazi: toplam.altin > 0 && say(toplam.altin) }), el('p', {}, t('etkinlik.bekliyor')), el('button', { className: 'dugme ana kutu', disabled: a.bekliyor, onclick: () => void iste('odulAl') }, t('etkinlik.al'))]
         : [resim('menu/kilit.png'), el('p', {}, t('etkinlik.satilamaz')), el('small', {}, t('etkinlik.dagitim'))])),
     ];
   };
-  const ekran = a.sekme === 'saldiri' ? saldiriEkrani() : a.sekme === 'siralama' ? siralamaEkrani() : odulEkrani();
+  const ekran = a.sekme === 'saldiri' ? saldiriEkrani() : a.sekme === 'siralama' ? (a.filolar ? filoSiralamasi() : siralamaEkrani()) : odulEkrani();
   return el('div', { className: 'dunya' }, ...ust, ...ekran);
 }

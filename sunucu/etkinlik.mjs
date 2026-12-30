@@ -25,6 +25,27 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
   const sirali = () => Object.entries(e().oyuncular).filter(([id, k]) => k.toplam > 0 && yarisir(id))
     .sort((a, b) => b[1].toplam - a[1].toplam || a[1].an - b[1].an); // Eşitlikte önce ulaşan üsttedir
 
+  /** Hasarın yazıldığı filo: haftanın ilk saldırısı yapılırken girili olan. Sonradan değişmez, yoksa 0. */
+  const filosuna = (id, k) => (k.filo ??= ortam.filosu?.(id) ?? 0);
+  /** Filolar, en çok hasar veren üyelerinin toplamına göre. Dağılan filo girmez, ayrılanın hasarı kalır. */
+  function filoSirali() {
+    const filolar = new Map();
+    for (const [id, k] of sirali()) {
+      const no = filosuna(id, k);
+      if (!no || !ortam.filoOzeti(no)) continue;
+      const f = filolar.get(no) ?? { no, toplam: 0, an: 0, kisiler: [] };
+      if (f.kisiler.length < ayar.filo.uye) {
+        f.toplam += k.toplam;
+        f.an = Math.max(f.an, k.an);
+      }
+      f.kisiler.push(id);
+      filolar.set(no, f);
+    }
+    return [...filolar.values()].sort((a, b) => b.toplam - a.toplam || a.an - b.an);
+  }
+  /** Bu gün başındaki sıraya göre yükseliş, düştüyse 0. */
+  const yukselis = (no, sira) => Math.max(0, (e().filoGunu?.siralar[no] ?? sira) - sira);
+
   function odulBul(sira, k) {
     const basamak = oduller.basamaklar.findIndex((b) => sira <= b.son);
     const asil = oduller.basamaklar[basamak] ?? (k.saldiri >= oduller.katilim.enAz ? oduller.katilim : null);
@@ -39,10 +60,18 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
     const d = e();
     d.kapandi = true;
     d.unvanlar = {};
+    d.filoCerceve = {};
+    const filoSirasi = new Map();
+    filoSirali().forEach((f, i) => {
+      if (i < 3) d.filoCerceve[f.no] = i + 1;
+      if (i < ayar.filo.basamaklar.at(-1).son) for (const id of f.kisiler) filoSirasi.set(id, i + 1);
+    });
     sirali().forEach(([id, k], i) => {
       if (i < 3) d.unvanlar[id] = i + 1;
-      const odul = odulBul(i + 1, k);
+      const filo = k.saldiri >= ayar.filo.enAz && filoSirasi.get(id);
+      const odul = odulBul(i + 1, k) ?? (filo ? { hafta: d.hafta, sira: i + 1, normal: 0, boss: 0, kart: 0 } : null);
       if (!odul) return;
+      if (filo) odul.filoSira = filo;
       if (odul.kesen && !(d.rozetler ??= {})[id]) {
         d.rozetler[id] = true;
         odul.rozet = true;
@@ -64,8 +93,13 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
       ortam.degisti();
     }
     if (no > e().hafta) {
-      const { unvanlar, rozetler, oduller: bekleyen } = e();
-      depo.etkinlik = { ...yeniHafta(no), unvanlar: no === e().hafta + 1 ? unvanlar : {}, rozetler, oduller: bekleyen };
+      const { unvanlar, filoCerceve, rozetler, oduller: bekleyen } = e();
+      const ardisik = no === e().hafta + 1;
+      depo.etkinlik = { ...yeniHafta(no), unvanlar: ardisik ? unvanlar : {}, filoCerceve: ardisik ? filoCerceve : {}, rozetler, oduller: bekleyen };
+      ortam.degisti();
+    }
+    if (e().filoGunu?.gun !== gunNo(an)) {
+      e().filoGunu = { gun: gunNo(an), siralar: Object.fromEntries(filoSirali().map((f, i) => [f.no, i + 1])) };
       ortam.degisti();
     }
     return an;
@@ -116,6 +150,7 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
     k.adet = k.gun === gun ? k.adet + 1 : 1;
     k.gun = gun;
     k.saldiri++;
+    filosuna(b.id, k);
     k.sinif = b.sinif;
     k.son = { no: k.saldiri, an, hasar: 0 };
     ortam.degisti();
@@ -167,8 +202,35 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
     });
     const i = hepsi.findIndex(([x]) => x === id);
     const bas = Math.max(0, Math.min(i - 1, hepsi.length - 3));
-    return { kisi: hepsi.length, satirlar: hepsi.slice(0, 100).map(satir), cevre: i < 0 ? [] : hepsi.slice(bas, bas + 3).map((x, j) => satir(x, bas + j)) };
+    return { ...filoListesi(id), kisi: hepsi.length, satirlar: hepsi.slice(0, 100).map(satir), cevre: i < 0 ? [] : hepsi.slice(bas, bas + 3).map((x, j) => satir(x, bas + j)) };
   }
+  /** İlk 100 filo ve oyuncunun kendi filosu. */
+  function filoListesi(id) {
+    const hepsi = filoSirali();
+    const satir = (f, i) => {
+      const { duyuru, katilim, seviye, ...x } = ortam.filoOzeti(f.no);
+      return { ...x, sira: i + 1, toplam: f.toplam, saldiran: f.kisiler.length };
+    };
+    const no = ortam.filosu?.(id) ?? 0;
+    if (!no) return { filolar: hepsi.slice(0, 100).map(satir), filom: null };
+    const i = hepsi.findIndex((f) => f.no === no);
+    const k = Object.hasOwn(e().oyuncular, id) ? e().oyuncular[id] : null;
+    const yer = i < 0 ? 0 : hepsi[i].kisiler.indexOf(id) + 1;
+    return {
+      filolar: hepsi.slice(0, 100).map((f, j) => ({ ...satir(f, j), ...(j === i && { ben: true }) })),
+      filom: {
+        ...(i < 0 ? { ...satir({ no, toplam: 0, kisiler: [] }, 0), sira: null } : satir(hepsi[i], i)), yukselis: i < 0 ? 0 : yukselis(no, i + 1),
+        katki: yer ? k.toplam : 0, yer, ...(k && filosuna(id, k) !== no && { baskaFilo: true }),
+      },
+    };
+  }
+  /** Filo ekranı için: filo numarası → sıra, hasar ve yükseliş. */
+  function filoSiralari() {
+    guncelle();
+    return new Map(filoSirali().map((f, i) => [f.no, { sira: i + 1, hasar: f.toplam, yukselis: yukselis(f.no, i + 1) }]));
+  }
+  /** Geçen haftanın ilk üçüyse 1-3: simgesi bir hafta çerçevelidir. */
+  const cercevesi = (no) => e()?.filoCerceve?.[no];
   /** Adın yanında görünenler: 1-3 unvan ve kalıcı titan rozeti. */
   const suslu = (id) => ({ ...(e()?.unvanlar?.[id] && { unvan: e().unvanlar[id] }), ...(e()?.rozetler?.[id] && { rozet: true }) });
   /** Süren hafta. Filo görevleri de aynı haftayı kullanır. */
@@ -177,10 +239,13 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
     const no = e().hafta;
     return { no, bas: haftaBasi(no), bitis: haftaSonu(no), sonraki: haftaBasi(no + 1), acik: an < haftaSonu(no) };
   }
-  /** Filo ekranı için bu haftanın hasarı ve saldırı sayısı. */
-  const haftalik = (id) => ({ hasar: e()?.oyuncular[id]?.toplam ?? 0, saldiri: e()?.oyuncular[id]?.saldiri ?? 0 });
+  /** Filo ekranı için üyenin bu haftaki saldırısı ve bu filoya yazılan hasarı. */
+  function haftalik(id, no) {
+    const k = e()?.oyuncular[id];
+    return { hasar: k && filosuna(id, k) === no ? k.toplam : 0, saldiri: k?.saldiri ?? 0 };
+  }
   function sil(id) {
     if (e()) delete e().oyuncular[id];
   }
-  return { durum, basla, hasar, odul, liste, suslu, haftalik, hafta, sil, guncelle };
+  return { durum, basla, hasar, odul, liste, suslu, haftalik, filoSiralari, cercevesi, hafta, sil, guncelle };
 }
