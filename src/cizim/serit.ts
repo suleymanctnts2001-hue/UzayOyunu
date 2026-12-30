@@ -27,6 +27,7 @@ declare global {
 
 const sorgu = new URLSearchParams(location.search);
 const dil = dilSec(sorgu.get('dil') ?? 'en');
+document.documentElement.lang = dil; // Boss adları dilin kuralıyla büyür: İngilizcede noktalı İ olmaz
 const kareHizi = Number(sorgu.get('kare')) || VARSAYILAN_AYARLAR.kareHizi;
 const t = cevirici(dil);
 const ses = new SesCalar();
