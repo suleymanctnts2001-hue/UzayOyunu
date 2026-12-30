@@ -1220,3 +1220,10 @@ Tam kurallar `referans/korsan_avi/PROMPT.md`, sayılar `src/veri/korsan.json`.
 - Unvan, Ganimet izi ve Korsan kaplaması güç vermez, terfide kalır. İz ve kaplama Ayarlar'dan kapatılır. Kaplamayı `src/cizim/korsanKaplama.ts` geminin kendi resminden boyar.
 - Can = o sınıfın ve seviyenin ortalama hasarı × kaçış süresi × gemi katsayısı × 0,7-1,3. Oyuncunun kendi hasarına bakmaz. `arac/avDenge.ts` ile 7 sınıf, 14 seviyede ölçüldü.
 - Ölçülen patlama oranı (zayıf / orta / güçlü, hasarı ortalamanın %85, %100, %115'i): Mekik 58/85/98, Akıncı 37/64/88, Yük 21/45/69, Amiral 4/23/44. Ortalama oyuncu saatte yaklaşık 61 para kazanır, sınıflar arasında fark yoktur.
+
+## 25. Terfi kapalı (30.12.2026)
+
+- Kullanıcı kararı: yeni gezegenler ve seviyeler gelirken terfi sistemi kapalıdır, ileride yeniden bakılacak. Anahtar `src/veri/ekonomi.json` içindeki `terfiAcik`. Kod ve testleri duruyor.
+- Kapalıyken terfi düğmesi, şeritteki "TERFİYE HAZIR", rütbe sıralaması ve "terfide silinir" yazıları görünmez. Kazanılmış rütbeler kalır ve Envanter'de görünür.
+- Terfiden söz eden yazının kapalı hali dil dosyasında `.terfisiz` ekli anahtardadır.
+- Hayat ağacındaki "Deneyimli Filo" ve "Tecrübeli Kaptan" yalnızca terfiden sonra işler, açıklamaları bunu söyler. Özel Depo DLC'si bu sırada yalnızca 4 ek göz verir.

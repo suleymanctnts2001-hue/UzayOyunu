@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Esya } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { kayitCoz, yeniDurum } from '../src/mantik/kayit';
@@ -7,6 +7,9 @@ import { rastgeleKur } from '../src/mantik/rastgele';
 import { SahteSteam, sahteDurumCoz } from '../src/mantik/sahteSteam';
 import { cekilebilir, defterCoz, SteamCekme, yeniDefter } from '../src/mantik/steamCekme';
 import { cesitBul, cesittenEsya, steamCesitleri, steamNo } from '../src/mantik/steamTanim';
+// Terfi oyunda kapalı, kuralları açıldığı güne kadar burada denenir.
+vi.mock('../src/veri/ekonomi.json', async (asil) => { const e = await asil<{ default: object }>(); return { ...e, terfiAcik: true, default: { ...e.default, terfiAcik: true } }; });
+
 
 const SAAT = 3600_000;
 const esya = (id: string, ek: Partial<Esya> = {}): Esya => ({ id, yuva: 'motor', model: 'motor', seviye: 10, nadirlik: 3, set: 'nova', satilabilir: true, ...ek });

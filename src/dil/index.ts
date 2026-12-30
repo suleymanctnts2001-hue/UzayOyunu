@@ -1,5 +1,6 @@
 import en from './en.json';
 import tr from './tr.json';
+import { terfiAcik } from '../veri/ekonomi.json';
 
 export type Anahtar = keyof typeof tr;
 export type Dil = 'tr' | 'en';
@@ -12,10 +13,13 @@ export function dilSec(sistemDili: string): Dil {
 
 export type Cevir = (anahtar: Anahtar, degerler?: Record<string, string | number>) => string;
 
+/** Terfi kapalıyken ondan söz eden yazıların `.terfisiz` hali okunur. */
+const yaziBul = (sozluk: Record<string, string>, anahtar: Anahtar): string => (terfiAcik ? undefined : sozluk[`${anahtar}.terfisiz`]) ?? sozluk[anahtar]!;
+
 /** Yazıdaki `{ad}` yerlerine verilen değerleri koyar. */
 export function cevirici(dil: Dil): Cevir {
   return (anahtar, degerler = {}) =>
-    sozlukler[dil][anahtar].replace(/\{(\w+)\}/g, (tam, ad: string) => String(degerler[ad] ?? tam));
+    yaziBul(sozlukler[dil], anahtar).replace(/\{(\w+)\}/g, (tam, ad: string) => String(degerler[ad] ?? tam));
 }
 
 export const yuzdeYaz = (x: number, dil: Dil) =>

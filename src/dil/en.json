@@ -1875,5 +1875,12 @@
   "korsan.cikti": "From the chest: {ad}",
   "korsan.parcaSec": "Which part do you want?",
   "korsan.parcaSec.alt": "Legendary, level {seviye}. Weapons are for the ship you play.",
-  "av.sandik": "Pirate Chest: {ad}"
+  "av.sandik": "Pirate Chest: {ad}",
+  "hayat.destekBaslangic.aciklama.terfisiz": "Supports start {deger} levels higher after a promotion. Promotion is off for now.",
+  "hayat.baslangicSeviyesi.aciklama.terfisiz": "Start at level {deger} after a promotion. Promotion is off for now.",
+  "hayat.kalici.terfisiz": "Permanent",
+  "ozelDepo.kilitli.terfisiz": "Unlocked by the Private Storage DLC. Gives 4 separate slots for your items.",
+  "ozelDepo.silinmez.terfisiz": "4 separate slots",
+  "kaynakNereden.altin.terfisiz": "Dropped by all enemies, most by bosses. Also from salvaging items.",
+  "kaynakNereden.oz.terfisiz": "{seviye} per ship level, {orta} for the first win over a mid boss, {ana} for a main boss."
 }

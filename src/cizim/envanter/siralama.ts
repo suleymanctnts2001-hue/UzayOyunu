@@ -6,6 +6,7 @@ import siralamaVerisi from '../../veri/siralama.json';
 import siniflar from '../../veri/siniflar.json';
 import { gorselAdresi } from '../gorseller';
 import { zorlukSimgesi } from '../zorluk';
+import { terfiVar } from '../../mantik/reset';
 import { rutbeAdi, rutbeGorseli } from '../rutbe';
 import { el, resim, type Cocuk } from './el';
 import { filoEtiketi, stilliAd } from './filoEkrani';
@@ -124,7 +125,7 @@ export function siralamaPaneli(t: Cevir, dil: Dil, a: SiralamaArayuzu, ciz: () =
   const rozeti = (s: Satir) => s.rozet === true && el('span', { className: 'drozet', title: t('etkinlik.rozet') }, resim('yildiz_yiyen/amblem.png'));
   const susu = (s: Satir): Cocuk[] => [rozeti(s), s.korsan === true && el('small', { className: 'sunvan korsanUnvani' }, t('korsan.unvan')), !!s.unvan && el('small', { className: `sunvan iz${s.unvan}`, title: unvanAdi(s) }, unvanAdi(s))];
 
-  const kategoriler = TABLOLAR.map((x) => el('button', {
+  const kategoriler = TABLOLAR.filter((x) => x !== 'rutbe' || terfiVar()).map((x) => el('button', {
     className: `kutu${x === tablo ? ' secili' : ''}`, ariaPressed: String(x === tablo), onclick: () => sec({ tablo: x }),
   }, resim(`siralama_ekrani/ikonlar/${x}.png`), ad(x)));
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Esya } from '../src/mantik/esya';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { ayarCoz } from '../src/mantik/ayarlar';
@@ -9,6 +9,9 @@ import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { birlestirmeSayisi } from '../src/mantik/uretim';
 import veri from '../src/veri/esyalar.json';
+
+// Terfi oyunda kapalı, kuralları açıldığı güne kadar burada denenir.
+vi.mock('../src/veri/ekonomi.json', async (asil) => { const e = await asil<{ default: object }>(); return { ...e, terfiAcik: true, default: { ...e.default, terfiAcik: true } }; });
 
 const esyalar = (adet: number, ek: Partial<Esya> = {}): Esya[] => Array.from({ length: adet }, (_, i) => ({
   id: `${ek.nadirlik}-${ek.seviye}-${i}`, yuva: 'zirh', model: veri.parcalar.zirh.model, seviye: 1, nadirlik: 1, set: null, satilabilir: false, ...ek,

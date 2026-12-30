@@ -17,6 +17,7 @@ import { islemePenceresi, type EsyaOrtak, type IslemeArayuzu } from './isleme';
 import { ekipmanRozetleri } from './setler';
 import { uretimAltiniYeter, uretimPaneli, yeniUretimArayuzu } from './uretim';
 import { nadirlikTasi } from './el';
+import { terfiVar } from '../../mantik/reset';
 import { resetOnayiniTemizle, terfiPaneli, type TerfiArayuzu } from './reset';
 import { duzenPaneli, yeniDuzenArayuzu } from './duzen';
 import { rutbeAdi, rutbeGorseli, tebrikYazisi } from '../rutbe';
@@ -224,7 +225,8 @@ function gemiPaneli(): HTMLElement {
   return el('section', { className: 'gemi kutu' },
     el('div', { className: 'isik' }), el('div', { className: 'platform' }), resim(siniflar[d!.sinif].gorselUst, 'ust'),
     el('div', { className: 'gad' }, resim(`sembol/sinif_${d!.sinif}.png`), t(`sinif.${d!.sinif}`), el('em', { title: t('ipucu.seviye') }, t('esya.seviye', { seviye: d!.seviye }))),
-    el('button', { className: `rutbe kutu${acik ? ' acik' : ''}`, title: `${t(acik ? 'reset.acikIpucu' : 'reset.giris')}\n${t('reset.aciklama')}`, onclick: () => ekranAc('rutbe') },
+    !terfiVar() ? d!.reset.sayi > 0 && el('div', { className: 'rutbe kutu' }, resim(rutbeGorseli(d!.reset.sayi)), el('b', {}, rutbeAdi(d!.reset.sayi, t)))
+    : el('button', { className: `rutbe kutu${acik ? ' acik' : ''}`, title: `${t(acik ? 'reset.acikIpucu' : 'reset.giris')}\n${t('reset.aciklama')}`, onclick: () => ekranAc('rutbe') },
       resim(rutbeGorseli(d!.reset.sayi)), el('b', {}, rutbeAdi(d!.reset.sayi, t)), el('span', {}, t('reset.dugme')), el('i')),
     ekipmanRozetleri(ortakKur()),
     el('div', { className: 'sutun' }, ...YUVALAR.slice(0, 5).map(yuvaKutusu)),

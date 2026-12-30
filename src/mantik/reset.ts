@@ -10,8 +10,10 @@ import type { HayatBonusu } from './hayat';
 import type { OyunDurumu, Sinif } from './kayit';
 import siniflar from '../veri/siniflar.json';
 
+/** Terfi sistemi şimdilik kapalı (`ekonomi.json`): düğmesi, tablosu ve yazıları görünmez, kazanılmış rütbeler kalır. */
+export const terfiVar = (): boolean => ekonomi.terfiAcik;
 /** Zor'daki Boşluk Efendisi bu turda yenildiyse reset açıktır. */
-export const resetAcik = (d: Pick<OyunDurumu, 'yenilenBosslar'>) => d.yenilenBosslar.includes(BOLUM_SAYISI - 1);
+export const resetAcik = (d: Pick<OyunDurumu, 'yenilenBosslar'>) => terfiVar() && d.yenilenBosslar.includes(BOLUM_SAYISI - 1);
 
 /** Parçalamanın altınından düşüktür ve hayat ağacıyla artmaz: pazardan eşya toplayıp bozdurmak kârlı olmasın. */
 const deger = (nadirlik: number, seviye: number) => Math.round(veri.parcala.altin[nadirlik]! * seviyeKati(seviye) * veri.resetAltinOrani);

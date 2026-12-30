@@ -1,3 +1,4 @@
+import { terfiVar } from '../../mantik/reset';
 import { sayiYaz, type Anahtar, type Cevir, type Dil } from '../../dil';
 import { KARTLAR, kartMi, MATERYALLER, materyalKimligi, type Kart, type Materyal } from '../../mantik/ekonomi';
 import veri from '../../veri/esyalar.json';
@@ -24,5 +25,5 @@ export function materyalKarti(t: Cevir, dil: Dil, ad: Materyal, adet: number, gi
       ...satir(t('kart.neIseYarar'), iseYarar(t, ad)),
       ...satir(t('kart.nereden'), nereden(t, ad))),
     el('div', { className: 'kdugmeler' }, git && el('button', { className: 'dugme ana kutu', onclick: git }, t(ad === 'disli' ? 'kart.desteklereGit' : 'kart.birlestirmeyeGit')),
-      el('p', {}, t('kart.terfideSilinir'))));
+      terfiVar() && el('p', {}, t('kart.terfideSilinir'))));
 }

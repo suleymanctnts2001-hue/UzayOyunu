@@ -1875,5 +1875,12 @@
   "korsan.cikti": "Sandıktan çıktı: {ad}",
   "korsan.parcaSec": "Hangi parça gelsin?",
   "korsan.parcaSec.alt": "Efsanevi, seviye {seviye}. Silahlar oynadığın geminindir.",
-  "av.sandik": "Korsan Sandığı: {ad}"
+  "av.sandik": "Korsan Sandığı: {ad}",
+  "hayat.destekBaslangic.aciklama.terfisiz": "Destekler terfiden sonra {deger} seviye ileriden başlar. Terfi şimdilik kapalı.",
+  "hayat.baslangicSeviyesi.aciklama.terfisiz": "Terfiden sonra {deger}. seviyeden başlarsın. Terfi şimdilik kapalı.",
+  "hayat.kalici.terfisiz": "Kalıcıdır, silinmez",
+  "ozelDepo.kilitli.terfisiz": "Özel Depo DLC'si ile açılır. Eşyaların için ayrı 4 göz verir.",
+  "ozelDepo.silinmez.terfisiz": "4 ayrı göz",
+  "kaynakNereden.altin.terfisiz": "Bütün düşmanlardan düşer, en çok bosslardan. Eşya parçalayınca da gelir.",
+  "kaynakNereden.oz.terfisiz": "Gemin her seviye atlayınca {seviye}, orta bossu ilk yenişte {orta}, ana bossu ilk yenişte {ana} tane."
 }

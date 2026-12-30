@@ -45,4 +45,4 @@ Buz, Mantar, Lav ve Hiçlik henüz hazır değil ama yapı onlar gelecekmiş gib
 
 ### Seviye ve terfi (kullanıcı kararı 30.12.2026)
 - Öteki 4 gezegenin eşyaları henüz hazır değil, kullanıcı sonra verecek. Seviye eğrisi, eşya seviyeleri ve güç hesabı şimdiden 5 gezegene (seviye 150'ye) göre kurulur, yalnızca açık gezegenlerin payı kullanılır.
-- Terfi de buna göre ayarlanır: 2. galaksiye geçen oyuncu sonraki terfilerini daha hızlı getirebilmelidir. Yolu ve miktarı denge adımında ölçülüp kullanıcıya önerilir.
+- Terfi şimdilik KAPALI (kullanıcı kararı 30.12.2026, `ekonomi.json` `terfiAcik`). Zor Boşluk Efendisi'nden sonraki tek yol 2. galaksidir. Terfi, yeni gezegenler ve seviyeler geldikten sonra yeniden ele alınır. O gün 2. galaksiye geçen oyuncunun daha hızlı terfi etmesi isteniyor.

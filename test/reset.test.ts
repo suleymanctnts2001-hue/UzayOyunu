@@ -1,7 +1,7 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BOLUM_SAYISI } from '../src/mantik/bolum';
 import type { Esya } from '../src/mantik/esya';
 import { YerelKaynak, type EsyaKaynagi } from '../src/mantik/esyaKaynagi';
@@ -14,6 +14,9 @@ import { ilkDestekSeviyeleri } from '../src/mantik/destek';
 import { esyaAltini, resetBilgisi, sandikAltini } from '../src/mantik/reset';
 import { KayitDosyasi } from '../src/pencere/kayitDosyasi';
 import veri from '../src/veri/esyalar.json';
+
+// Terfi oyunda kapalı, kuralları açıldığı güne kadar burada denenir.
+vi.mock('../src/veri/ekonomi.json', async (asil) => { const e = await asil<{ default: object }>(); return { ...e, terfiAcik: true, default: { ...e.default, terfiAcik: true } }; });
 
 const esya = (id: string, ek: Partial<Esya> = {}): Esya =>
   ({ id, yuva: 'zirh', model: 'zirh', seviye: 90, nadirlik: 2, guc: 100, satilabilir: true, ...ek }) as Esya;
