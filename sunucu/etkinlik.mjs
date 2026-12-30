@@ -161,7 +161,7 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
     guncelle();
     const hepsi = sirali();
     const satir = ([x, k], sira) => ({
-      ad: ortam.oyuncu(x).ad, sira: sira + 1, toplam: k.toplam, enIyi: k.enIyi, saldiri: k.saldiri, kesim: kesim(k), sinif: k.sinif, ...suslu(x), ...(x === id && { ben: true }),
+      ad: ortam.oyuncu(x).ad, sira: sira + 1, toplam: k.toplam, enIyi: k.enIyi, saldiri: k.saldiri, kesim: kesim(k), sinif: k.sinif, ...suslu(x), ...ortam.etiketi?.(x), ...(x === id && { ben: true }),
     });
     const i = hepsi.findIndex(([x]) => x === id);
     const bas = Math.max(0, Math.min(i - 1, hepsi.length - 3));
@@ -169,8 +169,10 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
   }
   /** Adın yanında görünenler: 1-3 unvan ve kalıcı titan rozeti. */
   const suslu = (id) => ({ ...(e()?.unvanlar?.[id] && { unvan: e().unvanlar[id] }), ...(e()?.rozetler?.[id] && { rozet: true }) });
+  /** Filo ekranı için bu haftanın hasarı ve saldırı sayısı. */
+  const haftalik = (id) => ({ hasar: e()?.oyuncular[id]?.toplam ?? 0, saldiri: e()?.oyuncular[id]?.saldiri ?? 0 });
   function sil(id) {
     if (e()) delete e().oyuncular[id];
   }
-  return { durum, basla, hasar, odul, liste, suslu, sil, guncelle };
+  return { durum, basla, hasar, odul, liste, suslu, haftalik, sil, guncelle };
 }

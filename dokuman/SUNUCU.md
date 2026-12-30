@@ -99,3 +99,15 @@ Güncellemede eski sürümün kaldırıcısı ve ekranı çalışır: bu değiş
 | GET `/api/etkinlik/liste?id=` | İlk 100, oyuncu ve komşuları |
 
 Sunucu bir pazartesi kapalı kalırsa ödüller açıldığında dağıtılır.
+
+## Filo
+
+`sunucu/filo.mjs`, `siralama.mjs` içinden çalışır. Verisi aynı dosyada `filo` alanındadır, sezondan etkilenmez. Küfür süzgeci `sunucu/suzgec.mjs` içindedir, oyuna girmez. Dosyalar değişince sunucu kendini yeniden başlatır.
+
+| İstek | İş |
+|---|---|
+| POST `/api/filo/durum` | Oyuncunun filosu, ya da davetleri ve bekleme süresi |
+| POST `/api/filo/islem` | `is` alanındaki işlem: kur, katil, basvuruGeri, davetRet, bildir, ayril, kabul, ret, davet, at, terfi, dusur, devret, dagit, duyuru, ad, etiket, simge, katilim, yenile. Olmazsa `hata` alanında nedeni |
+| POST `/api/filo/ara` | Ad, etiket ya da numarayla ilk 50 filo |
+
+Oyuncunun kimliği tek yerden, `siralama.mjs` içindeki `ortam.kendisi` ile sorulur. Steam'e geçince orası ve `dlc` sorusu değişir. Bildirilen filo duyuruları yönetici sayfasının altında çıkar.

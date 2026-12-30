@@ -893,3 +893,47 @@ Yetenek ekranının parçaları. `parcalar.json`: çerçevelerin boş penceresi 
 - `yan_pozlar/kaldir.png` 605×724
 - `yan_pozlar/kukre.png` 702×724
 - `yan_pozlar/yumruk.png` 917×724
+
+## filo/simgeler
+
+- `aslan.png` 375×375
+- `cark.png` 331×331
+- `gezegen.png` 386×386
+- `kartal.png` 382×382
+- `kurukafa.png` 418×418
+- `yildiz.png` 397×397
+
+## filo/simgeler/dlc
+
+- `ahtapot.png` 256×256
+- `asa.png` 256×256
+- `atom.png` 256×256
+- `disli_anahtar.png` 256×256
+- `ejderha.png` 256×256
+- `filiz.png` 256×256
+- `hilal.png` 256×256
+- `kanat.png` 256×256
+- `kara_delik.png` 256×256
+- `kartal_basi.png` 256×256
+- `kizil_kurukafa.png` 256×256
+- `kobra.png` 256×256
+- `kristal.png` 256×256
+- `kurt.png` 256×256
+- `mizrak.png` 256×256
+- `nisangah.png` 256×256
+- `petek.png` 256×256
+- `tacli_aslan.png` 256×256
+- `terazi.png` 256×256
+- `yumruk.png` 256×256
+
+## filo/roller
+
+- `rol_amiral.png` 256×256
+- `rol_kaptan.png` 256×256
+- `rol_pilot.png` 256×256
+
+## filo/cerceveler
+
+- `cerceve_altin.png` 702×702
+- `cerceve_bronz.png` 702×702
+- `cerceve_gumus.png` 702×702

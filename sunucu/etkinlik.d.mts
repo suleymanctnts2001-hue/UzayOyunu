@@ -9,6 +9,7 @@ interface Ortam {
   kendisi(b: Istek): object | number;
   seviye(id: string): number;
   reset(id: string): number;
+  etiketi?(id: string): { etiket?: string };
 }
 export function etkinlikKur(ayar: typeof veri, depo: { etkinlik?: unknown }, ortam: Ortam, simdi?: () => number): {
   durum(b: Istek): EtkinlikDurumu | number;
@@ -17,6 +18,7 @@ export function etkinlikKur(ayar: typeof veri, depo: { etkinlik?: unknown }, ort
   odul(b: Istek): number;
   liste(id: string | null): EtkinlikListesi;
   suslu(id: string): { unvan?: number; rozet?: true };
+  haftalik(id: string): { hasar: number; saldiri: number };
   sil(id: string): void;
   guncelle(): number;
 };

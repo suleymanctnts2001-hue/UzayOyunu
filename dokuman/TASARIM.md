@@ -1062,3 +1062,46 @@ Kaynaklar: `gorseller/yildiz_yiyen/iskelet.json` (parçaların yeri, eklemler, s
 - Hasar tavanı oyuncunun seviyesine göre `sunucu.tavan` tablosundan gelir, ölçülen en iyi hasarın yaklaşık 5 katıdır ve geçen süreyle orantılıdır.
 - Olamayacak kadar yüksek hasarı ve günde 3'ten fazla saldırıyı sunucu reddeder. Sunucuya ulaşılamazsa yalnızca etkinlik kapalı görünür, oyun sürer. Mevcut kayıtlar ve sezon değişmez.
 - 13. bölümdeki "kendi sunucumuz yok" kuralı geçerlidir. Etkinlik şimdilik yalnız arkadaş denemesindeki sunucuyla çalışır. Steam sürümünde kapalıdır, ne olacağına çıkıştan önce karar verilir.
+
+## 21. FİLO (KURAL, 30.12.2026)
+
+Kaynak: `referans/filo/PROMPT.md` ve `referans/filo/ekranlar/`. Görseller `gorseller/filo/`. Sayılar DENEME, `src/veri/filo.json` içindedir. Yapım sırası: 1) sunucu ve yetkiler, 2) Genel, Üyeler ve Filo ara, 3) Yönetim ve simge, 4) görevler ve bonus, 5) Yıldız Yiyen filo sıralaması. Her adım onaydan sonra sürer.
+
+### Temel
+- Bir filoda en fazla 20 kişi olur, oyuncu aynı anda tek filodadır.
+- Kurmak için 1. sektör (Hurda, Kolay, 10 bölüm) geçilmiş olmalı ve **25.000 altın** ödenir. Altın oyuncunun kaydındadır: sunucu filoyu kurduktan sonra oyunda düşülür.
+- Ad 3-20 karakter, etiket 3-4 harf, ikisi de benzersizdir. Büyük-küçük harf, aksan ve ayraç farkı aynı ad sayılır. Küfür ve yasaklı ad süzgecinden geçer. Etiket sıralamada adın önünde görünür: `[STAR] Atmaca`.
+- Simge 6 hazır simgeden biri ve 6 ışık renginden biridir. Dosya yüklenmez.
+- **DLC simgeleri:** 20 ek simge (`gorseller/filo/simgeler/dlc/`) yalnızca DLC sahibine açıktır. Kurarken ve değiştirirken seçen amiralin sahipliğine bakılır. DLC'si olmayan görür ama seçemez. Seçilmiş simge, amirallik DLC'siz birine geçse de kalır. Yalnızca görünüştür. Sahipliği sunucu denetler, arkadaş denemesinde bütün DLC'ler gibi açıktır.
+- Katılım türü: Açık, Başvuru, Yalnızca davet. Davet edilen, tür ne olursa olsun girer. Davet 7 gün geçerlidir. Bir oyuncu aynı anda en çok 5 filoya başvurur, birine girince ötekiler silinir.
+- Ayrılan ya da atılan 24 saat başka filoya giremez ve filo kuramaz. Dağıtılan filonun üyeleri beklemez.
+
+### Yetkiler
+Her işlemde sunucu denetler. Oyundaki düğmelerin gizlenmesi yalnızca görünüştür.
+
+| İşlem | Amiral | Kaptan (en çok 3) | Pilot |
+|---|---|---|---|
+| Başvuru kabul ve ret, davet | ✓ | ✓ | |
+| Pilot at | ✓ | ✓ | |
+| Kaptan at | ✓ | | |
+| Terfi ettir, rütbe düşür | ✓ | | |
+| Duyuru yaz | ✓ | ✓ | |
+| Görev yenile | ✓ | ✓ | |
+| Ad, etiket, simge, katılım türü | ✓ | | |
+| Amiralliği devret, filoyu dağıt | ✓ | | |
+
+- Yönetim sekmesini yalnızca amiral ve kaptan görür. Kaptanın kullanamadığı bölümler ona hiç gösterilmez.
+- Atma, devretme, dağıtma ve ayrılma onay ister. Dağıtma filonun adı yazılarak onaylanır.
+- Amiral ayrılmadan önce amiralliği devreder. Tek kişiyse filo dağılır. Devreden, kaptan yeri varsa kaptan, yoksa pilot olur.
+- Amiral 14 gün girmezse yetki son 14 günde girmiş en eski katılan kaptana, o yoksa en çok katkı yapan üyeye geçer. Kimse girmiyorsa değişmez.
+- Bütün yönetim işlemleri "Son işlemler"de görünür, son 50 olay saklanır.
+
+### Sınırlar
+- Ad ve etiket ayrı ayrı 30 günde bir, her biri 50.000 altın. Simge ve ışık haftada bir, ücretsiz.
+- Duyuru 80 karakterdir, süzgeçten geçer, bildirilebilir. Bildirilenler yönetici sayfasında görünür, oradan silinir.
+
+### Yapılmayacaklar
+Eşya, altın ve materyal aktarımı, serbest sohbet, filo savaşı, filo ağacı.
+
+### Sunucu
+Filo da 13. bölüme göre yalnızca arkadaş denemesinin sunucusuyla çalışır, Steam sürümünde kapalıdır. Sunucuya ulaşılamazsa yalnızca Filo ekranı "Bağlantı yok" der, oyun ve son bilinen altın bonusu 24 saat sürer.

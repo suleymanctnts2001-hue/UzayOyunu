@@ -96,6 +96,29 @@ describe('deneme sıralama sunucusu', () => {
     expect((await liste('seviye')).ben).toBeNull();
     await skor(1, 'seviye', 50);
   });
+  it('filo yalnızca kimliğini kanıtlayana açıktır, aynı anda gelen kabuller 20 kişiyi aşmaz', async () => {
+    const kisi = (n: number) => ({ id: `00000000-0000-0000-0001-0000000000${String(n).padStart(2, '0')}`, anahtar: 'a'.repeat(64) });
+    const filo = async (n: number, is: string, ek: object = {}) => {
+      const c = await fetch(`${kok}/filo/islem`, { method: 'POST', body: JSON.stringify({ ...kisi(n), is, ...ek }) });
+      return { kod: c.status, ...(await c.json().catch(() => ({}))) } as { kod: number; hata?: string; filo?: { no: number; uye: number } };
+    };
+    for (let n = 1; n <= 25; n++) await yolla('isim', { ...kisi(n), ad: `Filocu ${n}` });
+    const yeni = { ad: 'Nova Süvarileri', etiket: 'NOVA', simge: 'yildiz', renk: 'mor', katilim: 'basvuru' };
+    expect(await filo(1, 'kur', yeni)).toMatchObject({ kod: 403, hata: 'bolumGerek' });
+    await yolla('skor', { ...kisi(1), liste: 'bolum', puan: 11_000, ek: [1, 0, 5], sezon: SEZON });
+    const kurulan = await filo(1, 'kur', yeni);
+    expect(kurulan.kod).toBe(200);
+    const { no } = kurulan.filo!;
+    expect(await yolla('filo/islem', { ...kisi(1), anahtar: '9'.repeat(64), is: 'dagit', ad: yeni.ad })).toBe(403);
+    expect(await yolla('filo/durum', { ...kisi(40) })).toBe(404);
+    expect(await yolla('filo/islem', { ...kisi(1), is: 'constructor' })).toBe(400);
+    for (let n = 2; n <= 25; n++) expect((await filo(n, 'katil', { no })).kod).toBe(200);
+    const sonuc = await Promise.all(Array.from({ length: 24 }, (_, i) => filo(1, 'kabul', { kim: kisi(i + 2).id })));
+    expect([sonuc.filter((x) => x.kod === 200).length, sonuc.filter((x) => x.hata === 'dolu').length]).toEqual([19, 5]);
+    expect((await filo(1, 'duyuru', { yazi: 'Selam' })).filo!.uye).toBe(20);
+    const s = await (await fetch(`${kok}/liste?ad=bolum&id=${kisi(1).id}`)).json() as { ben: { etiket?: string } };
+    expect(JSON.stringify(s)).toContain('"etiket":"NOVA"');
+  });
   it('kapanıp açılınca kayıt durur, anahtar açık yazılmaz', async () => {
     await kapat();
     expect(readFileSync(dosya, 'utf8')).not.toContain(oyuncu(1).anahtar);

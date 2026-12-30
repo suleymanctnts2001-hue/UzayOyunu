@@ -7,11 +7,13 @@ import { copyFileSync, readFileSync, renameSync, rmSync, watchFile, writeFileSyn
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { etkinlikKur } from './etkinlik.mjs';
+import { filoKur } from './filo.mjs';
 
 const DOSYA = process.env.SIRALAMA_DOSYASI ?? 'siralama.json';
 const KAPI = Number(process.env.SIRALAMA_KAPISI ?? 8090);
 const { siniflar, sezon: SEZON } = JSON.parse(readFileSync(new URL('../src/veri/siralama.json', import.meta.url), 'utf8'));
 const ETKINLIK_AYARI = new URL('../src/veri/yildizYiyen.json', import.meta.url);
+const FILO_AYARI = new URL('../src/veri/filo.json', import.meta.url);
 const LISTE = new RegExp(`^(seviye|bolum|hasar|sure|rutbe|guc|boss|dusman|altin|efsanevi|hizli_boss|sandik)(_(${siniflar.join('|')}|h\\d{8}))?$`);
 const artanMi = (liste) => liste.startsWith('hizli_boss');
 const AD = /^[\p{L}\p{N}](?:[\p{L}\p{N} _.-]{1,14})[\p{L}\p{N}]$/u;
@@ -74,6 +76,7 @@ async function botlariDegistir() {
   for (const [id, o] of Object.entries(veri.oyuncular)) {
     if (!o.bot) continue;
     skorSil(id);
+    filo.oyuncuSil(id);
     delete veri.oyuncular[id];
   }
 }
@@ -95,11 +98,12 @@ const skorSil = (id) => {
   for (const l of Object.values(veri.listeler)) delete l[id];
   etkinlik.sil(id);
 };
-const etkinlik = etkinlikKur(JSON.parse(readFileSync(ETKINLIK_AYARI, 'utf8')), veri, {
+const puani = (ad, id) => Math.floor((veri.listeler[ad]?.[id]?.puan ?? 0) / 1000);
+const ortam = {
   siniflar,
   degisti: () => { degisti = true; },
   oyuncu: (id) => (Object.hasOwn(veri.oyuncular, id) ? veri.oyuncular[id] : null),
-  /** Oyuncu ya da ret kodu. */
+  /** Oyuncu ya da ret kodu. Etkinlik ve filo oyuncunun kim olduğunu yalnızca buradan öğrenir, Steam kimliği gelince burası değişir. */
   kendisi: (b) => {
     if (!kimlikMi(b)) return 400;
     if (!Object.hasOwn(veri.oyuncular, b.id)) return 404;
@@ -107,7 +111,22 @@ const etkinlik = etkinlikKur(JSON.parse(readFileSync(ETKINLIK_AYARI, 'utf8')), v
     return o && !o.engelli ? o : 403;
   },
   seviye: (id) => (veri.listeler.seviye?.[id]?.puan ?? 1000) / 1000,
-  reset: (id) => Math.floor((veri.listeler.rutbe?.[id]?.puan ?? 0) / 1000),
+  reset: (id) => puani('rutbe', id),
+  etiketi: (id) => filo.etiketi(id),
+};
+const etkinlik = etkinlikKur(JSON.parse(readFileSync(ETKINLIK_AYARI, 'utf8')), veri, ortam);
+const filo = filoKur(JSON.parse(readFileSync(FILO_AYARI, 'utf8')), veri, {
+  ...ortam,
+  oyuncuBul: (ad) => Object.keys(veri.oyuncular).find((id) => sade(veri.oyuncular[id].ad) === sade(ad)) ?? null,
+  bolum: (id) => puani('bolum', id),
+  /** Gemi ve rütbe, seviye listesinin ek verisinden (`ekYaz`, src/mantik/siralama.ts). */
+  gorunus: (id) => {
+    const ek = veri.listeler.seviye?.[id]?.ek ?? [];
+    return { gemi: siniflar[ek[4]] ?? 'avci', rutbe: ek[3] ?? 0 };
+  },
+  haftalik: (id) => etkinlik.haftalik(id),
+  /** Arkadaş denemesinde bütün DLC'ler açıktır. Steam'e geçince sahiplik burada Steam'e sorulur, oyunun sözüne güvenilmez. */
+  dlc: () => true,
 });
 /** Admin kendi hesabını sıfırlar, adı kalır. */
 function sifirla(b) {
@@ -154,7 +173,7 @@ function liste(ad, id) {
   const yon = artanMi(ad) ? 1 : -1;
   const hepsi = Object.entries(veri.listeler[ad] ?? {}).filter(([x]) => Object.hasOwn(veri.oyuncular, x) && !veri.oyuncular[x].engelli)
     .sort((a, b) => yon * (a[1].puan - b[1].puan))
-    .map(([x, { puan, ek }], i) => ({ id: x, ad: veri.oyuncular[x].ad, sira: i + 1, puan, ek, ...(veri.oyuncular[x].yonetici && { yonetici: true }), ...etkinlik.suslu(x) }));
+    .map(([x, { puan, ek }], i) => ({ id: x, ad: veri.oyuncular[x].ad, sira: i + 1, puan, ek, ...(veri.oyuncular[x].yonetici && { yonetici: true }), ...etkinlik.suslu(x), ...filo.etiketi(x) }));
   return { satirlar: hepsi.slice(0, 100), ben: hepsi.find((s) => s.id === id) ?? null };
 }
 
@@ -171,8 +190,10 @@ async function yonet(b) {
     o.yonetici = false;
     skorSil(b.id); // Panelle yapılmış skorlar etiketsiz kalmasın
   }
+  if (b.is === 'duyuruSil') filo.duyuruSil(b.no);
   if (o) degisti = true;
   return {
+    bildirilenler: filo.bildirilenler(),
     botlar: BOT_ACIK && !veri.botlarKapali,
     oyuncular: Object.entries(veri.oyuncular).map(([id, { ad, son, engelli, yonetici, bot }]) => ({
       id, ad, son: son ?? 0, engelli: !!engelli, yonetici: !!yonetici, bot: !!bot, seviye: Math.floor((veri.listeler.seviye?.[id]?.puan ?? 0) / 1000), sure: veri.listeler.sure?.[id]?.puan ?? 0,
@@ -219,11 +240,13 @@ const sunucu = createServer(async (istek, yanit) => {
       return cevapla(sonuc ? 200 : 403, sonuc ?? {});
     }
     const is = istek.method === 'POST' && { '/api/isim': isim, '/api/skor': skor, '/api/ben': ben, '/api/sifirla': sifirla,
-      '/api/etkinlik/durum': etkinlik.durum, '/api/etkinlik/basla': etkinlik.basla, '/api/etkinlik/hasar': etkinlik.hasar, '/api/etkinlik/odul': etkinlik.odul }[pathname];
+      '/api/etkinlik/durum': etkinlik.durum, '/api/etkinlik/basla': etkinlik.basla, '/api/etkinlik/hasar': etkinlik.hasar, '/api/etkinlik/odul': etkinlik.odul,
+      '/api/filo/durum': filo.durum, '/api/filo/islem': filo.islem, '/api/filo/ara': filo.ara }[pathname];
     if (!is) return cevapla(404);
     const b = await govde(istek);
     const sonuc = b ? is(b) : 413;
-    return typeof sonuc === 'number' ? cevapla(sonuc) : cevapla(200, sonuc);
+    if (typeof sonuc === 'number') return cevapla(sonuc);
+    return sonuc.hata ? cevapla(sonuc.kod, { hata: sonuc.hata, ...(sonuc.bitis && { bitis: sonuc.bitis }) }) : cevapla(200, sonuc);
   } catch (hata) {
     console.error(hata);
     if (!yanit.headersSent) cevapla(500);
@@ -234,6 +257,7 @@ sunucu.on('listening', botlariAc);
 
 setInterval(() => {
   etkinlik.guncelle(); // Pazartesi ödülleri kimse girmese de dağıtılır
+  filo.guncelle();
   kaydet();
 }, 5000);
 const kapan = () => {
@@ -245,6 +269,6 @@ const kapan = () => {
 process.on('SIGTERM', kapan);
 process.on('SIGINT', kapan);
 // Yeni sürüm yayınlanınca bu dosya değişirse kapanır, systemd yenisini açar
-for (const dosya of [import.meta.url, new URL('./etkinlik.mjs', import.meta.url), ETKINLIK_AYARI]) watchFile(fileURLToPath(dosya), { interval: 10_000 }, kapan);
+for (const dosya of [import.meta.url, new URL('./etkinlik.mjs', import.meta.url), new URL('./filo.mjs', import.meta.url), new URL('./suzgec.mjs', import.meta.url), ETKINLIK_AYARI, FILO_AYARI]) watchFile(fileURLToPath(dosya), { interval: 10_000 }, kapan);
 // Oyunun yeni sürümünde botlar da yeni kurallarla oynasın
 watchFile(`${kok}package.json`, { interval: 10_000 }, () => botlar?.kill('SIGTERM'));

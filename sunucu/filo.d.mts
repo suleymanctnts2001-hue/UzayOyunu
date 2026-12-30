@@ -1,0 +1,26 @@
+import type veri from '../src/veri/filo.json';
+import type { FiloAramasi, FiloDurumu } from '../src/mantik/filo';
+
+type Istek = { id: string; [alan: string]: unknown };
+export type Ret = { kod: number; hata: string; bitis?: number };
+interface Ortam {
+  degisti(): void;
+  kendisi(b: Istek): { son?: number } | number;
+  oyuncu(id: string): { ad: string; son?: number; bot?: boolean; engelli?: boolean } | null;
+  oyuncuBul(ad: string): string | null;
+  bolum(id: string): number;
+  seviye(id: string): number;
+  gorunus(id: string): { gemi: string; rutbe: number };
+  haftalik(id: string): { hasar: number; saldiri: number };
+  dlc(b: Istek): boolean;
+}
+export function filoKur(ayar: typeof veri, depo: { filo?: unknown }, ortam: Ortam, simdi?: () => number): {
+  durum(b: Istek): FiloDurumu | number;
+  islem(b: Istek): FiloDurumu | Ret | number;
+  ara(b: Istek): FiloAramasi | number;
+  etiketi(id: string): { etiket?: string };
+  oyuncuSil(id: string): void;
+  bildirilenler(): { no: number; ad: string; etiket: string; duyuru: string; sayi: number }[];
+  duyuruSil(no: number): void;
+  guncelle(): void;
+};

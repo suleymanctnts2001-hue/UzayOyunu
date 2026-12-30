@@ -20,16 +20,25 @@
     <p id="bilgi"></p>
     <button id="botlar" hidden></button>
     <div><table hidden><thead><tr><th>Ad</th><th>Seviye</th><th>Oyun süresi</th><th>Son skor</th><th></th></tr></thead><tbody></tbody></table></div>
+    <ul id="bildirilen"></ul>
     <script>
       const [form, sifre, bilgi, tablo] = ['form', 'input', '#bilgi', 'table'].map((x) => document.querySelector(x));
-      async function iste(is, id) {
-        const y = await fetch('/api/yonetim', { method: 'POST', body: JSON.stringify({ sifre: sifre.value, is, id }) }).catch(() => null);
+      async function iste(is, id, no) {
+        const y = await fetch('/api/yonetim', { method: 'POST', body: JSON.stringify({ sifre: sifre.value, is, id, no }) }).catch(() => null);
         if (!y?.ok) return void (bilgi.textContent = y?.status === 403 ? 'Şifre yanlış.' : 'Sunucuya ulaşılamadı ya da çok fazla istek yapıldı.');
-        const { oyuncular, botlar } = await y.json();
+        const { oyuncular, botlar, bildirilenler } = await y.json();
         const d = document.querySelector('#botlar');
         d.hidden = false;
         d.textContent = botlar ? 'Botları kapat' : 'Botları aç';
         d.onclick = () => { if (confirm(botlar ? 'Botlar kapansın mı? Skorları ve kayıtları silinir.' : '10 bot 1. seviyeden başlasın mı?')) iste('botlar'); };
+        document.querySelector('#bildirilen').replaceChildren(...bildirilenler.map((f) => {
+          const li = document.createElement('li');
+          const sil = document.createElement('button');
+          sil.textContent = 'Duyuruyu sil';
+          sil.onclick = () => { if (confirm(`${f.ad}: Duyuru silinsin mi?`)) iste('duyuruSil', undefined, f.no); };
+          li.append(`[${f.etiket}] ${f.ad}, ${f.sayi} bildirim: "${f.duyuru}" `, sil);
+          return li;
+        }));
         form.hidden = true;
         tablo.hidden = false;
         bilgi.textContent = `${oyuncular.length} oyuncu`;
