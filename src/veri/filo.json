@@ -1,5 +1,6 @@
 {
   "uye": 20,
+  "buyukUye": 40,
   "kaptan": 3,
   "siralananUye": 10,
   "enCokFilo": 500,
@@ -17,6 +18,23 @@
   "simgeler": ["kartal", "aslan", "yildiz", "kurukafa", "cark", "gezegen"],
   "dlcSimgeler": ["kanat", "kartal_basi", "kurt", "kobra", "kizil_kurukafa", "disli_anahtar", "atom", "kristal", "filiz", "terazi", "ejderha", "tacli_aslan", "ahtapot", "mizrak", "hilal", "petek", "kara_delik", "yumruk", "asa", "nisangah"],
   "renkler": { "mavi": "#4aa8ff", "altin": "#ffb43c", "kirmizi": "#ff5046", "yesil": "#46dc82", "mor": "#a864ff", "beyaz": "#dfeaff" },
+  "seviye": {
+    "gereken": [4000, 8000, 14000, 20000, 28000, 36000, 46000, 56000, 68000],
+    "altin": { "3": 0.01, "6": 0.02, "10": 0.03 },
+    "bonusSaat": 24
+  },
+  "gorev": {
+    "tecrube": 3000,
+    "aktifGun": 7,
+    "havuz": {
+      "saldiri": { "kisi": 9 },
+      "dusman": { "kisi": 8000, "dakika": 120, "pay": 300 },
+      "boss": { "kisi": 200, "dakika": 4, "pay": 12 },
+      "bolum": { "kisi": 200, "dakika": 4, "pay": 12 },
+      "sandik": { "kisi": 40, "dakika": 1, "pay": 40 },
+      "birlestirme": { "kisi": 3, "dakika": 1, "pay": 30 }
+    }
+  },
   "stiller": {
     "buz": { "sol": "❮", "sag": "❯", "renk": ["#e8fbff", "#6fd8ff", "#3f8dff"], "isik": "#4fc3ff" },
     "lav": { "sol": "«", "sag": "»", "renk": ["#fff0a0", "#ff8a1f", "#ff3410"], "isik": "#ff5a1a" },
@@ -44,6 +62,7 @@
     "etiket": ["amiral"],
     "simge": ["amiral"],
     "filoStil": ["amiral"],
+    "buyut": ["amiral"],
     "katilim": ["amiral"],
     "devret": ["amiral"],
     "dagit": ["amiral"]

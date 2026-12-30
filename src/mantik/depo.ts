@@ -406,6 +406,7 @@ export class Depo {
       if (!(await this.kaynak.tuketHepsi(giden))) return hata('hata.islemOlmadi');
       this.ode({ altin: oldu && parca ? parcaUcreti(esyalar, this.hayat) : 0, materyal: kristalBedeli(nadirlik, esyalar.length) ?? {} });
       durum.canta = durum.canta.filter((e) => !giden.includes(e));
+      ekle(durum.istatistik, 'birlestirme', 1);
       if (!oldu) return { tamam: true };
       const yuva = parca ?? sec(YUVALAR, rastgele);
       // Rastgele silah sahip olunan bütün sınıflardan, altınla seçilen silah oynanan gemiden gelir.

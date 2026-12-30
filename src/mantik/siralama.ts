@@ -6,7 +6,7 @@ import type { OyunDurumu, Sinif } from './kayit';
 
 export const TABLOLAR = ['seviye', 'bolum', 'hasar', 'sure', 'rutbe', 'guc', 'boss', 'dusman', 'altin', 'efsanevi', 'hizli_boss', 'sandik'] as const;
 export type Tablo = (typeof TABLOLAR)[number];
-const HAFTALIK: ReadonlySet<Tablo> = new Set<ToplamAdi>(['hasar', 'sure', 'boss', 'dusman', 'altin', 'efsanevi', 'sandik']);
+const HAFTALIK: ReadonlySet<Tablo> = new Set<ToplamAdi & Tablo>(['hasar', 'sure', 'boss', 'dusman', 'altin', 'efsanevi', 'sandik']);
 const SINIFLI: ReadonlySet<Tablo> = new Set<Tablo>(['seviye', 'bolum', 'hasar', 'guc', 'hizli_boss']);
 /** Kuyrukta toplamlardan önce gidenler. */
 const REKOR: ReadonlySet<Tablo> = new Set<Tablo>(['seviye', 'bolum', 'hasar', 'rutbe', 'guc', 'hizli_boss']);

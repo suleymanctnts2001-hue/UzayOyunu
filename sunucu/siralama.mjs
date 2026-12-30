@@ -113,6 +113,8 @@ const ortam = {
   seviye: (id) => (veri.listeler.seviye?.[id]?.puan ?? 1000) / 1000,
   reset: (id) => puani('rutbe', id),
   etiketi: (id) => filo.etiketi(id),
+  saldirdi: (id) => filo.saldirdi(id),
+  hasarVerdi: (id, kimlik, hasar) => filo.hasarVerdi(id, kimlik, hasar),
 };
 const etkinlik = etkinlikKur(JSON.parse(readFileSync(ETKINLIK_AYARI, 'utf8')), veri, ortam);
 const filo = filoKur(JSON.parse(readFileSync(FILO_AYARI, 'utf8')), veri, {
@@ -125,6 +127,7 @@ const filo = filoKur(JSON.parse(readFileSync(FILO_AYARI, 'utf8')), veri, {
     return { gemi: siniflar[ek[4]] ?? 'avci', rutbe: ek[3] ?? 0 };
   },
   haftalik: (id) => etkinlik.haftalik(id),
+  hafta: () => etkinlik.hafta(),
   /** Arkadaş denemesinde bütün DLC'ler açıktır. Steam'e geçince sahiplik burada Steam'e sorulur, oyunun sözüne güvenilmez. */
   dlc: (_b, _ad) => true,
 });

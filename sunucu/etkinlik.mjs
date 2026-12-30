@@ -119,6 +119,7 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
     k.sinif = b.sinif;
     k.son = { no: k.saldiri, an, hasar: 0 };
     ortam.degisti();
+    ortam.saldirdi?.(b.id);
     return { no: k.saldiri, ...durum(b) };
   }
 
@@ -139,6 +140,7 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
       k.enIyi = Math.max(k.enIyi, b.hasar);
       k.an = an;
       ortam.degisti();
+      ortam.hasarVerdi?.(b.id, `${b.hafta}-${b.no}`, b.hasar);
     }
     return durum(b);
   }
@@ -169,10 +171,16 @@ export function etkinlikKur(ayar, depo, ortam, simdi = Date.now) {
   }
   /** Adın yanında görünenler: 1-3 unvan ve kalıcı titan rozeti. */
   const suslu = (id) => ({ ...(e()?.unvanlar?.[id] && { unvan: e().unvanlar[id] }), ...(e()?.rozetler?.[id] && { rozet: true }) });
+  /** Süren hafta. Filo görevleri de aynı haftayı kullanır. */
+  function hafta() {
+    const an = guncelle();
+    const no = e().hafta;
+    return { no, bas: haftaBasi(no), bitis: haftaSonu(no), sonraki: haftaBasi(no + 1), acik: an < haftaSonu(no) };
+  }
   /** Filo ekranı için bu haftanın hasarı ve saldırı sayısı. */
   const haftalik = (id) => ({ hasar: e()?.oyuncular[id]?.toplam ?? 0, saldiri: e()?.oyuncular[id]?.saldiri ?? 0 });
   function sil(id) {
     if (e()) delete e().oyuncular[id];
   }
-  return { durum, basla, hasar, odul, liste, suslu, haftalik, sil, guncelle };
+  return { durum, basla, hasar, odul, liste, suslu, haftalik, hafta, sil, guncelle };
 }

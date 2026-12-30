@@ -135,7 +135,7 @@ export class Oyun {
   dunyaBitti: (savas: Savas) => void = () => {};
   /** Sunucudan gelen etkinlik bilgisi: bugün kalan saldırı ve gemi izi. */
   readonly dunyaBilgisi = { hak: 0, iz: 0 };
-  readonly filoBilgisi = { bildirim: 0 };
+  readonly filoBilgisi = { bildirim: 0, altin: 0 };
   // #gelistirici
   sahteSteam: SahteSteam | null = null;
   // #son
@@ -356,6 +356,7 @@ export class Oyun {
     haftayiIsle(this.durum.istatistik, simdi);
     const kazanc = kapaliKazancHesapla(this.durum, simdi, this.rastgele);
     this.durum.sonZaman = Math.max(this.durum.sonZaman, simdi);
+    if (kazanc) kazanc.altin *= 1 + this.filoBilgisi.altin;
     return kazanc ? [...this.kazan(kazanc), { tur: 'kapaliKazanc', kazanc }] : [];
   }
 
@@ -381,6 +382,7 @@ export class Oyun {
       if (olay.tur !== 'olum' || !olay.tip || olay.odulsuz) continue;
       this.oldurmeSay(olay.tip);
       const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, durum.reset, this.hayat, savas.yagma, olay.pay);
+      kazanc.altin *= 1 + this.filoBilgisi.altin;
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
       if (olay.tip === 'ortaboss' || olay.tip === 'boss') {
         if (this.bossOdulu(olay.tip) && (durum.n + 1) % ZORLUK_BOLUMU === 0) {
@@ -394,7 +396,10 @@ export class Oyun {
       }
       depo.sandikDene('normal');
     }
-    if (this.savas.bitti('kazandi')) durum.kararli = { n: durum.n, sure: savas.sure + veri.bolumArasi };
+    if (this.savas.bitti('kazandi')) {
+      durum.kararli = { n: durum.n, sure: savas.sure + veri.bolumArasi };
+      ekle(durum.istatistik, 'gecilen', 1);
+    }
     return olaylar;
   }
 

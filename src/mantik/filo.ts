@@ -16,6 +16,9 @@ export interface FiloOzeti {
   katilim: KatilimTuru;
   duyuru: string;
   uye: number;
+  /** En çok üye: 20, Filo Büyütme DLC'siyle 40. */
+  sinir: number;
+  seviye: number;
   /** Filo adının renkli stili, amiral seçer. */
   stil?: FiloStili;
 }
@@ -42,11 +45,18 @@ export interface FiloUyesi extends FiloKisisi {
 }
 export interface FiloOlayi {
   an: number;
-  tur: 'kuruldu' | 'katildi' | 'ayrildi' | 'kabul' | 'ret' | 'davet' | 'at' | 'terfi' | 'dusur' | 'devret' | 'amiralGecti' | 'duyuru' | 'ad' | 'etiket' | 'simge' | 'katilim';
+  tur: 'kuruldu' | 'katildi' | 'ayrildi' | 'kabul' | 'ret' | 'davet' | 'at' | 'terfi' | 'dusur' | 'devret' | 'amiralGecti' | 'duyuru' | 'ad' | 'etiket' | 'simge' | 'katilim' | 'saldiri' | 'gorevBitti' | 'seviye' | 'yenile' | 'buyut';
   kim?: string;
   hedef?: string;
   yazi?: string;
   ben?: true;
+}
+export type GorevTuru = keyof typeof veri.gorev.havuz;
+export interface FiloGorevi {
+  tur: GorevTuru;
+  hedef: number;
+  ilerleme: number;
+  bitti?: true;
 }
 export interface Filo extends FiloOzeti {
   tecrube: number;
@@ -56,6 +66,8 @@ export interface Filo extends FiloOzeti {
   yetkiler: FiloYetkisi[];
   uyeler: FiloUyesi[];
   olaylar: FiloOlayi[];
+  /** `bitis`: hafta açıkken sonu, moladayken yenisinin başı. */
+  hafta: { gorevler: FiloGorevi[]; yenilendi: boolean; acik: boolean; bitis: number };
   /** Bundan sonrası yalnızca amiral ve kaptana gelir. */
   basvurular?: (FiloKisisi & { an: number })[];
   islemler?: FiloOlayi[];
@@ -70,13 +82,16 @@ export type FiloDurumu = {
   /** Filo adı stili DLC'si. Filo Simgeleri DLC'si de bunu açar. */
   filoStilDlc: boolean;
   adStilDlc: boolean;
+  buyutDlc: boolean;
+  /** Kazanılıp alınmamış filo sandıklarının haftaları. */
+  oduller: number[];
   /** Kendi adının stili. */
   adStil?: FiloStili;
 } & (
   | { filo: Filo }
   | { filo: null; bekleme: number; kurabilir: boolean; davetler: FiloOzeti[]; basvurular: number[] }
 );
-export type FiloAramasi = { filolar: (FiloOzeti & { tecrube: number; basvurdun?: true; davetli?: true })[] };
+export type FiloAramasi = { filolar: (FiloOzeti & { basvurdun?: true; davetli?: true })[] };
 
 export interface FiloKurma {
   ad: string;
@@ -96,8 +111,9 @@ export type FiloIslemi =
   | { is: 'simge'; simge: string; renk: FiloRengi }
   | { is: 'katilim'; katilim: KatilimTuru }
   | { is: 'filoStil' | 'adStil'; stil: FiloStili | '' }
-  | { is: 'ayril' };
-export type FiloIstegi = { tur: 'durum' } | { tur: 'islem'; islem: FiloIslemi } | { tur: 'ara'; q: string; yeriOlan: boolean };
+  | { is: 'yenile'; tur: GorevTuru }
+  | { is: 'ayril' | 'buyut' };
+export type FiloIstegi = { tur: 'durum' | 'odul' } | { tur: 'islem'; islem: FiloIslemi } | { tur: 'ara'; q: string; yeriOlan: boolean };
 export interface FiloCevabi {
   baglanti: 'var' | 'yok' | 'isimYok';
   /** Sunucu saatiyle şu an. */
@@ -117,8 +133,21 @@ export const filoBedeli = (is: string): number => (is === 'kur' ? veri.kurma.alt
 export const degisimAni = (f: Filo, ne: 'ad' | 'etiket' | 'simge'): number => (f.degisim?.[ne] ? f.degisim[ne] + veri[ne].gun * 86_400_000 : 0);
 /** Filonun haftalık puanı: en çok hasar veren 10 üyenin toplamı. */
 export const filoHasari = (f: Filo): number => f.uyeler.map((u) => u.hasar).sort((a, b) => b - a).slice(0, veri.siralananUye).reduce((a, b) => a + b, 0);
-/** Menüdeki kırmızı sayı: amiral ve kaptana başvurular, filosu olmayana davetler. */
-export const filoBildirimi = (d: FiloDurumu | null): number => (!d ? 0 : d.filo ? (d.filo.basvurular?.length ?? 0) : d.davetler.length);
+/** Amiral ve kaptana başvurular, filosu olmayana davetler. */
+export const bekleyenKisiler = (d: FiloDurumu): number => (d.filo ? (d.filo.basvurular?.length ?? 0) : d.davetler.length);
+/** Menüdeki kırmızı sayı: bekleyen kişiler ve alınmamış filo sandığı. */
+export const filoBildirimi = (d: FiloDurumu | null): number => (d ? bekleyenKisiler(d) + d.oduller.length : 0);
+/** Filo seviyesinin altın bonusu, 0,01 = %1. */
+export const filoAltinBonusu = (seviye: number): number => Math.max(0, ...Object.entries(veri.seviye.altin).map(([s, oran]) => (seviye >= Number(s) ? oran : 0)));
+/** Bu seviyede kazanılan ve sonraki seviye için gereken tecrübe. En yüksek seviyede null. */
+export function seviyeIlerlemesi(tecrube: number): { var: number; gereken: number } | null {
+  let kalan = tecrube;
+  for (const gereken of veri.seviye.gereken) {
+    if (kalan < gereken) return { var: kalan, gereken };
+    kalan -= gereken;
+  }
+  return null;
+}
 
 export type UyeSirasi = 'hasar' | 'katki' | 'son';
 export function uyeleriSirala(uyeler: readonly FiloUyesi[], sira: UyeSirasi): FiloUyesi[] {

@@ -12,6 +12,9 @@ export interface Toplamlar {
   altin: number;
   efsanevi: number;
   sandik: number;
+  /** Geçilen bölüm, yinelenenler dahil. Sıralamadaki `bolum` en ileri bölümdür. */
+  gecilen: number;
+  birlestirme: number;
 }
 export type ToplamAdi = keyof Toplamlar;
 export interface SinifRekoru {
@@ -34,7 +37,7 @@ export interface Istatistik {
   testli: boolean;
 }
 
-const bosToplam = (): Toplamlar => ({ hasar: 0, sure: 0, boss: 0, dusman: 0, altin: 0, efsanevi: 0, sandik: 0 });
+const bosToplam = (): Toplamlar => ({ hasar: 0, sure: 0, boss: 0, dusman: 0, altin: 0, efsanevi: 0, sandik: 0, gecilen: 0, birlestirme: 0 });
 export const bosRekor = (): SinifRekoru => ({ seviye: 1, bolum: 1, hasar: 0, guc: 0, hizliBoss: null });
 
 const GUN = 86_400_000;

@@ -13,10 +13,13 @@ const ret = (hata, kod = 409) => ({ kod, hata });
 
 /**
  * `depo`: { filo } alanı kaydedilen nesne.
- * `ortam`: kendisi, oyuncu, oyuncuBul, bolum, seviye, gorunus, haftalik, dlc ve degisti. Oyuncunun kim olduğu yalnızca `kendisi` ile sorulur, Steam gelince orası değişir.
+ * `ortam`: kendisi, oyuncu, oyuncuBul, bolum, seviye, gorunus, haftalik, hafta, dlc ve degisti. Oyuncunun kim olduğu yalnızca `kendisi` ile sorulur, Steam gelince orası değişir.
  */
 export function filoKur(ayar, depo, ortam, simdi = Date.now) {
   const v = (depo.filo ??= { sonNo: 1000, filolar: {}, cezalar: {} });
+  v.sayaclar ??= {}; // Oyuncunun son bilinen sayıları
+  v.oduller ??= {}; // Alınmayı bekleyen sandıkların haftaları
+  v.odulAlan ??= {}; // Oyuncunun sandık kazandığı son hafta
   /** Oyuncunun filosu. Kaydedilmez, üyelikten çıkarılır: iki yerde tutulan bilgi ayrışmasın. */
   const yeri = new Map(Object.values(v.filolar).flatMap((f) => Object.keys(f.uyeler).map((id) => [id, f.no])));
 
@@ -28,9 +31,11 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
   const yetkili = (f, id, is) => ayar.yetkiler[is].includes(f.uyeler[id]?.rol);
 
   /** `tur` dil dosyasındaki cümleyi seçer. `yonetim` olanlar "Son işlemler"de, ötekiler yalnızca "Son olaylar"da görünür. */
-  function yaz(f, tur, { kim, hedef, yazi, yonetim = false } = {}) {
-    f.islemler.unshift({ an: simdi(), tur, ...(kim && { kim: adi(kim), kimId: kim }), ...(hedef && { hedef: adi(hedef) }), ...(yazi && { yazi }), ...(yonetim && { yonetim: true }) });
-    f.islemler.length = Math.min(f.islemler.length, ayar.islemKaydi);
+  function yaz(f, tur, { kim, hedef, yazi, saldiri, yonetim = false } = {}) {
+    f.islemler.unshift({ an: simdi(), tur, ...(saldiri && { saldiri }), ...(kim && { kim: adi(kim), kimId: kim }), ...(hedef && { hedef: adi(hedef) }), ...(yazi && { yazi }), ...(yonetim && { yonetim: true }) });
+    // Sık gelen saldırılar yönetim kayıtlarını silmesin
+    const kalan = { true: ayar.islemKaydi, false: ayar.islemKaydi };
+    f.islemler = f.islemler.filter((x) => kalan[!!x.yonetim]-- > 0);
     ortam.degisti();
   }
   function basvurulariSil(id) {
@@ -61,7 +66,95 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     if ((v.cezalar[id] ?? 0) > simdi()) return { ...ret('bekleme'), bitis: v.cezalar[id] };
     return null;
   }
-  const dolu = (f) => (uyeSayisi(f) >= ayar.uye ? ret('dolu') : null);
+  const siniri = (f) => (f.buyuk ? ayar.buyukUye : ayar.uye);
+  const dolu = (f) => (uyeSayisi(f) >= siniri(f) ? ret('dolu') : null);
+
+  // Haftalık görevler
+  const { havuz } = ayar.gorev;
+  const SAYILAN = Object.keys(havuz).filter((tur) => tur !== 'saldiri'); // Saldırıyı sunucu kendi sayar
+  const seviyesi = (f) => {
+    let kalan = f.tecrube;
+    const i = ayar.seviye.gereken.findIndex((x) => (kalan -= x) < 0);
+    return i < 0 ? ayar.seviye.gereken.length + 1 : i + 1;
+  };
+  /** Göze düzgün görünen hedef. */
+  const yuvarla = (x) => {
+    const adim = x >= 1000 ? 100 : x >= 100 ? 10 : 1;
+    return Math.max(1, Math.round(x / adim) * adim);
+  };
+  const gorevYap = (tur, aktif, oran = 1) => ({ tur, hedef: yuvarla(havuz[tur].kisi * aktif * oran), ilerleme: 0 });
+  const secGorev = (olmasin) => {
+    const adaylar = Object.keys(havuz).filter((x) => !olmasin.includes(x));
+    return adaylar[Math.floor(Math.random() * adaylar.length)];
+  };
+  /** Hafta değiştiyse yeni görevler. Hedef, o an aktif olan üye sayısına göredir. */
+  function gorevleriKur(f, h) {
+    if (f.hafta?.no === h.no) return;
+    const an = simdi();
+    const aktif = Math.max(1, Object.keys(f.uyeler).filter((id) => (ortam.oyuncu(id)?.son ?? 0) + ayar.gorev.aktifGun * GUN > an).length);
+    const oran = f.hafta ? 1 : Math.min(1, Math.max(1 / 7, (h.bitis - an) / (h.bitis - h.bas))); // Hafta ortasında kurulan filo da bitirebilsin
+    const turler = ['saldiri'];
+    while (turler.length < 3) turler.unshift(secGorev(turler));
+    f.hafta = { no: h.no, aktif, gorevler: turler.map((tur) => gorevYap(tur, aktif, oran)), katki: {}, yenilendi: false };
+    ortam.degisti();
+  }
+  /** Üç görev bitince o hafta katkısı olan her üyeye bir sandık. Filo değiştiren aynı hafta ikincisini alamaz. */
+  function sandiklariVer(f) {
+    const h = f.hafta;
+    if (!h.gorevler.every((g) => g.bitti)) return;
+    for (const id of Object.keys(f.uyeler)) {
+      if (!(h.katki[id] > 0) || v.odulAlan[id] === h.no) continue;
+      v.odulAlan[id] = h.no;
+      v.oduller[id] = [...(v.oduller[id] ?? []), h.no].slice(-8);
+    }
+  }
+  function katkiYaz(id, tur, miktar) {
+    const f = filosu(id);
+    const g = f?.hafta?.gorevler.find((x) => x.tur === tur);
+    if (!g || f.hafta.no !== ortam.hafta().no) return;
+    const puan = (miktar / havuz[tur].kisi / 3) * 100; // 100: üç görevde de kendi payını yapmış
+    f.hafta.katki[id] = (f.hafta.katki[id] ?? 0) + puan;
+    f.uyeler[id].katki += puan;
+    if (!g.bitti) {
+      g.ilerleme = Math.min(g.hedef, g.ilerleme + miktar);
+      if (g.ilerleme === g.hedef) {
+        g.bitti = true;
+        const once = seviyesi(f);
+        f.tecrube += ayar.gorev.tecrube;
+        yaz(f, 'gorevBitti', { yazi: tur });
+        if (seviyesi(f) > once) yaz(f, 'seviye', { yazi: String(seviyesi(f)) });
+      }
+    }
+    sandiklariVer(f);
+    ortam.degisti();
+  }
+  /** Oyunun yolladığı toplam sayılar. Aradaki fark katkıdır: aynı istek iki kez gelse de iki kez sayılmaz. Geçen süreye sığmayan fark sayılmaz. */
+  function say(b) {
+    const x = b.sayac;
+    if (!x || typeof x !== 'object' || !SAYILAN.every((tur) => Number.isSafeInteger(x[tur]) && x[tur] >= 0)) return;
+    const an = simdi();
+    const h = ortam.hafta();
+    const eski = v.sayaclar[b.id];
+    const yeni = (v.sayaclar[b.id] = { an, deger: Object.fromEntries(SAYILAN.map((tur) => [tur, x[tur]])), pay: {} });
+    ortam.degisti();
+    for (const tur of SAYILAN) {
+      const { dakika, pay } = havuz[tur];
+      const fark = eski ? x[tur] - eski.deger[tur] : 0;
+      const izin = eski ? Math.min(eski.pay[tur] ?? pay, pay) + (Math.max(0, an - Math.max(eski.an, h.bas)) / DAKIKA) * dakika : pay;
+      const sayilir = fark > 0 && fark <= izin && h.acik;
+      yeni.pay[tur] = Math.min(pay, izin - (sayilir ? fark : 0));
+      if (sayilir) katkiYaz(b.id, tur, fark);
+    }
+  }
+  const saldirdi = (id) => katkiYaz(id, 'saldiri', 1);
+  /** Süren saldırının hasarı arttıkça aynı satır güncellenir. */
+  function hasarVerdi(id, kimlik, hasar) {
+    const f = filosu(id);
+    if (!f) return;
+    const satir = f.islemler.find((x) => x.saldiri === kimlik && x.kimId === id);
+    if (satir) satir.yazi = String(hasar);
+    else yaz(f, 'saldiri', { kim: id, yazi: String(hasar), saldiri: kimlik });
+  }
 
   function adEngeli(ad, f = null) {
     const { enAz, enCok } = ayar.ad;
@@ -82,7 +175,7 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     return ortam.dlc(b, 'filoSimge') ? null : ret('dlcGerek', 403);
   }
   /** DLC adları. Filo Simgeleri DLC'si filo adı renklerini de içerir. */
-  const dlcleri = (b) => ({ dlc: ortam.dlc(b, 'filoSimge'), filoStilDlc: ortam.dlc(b, 'filoStil') || ortam.dlc(b, 'filoSimge'), adStilDlc: ortam.dlc(b, 'adStil') });
+  const dlcleri = (b) => ({ dlc: ortam.dlc(b, 'filoSimge'), filoStilDlc: ortam.dlc(b, 'filoStil') || ortam.dlc(b, 'filoSimge'), adStilDlc: ortam.dlc(b, 'adStil'), buyutDlc: ortam.dlc(b, 'filoBuyut') });
   const gecerliStil = (x) => typeof x === 'string' && Object.hasOwn(ayar.stiller, x);
   /** Oyuncunun kendi adı için seçtiği stil. Oyuncuya bağlıdır, filosu olmasa da kalır. */
   const adStili = (id) => {
@@ -154,13 +247,18 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
       if (!f) return ret('filoYok', 404);
       if (f.duyuru && !f.bildirenler.includes(id)) f.bildirenler.push(id);
     },
+    /** Oyun sandığı kendi kaydına yazdıktan sonra bildirir. */
+    odul(b, id) {
+      v.oduller[id] = (v.oduller[id] ?? []).filter((x) => x !== b.hafta);
+      if (!v.oduller[id].length) delete v.oduller[id];
+    },
     adStil: (b, id) => stilSec(ortam.oyuncu(id), 'adStil', b.stil, dlcleri(b).adStilDlc, 'adStilDlcGerek'),
   };
 
   // Üyenin işleri. Yetki istekten önce `iceride` içinde denetlenir. (f, b, id) → ret ya da boş
   const YETKI = {
     kabul: 'kabul', ret: 'ret', davet: 'davet', terfi: 'terfi', dusur: 'dusur', duyuru: 'duyuru', yenile: 'yenile',
-    ad: 'ad', etiket: 'etiket', simge: 'simge', filoStil: 'filoStil', katilim: 'katilim', devret: 'devret', dagit: 'dagit',
+    ad: 'ad', etiket: 'etiket', simge: 'simge', filoStil: 'filoStil', buyut: 'buyut', katilim: 'katilim', devret: 'devret', dagit: 'dagit',
     at: (f, b) => (uyesi(f, b.kim)?.rol === 'pilot' ? 'pilotAt' : 'kaptanAt'),
   };
   const isler = {
@@ -267,7 +365,25 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
       f.katilim = b.katilim;
       yaz(f, 'katilim', { kim: id, yazi: b.katilim, yonetim: true });
     },
-    yenile: () => ret('gorevYok', 404), // Haftalık görevler 4. adımda gelir
+    /** Bitmemiş görevin yerine başkası sıfırdan gelir. */
+    yenile(f, b, id) {
+      const h = f.hafta;
+      const i = h.gorevler.findIndex((g) => g.tur === b.tur);
+      if (i < 0) return ret('gorevYok', 404);
+      if (!ortam.hafta().acik) return ret('gorevMola');
+      if (b.tur === 'saldiri') return ret('gorevSabit');
+      if (h.gorevler[i].bitti) return ret('gorevBitti');
+      if (h.yenilendi) return ret('yenilemeYok');
+      h.yenilendi = true;
+      h.gorevler[i] = gorevYap(secGorev(h.gorevler.map((g) => g.tur)), h.aktif);
+      yaz(f, 'yenile', { kim: id, yazi: b.tur, yonetim: true });
+    },
+    buyut(f, b, id) {
+      if (f.buyuk) return ret('ayni', 400);
+      if (!dlcleri(b).buyutDlc) return ret('buyutDlcGerek', 403);
+      f.buyuk = true;
+      yaz(f, 'buyut', { kim: id, yazi: String(ayar.buyukUye), yonetim: true });
+    },
     ayril(f, _b, id) {
       if (f.uyeler[id].rol === 'amiral') {
         if (uyeSayisi(f) > 1) return ret('onceDevret');
@@ -290,7 +406,9 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
   function guncelle() {
     const an = simdi();
     for (const [id, bitis] of Object.entries(v.cezalar)) if (bitis <= an) delete v.cezalar[id];
+    const h = ortam.hafta();
     for (const f of Object.values(v.filolar)) {
+      gorevleriKur(f, h);
       for (const [id, t] of Object.entries(f.davetler)) if (t + ayar.davet.gun * GUN <= an) delete f.davetler[id];
       const aktif = (id) => (ortam.oyuncu(id)?.son ?? 0) + ayar.amiralGun * GUN > an;
       const amiral = amirali(f);
@@ -304,12 +422,12 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     }
   }
 
-  const ozet = (f) => ({ no: f.no, ad: f.ad, etiket: f.etiket, simge: f.simge, renk: f.renk, katilim: f.katilim, duyuru: f.duyuru, uye: uyeSayisi(f), ...(gecerliStil(f.stil) && { stil: f.stil }) });
+  const ozet = (f) => ({ no: f.no, ad: f.ad, etiket: f.etiket, simge: f.simge, renk: f.renk, katilim: f.katilim, duyuru: f.duyuru, uye: uyeSayisi(f), sinir: siniri(f), seviye: seviyesi(f), ...(gecerliStil(f.stil) && { stil: f.stil }) });
   const kisi = (id) => ({ id, ad: adi(id), seviye: ortam.seviye(id), bolum: ortam.bolum(id), ...ortam.gorunus(id), ...adStili(id) });
   /** Oyuncunun gördüğü her şey. Yönetim bilgisi yalnızca yetkilisine gider. */
   function durumu(b) {
     const { id } = b;
-    const ust = { simdi: simdi(), ad: adi(id), ...dlcleri(b), ...adStili(id) };
+    const ust = { simdi: simdi(), ad: adi(id), ...dlcleri(b), ...adStili(id), oduller: v.oduller[id] ?? [] };
     const an = ust.simdi;
     const f = filosu(id);
     if (!f) {
@@ -321,18 +439,21 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     }
     const yetkiler = Object.keys(ayar.yetkiler).filter((is) => yetkili(f, id, is));
     const { rol } = f.uyeler[id];
+    const h = ortam.hafta();
+    const satir = ({ kimId, saldiri, ...x }) => ({ ...x, ...(kimId === id && { ben: true }) });
     return {
       ...ust,
       filo: {
         ...ozet(f), tecrube: f.tecrube, kuruldu: f.kuruldu, rol, yetkiler,
+        hafta: { gorevler: f.hafta.gorevler, yenilendi: f.hafta.yenilendi, acik: h.acik, bitis: h.acik ? h.bitis : h.sonraki },
         uyeler: Object.entries(f.uyeler).map(([x, u]) => {
           const son = ortam.oyuncu(x)?.son ?? 0;
-          return { ...kisi(x), rol: u.rol, katildi: u.katildi, katki: u.katki, son, cevrimici: an - son < ayar.cevrimiciDakika * DAKIKA, ...ortam.haftalik(x), ...(x === id && { ben: true }) };
+          return { ...kisi(x), rol: u.rol, katildi: u.katildi, katki: Math.ceil(f.hafta.katki[x] ?? 0), son, cevrimici: an - son < ayar.cevrimiciDakika * DAKIKA, ...ortam.haftalik(x), ...(x === id && { ben: true }) };
         }),
-        olaylar: f.islemler.filter((x) => !['ret', 'davet'].includes(x.tur)).slice(0, 10).map(({ kimId, ...x }) => ({ ...x, ...(kimId === id && { ben: true }) })),
+        olaylar: f.islemler.filter((x) => !['ret', 'davet'].includes(x.tur)).slice(0, 10).map(satir),
         ...(rol !== 'pilot' && {
           basvurular: Object.entries(f.basvurular).sort((a, b) => a[1] - b[1]).map(([x, t]) => ({ ...kisi(x), an: t })),
-          islemler: f.islemler.filter((x) => x.yonetim).map(({ kimId, ...x }) => ({ ...x, ...(kimId === id && { ben: true }) })),
+          islemler: f.islemler.filter((x) => x.yonetim).map(satir),
           degisim: f.degisim,
         }),
       },
@@ -344,6 +465,7 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     if (typeof o === 'number') return o;
     o.son = simdi(); // Son görülme
     guncelle();
+    say(b);
     return o;
   };
   function durum(b) {
@@ -368,6 +490,7 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
       sonuc = isler[is](f, b, id);
     } else return 400;
     if (sonuc) return sonuc;
+    guncelle(); // Yeni kurulan filonun görevleri
     ortam.degisti();
     return durumu(b);
   }
@@ -379,9 +502,9 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     const no = /^#?(\d+)$/.exec(q)?.[1];
     const sade = sadeAd(q);
     const liste = Object.values(v.filolar)
-      .filter((f) => (!b.yeriOlan || uyeSayisi(f) < ayar.uye) && (!q || String(f.no) === no || (sade !== '' && (sadeAd(f.ad).includes(sade) || sadeAd(f.etiket).startsWith(sade)))))
+      .filter((f) => (!b.yeriOlan || uyeSayisi(f) < siniri(f)) && (!q || String(f.no) === no || (sade !== '' && (sadeAd(f.ad).includes(sade) || sadeAd(f.etiket).startsWith(sade)))))
       .sort((x, y) => uyeSayisi(y) - uyeSayisi(x) || x.no - y.no);
-    return { filolar: liste.slice(0, 50).map((f) => ({ ...ozet(f), tecrube: f.tecrube, ...(Object.hasOwn(f.basvurular, b.id) && { basvurdun: true }), ...(Object.hasOwn(f.davetler, b.id) && { davetli: true }) })) };
+    return { filolar: liste.slice(0, 50).map((f) => ({ ...ozet(f), ...(Object.hasOwn(f.basvurular, b.id) && { basvurdun: true }), ...(Object.hasOwn(f.davetler, b.id) && { davetli: true }) })) };
   }
 
   /** Sıralamalarda oyuncunun etiketi ve ad stilleri. */
@@ -392,7 +515,7 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
   /** Oyuncu hesabı silinince çağrılır. */
   function oyuncuSil(id) {
     basvurulariSil(id);
-    delete v.cezalar[id];
+    for (const x of [v.cezalar, v.sayaclar, v.oduller, v.odulAlan]) delete x[id];
     const f = filosu(id);
     if (!f) return;
     if (uyeSayisi(f) === 1) return dagitFilo(f);
@@ -408,5 +531,5 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     Object.assign(f, { duyuru: '', bildirenler: [] });
     ortam.degisti();
   }
-  return { durum, islem, ara, etiketi, oyuncuSil, bildirilenler, duyuruSil, guncelle };
+  return { saldirdi, hasarVerdi, durum, islem, ara, etiketi, oyuncuSil, bildirilenler, duyuruSil, guncelle };
 }

@@ -851,7 +851,7 @@ Kendi sunucumuz yok. Steam, çekilen eşyanın oyunda gerçekten düştüğünü
 - AppID gelene kadar geliştirici sürümünde `SahteSteam` çalışır ve kuralları yüklenecek tanımlardan okur. Gerçek bağlantı `src/pencere/steamKur.ts` içinde kurulacak; o zamana kadar satış sürümünde sekme "Steam bağlı değil" der.
 - AppID gelince denenecekler: takas edilen eşyanın satılabilir gelmesi, `drop_interval` 1 dakika, belgenin takasta geri gelmesi, ilandaki eşyanın envanter listesindeki hâli, 7 günlük takas kilidinin olup olmadığı.
 - Mağaza sayfasında **yapay zekâ kullanımı beyan edilir**: görseller yapay zekâ ile üretildi.
-- DLC: 4 ek sınıf, Özel Depo, Filo Simgeleri (Filo Adı Renkleri'ni içerir), Filo Adı Renkleri, Ad Renkleri. Sırada: giriş hakkı ve Pazar (`SIRADAKI.md`).
+- DLC: 4 ek sınıf, Özel Depo, Filo Simgeleri (Filo Adı Renkleri'ni içerir), Filo Adı Renkleri, Ad Renkleri, Filo Büyütme. Sırada: giriş hakkı ve Pazar (`SIRADAKI.md`).
 
 ## 14. Sıralama (KURAL, 28.12.2026)
 
@@ -1068,7 +1068,7 @@ Kaynaklar: `gorseller/yildiz_yiyen/iskelet.json` (parçaların yeri, eklemler, s
 Kaynak: `referans/filo/PROMPT.md` ve `referans/filo/ekranlar/`. Görseller `gorseller/filo/`. Sayılar DENEME, `src/veri/filo.json` içindedir. Yapım sırası: 1) sunucu ve yetkiler, 2) Genel, Üyeler ve Filo ara, 3) Yönetim ve simge, 4) görevler ve bonus, 5) Yıldız Yiyen filo sıralaması. Her adım onaydan sonra sürer.
 
 ### Temel
-- Bir filoda en fazla 20 kişi olur, oyuncu aynı anda tek filodadır.
+- Bir filoda en fazla 20 kişi olur, **Filo Büyütme** DLC'si olan amiral bunu **40** yapar (30.12.2026). Büyütme filoya kalıcıdır, amirallik devredilse de kalır. Kaptan sayısı (3) ve sıralamaya giren üye sayısı (10) değişmez. Oyuncu aynı anda tek filodadır.
 - Kurmak için 1. sektör (Hurda, Kolay, 10 bölüm) geçilmiş olmalı ve **25.000 altın** ödenir. Altın oyuncunun kaydındadır: sunucu filoyu kurduktan sonra oyunda düşülür.
 - Ad 3-20 karakter, etiket 3-4 harf, ikisi de benzersizdir. Büyük-küçük harf, aksan ve ayraç farkı aynı ad sayılır. Küfür ve yasaklı ad süzgecinden geçer. Etiket sıralamada adın önünde görünür: `[STAR] Atmaca`.
 - Simge 6 hazır simgeden biri ve 6 ışık renginden biridir. Dosya yüklenmez.
@@ -1114,3 +1114,12 @@ Filo da 13. bölüme göre yalnızca arkadaş denemesinin sunucusuyla çalışı
 - **Üyeler:** Hasar, Görev ya da Son görülme sırası. Karttaki düğmeler yetkiye göre çıkar. 5 dakika içinde oyunu açık olan "Çevrimiçi" görünür.
 - **Yönetim** (3. adım, yalnızca amiral ve kaptan): başvurular, oyuncu davet etme, duyuru, son yönetim işlemleri. Filo kimliği (ad, etiket, simge, katılım türü) ve Filoyu dağıt yalnızca amirale görünür. Ad ve etiket altın bedelini gösterip onay ister, dağıtmak için filonun adı yazılır. Simge penceresinde 6 açık, 20 DLC simgesi ve 6 ışık rengi vardır.
 - **Filosu olmayan:** Filo ara, Filo kur, Davetler. Bedel cevap gelmeden ayrılır, filo kurulmazsa geri verilir.
+
+### Haftalık görevler, seviye ve bonus (4. adım, 30.12.2026, sayılar DENEME)
+- Hafta Yıldız Yiyen haftasıdır (pazartesi 09.00 - 08.00). Her hafta 3 görev: "Yıldız Yiyen'e saldır" hep vardır, ikisi havuzdan rastgele gelir.
+- Hedef = üye başına pay × hafta başında aktif olan üye sayısı (son 7 günde giren). Üye başına: 8.000 düşman, 200 boss, 200 bölüm, 40 sandık, 3 birleştirme, 9 saldırı. Açık oyunda saatte yaklaşık 1.100 düşman, 27 boss ve bölüm, 6 sandık ölçüldü: pay 7-8 saat sürer. Hafta ortasında kurulan filonun ilk hedefi kalan güne göre küçülür.
+- Sayma: oyun toplam sayılarını dakikada bir yollar, sunucu aradaki farkı sayar. Geçen süreye sığmayan fark sayılmaz (`gorev.havuz` `dakika` ve `pay`). Kapalıyken kazanılanlar ve test düğmesi kullanılmış kayıt sayılmaz. Saldırıyı sunucu kendi sayar.
+- "Görev" sütunu: 100, üyenin üç görevde de kendi payını yaptığı anlamına gelir.
+- Üçü bitince o hafta katkısı olan her üye 1 normal sandık alır, içinden çıkan satılamaz. Hafta bitmeden sonradan katkı yapan da alır. Bir oyuncu haftada en çok 1 filo sandığı alır, filo değiştirse de. Alınmayan sandık bekler.
+- Biten her görev 3.000 filo tecrübesi. Her hafta üç görevi bitiren filo 3. seviyeye 2, 6. seviyeye 9, 10. seviyeye 32 haftada ulaşır.
+- Altın bonusu düşman altınına ve kapalı kazanca uygulanır, parçalama ve satış altınına uygulanmaz. Sunucuya ulaşılamazsa son bilinen bonus 24 saat sürer.

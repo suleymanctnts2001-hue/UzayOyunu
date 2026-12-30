@@ -85,7 +85,7 @@ async function baslat(): Promise<void> {
   const siralama = new SiralamaServisi(oyun, join(app.getPath('userData'), 'siralama.json'),
     join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'steamworks_sdk'));
   const etkinlik = siralama.deneme && new EtkinlikServisi(oyun, siralama.deneme, join(app.getPath('userData'), 'etkinlik.json'), kaydet);
-  const filo = siralama.deneme && new FiloServisi(oyun, siralama.deneme, kaydet);
+  const filo = siralama.deneme && new FiloServisi(oyun, siralama.deneme, kaydet, join(app.getPath('userData'), 'filo.json'));
   await acilisEkrani.adim('oyun');
   ipcMain.handle(KANAL.siralama, (_olay, istek: unknown) => siralama.getir(istek));
   ipcMain.handle(KANAL.isimSec, (_olay, ad: unknown) => siralama.isimSec(ad));

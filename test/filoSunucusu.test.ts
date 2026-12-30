@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { filoKur, type Ret } from '../sunucu/filo.mjs';
 import { adTemiz, yaziTemiz } from '../sunucu/suzgec.mjs';
-import type { Filo, FiloDurumu, FiloYetkisi } from '../src/mantik/filo';
+import { filoAltinBonusu, type Filo, type FiloDurumu, type FiloYetkisi } from '../src/mantik/filo';
 import ayar from '../src/veri/filo.json';
 
 const SAAT = 3_600_000;
@@ -12,11 +12,20 @@ let oyuncular: Record<string, { ad: string; son: number; bot?: boolean; engelli?
 let bolum: Record<string, number>;
 let dlc: boolean;
 let [filoStilDlc, adStilDlc] = [false, false];
+let buyutDlc = false;
+const HAFTA = 7 * 86_400_000;
+const HAFTA_BASI = Date.parse('2027-01-04T09:00:00+03:00');
+/** Yıldız Yiyen haftası: pazartesi 09.00 - 08.00. */
+const hafta = () => {
+  const no = Math.floor((an - HAFTA_BASI) / HAFTA);
+  const bas = HAFTA_BASI + no * HAFTA;
+  return { no, bas, bitis: bas + HAFTA - 3_600_000, sonraki: bas + HAFTA, acik: an < bas + HAFTA - 3_600_000 };
+};
 let s: ReturnType<typeof filoKur>;
 const kur = () => filoKur(ayar, depo, {
   degisti: () => {}, kendisi: (b) => oyuncular[b.id] ?? 404, oyuncu: (id) => oyuncular[id] ?? null,
   oyuncuBul: (ad) => Object.keys(oyuncular).find((id) => oyuncular[id]!.ad === ad) ?? null,
-  bolum: (id) => bolum[id] ?? 50, seviye: () => 40, gorunus: () => ({ gemi: 'avci', rutbe: 0 }), haftalik: () => ({ hasar: 0, saldiri: 0 }), dlc: (_b, ad) => ({ filoSimge: dlc, filoStil: filoStilDlc, adStil: adStilDlc })[ad],
+  bolum: (id) => bolum[id] ?? 50, seviye: () => 40, gorunus: () => ({ gemi: 'avci', rutbe: 0 }), haftalik: () => ({ hasar: 0, saldiri: 0 }), hafta, dlc: (_b, ad) => ({ filoSimge: dlc, filoStil: filoStilDlc, adStil: adStilDlc, filoBuyut: buyutDlc })[ad],
 }, () => an);
 const yap = (id: string, is: string, ek: object = {}) => s.islem({ id, is, ...ek }) as FiloDurumu & Ret;
 const hata = (id: string, is: string, ek: object = {}) => yap(id, is, ek).hata;
@@ -39,7 +48,7 @@ function filoAc(ek: object = {}): number {
 beforeEach(() => {
   an = Date.parse('2027-01-05T12:00:00+03:00');
   depo = {};
-  dlc = filoStilDlc = adStilDlc = false;
+  dlc = filoStilDlc = adStilDlc = buyutDlc = false;
   bolum = {};
   oyuncular = Object.fromEntries(['amiral', 'kaptan', 'kaptan2', 'pilot', 'pilot2', ...Array.from({ length: 30 }, (_, i) => `o${i}`)].map((id) => [id, { ad: id, son: an }]));
   s = kur();
@@ -56,7 +65,8 @@ describe('yetki tablosu', () => {
     ['terfi ettir', 'terfi', 'terfi', { kim: 'pilot2' }, true, false, false],
     ['rütbe düşür', 'dusur', 'dusur', { kim: 'kaptan2' }, true, false, false],
     ['duyuru yaz', 'duyuru', 'duyuru', { yazi: 'Hedef ilk 10' }, true, true, false],
-    ['görev yenile', 'yenile', 'yenile', {}, true, true, false],
+    ['görev yenile', 'yenile', 'yenile', { tur: 'yok' }, true, true, false],
+    ['filoyu büyüt', 'buyut', 'buyut', {}, true, false, false],
     ['ad', 'ad', 'ad', { ad: 'Nova Süvarileri' }, true, false, false],
     ['etiket', 'etiket', 'etiket', { etiket: 'NOVA' }, true, false, false],
     ['simge', 'simge', 'simge', { simge: 'aslan', renk: 'altin' }, true, false, false],
@@ -78,7 +88,7 @@ describe('yetki tablosu', () => {
         const once = JSON.stringify(depo);
         expect(filo(kim).yetkiler.includes(yetki)).toBe(izin[i]);
         const sonuc = hata(kim, is, istek);
-        if (izin[i]) return expect(sonuc).toBe(is === 'yenile' ? 'gorevYok' : undefined);
+        if (izin[i]) return expect(sonuc).toBe(is === 'yenile' ? 'gorevYok' : is === 'buyut' ? 'buyutDlcGerek' : undefined);
         expect(sonuc).toBe('yetkiYok');
         expect(JSON.stringify(depo)).toBe(once); // Hiçbir şey değişmedi
       });
@@ -318,5 +328,132 @@ describe('küfür süzgeci', () => {
     for (const x of ['Siktir', 'S1KT1R', 'siiiktir', 'a.m.k', 'AMK', 'Orospu', 'amcık', 'fuuuck', 'N1gger', 'göt']) expect(yaziTemiz(x), x).toBe(false);
     for (const x of ['Klasik İsimler', 'Uyarak', 'sıkı takım', 'sık sık', 'Gotik', 'Nazilli', 'Amiral', 'Yıldız Muhafızları', 'Kara Güneş', 'Scorpion', 'Ankara', 'Picasso', 'Müsait']) expect(yaziTemiz(x), x).toBe(true);
     for (const x of ['Starbelt Ekibi', '4dmin', 'Steam Support']) expect(adTemiz(x), x).toBe(false);
+  });
+});
+
+describe('haftalık görevler, seviye ve büyütme', () => {
+  type Depo = { filo: { filolar: Record<string, { hafta: { gorevler: { tur: string; hedef: number; ilerleme: number; bitti?: true }[]; aktif: number }; tecrube: number }>; oduller: Record<string, number[]> } };
+  const ham = (no: number) => (depo as Depo).filo.filolar[no]!;
+  const SIFIR = { dusman: 0, boss: 0, bolum: 0, sandik: 0, birlestirme: 0 };
+  /** Oyunun yolladığı toplamlar. */
+  const say = (id: string, sayac: object) => s.durum({ id, sayac: { ...SIFIR, ...sayac } }) as FiloDurumu;
+  /** Görevleri belli olan filo. */
+  function gorevliFilo(...turler: string[]): number {
+    const no = filoAc();
+    ham(no).hafta.gorevler = [...turler, 'saldiri'].map((tur) => ({ tur, hedef: 100, ilerleme: 0 }));
+    return no;
+  }
+  const saat = (n: number) => { an += n * 3_600_000; };
+
+  it('her hafta 3 farklı görev, biri hep Yıldız Yiyen; hedef aktif üyeye göredir', () => {
+    const no = filoAc();
+    const aktifler = new Set<number>();
+    for (let i = 0; i < 20; i++) {
+      an += HAFTA;
+      for (const id of ['amiral', 'pilot']) oyuncular[id]!.son = an; // Ötekiler haftalardır yok
+      const { gorevler } = filo('amiral').hafta;
+      expect(new Set(gorevler.map((g) => g.tur)).size).toBe(3);
+      expect(gorevler.at(-1)).toMatchObject({ tur: 'saldiri', ilerleme: 0 });
+      aktifler.add(gorevler.at(-1)!.hedef);
+    }
+    expect([...aktifler]).toEqual([18]);
+    expect(ham(no).hafta.aktif).toBe(2);
+  });
+  it('hafta sonunda kurulan filonun hedefi kalan güne göre küçülür', () => {
+    an = HAFTA_BASI + 6 * 86_400_000;
+    filoAc();
+    expect(filo('amiral').hafta.gorevler.at(-1)!.hedef).toBe(1);
+  });
+  it('sayılan yalnızca aradaki farktır: ilk istek, yinelenen istek ve sıfırlanan kayıt katkı vermez', () => {
+    gorevliFilo('dusman', 'boss');
+    const ilerleme = (sayac: object) => say('pilot', sayac).filo!.hafta.gorevler.map((g) => g.ilerleme);
+    expect(ilerleme({ dusman: 90 })).toEqual([0, 0, 0]);
+    expect(ilerleme({ dusman: 120, boss: 2 })).toEqual([30, 2, 0]);
+    expect(ilerleme({ dusman: 120, boss: 2 })).toEqual([30, 2, 0]);
+    expect(ilerleme({ dusman: 5 })).toEqual([30, 2, 0]);
+    expect(ilerleme({ dusman: 15 })).toEqual([40, 2, 0]);
+    expect(filo('pilot').uyeler.find((u) => u.ben)!.katki).toBeGreaterThan(0);
+    for (const kotu of [{ dusman: -1 }, { dusman: 1.5 }, { dusman: '99' }, { dusman: null }]) expect(ilerleme(kotu)).toEqual([40, 2, 0]);
+  });
+  it('geçen süreye sığmayan sayı reddedilir, sık istekle de aşılamaz', () => {
+    const no = gorevliFilo('dusman', 'sandik');
+    ham(no).hafta.gorevler[0]!.hedef = 1e9;
+    say('pilot', {});
+    say('pilot', { dusman: 1_000_000 });
+    expect(ham(no).hafta.gorevler[0]!.ilerleme).toBe(0);
+    let toplam = 1_000_000;
+    for (let i = 0; i < 50; i++) say('pilot', { dusman: (toplam += 200) }); // Aynı anda 50 istek
+    expect(ham(no).hafta.gorevler[0]!.ilerleme).toBeLessThanOrEqual(ayar.gorev.havuz.dusman.pay);
+    saat(10);
+    const once = ham(no).hafta.gorevler[0]!.ilerleme;
+    say('pilot', { dusman: (toplam += 11_000) }); // Bağlantısız geçen 10 saat
+    expect(ham(no).hafta.gorevler[0]!.ilerleme).toBe(once + 11_000);
+  });
+  it('üçü bitince katkı yapan her üye bir sandık alır, bir haftada ikinci kez almaz', () => {
+    const no = gorevliFilo('dusman', 'boss');
+    for (const id of ['pilot', 'kaptan']) say(id, {});
+    saat(1);
+    say('pilot', { dusman: 100, boss: 100 });
+    expect(ham(no).tecrube).toBe(2 * ayar.gorev.tecrube);
+    for (let i = 0; i < 100; i++) s.saldirdi('amiral');
+    const oduller = (id: string) => (s.durum({ id }) as FiloDurumu).oduller;
+    const { no: h } = hafta();
+    expect(['pilot', 'amiral', 'kaptan', 'pilot2'].map(oduller)).toEqual([[h], [h], [], []]);
+    say('kaptan', { dusman: 5 }); // Hafta bitmeden katkı yapan da alır
+    expect(oduller('kaptan')).toEqual([h]);
+    expect(hata('pilot', 'odul', { hafta: h })).toBeUndefined();
+    say('pilot', { dusman: 200, boss: 100 });
+    expect(oduller('pilot')).toEqual([]);
+    expect(filo('amiral').seviye).toBe(2);
+    expect(filo('amiral').olaylar.filter((o) => ['gorevBitti', 'seviye'].includes(o.tur))).toHaveLength(4);
+    an += HAFTA;
+    expect(filo('amiral').hafta.gorevler.every((g) => g.ilerleme === 0)).toBe(true);
+    expect(oduller('amiral')).toEqual([h]); // Alınmayan bekler
+  });
+  it('en yüksek seviye 10', () => {
+    const no = filoAc();
+    const seviye = (tecrube: number) => { ham(no).tecrube = tecrube; return filo('amiral').seviye; };
+    expect([0, 3999, 4000, 12_000, 1e9].map(seviye)).toEqual([1, 1, 2, 3, 10]);
+    expect([1, 2, 3, 5, 6, 9, 10].map(filoAltinBonusu)).toEqual([0, 0, 0.01, 0.01, 0.02, 0.02, 0.03]);
+  });
+  it('görev haftada bir yenilenir, sıfırdan başlar; biten ve sabit olan yenilenmez', () => {
+    const no = gorevliFilo('dusman', 'boss');
+    say('pilot', {});
+    saat(1);
+    say('pilot', { dusman: 50, boss: 100 });
+    expect(hata('kaptan', 'yenile', { tur: 'saldiri' })).toBe('gorevSabit');
+    expect(hata('kaptan', 'yenile', { tur: 'boss' })).toBe('gorevBitti');
+    expect(hata('kaptan', 'yenile', { tur: 'dusman' })).toBeUndefined();
+    const yeni = ham(no).hafta.gorevler[0]!;
+    expect(yeni.ilerleme).toBe(0);
+    expect(['dusman', 'boss', 'saldiri']).not.toContain(yeni.tur);
+    expect(hata('amiral', 'yenile', { tur: yeni.tur })).toBe('yenilemeYok');
+  });
+  it('pazartesi 08.00-09.00 arasında sayılmaz', () => {
+    const no = gorevliFilo('dusman', 'boss');
+    an = HAFTA_BASI + HAFTA - 1_800_000;
+    say('pilot', {});
+    an += 600_000;
+    say('pilot', { dusman: 50 });
+    expect(ham(no).hafta.gorevler[0]!.ilerleme).toBe(0);
+    expect(hata('amiral', 'yenile', { tur: 'dusman' })).toBe('gorevMola');
+  });
+  it('saldırının hasarı tek olay satırında büyür, saldırılar yönetim kayıtlarını silmez', () => {
+    filoAc();
+    for (let i = 0; i < 80; i++) for (const h of [10, 20]) s.hasarVerdi('pilot', `1-${i}`, h);
+    const f = filo('amiral');
+    expect(f.olaylar[0]).toMatchObject({ tur: 'saldiri', kim: 'pilot', yazi: '20' });
+    expect(f.olaylar[1]!.yazi).toBe('20');
+    expect(f.islemler!.length).toBeGreaterThan(0);
+  });
+  it('Filo Büyütme DLC\'si 20 kişiyi 40 yapar', () => {
+    const no = filoAc();
+    for (let i = 0; i < 15; i++) hata(`o${i}`, 'katil', { no });
+    expect(hata('o15', 'katil', { no })).toBe('dolu');
+    buyutDlc = true;
+    expect(hata('amiral', 'buyut')).toBeUndefined();
+    buyutDlc = false; // Filoya kalıcı
+    for (let i = 15; i < 30; i++) expect(hata(`o${i}`, 'katil', { no })).toBeUndefined();
+    expect(filo('amiral')).toMatchObject({ uye: 35, sinir: 40 });
   });
 });

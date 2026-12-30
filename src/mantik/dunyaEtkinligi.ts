@@ -69,8 +69,10 @@ export interface EtkinlikKaydi {
   alinan: number[];
   bekleyen: Record<SandikTuru, number>;
   rozet: boolean;
+  /** Filo sandığı alınan haftalar. */
+  filoAlinan: number[];
 }
-export const bosEtkinlikKaydi = (): EtkinlikKaydi => ({ alinan: [], bekleyen: { normal: 0, boss: 0 }, rozet: false });
+export const bosEtkinlikKaydi = (): EtkinlikKaydi => ({ alinan: [], bekleyen: { normal: 0, boss: 0 }, rozet: false, filoAlinan: [] });
 export function etkinlikKaydiCoz(ham: unknown): EtkinlikKaydi {
   const k = (ham ?? {}) as Partial<EtkinlikKaydi>;
   const adet = (x: unknown) => (Number.isInteger(x) && (x as number) > 0 ? (x as number) : 0);
@@ -78,6 +80,7 @@ export function etkinlikKaydiCoz(ham: unknown): EtkinlikKaydi {
     alinan: (Array.isArray(k.alinan) ? k.alinan : []).filter((x) => Number.isInteger(x)),
     bekleyen: { normal: adet(k.bekleyen?.normal), boss: adet(k.bekleyen?.boss) },
     rozet: k.rozet === true,
+    filoAlinan: (Array.isArray(k.filoAlinan) ? k.filoAlinan : []).filter((x) => Number.isInteger(x)),
   };
 }
 
@@ -106,6 +109,14 @@ export function oduluYaz(d: OyunDurumu, odul: HaftaOdulu): boolean {
   if (odul.kart > 0) materyalEkle(d.materyal, { [kartAdi(odulKartNadirligi(odul.sira))]: odul.kart });
   if (odul.rozet) etkinlik.rozet = true;
   return true;
+}
+/** Haftalık filo görevlerinin sandığı: 1 normal, içinden çıkan satılamaz. Aynı hafta ikinci kez verilmez. */
+export function filoSandiginiAl(d: OyunDurumu, hafta: number, sinir: number): 'oldu' | 'alinmis' | 'yerYok' {
+  if (d.etkinlik.filoAlinan.includes(hafta)) return 'alinmis';
+  if (d.sandiklar.normal.length >= sinir) return 'yerYok';
+  d.etkinlik.filoAlinan = [...d.etkinlik.filoAlinan, hafta].slice(-20);
+  d.sandiklar.normal.push(bagliSandik(bolumSeviyesi(d.enYuksek)));
+  return 'oldu';
 }
 /** Bekleyen sandıklardan yeri olanları alır, alınanları döner. Beklerken sınıra sayılmazlar. */
 export function bekleyenleriAl(d: OyunDurumu, sinir: (tur: SandikTuru) => number): Record<SandikTuru, number> {
