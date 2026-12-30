@@ -22,6 +22,8 @@ import steam from '../veri/steam.json';
 import { AcilisPenceresi } from './acilisPenceresi';
 import { WINDOWS_ILE } from './baslatmaEki';
 import { BellekTemizligi } from './bellek';
+import type { EtkinlikIstegi } from '../mantik/dunyaEtkinligi';
+import { EtkinlikServisi } from './etkinlikServisi';
 import { EnvanterPenceresi } from './envanterPenceresi';
 import { SandikPenceresi } from './sandikPenceresi';
 import { Guncelleme } from './guncelleme';
@@ -76,15 +78,19 @@ async function baslat(): Promise<void> {
   kayitDurdu = () => sifirlandi || oyun.admin.kullanildi;
   hiz = () => oyun.admin.hiz;
   // #son
-  const kaydet = () => {
-    if (!kayitDurdu()) kayit.yaz(oyun.durum);
-  };
-  steamKur(oyun, kaydet, kayitDurdu, () => sahipOlunanlar(ayarlar, denemeAdresi() !== null).ozelDepo);
+  const kaydet = () => !kayitDurdu() && kayit.yaz(oyun.durum);
+  steamKur(oyun, () => void kaydet(), kayitDurdu, () => sahipOlunanlar(ayarlar, denemeAdresi() !== null).ozelDepo);
   const siralama = new SiralamaServisi(oyun, join(app.getPath('userData'), 'siralama.json'),
     join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'steamworks_sdk'));
+  const etkinlik = siralama.deneme && new EtkinlikServisi(oyun, siralama.deneme, join(app.getPath('userData'), 'etkinlik.json'), kaydet);
   await acilisEkrani.adim('oyun');
   ipcMain.handle(KANAL.siralama, (_olay, istek: unknown) => siralama.getir(istek));
   ipcMain.handle(KANAL.isimSec, (_olay, ad: unknown) => siralama.isimSec(ad));
+  ipcMain.handle(KANAL.etkinlik, async (_olay, istek: EtkinlikIstegi) => {
+    const cevap = await etkinlik?.getir(istek);
+    if (istek === 'saldir' && cevap && !cevap.hata) envanter.kapat(); // Savaş şeritte
+    return cevap ?? null;
+  });
   const tamBoyut = () => buyut(TAM_BOYUT, ayarlar.seritBoyutu);
   const kayitDosyasi = join(app.getPath('userData'), 'serit-konumu.json');
 
@@ -142,7 +148,7 @@ async function baslat(): Promise<void> {
   const envanter = new EnvanterPenceresi(p, oyun, () => {
     const b = p.getBounds();
     return { dil: dilBul(), ayarlar, seritYeri: seritYeri(b, screen.getDisplayMatching(b).workArea, b, ayar.kenarBoslugu) };
-  }, t('oyun.ad'), kaydet,
+  }, t('oyun.ad'), () => void kaydet(),
     () => kayitDurdu() || kayit.resetYedegi(oyun.durum)); // Admin denemesinin yedeği alınmaz
   const sandik = new SandikPenceresi(p, oyun, envanter, () => ({ dil: dilBul(), ayarlar }), t('oyun.ad'));
   ipcMain.handle(KANAL.yedekAl, () => {
@@ -173,7 +179,7 @@ async function baslat(): Promise<void> {
       // #yonetici
       admin: oyun.admin.yetki !== 'yok',
       // #son
-      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(), guncelleme: guncelleme.yeni,
+      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(), etkinlik: etkinlik !== null, guncelleme: guncelleme.yeni,
     } satisfies SeritAyari);
   };
   p.on('show', ayariBildir);
@@ -331,9 +337,17 @@ async function baslat(): Promise<void> {
     envanter.sekmeyiBildir();
     ayariBildir();
   });
+  // Kart ödül verebilir: şerit hazır olmadan gönderilmez, sayfa yenilenince yeniden gönderilir
+  const kartiBildir = () => {
+    if (!p.isDestroyed() && hazir) p.webContents.send(KANAL.etkinlikKarti, etkinlik?.kart ?? null);
+  };
+  if (etkinlik) etkinlik.kartDegisince = kartiBildir;
+  p.webContents.on('did-finish-load', () => setTimeout(kartiBildir, 1000));
+  ipcMain.on(KANAL.etkinlikKartiKapat, (_olay, al: unknown) => void etkinlik?.kartiKapat(al === true));
   setInterval(kaydet, ayar.kayitAraligi * 1000);
   app.on('before-quit', () => {
     kaydet();
+    etkinlik?.kapat();
     siralama.kapat();
     envanter.yokEt();
     sandik.kapat();
@@ -347,7 +361,7 @@ async function baslat(): Promise<void> {
     bekleyen.push(...oyun.zamaniIsle(Date.now()));
     const olaylar: Kare['olaylar'] = [];
     for (; birikmis >= tik; birikmis -= tik) {
-      for (let i = 0; i < hiz(); i++) olaylar.push(...oyun.ilerle(tik));
+      for (let i = 0; i < (oyun.dunya ? 1 : hiz()); i++) olaylar.push(...oyun.ilerle(tik));
     }
     if (!p.isDestroyed() && p.isVisible()) {
       if (hazir) {
@@ -362,7 +376,10 @@ async function baslat(): Promise<void> {
   oyunuGoster = () => {
     if (p.isDestroyed()) return;
     p.showInactive();
-    setTimeout(() => (hazir = true), 1500);
+    setTimeout(() => {
+      hazir = true;
+      kartiBildir();
+    }, 1500);
     // Arkadaş denemesinde ilk giriş: sıralamada görünecek ad sorulur
     if (siralama.isimGerekli() && !process.argv.includes(WINDOWS_ILE)) envanter.sec('siralama');
   };

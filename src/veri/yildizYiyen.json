@@ -7,6 +7,19 @@
     "skilHasari": [1.2, 2.1, 3], "gecis": 0.16, "daralma": 0.16, "acilis": 0.86, "vurusAni": 0.06, "ucus": [0.55, 0.7],
     "isin": { "toplama": 1, "sure": 1.9, "ilk": 0.25, "vurus": 5 }
   },
+  "sunucu": {
+    "hesapSuresi": 180, "pay": 15, "resetKati": 0.5,
+    "tavan": [[1, 30000], [25, 150000], [50, 600000], [75, 2500000], [90, 8000000], [99, 15000000]]
+  },
+  "oduller": {
+    "basamaklar": [
+      { "son": 1, "boss": 5 }, { "son": 2, "boss": 4 }, { "son": 3, "boss": 3 },
+      { "son": 10, "boss": 2, "kart": 3 }, { "son": 30, "boss": 1, "kart": 2 },
+      { "son": 50, "normal": 3, "kart": 1 }, { "son": 100, "normal": 2 }
+    ],
+    "katilim": { "enAz": 5, "normal": 1 },
+    "kesen": { "enAz": 11, "boss": 1 }
+  },
   "serit": {
     "skiller": { "dalga": 0.95, "meteor": 0.95, "isin": 0.78, "isinBoyu": 480, "kure": 0.34, "sarmal": 0.62, "vurus": 0.85, "el": 0.5 },
     "zemin": { "olcek": 0.51, "x": -110, "ufuk": 160 },

@@ -142,7 +142,8 @@ export class Onizleme {
     return {
       ...savasGoruntusu(this.savas, []), savasNo: 1, n, sinif, dalga: 0, sonuc: 'suruyor',
       yuvalar: [], seviye: 1, seviyeYolu: 0, altin: 0, sandiklar: { normal: 0, boss: 0 }, sandikDolu: { normal: false, boss: false }, cantaDolu: false,
-      terfi: null, bildirimler: { envanter: 0, yetenek: 0, hayat: 0, uretim: 0 },
+      terfi: null, bildirimler: { envanter: 0, yetenek: 0, hayat: 0, uretim: 0, dunya: 0 },
+    iz: 0,
       etkinlik: null,
     };
   }

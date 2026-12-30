@@ -160,8 +160,9 @@ export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement 
   };
 
   const kartli = konan.filter((e) => e.ekler?.length).length;
+  const bagli = konan.filter((e) => e.bagli).length;
   const birlestir = async () => {
-    if ((sans < 1 || kartli > 0 || a.parca) && !a.onay) {
+    if ((sans < 1 || kartli > 0 || bagli > 0 || a.parca) && !a.onay) {
       a.onay = true;
       return ciz();
     }
@@ -233,6 +234,7 @@ export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement 
       sans < 1 && el('p', {}, t('uretim.onaySans', { oran: yuzde(1 - sans), adet: konan.length })),
       a.parca && el('p', {}, t('uretim.onayParca', { parca: t(`yuvaKisa.${a.parca}`), altin: tamSayi(fiyat) })),
       kartli > 0 && el('p', {}, t('uretim.onayKart', { adet: kartli })),
+      bagli > 0 && el('p', {}, t('uretim.onayBagli', { adet: bagli })),
       el('div', { className: 'oalt' }, el('button', { className: 'dugme kutu', onclick: kapat }, t('dugme.vazgec')), el('button', { className: 'dugme ana kutu', onclick: () => void birlestir() }, t('uretim.evet'))))));
   // Açık menü boş yere basınca kapanır
   panel.onclick = (olay) => {

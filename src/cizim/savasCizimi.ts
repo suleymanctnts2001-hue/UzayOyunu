@@ -84,6 +84,7 @@ const DURUM_IKONU: Record<BossDurumu | SektorEtkisi, string> = {
   ofke: 'ofke', hurdaZirhi: 'savunma_artis', buzZirhi: 'buz_zirhi', patlama: 'isaret', iyilesme: 'iyilesme',
   yavaslama: 'yavaslama', zehir: 'zehir', yanma: 'yanma', zayiflama: 'kirik_kalkan',
 };
+const IZ_RENKLERI = [['255,157,30', '255,207,102'], ['110,170,255', '223,233,247'], ['224,99,42', '235,160,108']] as const;
 const SKIL_ADI = ['etkinlik.normal', 'etkinlik.ozel', 'etkinlik.rage'] as const satisfies Anahtar[];
 const YAZI_SURESI = 0.8;
 const HASAR_KENARI = 4;
@@ -742,8 +743,31 @@ export class SavasCizimi {
       }
       for (const m of g.mermiler) if (m.kaynak > OYUNCU && m.hedef === kimlik) this.mermiCiz(c, g, m, saniye);
     }
+    if (d === null && kat === 'arka' && g.iz > 0 && ayakta) this.gemiIzi(c, merkez, gemi.boyut, g.iz, saniye);
     this.carpma.ciz(c, kimlik, merkez, saniye, kat);
     for (const e of this.efektler) if (e.gemi === kimlik) this.efektCiz(c, e, kat);
+  }
+
+  /** Dünya Bossu'nda geçen haftanın ilk üçünün izi: altın, gümüş, bronz. Motor alevinin altından çıkar. */
+  private gemiIzi(c: CanvasRenderingContext2D, merkez: Nokta, { en, boy }: { en: number; boy: number }, iz: number, saniye: number): void {
+    const [koyu, acik] = IZ_RENKLERI[iz - 1]!;
+    const nefes = this.azalt ? 1 : 1 + 0.06 * Math.sin(saniye * 5);
+    const [sag, uzun, kalin] = [merkez.x - en * 0.3, en * 0.95 * nefes, boy * 0.3];
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (const [oran, renk, alfa] of [[1, koyu, 0.55], [0.55, acik, 0.8], [0.2, '255,255,255', 0.75]] as const) {
+      const g = c.createLinearGradient(sag - uzun, 0, sag, 0);
+      g.addColorStop(0, `rgba(${renk},0)`);
+      g.addColorStop(1, `rgba(${renk},${alfa})`);
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(sag - uzun, merkez.y);
+      c.quadraticCurveTo(sag - uzun * 0.35, merkez.y - kalin * oran, sag, merkez.y - kalin * oran);
+      c.lineTo(sag, merkez.y + kalin * oran);
+      c.quadraticCurveTo(sag - uzun * 0.35, merkez.y + kalin * oran, sag - uzun, merkez.y);
+      c.fill();
+    }
+    c.restore();
   }
 
   /** Vurulanın gövde boyu, tuval pikseli. */

@@ -92,6 +92,8 @@ export interface Goruntu {
   bildirimler: Bildirimler;
   /** Yıldız Yiyen sahnesi. Açıkken normal savaş kaldığı yerde bekler. */
   etkinlik: EtkinlikGoruntusu | null;
+  /** Geçen haftanın ilk üçünün gemi izi: 1 altın, 2 gümüş, 3 bronz, 0 yok. */
+  iz: number;
 }
 
 /** Menü düğmelerindeki kırmızı sayılar. */
@@ -104,6 +106,8 @@ export interface Bildirimler {
   hayat: number;
   /** Yapılabilir birleştirme. */
   uretim: number;
+  /** Dünya Bossu'nda bugün kalan saldırı. */
+  dunya: number;
 }
 
 export type OyunOlayi =
@@ -127,6 +131,8 @@ export class Oyun {
   dunya: DunyaSaldirisi | null = null;
   /** Saldırı bitip normal oyuna dönülünce. */
   dunyaBitti: (savas: Savas) => void = () => {};
+  /** Sunucudan gelen etkinlik bilgisi: bugün kalan saldırı ve gemi izi. */
+  readonly dunyaBilgisi = { hak: 0, iz: 0 };
   // #gelistirici
   sahteSteam: SahteSteam | null = null;
   // #son
@@ -389,7 +395,7 @@ export class Oyun {
     return olaylar;
   }
 
-  private bildirimler: Bildirimler = { envanter: 0, yetenek: 0, hayat: 0, uretim: 0 };
+  private bildirimler: Bildirimler = { envanter: 0, yetenek: 0, hayat: 0, uretim: 0, dunya: 0 };
   private bildirimAni = -Infinity;
   /** Saniyede iki kez sayılır, her adımda bütün çanta taranmaz. */
   private bildirimSay(): Bildirimler {
@@ -405,6 +411,7 @@ export class Oyun {
         return durum.yasamOzu >= oz && durum.altin >= altin && !kosulEngeli(durum.hayat, id);
       }).length,
       uretim: birlestirmeSayisi(durum.canta),
+      dunya: this.dunyaBilgisi.hak,
     });
   }
 
@@ -419,6 +426,7 @@ export class Oyun {
       etkinlik: dunya ? this.dunyaGoruntusu(dunya) : this.etkinlik,
       sinif: dunya?.sinif ?? durum.sinif,
       yuvalar: dunya?.yuvalar ?? this.yuvaGoruntusu,
+      iz: this.dunyaBilgisi.iz,
       seviye: this.seviye,
       seviyeYolu: seviyeYolu(durum.tecrube[durum.sinif] ?? 0),
       altin: durum.altin,

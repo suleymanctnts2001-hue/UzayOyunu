@@ -1,6 +1,7 @@
 import ekonomi from '../veri/ekonomi.json';
 import veri from '../veri/esyalar.json';
 import { BOLUM_SAYISI } from './bolum';
+import { sandiginSeviyesi } from './dunyaEtkinligi';
 import { DESTEKLER, type DestekSeviyeleri } from './destek';
 import { seviyeEsigi } from './ekonomi';
 import type { Esya, SandikTuru } from './esya';
@@ -52,7 +53,7 @@ export function resetBilgisi(d: OyunDurumu, b: HayatBonusu): ResetBilgisi {
   const { normal, boss } = d.sandiklar;
   const sandik = {
     adet: normal.length + boss.length,
-    altin: topla(normal, (s) => sandikAltini('normal', s)) + topla(boss, (s) => sandikAltini('boss', s)),
+    altin: topla(normal, (s) => sandikAltini('normal', sandiginSeviyesi(s))) + topla(boss, (s) => sandikAltini('boss', sandiginSeviyesi(s))),
   };
   return {
     acik: resetAcik(d), sayi: d.reset, canta, kusanilan, sandik, altin: canta.altin + kusanilan.altin + sandik.altin,

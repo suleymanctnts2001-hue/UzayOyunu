@@ -29,6 +29,7 @@ import { SIRALAMA_OLCUTLERI } from '../../mantik/depo';
 import type { Komut } from '../../mantik/komut';
 import type { EnvanterKoprusu, PencereDurumu, Sekme } from '../../pencere/kanallar';
 import { steamPaneli, yeniSteamArayuzu, yuvayaKoy, zincirCiz } from './steamCek';
+import { dunyaPaneli, yeniDunyaArayuzu } from './dunya';
 import { siralamaPaneli, yeniSiralamaArayuzu } from './siralama';
 import { cesittenEsya } from '../../mantik/steamTanim';
 import { cekilebilir } from '../../mantik/steamCekme';
@@ -85,6 +86,7 @@ const uretimArayuzu = yeniUretimArayuzu();
 /** Süren canlandırmayı bırakır, ekran baştan açılmış gibi olur. */
 const uretimiKapat = () => { uretimArayuzu.oynayan?.canlandirma?.durdur(); Object.assign(uretimArayuzu, yeniUretimArayuzu()); };
 const siralamaArayuzu = yeniSiralamaArayuzu();
+const dunyaArayuzu = yeniDunyaArayuzu();
 const steamArayuzu = yeniSteamArayuzu();
 const islemeArayuzu: IslemeArayuzu = { id: null, onay: false };
 let parcalaOnayi: string | null = null;
@@ -119,7 +121,7 @@ const esyaIci = (e: Esya): Cocuk[] => {
     el('span', { className: `sv${yuksek(e) ? ' yuksek' : ''}` }, String(e.seviye)),
     sinif && resim(`sembol/sinif_${sinif}.png`, 'amblem'),
     fark !== 0 && el('i', { className: `ok ${fark > 0 ? 'yukari' : 'asagi'}` }),
-    !e.zincir && (e.kilitli ? resim('menu/kilit.png', 'damga') : e.satilabilir && resim('sembol/steam_damga.png', 'damga')),
+    !e.zincir && (e.kilitli ? resim('menu/kilit.png', 'damga') : e.bagli ? resim('yildiz_yiyen/amblem.png', 'damga') : e.satilabilir && resim('sembol/steam_damga.png', 'damga')),
     zincirCiz(e.id, !!e.zincir), el('i', { className: 'cer' })];
 };
 /** Takılı eşyaya göre güç farkı. Takılamayan ve takılı olan eşyada 0. */
@@ -509,6 +511,7 @@ function ciz(): void {
     : sekme === 'harita' ? [haritaPaneli(ortak, haritaArayuzu)]
     : sekme === 'ayarlar' ? [ayarPaneli({ ...ortak, yedekAl: () => void yedekAl() }, d.ayarlar)]
     : sekme === 'steam' ? [steamPaneli({ ...ortak, bildir }, steamArayuzu)]
+    : sekme === 'dunya' ? [dunyaPaneli({ ...ortak, bildir }, dunyaArayuzu)]
     : sekme === 'siralama' ? [siralamaPaneli(t, dil, siralamaArayuzu, ciz)]
     // #yonetici
     : sekme === 'admin' ? [adminPaneli(ortak, d.admin)]
@@ -538,8 +541,8 @@ function ciz(): void {
   // #son
   if (toplu) secili = null; // Bu sırada açılan sandığın eşyası
   kok.className = `kutu${yeniOlcu ? ' yeni' : ''}${toplu ? ' topluda' : ''}`;
-  kok.replaceChildren(el('header', {}, resim(terfide ? 'menu/reset.png' : SEKME_IKONU[sekme]), el('h1', {}, t(terfide ? 'reset.ekran' : `sekme.${sekme}`))), ...(basDugme ? [basDugme] : []), kapat, el('main', {}, ...icerik),
-    sekme === 'yetenek' || sekme === 'siralama' ? bildirimYazisi() : altBar());
+  kok.replaceChildren(el('header', {}, resim(terfide ? 'menu/reset.png' : SEKME_IKONU[sekme]), el('h1', {}, t(terfide ? 'reset.ekran' : sekme === 'dunya' ? 'etkinlik.baslik' : `sekme.${sekme}`))), ...(basDugme ? [basDugme] : []), kapat, el('main', {}, ...icerik),
+    sekme === 'yetenek' || sekme === 'siralama' || sekme === 'dunya' ? bildirimYazisi() : altBar());
   const islenen = esyaBul(islemeArayuzu.id);
   if (islenen) kok.append(islemePenceresi(ortak, islenen.esya, islemeArayuzu));
   if (perde) kok.append(perde);

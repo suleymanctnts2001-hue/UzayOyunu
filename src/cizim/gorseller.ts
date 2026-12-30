@@ -8,6 +8,7 @@ const adresler = import.meta.glob<string>(
     '../../gorseller/yildiz_yiyen/vurus/{yildiz_halka,patlama,catlak,sarmal}.png',
     '!../../gorseller/yildiz_yiyen/{el_isaret,el_yumruk,bas_kukreme}.png',
     '!../../gorseller/sandiklar/*_kapali.png', // Büyük boy, oyunda `_kucuk` olanlar kullanılır
+    '../../gorseller/acilis/arka_plan.png',
     '../../gorseller/logo/starbelt_logo_isikli.png',
     '../../gorseller/efektler/mermi/*.png',
     '../../gorseller/uretim/{,nadirlik/}*.png',

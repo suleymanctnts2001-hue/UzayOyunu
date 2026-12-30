@@ -42,7 +42,7 @@ export class SiralamaServisi {
   private readonly kuyruk: SkorKuyrugu;
   private readonly siralama: Siralama;
   /** Yalnızca arkadaş denemesinde. */
-  private readonly deneme: DenemeSunucusu | null;
+  readonly deneme: DenemeSunucusu | null;
   private readonly sayac: NodeJS.Timeout;
 
   constructor(private readonly oyun: Oyun, private readonly yol: string, sdk: string) {

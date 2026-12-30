@@ -40,6 +40,8 @@ export interface Esya {
   islemeYuvalari?: number[];
   /** Yeniden İşle sonucu, oyuncu eskisiyle arasında seçim yapana kadar bekler. */
   bekleyenEk?: { yuva: number; ek: EkOzellik };
+  /** Etkinlik sandığından geldi: hiçbir zaman satılamaz, birleştirilince çıkana da geçer. */
+  bagli?: true;
   /** Oyuncu kilitledi: parçalanamaz, birleştirilemez, Steam'e çekilemez. */
   kilitli?: true;
   /** Steam'e çekildi: satılana ya da geri alınana kadar oyunda kullanılamaz. `no` boşsa cevap bekleniyor. */

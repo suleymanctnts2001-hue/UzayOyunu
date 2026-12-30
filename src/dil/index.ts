@@ -41,7 +41,7 @@ export function sayiYaz(sayi: number, dil: Dil): string {
     ek++;
   }
   const basamak = ek === 0 || n >= 100 ? 0 : n >= 10 ? 1 : 2;
-  const kirpik = Math.floor(n * 10 ** basamak) / 10 ** basamak;
+  const kirpik = Math.floor(n * 10 ** basamak + 1e-6) / 10 ** basamak;
   return bicimleyici(dil, basamak).format(kirpik) + EKLER[ek];
 }
 

@@ -72,7 +72,7 @@ export class KayitDosyasi {
     }
   }
 
-  yaz(durum: OyunDurumu): void {
+  yaz(durum: OyunDurumu): boolean {
     try {
       const gecici = `${this.yol}.gecici`;
       const d = openSync(gecici, 'w');
@@ -84,8 +84,10 @@ export class KayitDosyasi {
       }
       if (existsSync(this.yol)) renameSync(this.yol, `${this.yol}.yedek`);
       renameSync(gecici, this.yol);
+      return true;
     } catch (hata) {
       console.error('Kayıt yazılamadı:', hata);
+      return false;
     }
   }
 }

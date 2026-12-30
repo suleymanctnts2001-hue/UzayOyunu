@@ -21,6 +21,8 @@
       #menu button:focus-visible { outline: none; --c: #82d6ff; }
       #menu img { width: 20px; height: 20px; object-fit: contain; }
       #menu i { position: absolute; right: -3px; top: -7px; min-width: 16px; height: 16px; padding: 0 3.5px; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 10.5px; line-height: 1; color: #fff; background: #e23a3a; border: 1.2px solid #ffd6ce; border-radius: 8px; pointer-events: none; }
+      #menu .dunya { --c: #ffd272; --z: linear-gradient(#6b3d0c, #2b1505); color: #ffe3a3; filter: drop-shadow(0 0 5px #ffae3a88); }
+      #menu .dunya:hover { --c: #ffe9b0; filter: drop-shadow(0 0 7px #ffae3acc); } #menu .dunya img { width: 23px; height: 23px; }
       #menu button[hidden], #menu i[hidden] { display: none; }
       #kose { position: absolute; right: 9px; top: 8px; display: flex; gap: 4px; opacity: .55; }
       body:hover #kose { opacity: 1; }
@@ -36,6 +38,12 @@
       #guncelleme button.ana { color: #ffecc4; background: #5a3d10; border-color: #ffd45a; }
       #guncelleme button:hover { filter: brightness(1.3); }
       @keyframes guncelleme { from { opacity: 0; translate: -50% -20px; } }
+      #etkinlikKarti { position: absolute; left: 50%; top: 10px; translate: -50% 0; min-width: 330px; padding: 10px 16px 11px; display: grid; justify-items: center; gap: 8px; background: linear-gradient(#1a1230f5, #07102af5); border: 1.5px solid #ffcf66; border-radius: 7px; box-shadow: 0 0 18px #ffae3a80; color: #cfe6ff; font: 12px/1.35 'Segoe UI', system-ui, sans-serif; animation: guncelleme .4s ease-out; }
+      #etkinlikKarti[hidden] { display: none; }
+      #etkinlikKarti h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: #ffcf66; } #etkinlikKarti h3 img { width: 24px; }
+      #etkinlikKarti > div { display: flex; align-items: center; justify-content: center; gap: 24px; } #etkinlikKarti .deger { display: grid; justify-items: center; } #etkinlikKarti .deger b { font-size: 19px; line-height: 23px; color: #fff; } #etkinlikKarti small { font-size: 11px; color: #96b4da; }
+      #etkinlikKarti .dodul { display: flex; align-items: center; gap: 5px; font-size: 16px; color: #fff; } #etkinlikKarti .dodul img { height: 32px; } #etkinlikKarti .sus { display: grid; justify-items: center; font-weight: 700; color: #ffcf66; }
+      #etkinlikKarti button { min-width: 110px; padding: 6px 16px; font: inherit; font-weight: 700; font-size: 13px; color: #ffecc4; background: #5a3d10; border: 1px solid #ffd45a; border-radius: 4px; cursor: pointer; } #etkinlikKarti button:hover { filter: brightness(1.3); }
       #ipucu b { color: #fff; } #ipucu p { margin: 3px 0 0; }
     </style>
   </head>
@@ -45,6 +53,7 @@
     <div id="kose"></div>
     <div id="ipucu" hidden></div>
     <div id="guncelleme" hidden></div>
+    <div id="etkinlikKarti" hidden></div>
     <script type="module" src="./serit.ts"></script>
   </body>
 </html>

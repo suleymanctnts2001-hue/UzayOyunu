@@ -1,5 +1,6 @@
 import type { YuklemeDurumu } from '../mantik/acilis';
 import type { Ayarlar, AyarIstegi, SeritYeri } from '../mantik/ayarlar';
+import type { EtkinlikCevabi, EtkinlikIstegi, EtkinlikKarti } from '../mantik/dunyaEtkinligi';
 import type { EnvanterGoruntusu, Komut, KomutSonucu } from '../mantik/komut';
 import type { Goruntu, OyunOlayi } from '../mantik/oyun';
 import type { IsimSonucu, SiralamaCevabi, SiralamaIstegi } from '../mantik/siralama';
@@ -29,6 +30,9 @@ export const KANAL = {
   komut: 'envanter:komut',
   ayar: 'envanter:ayar',
   siralama: 'envanter:siralama',
+  etkinlik: 'envanter:etkinlik',
+  etkinlikKarti: 'serit:etkinlik-karti',
+  etkinlikKartiKapat: 'serit:etkinlik-karti-kapat',
   isimSec: 'envanter:isim-sec',
   yedekAl: 'envanter:yedek-al',
   steamSayfasi: 'envanter:steam-sayfasi',
@@ -49,7 +53,7 @@ export const KANAL = {
 
 /** Ana pencerenin bölümleri, menü çubuğundaki sırayla. */
 export const SEKMELER = [
-  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'siralama', 'ayarlar', 'steam',
+  'envanter', 'yetenek', 'hayat', 'duzen', 'uretim', 'harita', 'dunya', 'siralama', 'ayarlar', 'steam',
   // #yonetici
   'admin',
   // #son
@@ -85,6 +89,8 @@ export interface YeniSurum {
 /** Şeridin sayfa yenilenmeden değişen ayarları. */
 export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri' | 'oyunFaresi'> & {
   gorunur: boolean;
+  /** Dünya Bossu yalnızca arkadaş denemesinde vardır. */
+  etkinlik: boolean;
   /** Yeni sürüm yoksa `null`. */
   guncelleme: YeniSurum | null;
   // #yonetici
@@ -137,6 +143,9 @@ export interface SeritKoprusu {
   /** Ana penceredeki işlemlerin sesleri. */
   sesGelince(dinleyici: (sesler: CalinacakSes[]) => void): void;
   ayarGelince(dinleyici: (ayar: SeritAyari) => void): void;
+  /** Dünya Bossu'nun sonuç ve ödül kartı, kapanınca null. */
+  etkinlikKartiGelince(dinleyici: (kart: EtkinlikKarti | null) => void): void;
+  etkinlikKartiKapat(al: boolean): void;
 }
 
 export interface EnvanterKoprusu {
@@ -155,6 +164,8 @@ export interface EnvanterKoprusu {
   dugmeSesi(ses?: PencereSesi): void;
   /** İstek tanınmazsa null. */
   siralama(istek: SiralamaIstegi): Promise<SiralamaCevabi | null>;
+  /** Dünya Bossu. Bu sürümde yoksa null. */
+  etkinlik(istek: EtkinlikIstegi): Promise<EtkinlikCevabi | null>;
   /** Arkadaş denemesinde sıralamada görünecek ad. */
   isimSec(ad: string): Promise<IsimSonucu>;
   // #yonetici

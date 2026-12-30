@@ -1,3 +1,4 @@
+import { bagliSandik, bosEtkinlikKaydi, etkinlikKaydiCoz, type EtkinlikKaydi } from './dunyaEtkinligi';
 import siniflar from '../veri/siniflar.json';
 import { BOLUM_SAYISI } from './bolum';
 import {
@@ -48,7 +49,9 @@ export interface OyunDurumu {
   kal: boolean;
   canta: Esya[];
   kusanilan: Partial<Record<Sinif, Kusanilan>>;
-  /** Açılmamış sandıklar, her biri içindeki eşyanın seviyesiyle. */
+  /** Dünya Bossu'ndan alınan ve bekleyen ödüller. */
+  etkinlik: EtkinlikKaydi;
+  /** Açılmamış sandıklar, her biri içindeki eşyanın seviyesiyle. Etkinlikten gelenler eksi işaretlidir. */
   sandiklar: Record<SandikTuru, number[]>;
   otomatikAcma: boolean;
   /** Envanter kapalıyken gelen eşya, menüde kırmızı sayıyla görünür. */
@@ -101,6 +104,7 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   hayat: {},
   istatistik: yeniIstatistik(simdi),
   reset: 0,
+  etkinlik: bosEtkinlikKaydi(),
   ozelDepo: bosOzelDepo(),
 });
 
@@ -277,7 +281,8 @@ export function kayitCoz(metin: string): OyunDurumu {
       nadirlik: tamSayi(e.nadirlik, 0, esyaVerisi.nadirlikler.length - 1, 'esya'),
       set: e.set !== null && SETLER.includes(e.set) ? e.set : null,
       // `uretildi`: tezgâhtan çıkanın çekilemediği eski sürümlerin işareti, o kural kalktı
-      satilabilir: e.satilabilir === true || ('uretildi' in e && e.nadirlik >= esyaVerisi.satisEnAzNadirlik),
+      satilabilir: e.bagli !== true && (e.satilabilir === true || ('uretildi' in e && e.nadirlik >= esyaVerisi.satisEnAzNadirlik)),
+      ...(e.bagli === true && { bagli: true as const }),
       ...(e.kilitli === true && { kilitli: true as const }),
       ...(typeof e.zincir?.no === 'string' && { zincir: { no: e.zincir.no } }),
       ...(Number.isInteger(e.goz) && { goz: e.goz! }),
@@ -288,7 +293,7 @@ export function kayitCoz(metin: string): OyunDurumu {
   if (!Array.isArray(canta) || !Array.isArray(sandiklar?.normal) || !Array.isArray(sandiklar.boss)) {
     throw new Error('Kayıtta çanta ya da sandık bozuk');
   }
-  const sandik = (liste: unknown[]) => liste.map(esyaSeviyesi);
+  const sandik = (liste: unknown[]) => liste.map((s) => (typeof s === 'number' && s < 0 ? bagliSandik(esyaSeviyesi(-s)) : esyaSeviyesi(s)));
   const takili = Object.entries(kusanilan ?? {}).map(([sinif, yuvalar]) => [
     sinif,
     Object.fromEntries(Object.entries(yuvalar).map(([yuva, e]) => [yuva, esya(e)])),
@@ -334,6 +339,7 @@ export function kayitCoz(metin: string): OyunDurumu {
     sandiklar: { normal: sandik(sandiklar.normal), boss: sandik(sandiklar.boss) },
     yetenek: Object.fromEntries(yetenekler),
     hayat: hayatCoz(k['hayat']),
+    etkinlik: etkinlikKaydiCoz(k['etkinlik']),
     istatistik: istatistikCoz(k['istatistik'], sayi(k['sonZaman'], 'sonZaman'), SINIFLAR),
     reset: tamSayi(k['reset'], 0, Number.MAX_SAFE_INTEGER, 'reset'),
     ozelDepo: bosOzelDepo().map((_, i) => (ozelDepo?.[i] ? esya(ozelDepo[i]) : null)),

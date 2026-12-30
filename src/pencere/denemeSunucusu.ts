@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { app } from 'electron';
+import type { EtkinlikListesi } from '../mantik/dunyaEtkinligi';
 import { SEZON } from '../mantik/kayit';
 import { ekOku, type HamListe, type IsimSonucu, type Satir, type SiralamaKaynagi, type Skor, type SkorYazici } from '../mantik/siralama';
 import { oku, saglamYaz } from './kucukKayit';
@@ -76,6 +77,25 @@ export class DenemeSunucusu implements SiralamaKaynagi, SkorYazici {
     if (!yanit.ok) throw new Error(`Sunucu ${yanit.status}`);
     const { satirlar, ben } = (await yanit.json()) as { satirlar: HamSatir[]; ben: HamSatir | null };
     return { satirlar: satirlar.map(satirYap), ben: ben && satirYap(ben) };
+  }
+
+  /** Dünya Bossu istekleri. Cevap ya da ret kodu döner, sunucuya ulaşılamazsa 0. */
+  async etkinlik<T>(yol: 'durum' | 'basla' | 'hasar' | 'odul', icerik: object = {}): Promise<T | number> {
+    try {
+      const yanit = await this.iste(`etkinlik/${yol}`, icerik);
+      const govde = (await yanit.json()) as T;
+      return yanit.ok ? govde : yanit.status;
+    } catch {
+      return 0;
+    }
+  }
+  async etkinlikListesi(): Promise<EtkinlikListesi | null> {
+    try {
+      const yanit = await fetch(`${this.adres}/api/etkinlik/liste?id=${this.kimlik.id}`, { signal: AbortSignal.timeout(SURE) });
+      return yanit.ok ? ((await yanit.json()) as EtkinlikListesi) : null;
+    } catch {
+      return null;
+    }
   }
 
   // #yonetici

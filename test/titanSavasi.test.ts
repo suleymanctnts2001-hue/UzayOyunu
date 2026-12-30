@@ -91,8 +91,8 @@ describe('Yıldız Yiyen: saldırı', () => {
     const once = structuredClone(oyun.durum);
     oynat(oyun, 100);
     for (const ad of ['altin', 'tecrube', 'sandiklar', 'n', 'yenilenBosslar'] as const) expect(oyun.durum[ad]).toEqual(once[ad]);
-    const { sure: _, ...sayac } = oyun.durum.istatistik.toplam;
-    const { sure: __, ...ilk } = once.istatistik.toplam;
+    const { sure: _, ...sayac } = oyun.durum.istatistik.tum;
+    const { sure: __, ...ilk } = once.istatistik.tum;
     expect(sayac).toEqual(ilk);
   });
 });

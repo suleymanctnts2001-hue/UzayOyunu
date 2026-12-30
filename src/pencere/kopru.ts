@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { YuklemeDurumu } from '../mantik/acilis';
+import type { EtkinlikKarti } from '../mantik/dunyaEtkinligi';
 import type { CalinacakSes } from '../mantik/sesler';
 import { KANAL, type AcilisKoprusu, type EnvanterKoprusu, type Kare, type PencereDurumu, type SandikAcilisi, type Sekme, type SeritAyari, type SeritKoprusu } from './kanallar';
 
@@ -38,6 +39,10 @@ const serit: SeritKoprusu = {
   ayarGelince: (dinleyici) => {
     ipcRenderer.on(KANAL.seritAyari, (_olay, ayar: SeritAyari) => dinleyici(ayar));
   },
+  etkinlikKartiGelince: (dinleyici) => {
+    ipcRenderer.on(KANAL.etkinlikKarti, (_olay, kart: EtkinlikKarti | null) => dinleyici(kart));
+  },
+  etkinlikKartiKapat: (al) => ipcRenderer.send(KANAL.etkinlikKartiKapat, al),
 };
 const envanter: EnvanterKoprusu = {
   durumGelince: (dinleyici) => {
@@ -52,6 +57,7 @@ const envanter: EnvanterKoprusu = {
   sandikHazir: () => ipcRenderer.send(KANAL.sandikHazir),
   sandikKapandi: () => ipcRenderer.send(KANAL.sandikKapandi),
   komut: (komut) => ipcRenderer.invoke(KANAL.komut, komut),
+  etkinlik: (istek) => ipcRenderer.invoke(KANAL.etkinlik, istek),
   siralama: (istek) => ipcRenderer.invoke(KANAL.siralama, istek),
   isimSec: (ad) => ipcRenderer.invoke(KANAL.isimSec, ad),
   // #yonetici

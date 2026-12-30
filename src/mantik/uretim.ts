@@ -44,9 +44,9 @@ export const seviyeGrubu = (seviye: number) => Math.floor(SEVIYELER.indexOf(sevi
 
 const konabilir = (e: Esya) => !e.bekleyenEk && !e.zincir && !e.kilitli;
 
-/** Çantada birleştirilebilecek eşyalar, en zayıfı başta. Kart basılmışlar sona kalır. */
+/** Çantada birleştirilebilecek eşyalar, en zayıfı başta. Kart basılmışlar ve etkinlikten gelenler sona kalır. */
 export function birlestirmeAdaylari(canta: readonly Esya[], grup: number, nadirlik: number): Esya[] {
-  const kartli = (e: Esya) => Number((e.ekler?.length ?? 0) > 0);
+  const kartli = (e: Esya) => Number((e.ekler?.length ?? 0) > 0) + (e.bagli ? 2 : 0); // Satılamayan, çıkanı da satılamaz yapar
   return canta.filter((e) => e.nadirlik === nadirlik && konabilir(e) && seviyeGrubu(e.seviye) === grup)
     .sort((a, b) => kartli(a) - kartli(b) || esyaGucu(a) - esyaGucu(b));
 }

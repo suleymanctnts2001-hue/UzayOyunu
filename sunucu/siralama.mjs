@@ -6,10 +6,12 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { copyFileSync, readFileSync, renameSync, rmSync, watchFile, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { etkinlikKur } from './etkinlik.mjs';
 
 const DOSYA = process.env.SIRALAMA_DOSYASI ?? 'siralama.json';
 const KAPI = Number(process.env.SIRALAMA_KAPISI ?? 8090);
 const { siniflar, sezon: SEZON } = JSON.parse(readFileSync(new URL('../src/veri/siralama.json', import.meta.url), 'utf8'));
+const ETKINLIK_AYARI = new URL('../src/veri/yildizYiyen.json', import.meta.url);
 const LISTE = new RegExp(`^(seviye|bolum|hasar|sure|rutbe|guc|boss|dusman|altin|efsanevi|hizli_boss|sandik)(_(${siniflar.join('|')}|h\\d{8}))?$`);
 const artanMi = (liste) => liste.startsWith('hizli_boss');
 const AD = /^[\p{L}\p{N}](?:[\p{L}\p{N} _.-]{1,14})[\p{L}\p{N}]$/u;
@@ -89,7 +91,24 @@ function ben(b) {
   const o = kendisi(b);
   return o ? { yonetici: !!o.yonetici } : 404;
 }
-const skorSil = (id) => { for (const l of Object.values(veri.listeler)) delete l[id]; };
+const skorSil = (id) => {
+  for (const l of Object.values(veri.listeler)) delete l[id];
+  etkinlik.sil(id);
+};
+const etkinlik = etkinlikKur(JSON.parse(readFileSync(ETKINLIK_AYARI, 'utf8')), veri, {
+  siniflar,
+  degisti: () => { degisti = true; },
+  oyuncu: (id) => (Object.hasOwn(veri.oyuncular, id) ? veri.oyuncular[id] : null),
+  /** Oyuncu ya da ret kodu. */
+  kendisi: (b) => {
+    if (!kimlikMi(b)) return 400;
+    if (!Object.hasOwn(veri.oyuncular, b.id)) return 404;
+    const o = kendisi(b);
+    return o && !o.engelli ? o : 403;
+  },
+  seviye: (id) => (veri.listeler.seviye?.[id]?.puan ?? 1000) / 1000,
+  reset: (id) => Math.floor((veri.listeler.rutbe?.[id]?.puan ?? 0) / 1000),
+});
 /** Admin kendi hesabını sıfırlar, adı kalır. */
 function sifirla(b) {
   if (!kimlikMi(b)) return 400;
@@ -135,7 +154,7 @@ function liste(ad, id) {
   const yon = artanMi(ad) ? 1 : -1;
   const hepsi = Object.entries(veri.listeler[ad] ?? {}).filter(([x]) => Object.hasOwn(veri.oyuncular, x) && !veri.oyuncular[x].engelli)
     .sort((a, b) => yon * (a[1].puan - b[1].puan))
-    .map(([x, { puan, ek }], i) => ({ id: x, ad: veri.oyuncular[x].ad, sira: i + 1, puan, ek, ...(veri.oyuncular[x].yonetici && { yonetici: true }) }));
+    .map(([x, { puan, ek }], i) => ({ id: x, ad: veri.oyuncular[x].ad, sira: i + 1, puan, ek, ...(veri.oyuncular[x].yonetici && { yonetici: true }), ...etkinlik.suslu(x) }));
   return { satirlar: hepsi.slice(0, 100), ben: hepsi.find((s) => s.id === id) ?? null };
 }
 
@@ -194,11 +213,13 @@ const sunucu = createServer(async (istek, yanit) => {
       const l = liste(searchParams.get('ad'), searchParams.get('id'));
       return cevapla(l ? 200 : 400, l ?? {});
     }
+    if (istek.method === 'GET' && pathname === '/api/etkinlik/liste') return cevapla(200, etkinlik.liste(searchParams.get('id')));
     if (istek.method === 'POST' && pathname === '/api/yonetim') {
       const sonuc = await yonet((await govde(istek)) ?? {});
       return cevapla(sonuc ? 200 : 403, sonuc ?? {});
     }
-    const is = istek.method === 'POST' && { '/api/isim': isim, '/api/skor': skor, '/api/ben': ben, '/api/sifirla': sifirla }[pathname];
+    const is = istek.method === 'POST' && { '/api/isim': isim, '/api/skor': skor, '/api/ben': ben, '/api/sifirla': sifirla,
+      '/api/etkinlik/durum': etkinlik.durum, '/api/etkinlik/basla': etkinlik.basla, '/api/etkinlik/hasar': etkinlik.hasar, '/api/etkinlik/odul': etkinlik.odul }[pathname];
     if (!is) return cevapla(404);
     const b = await govde(istek);
     const sonuc = b ? is(b) : 413;
@@ -211,7 +232,10 @@ const sunucu = createServer(async (istek, yanit) => {
 sunucu.listen(KAPI, '127.0.0.1', () => console.log(`Sıralama açık: ${KAPI}, ${Object.keys(veri.oyuncular).length} oyuncu`));
 sunucu.on('listening', botlariAc);
 
-setInterval(kaydet, 5000);
+setInterval(() => {
+  etkinlik.guncelle(); // Pazartesi ödülleri kimse girmese de dağıtılır
+  kaydet();
+}, 5000);
 const kapan = () => {
   kapaniyor = true;
   botlar?.kill('SIGTERM');
@@ -221,6 +245,6 @@ const kapan = () => {
 process.on('SIGTERM', kapan);
 process.on('SIGINT', kapan);
 // Yeni sürüm yayınlanınca bu dosya değişirse kapanır, systemd yenisini açar
-watchFile(fileURLToPath(import.meta.url), { interval: 10_000 }, kapan);
+for (const dosya of [import.meta.url, new URL('./etkinlik.mjs', import.meta.url), ETKINLIK_AYARI]) watchFile(fileURLToPath(dosya), { interval: 10_000 }, kapan);
 // Oyunun yeni sürümünde botlar da yeni kurallarla oynasın
 watchFile(`${kok}package.json`, { interval: 10_000 }, () => botlar?.kill('SIGTERM'));

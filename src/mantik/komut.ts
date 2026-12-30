@@ -10,6 +10,7 @@ import { DESTEKLER, destekSecimiCoz, type Destek, type DestekSecimi } from './de
 import { SIRALAMA_OLCUTLERI, type SiralamaOlcutu } from './depo';
 import { seviyeBul, type Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
+import { sandiginSeviyesi } from './dunyaEtkinligi';
 import type { HayatBonusu } from './hayat';
 import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
@@ -106,6 +107,7 @@ export interface EnvanterGoruntusu {
   // #son
 }
 
+const ilk = (sandiklar: number[]) => (sandiklar.length > 0 ? sandiginSeviyesi(sandiklar[0]!) : null);
 export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
   const { durum } = oyun;
   oyun.depo.duzelt(); // Savaşta ilk kez düşen materyale de göz verilir
@@ -130,7 +132,7 @@ export function envanterGoruntusu(oyun: Oyun): EnvanterGoruntusu {
     hayatBonusu: oyun.hayat,
     yasamOzu: durum.yasamOzu,
     cantaYeri: oyun.depo.cantaYeri,
-    sandikSeviyesi: { normal: durum.sandiklar.normal[0] ?? null, boss: durum.sandiklar.boss[0] ?? null },
+    sandikSeviyesi: { normal: ilk(durum.sandiklar.normal), boss: ilk(durum.sandiklar.boss) },
     sandikSiniri: { normal: oyun.depo.sinir('normal'), boss: oyun.depo.sinir('boss') },
     otomatikAralik: oyun.depo.otomatikAralik,
     otomatikKalan: oyun.depo.otomatikKalan,

@@ -81,6 +81,7 @@ export function esyaKarti(o: EsyaOrtak, { esya: e, takili }: KartBilgisi, y: Kar
     el('p', { className: 'knadirlik' }, nadirlikTasi(e.nadirlik), el('b', {}, nadirlik(e).toLocaleUpperCase(dil)), '  ·  ', el('span', { className: erken ? 'eksi' : '' }, t('esya.seviye', { seviye: e.seviye })),
       e.set && el('span', { className: 'setli' }, '  ·  ', t('kart.set', { set: t(`set.${e.set}`) }), setListesi(o, e.set))),
     serit,
+    e.bagli === true && el('p', { className: 'kbagli' }, resim('yildiz_yiyen/amblem.png'), t('kart.bagli')),
     el('div', { className: 'kguc', title: t('ipucu.esyaGucu') }, el('b', {}, t('kart.guc', { guc: sayiYaz(esyaGucu(e), dil) })),
       takili ? el('span', {}, t('kart.takiliBu')) : fark !== 0 && el('span', { className: fark > 0 ? 'arti' : 'eksi' }, t(fark > 0 ? 'kart.guclu' : 'kart.zayif', { fark: sayiYaz(Math.abs(fark), dil) }))),
     el('div', { className: 'kdegerler' }, ...satirlar, !cok && ekYuva > 0 && el('div', { className: 'kdeger' }, el('span', {}, t('kart.ekOzellik')), el('div', { className: 'kekler' }, ...ekler))),

@@ -6,6 +6,7 @@ import { bedelEngeli, birlestirmeEngeli, birlestirmeSansi, ekYuvaSayisi, islemeB
 import { cantadakiler, ekUret, esyaGucu, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type SinifSilahi, type Yuva } from './esya';
 import { sandikSeviyesi } from './esyaSeviyesi';
 import type { EsyaKaynagi } from './esyaKaynagi';
+import { sandiginSeviyesi, sandikBagliMi } from './dunyaEtkinligi';
 import { bosHayatBonusu, type HayatBonusu } from './hayat';
 import { ekle, esyaGeldi } from './istatistik';
 import type { OyunDurumu } from './kayit';
@@ -124,11 +125,12 @@ export class Depo {
   async sandikAc(tur: SandikTuru): Promise<Sonuc<{ esya: Esya; materyal: Materyaller }>> {
     const { durum } = this;
     return this.sirayla(async () => {
-      const seviye = durum.sandiklar[tur][0];
-      if (seviye === undefined) return hata('hata.sandikYok');
+      const sandik = durum.sandiklar[tur][0];
+      if (sandik === undefined) return hata('hata.sandikYok');
       if (this.cantaDolu) return hata('hata.cantaDolu');
-      const esya = await this.kaynak.sandikAc(tur, seviye, this.silahlar);
+      const esya = await this.kaynak.sandikAc(tur, sandiginSeviyesi(sandik), this.silahlar);
       if (!esya) return hata('hata.islemOlmadi');
+      if (sandikBagliMi(sandik)) Object.assign(esya, { satilabilir: false, bagli: true });
       durum.sandiklar[tur].shift();
       ekle(durum.istatistik, 'sandik', 1);
       esyaGeldi(durum.istatistik, esya);
@@ -294,7 +296,7 @@ export class Depo {
       for (const tur of ['normal', 'boss'] as const) {
         while (durum.sandiklar[tur].length > 0) {
           if (!(await kaynak.sandikTuket(tur))) return hata('hata.resetYarim');
-          ver(sandikAltini(tur, durum.sandiklar[tur].shift()!));
+          ver(sandikAltini(tur, sandiginSeviyesi(durum.sandiklar[tur].shift()!)));
         }
       }
       bitince();
@@ -410,7 +412,8 @@ export class Depo {
       const silahlar = parca || !this.silahlar ? siniflar[durum.sinif] : sec(this.silahlar, rastgele);
       const id = `b${Math.floor(durum.sayac.oynanan)}-${Math.floor(rastgele() * 2 ** 40).toString(36)}`;
       const esya = esyaYap(id, yuva, sec(esyalar, rastgele).seviye, nadirlik + 1, silahlar, rastgele);
-      esya.satilabilir = esya.nadirlik >= veri.satisEnAzNadirlik; // Kadim ve Kozmik yalnızca buradan çıkar
+      if (esyalar.some((e) => e.bagli)) esya.bagli = true;
+      esya.satilabilir = !esya.bagli && esya.nadirlik >= veri.satisEnAzNadirlik; // Kadim ve Kozmik yalnızca buradan çıkar
       durum.canta.unshift(esya);
       this.duzelt();
       esyaGeldi(durum.istatistik, esya);

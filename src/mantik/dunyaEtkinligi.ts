@@ -1,0 +1,137 @@
+import type { Anahtar } from '../dil';
+import veri from '../veri/yildizYiyen.json';
+import { materyalEkle } from './ekonomi';
+import type { SandikTuru } from './esya';
+import { bolumSeviyesi } from './esyaSeviyesi';
+import type { OyunDurumu, Sinif } from './kayit';
+
+/** Dünya Bossu'nun oyun ile sunucu arasında gidip gelen verisi. Saatler sunucunundur (ms). */
+export interface HaftaOdulu {
+  hafta: number;
+  sira: number;
+  normal: number;
+  boss: number;
+  kart: number;
+  /** Bossunu kesip yeterince saldıranın ek sandığı `boss` sayısının içindedir. */
+  kesen?: true;
+  /** Titan rozeti ilk kez kazanıldı. */
+  rozet?: true;
+}
+export interface EtkinlikDurumu {
+  simdi: number;
+  hafta: number;
+  /** Pazartesi 08.00-09.00 arası false. */
+  acik: boolean;
+  bitis: number;
+  /** Sıradaki haftanın başı. */
+  acilis: number;
+  hak: number;
+  yenilenme: number;
+  toplam: number;
+  enIyi: number;
+  saldiri: number;
+  can: number;
+  kesim: number;
+  sira: number | null;
+  /** Bir üst ödül basamağı ve ona kalan hasar. */
+  sonraki: { son: number; kalan: number } | null;
+  /** Geçen haftanın ilk üçüyse 1-3. */
+  unvan: number;
+  rozet: boolean;
+  oduller: HaftaOdulu[];
+}
+export interface EtkinlikSatiri {
+  ad: string;
+  sira: number;
+  toplam: number;
+  enIyi: number;
+  saldiri: number;
+  kesim: number;
+  sinif: Sinif;
+  unvan?: number;
+  rozet?: true;
+  ben?: true;
+}
+export interface EtkinlikListesi {
+  kisi: number;
+  satirlar: EtkinlikSatiri[];
+  /** Oyuncunun kendisi ve komşuları. */
+  cevre: EtkinlikSatiri[];
+}
+
+/** Kayıtta duran ödüller: alınan haftalar bir daha verilmez, sığmayan sandıklar bekler. */
+export interface EtkinlikKaydi {
+  alinan: number[];
+  bekleyen: Record<SandikTuru, number>;
+  rozet: boolean;
+}
+export const bosEtkinlikKaydi = (): EtkinlikKaydi => ({ alinan: [], bekleyen: { normal: 0, boss: 0 }, rozet: false });
+export function etkinlikKaydiCoz(ham: unknown): EtkinlikKaydi {
+  const k = (ham ?? {}) as Partial<EtkinlikKaydi>;
+  const adet = (x: unknown) => (Number.isInteger(x) && (x as number) > 0 ? (x as number) : 0);
+  return {
+    alinan: (Array.isArray(k.alinan) ? k.alinan : []).filter((x) => Number.isInteger(x)),
+    bekleyen: { normal: adet(k.bekleyen?.normal), boss: adet(k.bekleyen?.boss) },
+    rozet: k.rozet === true,
+  };
+}
+
+export const ODULLER = veri.oduller;
+export type Basamak = (typeof ODULLER.basamaklar)[number];
+/** Bu sıranın ödül basamağı, ilk 100'ün dışında -1. */
+export const basamakBul = (sira: number | null): number => (sira === null ? -1 : ODULLER.basamaklar.findIndex((b) => sira <= b.son));
+
+export const HAFTALIK_HAK = veri.zaman.gunlukHak * 7;
+const SANDIK_TURLERI = ['normal', 'boss'] as const;
+
+/** Etkinlik sandığı satılamaz eşya verir. `sandiklar` listesinde eksi seviyeyle durur. */
+export const bagliSandik = (seviye: number) => -seviye;
+export const sandiginSeviyesi = (s: number) => Math.abs(s);
+export const sandikBagliMi = (s: number) => s < 0;
+
+/** Haftanın ödülünü kayda geçirir. Aynı hafta ikinci kez verilmez, o zaman false. */
+export function oduluYaz(d: OyunDurumu, odul: HaftaOdulu): boolean {
+  const { etkinlik } = d;
+  if (etkinlik.alinan.includes(odul.hafta)) return false;
+  etkinlik.alinan.push(odul.hafta);
+  for (const tur of SANDIK_TURLERI) etkinlik.bekleyen[tur] += odul[tur];
+  if (odul.kart > 0) materyalEkle(d.materyal, { veriKarti: odul.kart });
+  if (odul.rozet) etkinlik.rozet = true;
+  return true;
+}
+/** Bekleyen sandıklardan yeri olanları alır, alınanları döner. Beklerken sınıra sayılmazlar. */
+export function bekleyenleriAl(d: OyunDurumu, sinir: (tur: SandikTuru) => number): Record<SandikTuru, number> {
+  const alinan = { normal: 0, boss: 0 };
+  const seviye = bagliSandik(bolumSeviyesi(d.enYuksek));
+  for (const tur of SANDIK_TURLERI) {
+    const adet = Math.max(0, Math.min(d.etkinlik.bekleyen[tur], sinir(tur) - d.sandiklar[tur].length));
+    for (let i = 0; i < adet; i++) d.sandiklar[tur].push(seviye);
+    d.etkinlik.bekleyen[tur] -= adet;
+    alinan[tur] = adet;
+  }
+  return alinan;
+}
+
+/** Saldırı bitince şeritte çıkan kart. `sira` sunucudan cevap gelmediyse null. */
+export interface SaldiriSonucu {
+  hasar: number;
+  sira: number | null;
+  hak: number | null;
+  kesildi: number;
+}
+/** Şeridin üstünde çıkan etkinlik kartı. */
+export type EtkinlikKarti = { tur: 'sonuc'; sonuc: SaldiriSonucu } | { tur: 'odul'; odul: HaftaOdulu; /** Sandıkların hepsine yer yok. */ sigmaz: boolean };
+
+/** Dünya Bossu penceresinin gösterdiği her şey. `an`: cevap verilirken sunucu saati. */
+export interface EtkinlikPenceresi {
+  baglanti: 'var' | 'yok' | 'isimYok';
+  an: number;
+  durum: EtkinlikDurumu | null;
+  liste: EtkinlikListesi | null;
+  /** Son saldırıdan önceki sıraya göre yükseliş. */
+  yukselis: number;
+  saldirida: boolean;
+  bekleyen: Record<SandikTuru, number>;
+}
+export type EtkinlikIstegi = 'durum' | 'saldir' | 'odulAl';
+export type EtkinlikCevabi = EtkinlikPenceresi & { hata?: Anahtar };
