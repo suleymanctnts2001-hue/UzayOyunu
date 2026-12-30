@@ -32,6 +32,20 @@ import {
 } from './yetenek';
 import { OYUNCU, Savas, type YetenekGoruntusu, type BossDurumu, type OyuncuDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
 import type { EtkinlikGoruntusu } from './yildizYiyen';
+import type { DunyaBossu } from './titanSavasi';
+import yildizYiyen from '../veri/yildizYiyen.json';
+
+/** Yıldız Yiyen'e süren saldırı. Gemi, destekler ve yetenekler başladığı andaki hâliyle kalır. */
+export interface DunyaSaldirisi {
+  savas: Savas;
+  asama: number;
+  sinif: Sinif;
+  destekler: DestekSecimi;
+  yuvalar: Goruntu['yuvalar'];
+  /** Bittikten sonra geçen saniye. */
+  ara: number;
+}
+const DUNYA_ARASI = 1.8;
 
 /** Çizim tarafına giden anlık görüntü. Düz veridir, süreçler arasında kopyalanabilir. */
 export interface Goruntu {
@@ -110,6 +124,9 @@ export class Oyun {
   /** Steam'e Çek. Bağlantı kurulana kadar null. */
   steam: SteamCekme | null = null;
   private etkinlik: EtkinlikGoruntusu | null = null;
+  dunya: DunyaSaldirisi | null = null;
+  /** Saldırı bitip normal oyuna dönülünce. */
+  dunyaBitti: (savas: Savas) => void = () => {};
   // #gelistirici
   sahteSteam: SahteSteam | null = null;
   // #son
@@ -338,6 +355,7 @@ export class Oyun {
     depo.ilerle(dt);
     const depodan = this.depoOlaylari;
     this.depoOlaylari = [];
+    if (this.dunya) return [...depodan, ...this.dunyaIlerle(this.dunya, dt)];
     if (this.etkinlik) return depodan;
     if (savas.sonuc !== 'suruyor') {
       this.ara += dt;
@@ -391,19 +409,16 @@ export class Oyun {
   }
 
   goruntu(): Goruntu {
-    const s = this.savas;
-    const { durum } = this;
+    const { durum, dunya } = this;
+    const s = dunya?.savas ?? this.savas;
     return {
       savasNo: this.savasNo,
       n: durum.n,
-      ...savasGoruntusu(s, durum.destekler),
-      ...(this.etkinlik && { dusmanlar: [], mermiler: [], boss: null, bossDurumlari: [], etkinSkiller: [], isaretli: null }),
-      etkinlik: this.etkinlik,
-      sinif: durum.sinif,
-      yuvalar: Array.from({ length: YETENEK_YUVASI }, (_, i) => {
-        const id = this.yetenek.yuvalar[i];
-        return i >= this.acikYuva ? 'kilitli' : id ? { id, seviye: this.yetenek.puan[id] ?? 0 } : null;
-      }),
+      ...savasGoruntusu(s, dunya?.destekler ?? durum.destekler),
+      ...(this.etkinlik && !dunya && { dusmanlar: [], mermiler: [], boss: null, bossDurumlari: [], etkinSkiller: [], isaretli: null }),
+      etkinlik: dunya ? this.dunyaGoruntusu(dunya) : this.etkinlik,
+      sinif: dunya?.sinif ?? durum.sinif,
+      yuvalar: dunya?.yuvalar ?? this.yuvaGoruntusu,
       seviye: this.seviye,
       seviyeYolu: seviyeYolu(durum.tecrube[durum.sinif] ?? 0),
       altin: durum.altin,
@@ -459,6 +474,37 @@ export class Oyun {
   etkinligiAc(etkinlik: EtkinlikGoruntusu | null): void {
     this.etkinlik = etkinlik;
     this.savasNo++;
+  }
+
+  private get yuvaGoruntusu(): Goruntu['yuvalar'] {
+    return Array.from({ length: YETENEK_YUVASI }, (_, i) => {
+      const id = this.yetenek.yuvalar[i];
+      return i >= this.acikYuva ? 'kilitli' : id ? { id, seviye: this.yetenek.puan[id] ?? 0 } : null;
+    });
+  }
+
+  /** Yıldız Yiyen'e 90 saniyelik saldırı. Normal savaş bekler, altın, tecrübe ve sandık gelmez. */
+  dunyaBaslat(boss: DunyaBossu, asama: number): void {
+    const { durum } = this;
+    // Bossun saldırısı oyuncunun ulaştığı en yüksek bölüme göredir: herkes savaşın çoğunda ayakta kalabilsin
+    const savas = new Savas(durum.enYuksek, this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri(), durum.reset, boss);
+    savas.destekSeviyeleri = { ...durum.destekSeviye };
+    savas.hayat = this.hayat;
+    savas.ekipman = ekipmanEtkisi(this.takili);
+    this.dunya = { savas, asama, sinif: durum.sinif, destekler: durum.destekler, yuvalar: this.yuvaGoruntusu, ara: 0 };
+    this.savasNo++;
+  }
+  private dunyaIlerle(d: DunyaSaldirisi, dt: number): OyunOlayi[] {
+    if (d.savas.sonuc === 'suruyor') return d.savas.ilerle(dt);
+    if ((d.ara += dt) < DUNYA_ARASI) return [];
+    this.dunya = null;
+    this.savasNo++;
+    this.dunyaBitti(d.savas);
+    return [];
+  }
+  private dunyaGoruntusu({ savas, asama }: DunyaSaldirisi): EtkinlikGoruntusu {
+    const [boss] = savas.dusmanlar;
+    return { asama, can: boss ? boss.can / boss.enCokCan : 0, sure: savas.kalanSure / yildizYiyen.savas.sure, saldiri: { hasar: savas.titan?.hasar ?? 0, kalan: savas.kalanSure } };
   }
 
   private savasBaslat(n: number): void {

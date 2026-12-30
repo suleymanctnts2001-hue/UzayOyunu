@@ -1,6 +1,6 @@
 import { bolumAdi, bolumBul, SEKTOR_BOLUMU } from '../mantik/bolum';
 import type { Goruntu } from '../mantik/oyun';
-import type { Cevir } from '../dil';
+import { sayiYaz, type Cevir, type Dil } from '../dil';
 import harita from '../veri/harita.json';
 import { boyutlandir, cerceveYolu, egik, gorselYukle } from './gorseller';
 import { rutbeGorseli } from './rutbe';
@@ -23,13 +23,13 @@ export class BolumGostergesi {
   /** Son istenen rütbenin rozeti. */
   private rozet: { reset: number; resim: HTMLCanvasElement | null } = { reset: -1, resim: null };
 
-  private constructor(private readonly olcek: number, private readonly gezegenler: readonly HTMLCanvasElement[], private readonly simgeler: readonly HTMLCanvasElement[], private readonly t: Cevir) {
+  private constructor(private readonly olcek: number, private readonly gezegenler: readonly HTMLCanvasElement[], private readonly simgeler: readonly HTMLCanvasElement[], private readonly t: Cevir, private readonly dil: Dil) {
     this.terfiYolu = cerceveYolu(TERFI.en * olcek, TERFI.boy * olcek, 7 * olcek, 0);
   }
 
-  static async yukle(olcek: number, t: Cevir): Promise<BolumGostergesi> {
+  static async yukle(olcek: number, t: Cevir, dil: Dil): Promise<BolumGostergesi> {
     return new BolumGostergesi(olcek, await Promise.all(harita.map(async (h) => boyutlandir(await gorselYukle(h.ikon), GEZEGEN.en * olcek))),
-      await Promise.all(ZORLUK_KODU.map(async (_, i) => boyutlandir(await gorselYukle(zorlukSimgesi(i + 1)), SIMGE.en * olcek))), t);
+      await Promise.all(ZORLUK_KODU.map(async (_, i) => boyutlandir(await gorselYukle(zorlukSimgesi(i + 1)), SIMGE.en * olcek))), t, dil);
   }
 
   /** İmleç terfi düğmesinde mi? `x` ve `y` tuval pikselidir. */
@@ -40,6 +40,7 @@ export class BolumGostergesi {
 
   ciz(c: CanvasRenderingContext2D, g: Goruntu, saniye: number, yaz: Yaz): void {
     const o = this.olcek;
+    if (g.etkinlik) return this.etkinlikCiz(c, g.etkinlik, yaz);
     const { sektor, zorluk, bolum } = bolumBul(g.n);
     const ortala = (resim: HTMLCanvasElement, x: number, y: number) => c.drawImage(resim, Math.round(x * o - resim.width / 2), Math.round(y * o - resim.height / 2));
     ortala(this.gezegenler[sektor - 1]!, GEZEGEN.x, GEZEGEN.y);
@@ -69,6 +70,19 @@ export class BolumGostergesi {
         c.globalAlpha = 1;
       }
       c.fill(yol);
+    }
+  }
+
+  /** Dünya bossunda: ad, bu saldırının hasarı ve kalan süre. */
+  private etkinlikCiz(c: CanvasRenderingContext2D, { saldiri, sure }: NonNullable<Goruntu['etkinlik']>, yaz: Yaz): void {
+    const o = this.olcek;
+    yaz(this.t('etkinlik.ad'), (GEZEGEN.x - 10) * o, SATIR * o, 12.5, '#ffd777', 'left');
+    if (saldiri) yaz(this.t('etkinlik.seritHasar', { hasar: sayiYaz(saldiri.hasar, this.dil), sure: Math.ceil(saldiri.kalan) }), YAZI_SAG * o, SATIR * o, 11, '#ffecc4', 'right');
+    const sol = GEZEGEN.x - 10;
+    const en = CIZGI.sol + CIZGI.en - sol;
+    for (const [oran, renk] of [[1, '#3a2a14'], [sure, '#ffc44d']] as const) {
+      c.fillStyle = renk;
+      if (oran > 0.01) c.fill(egik(o, sol, CIZGI.ust, en * oran, CIZGI.boy, 2));
     }
   }
 

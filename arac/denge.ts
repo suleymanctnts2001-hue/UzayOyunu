@@ -3,6 +3,7 @@
  * 1) Sıfırdan başlayan bir oyuncu sektörü bitirene kadar oynar, sandık açar, iyi eşyayı takar.
  * IKILI=1 ile bütün destek ikilileri aynı güçte karşılaştırılır.
  * ZAMAN=dosya.json ile tek tohumun saat saat gelişimi yazılır: seviye, derece, birleştirme, boss yenilgileri.
+ * DUNYA=1 ile tek tohumun her günkü gücüyle Yıldız Yiyen'e 90 saniyelik saldırının hasarı yazılır.
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
 import { writeFileSync } from 'node:fs';
@@ -153,6 +154,23 @@ async function sandiklariAc(oyun: Oyun): Promise<void> {
   oyun.gucuYenile();
 }
 
+/** O günkü gemiyle Yıldız Yiyen'e saldırıların ortalaması. */
+function dunyaOlc(oyun: Oyun, gun: number) {
+  const { durum } = oyun;
+  let hasar = 0, sure = 0;
+  const adet = 6;
+  for (let i = 0; i < adet; i++) {
+    const s = new Savas(durum.enYuksek, oyun.savas.oyuncu, rastgeleKur(gun * 100 + i), durum.destekler, savasYetenekleri(agac(SINIF), oyun.yetenek), durum.reset, { can: 1e15, kalan: 1e15 });
+    s.destekSeviyeleri = durum.destekSeviye;
+    s.hayat = oyun.hayat;
+    s.ekipman = ekipmanEtkisi(durum.kusanilan[SINIF] ?? {});
+    while (s.sonuc === 'suruyor') s.ilerle(ADIM);
+    hasar += s.titan!.hasar / adet;
+    sure += s.sure / adet;
+  }
+  console.log(`gün ${gun}\tseviye ${oyun.seviye}\t${bolumYazisi(durum.enYuksek)}\treset ${durum.reset}\tsaldırı ${Math.round(oyun.savas.oyuncu.saldiri)}\thasar ${Math.round(hasar)}\tdayanma ${sure.toFixed(0)} sn`);
+}
+
 async function oyna(tohum: number) {
   let no = 0;
   const kaynak = new YerelKaynak(rastgeleKur(tohum + 99), () => String(no++));
@@ -160,12 +178,14 @@ async function oyna(tohum: number) {
   const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler; yetenek: SavasYetenekleri; destekSeviye: DestekSeviyeleri; hayat: HayatBonusu; ekipman: EkipmanEtkisi }>();
   let sure = 0;
   let yenilgi = 0;
+  let gun = 0;
   while (!gecis.has(BOLUM_SAYISI - 1) && sure < EN_COK_SAAT * 3600) {
     const suruyordu = oyun.savas.sonuc === 'suruyor';
     oyun.ilerle(ADIM);
     sure += ADIM;
     zaman.saat = sure / 3600;
     zaman.seviye[oyun.seviye] ??= zaman.saat;
+    if (process.env.DUNYA && zaman.saat >= gun * GUNLUK_SAAT + 1) dunyaOlc(oyun, gun++);
     if (zaman.saat >= zaman.saatlik.length) {
       const { saldiri, can } = oyun.savas.oyuncu;
       zaman.saatlik.push({ s: zaman.saatlik.length, seviye: oyun.seviye, n: oyun.durum.enYuksek, saldiri, can, altin: oyun.durum.altin, kazanilan: oyun.durum.istatistik.tum.altin, derece: Object.values(oyun.durum.kusanilan[SINIF] ?? {}).map((e) => e.nadirlik) });

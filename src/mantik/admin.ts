@@ -13,6 +13,7 @@ import { esyaYap, sec, SETLER, YUVALAR, type SandikTuru, type SetAdi } from './e
 import { DUGUMLER } from './hayat';
 import type { Oyun } from './oyun';
 import { bosYetenek, type Aktif } from './yetenek';
+import yildizYiyen from '../veri/yildizYiyen.json';
 import yetenekVerisi from '../veri/yetenekler.json';
 
 export const ADMIN_HIZLARI = [1, 2, 5, 10] as const;
@@ -31,7 +32,10 @@ export type AdminIslemi =
   | { is: 'bossSkilli'; sektor: number; sira: number; kademe: Kademe }
   | { is: 'olumsuz'; acik: boolean }
   /** Yıldız Yiyen sahnesi, 0 kapatır. */
-  | { is: 'yildizYiyen'; asama: number };
+  | { is: 'yildizYiyen'; asama: number }
+  /** Sunucusuz deneme saldırısı, hak harcamaz. */
+  | { is: 'dunyaSaldir'; asama: number }
+  | { is: 'titanSkilli'; kademe: Kademe };
 
 export interface AdminDurumu {
   /** `gecici`: geliştirici sürümü, kayıt durur. `kalici`: arkadaş denemesindeki admin hesabı. */
@@ -161,6 +165,15 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
     case 'yildizYiyen':
       if (![0, 1, 2, 3, 4].includes(k.asama)) return false;
       oyun.etkinligiAc(k.asama ? { asama: k.asama, can: 0.7, sure: 0.8 } : null);
+      break;
+    case 'dunyaSaldir':
+      if (![1, 2, 3, 4].includes(k.asama)) return false;
+      oyun.dunyaBaslat({ can: yildizYiyen.savas.can, kalan: yildizYiyen.savas.can }, k.asama);
+      break;
+    case 'titanSkilli':
+      if (![0, 1, 2].includes(k.kademe)) return false;
+      if (!oyun.dunya) oyun.dunyaBaslat({ can: yildizYiyen.savas.can, kalan: yildizYiyen.savas.can }, 1);
+      oyun.dunya!.savas.adminBossSkilli(k.kademe);
       break;
     case 'oz':
       durum.yasamOzu += 500;

@@ -1238,5 +1238,14 @@
   "hayat.herSeviye": "her seviye",
   "admin.yildizYiyen": "Yıldız Yiyen (sahne denemesi)",
   "admin.gezegen": "Gezegen {asama}",
-  "admin.kapat": "Kapat"
+  "admin.dunyaSaldir": "Saldır (deneme)",
+  "admin.kapat": "Kapat",
+  "etkinlik.ad": "YILDIZ YİYEN",
+  "etkinlik.normal": "Yıkım Yumruğu",
+  "etkinlik.ozel": "Meteor Yağmuru",
+  "etkinlik.rage": "Yıldız Işını",
+  "etkinlik.kesildi": "YILDIZ YİYEN YENİLDİ!",
+  "etkinlik.sureBitti": "Saldırı bitti",
+  "etkinlik.gemiDustu": "Gemin düştü",
+  "etkinlik.seritHasar": "Hasar {hasar} · {sure} sn"
 }

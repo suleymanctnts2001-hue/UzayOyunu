@@ -5,6 +5,8 @@ import veri from '../veri/savas.json';
 import yetenekVerisi from '../veri/yetenekler.json';
 import sektorler from '../veri/sektorler.json';
 import { BOSS_GIRISI, bossKunyesi, BossSavasi, type BossGoruntusu, type BossOlayi, type GemiEtkisi, type Kademe } from './bossSavasi';
+import { TitanSavasi, type AnaBoss, type DunyaBossu, type TitanOlayi } from './titanSavasi';
+import yildizYiyen from '../veri/yildizYiyen.json';
 import { bolumBul, type Bolum } from './bolum';
 import { bolumDalgalari, dalgaOlcegi, dalgaYerleri, hizliKesim, type Guc } from './dalga';
 import { alinanHasar, dusmanCan, dusmanSaldiri, type DusmanTipi, type Ozellikler } from './formuller';
@@ -142,6 +144,7 @@ export type SavasOlayi =
   | { tur: 'donus'; hedef: number }
   | { tur: 'cagirma' }
   | BossOlayi
+  | TitanOlayi
   /** Kamikaze gemiye çarptı. */
   | { tur: 'carpma'; hedef: number }
   /** Kalkancının kalkanı mermiyi karşıladı. */
@@ -224,7 +227,7 @@ export class Savas {
   private yagmaciAtisi = 0;
   private bossSayaci = 0; // Bossun savaşa girdiğinden beri geçen süre
   /** 10. bölümün 3 barlı bossu, yalnızca sahnedeyken. */
-  private ana: BossSavasi | null = null;
+  private ana: AnaBoss | null = null;
   /** Bossun saldırılarından gemide kalan etkiler. */
   private bossEtkileri: Partial<Record<GemiEtkisi['tur'], { oran: number; kalan: number }>> = {};
   private olcek: Guc = { can: 1, saldiri: 1 };
@@ -248,13 +251,15 @@ export class Savas {
     readonly destekler: readonly Destek[] = [],
     yetenekler: SavasYetenekleri = { aktifler: [], usta: null },
     private readonly reset = 0,
+    /** Verilirse savaş Yıldız Yiyen'e süreli saldırıdır: sektörün etkileri işlemez, boss ölünce yeniden gelir. */
+    private readonly dunya: DunyaBossu | null = null,
   ) {
     this.bolum = bolumBul(n);
     const { sektor, zorluk } = this.bolum;
     const s = sektorler[sektor - 1]!;
-    this.etkiler = s.etki;
-    this.dalgalar = bolumDalgalari(n);
-    if (sektor === ozelAv.sektor) {
+    this.etkiler = dunya ? {} : s.etki;
+    this.dalgalar = dunya ? [['boss']] : bolumDalgalari(n);
+    if (!dunya && sektor === ozelAv.sektor) {
       // Nadir av, dalganın ilk küçük düşmanının yerine gelir.
       for (const d of this.dalgalar) {
         const kucuk = d.findIndex((tip) => tip === 'suru' || tip === 'hizli');
@@ -264,7 +269,7 @@ export class Savas {
     const { tur } = this.bolum;
     // Orta boss 1. zorlukta 1, sonrakilerde 2 mekanik kullanır. 3 barlı bossun kuralları BossSavasi'ndadır.
     this.bossCani = tur === 'boss' ? bossKunyesi(this.bolum).can : s[tur === 'normal' ? 'miniboss' : 'ortaboss'].can;
-    this.bossMekanikleri = tur === 'ortaboss' ? s.ortaboss.mekanikler.slice(0, zorluk) : [];
+    this.bossMekanikleri = tur === 'ortaboss' && !dunya ? s.ortaboss.mekanikler.slice(0, zorluk) : [];
     this.dalgaSayisi = this.dalgalar.length;
     this.can = oyuncu.can;
     for (const d of destekler) this.destekCani[d] = 1;
@@ -399,7 +404,8 @@ export class Savas {
       this.can = 0;
       this.sonuc = 'yenildi';
       this.olaylar.push({ tur: 'olum', hedef: OYUNCU });
-    } else if (this.dusmanlar.length === 0) {
+    } else if (this.dunya && this.kalanSure <= 0) this.sonuc = 'kazandi';
+    else if (this.dusmanlar.length === 0) {
       if (this.araSayaci === 0 && this.hayat.dalgaSifasi > 0 && this.can < this.oyuncu.can) this.gemiyiIyilestir(this.oyuncu.can * this.hayat.dalgaSifasi);
       this.araSayaci += dt * (1 + this.hayat.dalgaHizi);
       if (this.dalga + 1 >= this.dalgaSayisi) this.sonuc = 'kazandi';
@@ -446,7 +452,7 @@ export class Savas {
     this.bossEtkileri = {};
     const dalga = this.dalgalar[this.dalga]!;
     this.olcek = dalgaOlcegi(this.bolum.n, this.dalga);
-    this.ana = dalga[0] === 'boss' ? this.bossKur() : null;
+    this.ana = this.dunya ? this.titanKur() : dalga[0] === 'boss' ? this.bossKur() : null;
     const yerler = dalgaYerleri(dalga);
     dalga.forEach((tip, i) => {
       const { parca, can } = hizliKesim(this.bolum.n, tip, (dusmanCan(this.bolum.n, tip, this.reset) * this.olcek.can) / this.oyuncu.saldiri);
@@ -454,6 +460,17 @@ export class Savas {
     });
   }
 
+  /** Yıldız Yiyen'e saldırının sonucu, normal savaşta null. */
+  get titan(): TitanSavasi | null {
+    return this.ana instanceof TitanSavasi ? this.ana : null;
+  }
+  /** Süreli saldırının kalan saniyesi. */
+  get kalanSure(): number {
+    return this.dunya ? Math.max(0, yildizYiyen.savas.sure - this.sure) : Infinity;
+  }
+  private titanKur(): TitanSavasi {
+    return new TitanSavasi({ vur: (kat, kademe) => this.bossVurdu(OYUNCU, kat, kademe), olay: (o) => this.olaylar.push(o) });
+  }
   private bossKur(): BossSavasi {
     return new BossSavasi(bossKunyesi(this.bolum), {
       hedefSec: (hedef) => (hedef === 'hepsi' ? null : hedef === 'gemi' ? OYUNCU : this.atisHedefi()),
@@ -517,6 +534,12 @@ export class Savas {
       ...bolunme,
     });
     this.dusmanlar.sort((a, b) => sirasi(a) - sirasi(b));
+    if (!this.dunya) return;
+    const [boss] = this.dusmanlar;
+    boss!.can = this.dunya.kalan;
+    boss!.enCokCan = this.dunya.can;
+    boss!.saldiri *= yildizYiyen.savas.saldiriKati;
+    boss!.giris = 1; // Titan sahnededir, gemi gelir
   }
 
   private ofkeli(): boolean {

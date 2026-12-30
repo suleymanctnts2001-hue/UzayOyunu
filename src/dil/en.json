@@ -1238,5 +1238,14 @@
   "hayat.herSeviye": "per level",
   "admin.yildizYiyen": "Star Eater (scene test)",
   "admin.gezegen": "Planet {asama}",
-  "admin.kapat": "Close"
+  "admin.dunyaSaldir": "Attack (test)",
+  "admin.kapat": "Close",
+  "etkinlik.ad": "STAR EATER",
+  "etkinlik.normal": "Ruin Fist",
+  "etkinlik.ozel": "Meteor Rain",
+  "etkinlik.rage": "Star Beam",
+  "etkinlik.kesildi": "STAR EATER DEFEATED!",
+  "etkinlik.sureBitti": "Attack over",
+  "etkinlik.gemiDustu": "Your ship went down",
+  "etkinlik.seritHasar": "Damage {hasar} · {sure} s"
 }

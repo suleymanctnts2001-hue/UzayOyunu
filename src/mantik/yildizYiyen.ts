@@ -18,4 +18,6 @@ export interface EtkinlikGoruntusu {
   asama: number;
   can: number;
   sure: number;
+  /** Süren saldırı, yalnızca sahne açıkken yok. */
+  saldiri?: { hasar: number; kalan: number };
 }

@@ -3,7 +3,9 @@ const adresler = import.meta.glob<string>(
     '../../gorseller/{gemiler,haritalar,efektler,durum,materyal,menu,harita_ekrani,hayat_agaci,hayat_agaci/dugum,bar,panel,sandiklar,sembol,rutbe,skill_efektleri,siralama_ekrani,dronlar,zorluk,zincir}/*.png',
     '../../gorseller/siralama_ekrani/ikonlar/*.png',
     '../../gorseller/sandiklar/efekt/*.png',
-    '../../gorseller/yildiz_yiyen/{,can_bari/,gezegen/,taslar/}*.png',
+    '../../gorseller/yildiz_yiyen/{,can_bari/,gezegen/,taslar/,yan_pozlar/}*.png',
+    '../../gorseller/yildiz_yiyen/skiller/{sok_dalgasi,meteor,isin,kuyruklu_kure}.png',
+    '../../gorseller/yildiz_yiyen/vurus/{yildiz_halka,patlama,catlak,sarmal}.png',
     '!../../gorseller/yildiz_yiyen/{el_isaret,el_yumruk,bas_kukreme}.png',
     '!../../gorseller/sandiklar/*_kapali.png', // Büyük boy, oyunda `_kucuk` olanlar kullanılır
     '../../gorseller/logo/starbelt_logo_isikli.png',

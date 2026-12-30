@@ -27,6 +27,9 @@ function olaySesi(olay: OyunOlayi, sinif: Sinif): Efekt | null {
     case 'carpma': return 'buyukPatlama';
     case 'bossAtisi': return olay.tip === 'cagir' ? 'kalkan' : 'dusmanAtisi';
     case 'bossDarbesi': return olay.sira > 0 ? null : olay.kademe === 2 || olay.tip === 'hedefte' ? 'buyukPatlama' : 'kucukPatlama';
+    case 'titanSkilli': return olay.kademe === 2 ? 'bossUyarisi' : null;
+    case 'titanDarbesi': return olay.kademe === 0 ? 'kucukPatlama' : olay.kademe === 1 || olay.sira === 0 ? 'buyukPatlama' : null;
+    case 'titanKesildi': return 'bossOlumu';
     case 'kalkanVurusu': return olay.kirildi ? 'kalkan' : 'vurus';
     case 'setPatlamasi': return 'kucukPatlama';
     case 'yetenek': return yetenekSesi[olay.id] ?? 'yetenek';
@@ -59,8 +62,8 @@ export function kareSesleri(onceki: Goruntu | null, g: Goruntu, olaylar: OyunOla
 export const bossOdasiMi = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'>) =>
   bolumBul(g.n).tur !== 'normal' && g.dalga === g.dalgaSayisi - 1;
 
-export const muzikSec = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'>): Muzik =>
-  bossOdasiMi(g) ? 'boss' : `sektor${bolumBul(g.n).sektor}`;
+export const muzikSec = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'> & { etkinlik?: unknown }): Muzik =>
+  g.etkinlik || bossOdasiMi(g) ? 'boss' : `sektor${bolumBul(g.n).sektor}`;
 
 /** Ana penceredeki işlemin sesi. `eskiNadirlik`: birleştirilen eşyaların nadirliği. */
 export function komutSesleri(komut: Komut, sonuc: KomutSonucu): CalinacakSes[] {

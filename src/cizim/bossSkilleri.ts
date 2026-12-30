@@ -250,7 +250,7 @@ export class BossSkilleri {
 }
 
 /** Işının iki ucu da düz bir kesik gibi durmasın: sağı bossun içinde, solu geminin burnunda erir. */
-function ucuSil(resim: HTMLCanvasElement): void {
+export function ucuSil(resim: HTMLCanvasElement): void {
   const c = resim.getContext('2d')!;
   const g = c.createLinearGradient(resim.width * 0.86, 0, resim.width, 0);
   g.addColorStop(0, '#0000');
@@ -272,7 +272,7 @@ function ucuSil(resim: HTMLCanvasElement): void {
 }
 
 /** Işının gemiye değen ucunun yakın yüzü, bossa doğru saydamlaşır. */
-function isinUcu(resim: HTMLCanvasElement): HTMLCanvasElement {
+export function isinUcu(resim: HTMLCanvasElement): HTMLCanvasElement {
   const [tuval, c] = tuvalAc(resim.width, resim.height);
   c.drawImage(onYuz(resim), 0, 0);
   const g = c.createLinearGradient(resim.width * 0.12, 0, resim.width * 0.42, 0);

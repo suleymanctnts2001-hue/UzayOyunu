@@ -2,7 +2,13 @@
   "zaman": { "utcFarki": 3, "baslangicSaati": 9, "bitisSaati": 8, "gunlukHak": 3 },
   "gezegenAsamalari": [1, 1, 2, 2, 3, 3, 4],
   "kareHizi": 60,
+  "savas": {
+    "sure": 90, "can": 12000000, "saldiriKati": 0.35, "ilkSkil": 2.5, "bekleme": 4, "sira": [0, 1, 2],
+    "skilHasari": [1.2, 2.1, 3], "gecis": 0.16, "daralma": 0.16, "acilis": 0.86, "vurusAni": 0.06, "ucus": [0.55, 0.7],
+    "isin": { "toplama": 1, "sure": 1.9, "ilk": 0.25, "vurus": 5 }
+  },
   "serit": {
+    "skiller": { "dalga": 0.95, "meteor": 0.95, "isin": 0.78, "isinBoyu": 480, "kure": 0.34, "sarmal": 0.62, "vurus": 0.85, "el": 0.5 },
     "zemin": { "olcek": 0.51, "x": -110, "ufuk": 160 },
     "titan": { "olcek": 0.388, "x": 412, "y": -3 },
     "gezegen": { "x": 574, "y": 106, "olcek": 0.245 },

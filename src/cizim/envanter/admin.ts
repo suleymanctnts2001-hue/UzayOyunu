@@ -13,6 +13,7 @@ import { yetenekIkonu } from '../yetenekYazisi';
 import { el, resim } from './el';
 import type { PanelOrtak } from './yetenekler';
 
+const TITAN_SKILI = ['etkinlik.normal', 'etkinlik.ozel', 'etkinlik.rage'] as const;
 const SEVIYELER = [1, 10, 15, 30, 50, 75, 99];
 
 /** Hesabı sıfırlama iki tıklama ister, ikincisi 5 saniye içinde. */
@@ -87,6 +88,6 @@ export function adminPaneli({ d, t, gonder }: PanelOrtak, admin: AdminDurumu): H
       grup(t('admin.secenek'),
         dugme(t('admin.olumsuz'), { is: 'olumsuz', acik: !admin.olumsuz }, admin.olumsuz),
         ...(['agacDoldur', 'agacBosalt'] as const).map((is) => dugme(t(`admin.${is}`), { is })))),
-    grup(t('admin.yildizYiyen'), ...[1, 2, 3, 4].map((asama) => dugme(t('admin.gezegen', { asama }), { is: 'yildizYiyen', asama })), dugme(t('admin.kapat'), { is: 'yildizYiyen', asama: 0 })),
+    grup(t('admin.yildizYiyen'), ...[1, 2, 3, 4].map((asama) => dugme(t('admin.gezegen', { asama }), { is: 'yildizYiyen', asama })), dugme(t('admin.dunyaSaldir'), { is: 'dunyaSaldir', asama: 1 }), ...([0, 1, 2] as const).map((kademe) => dugme(t(TITAN_SKILI[kademe]), { is: 'titanSkilli', kademe })), dugme(t('admin.kapat'), { is: 'yildizYiyen', asama: 0 })),
     grup(t('admin.ver'), ...SETLER.map((set) => dugme(t('admin.set', { set: t(`set.${set}`) }), { is: 'set', set })), ...(['altin', 'oz', 'materyal', 'sandik', 'esya', 'dokuzlu'] as const).map((is) => dugme(t(`admin.${is}`), { is })))));
 }
