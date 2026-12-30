@@ -6,6 +6,8 @@
  * DUNYA=1 ile tek tohumun her günkü gücüyle Yıldız Yiyen'e 90 saniyelik saldırının hasarı yazılır.
  * KAPI=dosya.json ile tek tohumun her günkü gemisi yazılır, Kara Delik'te kaçıncı dalgaya ulaştığını `arac/kapiDenge.ts` ölçer. TUR ile birlikte terfiler de sürer.
  * MARKET=al|sat|satdlc|hepsi ile oyuncu Hurdacı'dan alabildiği her şeyi alır, günlük hakkıyla fazla materyalini satar ya da ikisini birden yapar.
+ * AVGEMI=dosya.json ile belirli seviyelere ilk varan gemi yazılır, korsanlara verdiği hasarı `arac/avDenge.ts` ölçer.
+ * AV=0.25 ile oyuncu açık zamanının bu kadarını Korsan Avı'nda geçirir, parasını AVSIRA sırasıyla mağazada harcar.
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
 import { writeFileSync } from 'node:fs';
@@ -28,6 +30,9 @@ import destekVerisi from '../src/veri/destekler.json';
 import { birlestirmeAdaylari, seviyeGrubu } from '../src/mantik/uretim';
 import { kalanStok, SATILABILIR, satisHakki, satisTutari, yuvaAdedi, type Alim } from '../src/mantik/hurdaci';
 import hurdaci from '../src/veri/hurdaci.json';
+import { korsanFiyati, korsanStogu, type HaftalikUrun } from '../src/mantik/korsan';
+import korsanVerisi from '../src/veri/korsan.json';
+import type { AvGemisi } from './avDenge';
 import veri from '../src/veri/savas.json';
 import siniflar from '../src/veri/siniflar.json';
 import yetenekVerisi from '../src/veri/yetenekler.json';
@@ -203,6 +208,35 @@ function marketeUgra(oyun: Oyun, saat: number, tohum: number, hesap: { harcanan:
 }
 const depoyaTak = (oyun: Oyun, id: string) => { oyun.depo.kusan(id); oyun.gucuYenile(); };
 
+/** Açık geçen 8 saatin avda geçen payı. Kalan 4 saat kapalı kazançtır, av ona dokunmaz. */
+const AV = Number(process.env.AV ?? 0);
+const AVSIRA = (process.env.AVSIRA ?? 'yasamOzu,yagmaKarti,amiralSandigi,setParcasi,korsanSandigi,veriKarti').split(',') as HaftalikUrun[];
+const AV_PARASI = Number(process.env.AVPARA ?? 62); // Ortalama oyuncunun saatlik parası, `arac/avDenge.ts` ölçer
+for (const [ad, stok] of Object.entries(JSON.parse(process.env.AVSTOK ?? '{}'))) korsanVerisi.magaza.haftalik[ad as HaftalikUrun].stok = stok as number;
+const avHesabi: Record<string, number> = {};
+/** Bir günün avı: savaş durur, para ortalamadan gelir. Amiral Gemisi'nin sandığı saatte 0,074 kez çıkar. */
+async function avaCik(oyun: Oyun, saat: number, tohum: number, r: () => number): Promise<void> {
+  const { korsan } = oyun.durum;
+  const avSaati = 8 * AV;
+  korsan.para += Math.round(AV_PARASI * avSaati);
+  if (r() < avSaati * 0.074) korsan.sandik++;
+  oyun.hurdaciSaati = () => marketAni(saat, tohum);
+  oyun.korsanGoruntusu();
+  const once = oyun.durum.canta.length;
+  for (const urun of AVSIRA) {
+    while (korsan.para >= korsanFiyati(urun) && korsanStogu(korsan, urun) > 0) {
+      const yuva = YUVALAR.filter((y) => !y.endsWith('Silah')).sort((a, b) => (oyun.durum.kusanilan[SINIF]?.[a] ? deger(oyun.durum.kusanilan[SINIF]![a]!) : 0) - (oyun.durum.kusanilan[SINIF]?.[b] ? deger(oyun.durum.kusanilan[SINIF]![b]!) : 0))[0]!;
+      if (!oyun.korsandanAl({ urun, kalan: korsanStogu(korsan, urun), ...(urun === 'setParcasi' && { yuva }) }).tamam) break;
+      avHesabi[urun] = (avHesabi[urun] ?? 0) + 1;
+    }
+  }
+  if (oyun.durum.canta.length > once) await sandiklariAc(oyun);
+}
+
+/** AVGEMI için gemiler. */
+const AV_SEVIYELERI = [1, 5, 10, 25, 50, 75, 95, 99];
+const avGemileri: AvGemisi[] = [];
+
 /** O günkü gemiyle Yıldız Yiyen'e saldırıların ortalaması. */
 function dunyaOlc(oyun: Oyun, gun: number) {
   const { durum } = oyun;
@@ -231,6 +265,8 @@ async function oyna(tohum: number) {
   let sure = 0;
   let yenilgi = 0;
   let gun = 0;
+  let avGunu = 1;
+  const avZari = rastgeleKur(tohum + 777);
   const hesap = { harcanan: 0, satis: 0, alinan: {} as Record<string, number> };
   let oncekiTurlar = 0; // Biten turların süresi
   while (!gecis.has(BOLUM_SAYISI - 1) && sure < EN_COK_SAAT * 3600) {
@@ -239,6 +275,17 @@ async function oyna(tohum: number) {
     sure += ADIM;
     zaman.saat = sure / 3600;
     zaman.seviye[oyun.seviye] ??= zaman.saat;
+    if (process.env.AVGEMI && oyun.seviye >= (AV_SEVIYELERI[avGemileri.length] ?? Infinity)) {
+      const { durum } = oyun;
+      avGemileri.push(structuredClone({ sinif: SINIF, seviye: oyun.seviye, n: durum.enYuksek, reset: durum.reset, guc: oyun.savas.oyuncu, yetenek: savasYetenekleri(agac(SINIF), oyun.yetenek), hayat: oyun.hayat, ekipman: ekipmanEtkisi(durum.kusanilan[SINIF] ?? {}), destekler: durum.destekler, destekSeviye: durum.destekSeviye }));
+      writeFileSync(process.env.AVGEMI, JSON.stringify(avGemileri));
+      if (avGemileri.length === AV_SEVIYELERI.length) process.exit();
+    }
+    if (AV > 0 && (oncekiTurlar + sure) / 3600 >= avGunu * GUNLUK_SAAT) {
+      avGunu++;
+      sure += 8 * AV * 3600;
+      await avaCik(oyun, (oncekiTurlar + sure) / 3600, tohum, avZari);
+    }
     if (process.env.DUNYA && zaman.saat >= gun * GUNLUK_SAAT + 1) dunyaOlc(oyun, gun++);
     if (process.env.KAPI && oncekiTurlar + sure >= gemiler.length * GUNLUK_SAAT * 3600) {
       const { durum } = oyun;
@@ -375,5 +422,6 @@ for (const { oyun, gecis: g, sure, yenilgi, hesap } of oyunlar) {
       `seviye ${oyun.seviye}, ${yenilgi} yenilgi, altın ${Math.round(altin)}, öz ${yasamOzu}, ağaçta ${hayatOzu(oyun)} öz, ${JSON.stringify(materyal)}`,
   );
   console.log('  Duraklar:', [49, 99, 119, 129, 139, 144, 148].map((n) => `${bolumYazisi(n)} ${g.get(n)?.saat.toFixed(0) ?? '-'}`).join(', '));
+  if (AV > 0) console.log(`  Av: günde ${8 * AV} saat, kalan para ${oyun.durum.korsan.para}, alınan ${JSON.stringify(avHesabi)}`);
   if (MARKET !== 'hic') console.log(`  Market: kazanılan altın ${Math.round(oyun.durum.istatistik.tum.altin)}, harcanan ${Math.round(hesap.harcanan)}, satıştan ${hesap.satis}, alınan ${JSON.stringify(hesap.alinan)}`);
 }

@@ -1101,6 +1101,8 @@ export class SavasCizimi {
   private sayiYeri(kimlik: number, yer: Nokta, boy: number, sapma: number): Nokta {
     const o = this.olcek;
     const d = this.g?.dusmanlar.find((x) => x.id === kimlik);
+    // Korsan gemisinin üstünde can ve ışık hızı barları var, sayı burnunun yanından süzülür
+    if (d?.korsan) return { x: yer.x - Math.max(58, korsan.gemiler[d.korsan].genislik * 0.42) * o + this.sapma(sapma * 0.6), y: korsan.sahne.gemi.y * o - 14 * o };
     const destek = this.destekBul(kimlik);
     if ((!d && !destek) || !this.sektor || (d && dusmanVerisi.tipler[d.tip].boss)) return { x: yer.x + this.sapma(sapma), y: yer.y - (destek || d ? 26 : 34) * o };
     const [ust, en] = d ? [this.barUstu(d), this.barEni(d.tip)] : [yer.y - DESTEK_BAR_YERI * o, DESTEK_BARI.en];

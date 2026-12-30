@@ -10,4 +10,4 @@
 
 ## Korsan Avı ve Hurdacı dengesi (30 Aralık)
 - Korsan Avı 1-4 bitti (sahne, patlama/kaçış, ekranlar, mağaza). Kalan: 5. adım denge.
-- Hurdacı ölçümü, ilk terfinin ortalaması, 9 tohum: marketsiz 424 saat, stokun hepsini alan 395 saat (%7 kısa, sınır %10). 480 saatte bitmeyen 1 marketsiz deneme 480 sayıldı. 6 tohumda satan %7 kısa, DLC'yle satan ve hem alıp hem satan belirgin fark yapmadı. Tohumlar arası fark büyük (294-480 saat).
+- **Karar: Hurdacı stokları böyle kalsın.** Ölçüm, ilk terfinin ortalaması, 9 tohum: marketsiz 424 saat, stokun hepsini alan 395 saat (%7 kısa, sınır %10). 480 saatte bitmeyen 1 marketsiz deneme 480 sayıldı. 6 tohumda satan %7 kısa, DLC'yle satan ve hem alıp hem satan belirgin fark yapmadı. Tohumlar arası fark büyük (294-480 saat).
