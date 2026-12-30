@@ -1,5 +1,6 @@
 /** Sahte oyunculu sıralama. Yalnız geliştirici sürümünde bulunur, satışa giren derlemeye girmez. */
 import { BOLUM_SAYISI } from './bolum';
+import { EN_YUKSEK_SEVIYE } from './gelisimProfili';
 import type { Sinif } from './kayit';
 import { rastgeleKur } from './rastgele';
 import { ekOku, ekYaz, int32, sinifliMi, TABLOLAR, type HamListe, type Satir, type SiralamaKaynagi, type Skor, type SkorYazici, type Tablo } from './siralama';
@@ -19,7 +20,7 @@ const BEKLEME = 250;
 function deger(tablo: Tablo, q: number, hafta: boolean): number {
   const h = hafta ? 0.04 : 1;
   switch (tablo) {
-    case 'seviye': return Math.max(1, Math.round(99 * Math.min(1, q ** 0.6 * 1.05)));
+    case 'seviye': return Math.max(1, Math.round(EN_YUKSEK_SEVIYE * Math.min(1, q ** 0.6 * 1.05)));
     case 'bolum': return Math.max(1, Math.min(BOLUM_SAYISI, Math.round(160 * q ** 0.7)));
     case 'hasar': return Math.round(15 * 560 ** q);
     case 'guc': return Math.round(250 * 56 ** q);

@@ -3,6 +3,7 @@ import { KAPI_GUNLERI } from '../../mantik/admin';
 // #son
 import { ADMIN_HIZLARI, YENI_DUSMANLAR, type AdminDurumu, type AdminIslemi } from '../../mantik/admin';
 import { BOLUM_SAYISI, bolumBul, bolumYazisi, SEKTOR_BOLUMU, sektorBasi, zorlukAdi } from '../../mantik/bolum';
+import { EN_YUKSEK_SEVIYE } from '../../mantik/gelisimProfili';
 // #gelistirici
 import { SAHTE_ISLEMLER } from '../../mantik/sahteSteam';
 // #son
@@ -19,7 +20,7 @@ import type { PanelOrtak } from './yetenekler';
 /** Kara Delik'in denenecek dalgaları. */
 const KAPI_DALGALARI = [1, 10, 15, 20, 30, 45, 60];
 const TITAN_SKILI = ['etkinlik.normal', 'etkinlik.ozel', 'etkinlik.rage'] as const;
-const SEVIYELER = [1, 10, 15, 30, 50, 75, 99];
+const SEVIYELER = [1, 10, 15, 30, 50, 75, 99, ...(EN_YUKSEK_SEVIYE > 99 ? [EN_YUKSEK_SEVIYE] : [])];
 
 /** Hesabı sıfırlama iki tıklama ister, ikincisi 5 saniye içinde. */
 let onayAni = 0;

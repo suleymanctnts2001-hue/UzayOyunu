@@ -1,5 +1,6 @@
 {
   "enYuksekSeviye": 99,
+  "seviyeAciklamasi": "2. galaksi kapalıyken en yüksek seviye. Açılınca gezegenler ekler (galaksi2.json), yetenek puanı 99'da durur.",
   "terfiAcik": false,
   "tecrube": {
     "aciklama": "Seviye L'ye toplam süre = saat * ((L-1)/(seviye-1))^us. Oyuncunun seviyesi düşen eşyanın önünde gider. Günde 8 saat açık, kalanında en çok 8 saat %50 kazanç, yani günde 12 saatlik kazanç.",

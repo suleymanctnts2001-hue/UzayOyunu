@@ -1,18 +1,26 @@
+import esyaVerisi from '../veri/esyalar.json';
+import galaksi2 from '../veri/galaksi2.json';
 import veri from '../veri/ilerleme.json';
 import { bolumBul, SEKTOR_BOLUMU } from './bolum';
 import type { Rastgele } from './rastgele';
 
 /** Küçükten büyüğe bütün eşya seviyeleri. */
-export const SEVIYELER: readonly number[] = veri.seviyeler.flat(2);
-const SERI = new Map(veri.seviyeler.flatMap((zorluk) => zorluk.flatMap((liste, i) => liste.map((s) => [s, i + 1] as const))));
+const gezegenler = (galaksi2.acik ? galaksi2.gezegenler : []) as { ad: string; acik: boolean; seri?: string; esyaSeviyeleri?: number[] }[];
+/** Açık gezegenlerin kendi serileri, aşama başına bir seviye. */
+const gezegenSerileri = gezegenler.flatMap(({ acik, seri, esyaSeviyeleri }) => (acik && seri && esyaSeviyeleri ? [{ seri, esyaSeviyeleri }] : []));
+export const SEVIYELER: readonly number[] = [...veri.seviyeler.flat(2), ...gezegenSerileri.flatMap((g) => g.esyaSeviyeleri).sort((a, b) => a - b)];
+const SERI = new Map([
+  ...veri.seviyeler.flatMap((zorluk) => zorluk.flatMap((liste, i) => liste.map((s) => [s, i + 1] as const))),
+  ...gezegenSerileri.flatMap((g) => g.esyaSeviyeleri.map((s) => [s, esyaVerisi.seriler.indexOf(g.seri) + 1] as const)),
+]);
 
-/** Eşyanın serisi ve görünüşü seviyesinden gelir, 1 Hurda, 5 Boşluk. */
+/** Eşyanın serisi ve görünüşü seviyesinden gelir, 1 Hurda, 5 Boşluk, 6 Organik. */
 export const seviyeSerisi = (seviye: number): number => SERI.get(seviye)!;
 
 /** Bu bölümde düşen eşyanın seviyesi. İki seviyeli sektörde ilk yarı birinciyi, ikinci yarı ikinciyi düşürür. */
 export function bolumSeviyesi(n: number): number {
   const { zorluk, sektor, bolum, yer } = bolumBul(n);
-  if (yer) return SEVIYELER.at(-1)!; // Gezegenlerin kendi eşya serileri gelene kadar en yüksek seviye
+  if (yer) return gezegenler.find((g) => g.ad === yer.gezegen)?.esyaSeviyeleri?.[galaksi2.asamalar.indexOf(yer.asama)] ?? SEVIYELER.at(-1)!; // Serisi olmayan gezegen en yükseğini düşürür
   const liste = veri.seviyeler[zorluk - 1]![sektor - 1]!;
   return liste[Math.floor(((bolum - 1) * liste.length) / SEKTOR_BOLUMU)]!;
 }

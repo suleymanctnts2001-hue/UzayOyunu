@@ -8,10 +8,11 @@
  * MARKET=al|sat|satdlc|hepsi ile oyuncu Hurdacı'dan alabildiği her şeyi alır, günlük hakkıyla fazla materyalini satar ya da ikisini birden yapar.
  * AVGEMI=dosya.json ile belirli seviyelere ilk varan gemi yazılır, korsanlara verdiği hasarı `arac/avDenge.ts` ölçer.
  * AV=0.25 ile oyuncu açık zamanının bu kadarını Korsan Avı'nda geçirir, parasını AVSIRA sırasıyla mağazada harcar.
+ * GEMI=dosya.json ile Zor bitince kayıt yazılır. ORGANIX=dosya.json ile o kayıttan 2. galaksi oynanır: bölüm süreleri, yenilgi, gezegen savaşı ve seviye yazılır.
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
-import { writeFileSync } from 'node:fs';
-import { BOLUM_SAYISI, bolumBul, bolumYazisi as yazi, ZORLUK_BOLUMU, ZORLUK_SAYISI } from '../src/mantik/bolum';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { BOLUM_SAYISI, Galaksi2, bolumBul, bolumYazisi as yazi, ZORLUK_BOLUMU, ZORLUK_SAYISI } from '../src/mantik/bolum';
 import { cevirici } from '../src/dil';
 import { bolumSeviyesi } from '../src/mantik/esyaSeviyesi';
 import { destekBedeli, DESTEKLER, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
@@ -21,7 +22,7 @@ import { YerelKaynak } from '../src/mantik/esyaKaynagi';
 import { DAL_DUGUMLERI, DALLAR, seviyesi, type HayatBonusu } from '../src/mantik/hayat';
 import type { KapiGemisi } from './kapiDenge';
 import type { Ozellikler } from '../src/mantik/formuller';
-import { yeniDurum, type Sinif } from '../src/mantik/kayit';
+import { yeniDurum, type OyunDurumu, type Sinif } from '../src/mantik/kayit';
 import { Oyun } from '../src/mantik/oyun';
 import { rastgeleKur } from '../src/mantik/rastgele';
 import { Savas } from '../src/mantik/savas';
@@ -57,6 +58,8 @@ const PLAN: Record<Sinif, { aktif: Aktif[]; usta: Usta }> = {
 const plan = { ...PLAN[SINIF], ...(JSON.parse(process.env.PLAN ?? '{}') as object) };
 /** URETIM=0 kartları kapatır, etkileri karşılaştırılabilir. */
 const URETIM = process.env.URETIM !== '0';
+/** Oynanan son bölüm. */
+const SON = process.env.ORGANIX ? Galaksi2.son - 1 : BOLUM_SAYISI - 1;
 const EN_COK_SAAT = Number(process.env.SAAT ?? 480);
 const tohumlar = process.argv[4] ? [Number(process.argv[4])] : [1, 2, 3];
 /** Günde 8 saat açık, kalanında en çok 8 saat %50 kazanç. */
@@ -257,10 +260,22 @@ function dunyaOlc(oyun: Oyun, gun: number) {
 /** KAPI için her günün gemisi. */
 const gemiler: KapiGemisi[] = [];
 
+/** ORGANIX için: bölümün her denemesi. */
+const organix = new Map<number, { ilk: number | null; seviye: number; sureler: number[]; yenilgi: number }>();
+function organixYaz(oyun: Oyun, sure: number) {
+  const { savas, durum } = oyun;
+  const k = organix.get(savas.bolum.n) ?? { ilk: null, seviye: 0, sureler: [], yenilgi: 0 };
+  organix.set(savas.bolum.n, k);
+  if (savas.sonuc === 'yenildi') return void k.yenilgi++;
+  k.sureler.push(savas.sure);
+  if (k.ilk === null) Object.assign(k, { ilk: sure / 3600, seviye: oyun.seviye, saldiri: savas.oyuncu.saldiri, can: savas.oyuncu.can, esya: Object.values(durum.kusanilan[SINIF] ?? {}).map((e) => e.seviye) });
+}
+const ort = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
+
 async function oyna(tohum: number) {
   let no = 0;
   const kaynak = new YerelKaynak(rastgeleKur(tohum + 99), () => String(no++));
-  const oyun = new Oyun({ ...yeniDurum(0), sinif: SINIF, destekler, otomatikAcma: false }, rastgeleKur(tohum), kaynak);
+  const oyun = new Oyun(process.env.ORGANIX ? (JSON.parse(readFileSync(process.env.ORGANIX, 'utf8')) as OyunDurumu) : { ...yeniDurum(0), sinif: SINIF, destekler, otomatikAcma: false }, rastgeleKur(tohum), kaynak);
   const gecis = new Map<number, { saat: number; seviye: number; guc: Ozellikler; yetenek: SavasYetenekleri; destekSeviye: DestekSeviyeleri; hayat: HayatBonusu; ekipman: EkipmanEtkisi }>();
   let sure = 0;
   let yenilgi = 0;
@@ -269,7 +284,7 @@ async function oyna(tohum: number) {
   const avZari = rastgeleKur(tohum + 777);
   const hesap = { harcanan: 0, satis: 0, alinan: {} as Record<string, number> };
   let oncekiTurlar = 0; // Biten turların süresi
-  while (!gecis.has(BOLUM_SAYISI - 1) && sure < EN_COK_SAAT * 3600) {
+  while (!gecis.has(SON) && sure < EN_COK_SAAT * 3600) {
     const suruyordu = oyun.savas.sonuc === 'suruyor';
     oyun.ilerle(ADIM);
     sure += ADIM;
@@ -308,6 +323,7 @@ async function oyna(tohum: number) {
       if (oyun.durum.altin > 2 * destekBedeli(oyun.durum.destekSeviye[d]).altin) oyun.destekGelistir(d);
     }
     if (!suruyordu) continue;
+    if (process.env.ORGANIX && oyun.savas.sonuc !== 'suruyor') organixYaz(oyun, sure);
     if (oyun.savas.bitti('yenildi')) {
       yenilgi++;
       zaman.yenilgi[oyun.durum.n] = (zaman.yenilgi[oyun.durum.n] ?? 0) + 1;
@@ -327,6 +343,8 @@ async function oyna(tohum: number) {
       }
     }
   }
+  await oyun.depo.islem;
+  if (process.env.GEMI) writeFileSync(process.env.GEMI, JSON.stringify(oyun.durum));
   return { oyun, gecis, sure, yenilgi, hesap };
 }
 
@@ -336,6 +354,19 @@ console.log('Destekler:', destekler.join(' + '));
 const oyunlar = await Promise.all(tohumlar.map(oyna));
 const { gecis } = oyunlar[0]!;
 if (process.env.KAPI) process.exit();
+if (process.env.GEMI) {
+  const { oyun, sure } = oyunlar[0]!;
+  console.log(`Zor ${(sure / 3600 / GUNLUK_SAAT).toFixed(1)} günde bitti, seviye ${oyun.seviye}`);
+  process.exit();
+}
+if (process.env.ORGANIX) {
+  for (const [n, k] of [...organix].sort((a, b) => a[0] - b[0])) {
+    const s = k as typeof k & { saldiri?: number; can?: number; esya?: number[] };
+    console.log(`${bolumYazisi(n).padEnd(6)} gün ${k.ilk === null ? '-' : (k.ilk / GUNLUK_SAAT).toFixed(1)}\tsv ${k.seviye}\t${k.sureler.length ? ort(k.sureler).toFixed(0) : '-'} sn\tzafer ${k.sureler.length} yenilgi ${k.yenilgi}\tsaldırı ${Math.round(s.saldiri ?? 0)} can ${Math.round(s.can ?? 0)}\teşya ${s.esya ? Math.round(ort(s.esya)) : '-'}`);
+  }
+  console.log(`Son: seviye ${oyunlar[0]!.oyun.seviye}, ${(oyunlar[0]!.sure / 3600 / GUNLUK_SAAT).toFixed(1)} gün`);
+  process.exit();
+}
 if (process.env.ZAMAN) {
   writeFileSync(process.env.ZAMAN, JSON.stringify({ sinif: SINIF, tohum: tohumlar[0], bitti: gecis.has(BOLUM_SAYISI - 1), ...zaman }));
   process.exit();

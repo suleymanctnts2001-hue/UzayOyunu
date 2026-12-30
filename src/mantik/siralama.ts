@@ -1,6 +1,6 @@
 import veri from '../veri/siralama.json';
 import { BOLUM_SAYISI, bolumPuani, enIleriBolum, puanGecerli } from './bolum';
-import ekonomi from '../veri/ekonomi.json';
+import { EN_YUKSEK_SEVIYE } from './gelisimProfili';
 import { haftaBul, type Istatistik, type SinifRekoru, type ToplamAdi } from './istatistik';
 import type { OyunDurumu, Sinif } from './kayit';
 
@@ -62,7 +62,7 @@ export function ekOku(d: readonly number[]): EkVeri | null {
   const s = veri.siniflar[sinif!] as Sinif | undefined;
   const g = veri.siniflar[gemi!] as Sinif | undefined;
   if (bicim !== EK_BICIMI || !s || !g || ![seviye, rutbe, ust, alt].every((x) => Number.isInteger(x) && x! >= 0)) return null;
-  return { sinif: s, seviye: Math.min(seviye!, ekonomi.enYuksekSeviye), rutbe: rutbe!, gemi: g, deger: ust! * PARCA + alt! };
+  return { sinif: s, seviye: Math.min(seviye!, EN_YUKSEK_SEVIYE), rutbe: rutbe!, gemi: g, deger: ust! * PARCA + alt! };
 }
 
 export interface Skor {
@@ -115,7 +115,7 @@ export function supheler(i: Istatistik, simdi: number): string[] {
   if (i.testli) s.push('test düğmesi kullanılmış');
   for (const [ad, r] of Object.entries(i.sinif)) {
     if (!r) continue;
-    if (!Number.isInteger(r.seviye) || r.seviye < 1 || r.seviye > ekonomi.enYuksekSeviye) s.push(`${ad}: seviye`);
+    if (!Number.isInteger(r.seviye) || r.seviye < 1 || r.seviye > EN_YUKSEK_SEVIYE) s.push(`${ad}: seviye`);
     if (!puanGecerli(r.bolum)) s.push(`${ad}: bölüm`);
     if (r.hasar > r.guc * veri.hasarSiniri) s.push(`${ad}: hasar`);
     if (r.hizliBoss !== null && (r.hizliBoss < 100 || r.bolum < BOLUM_SAYISI)) s.push(`${ad}: hızlı boss`);

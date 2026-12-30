@@ -38,8 +38,8 @@ const EN_UST = veri.nadirlikler.length - 1;
 /** Bu nadirlikten bir üste çıkma şansı. Efsanevi'ye kadar kesindir. */
 export const birlestirmeSansi = (nadirlik: number) => veri.birlestirmeSansi[nadirlik] ?? 0;
 
-/** Birlikte konabilen seviyeler: 1-5, 10-15 ... 90-95. */
-export const SEVIYE_GRUPLARI: readonly (readonly [number, number])[] = Array.from({ length: SEVIYELER.length / 2 }, (_, i) => [SEVIYELER[i * 2]!, SEVIYELER[i * 2 + 1]!]);
+/** Birlikte konabilen seviyeler: 1-5, 10-15 ... 90-95, 100-105. Tek kalan sonuncu kendi başınadır: 110. */
+export const SEVIYE_GRUPLARI: readonly (readonly [number, number])[] = Array.from({ length: Math.ceil(SEVIYELER.length / 2) }, (_, i) => [SEVIYELER[i * 2]!, SEVIYELER[i * 2 + 1] ?? SEVIYELER[i * 2]!]);
 export const seviyeGrubu = (seviye: number) => Math.floor(SEVIYELER.indexOf(seviye) / 2);
 
 const konabilir = (e: Esya) => !e.bekleyenEk && !e.zincir && !e.kilitli;

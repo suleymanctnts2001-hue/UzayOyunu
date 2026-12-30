@@ -1,12 +1,14 @@
 {
-  "aciklama": "2. galaksi, dokuman/ORGANIX.md. acik: false iken oynanmaz; onizleme: true ise haritası gezilir ama savaşılamaz, false ise hiç görünmez. Kapalı gezegenler haritada Yakında yazar. Yeni gezegen listenin sonuna eklenir, sırası değişmez: kayıt ve sıralama bu sıraya bağlıdır.",
-  "acik": false,
+  "aciklama": "2. galaksi, dokuman/ORGANIX.md. acik: false iken oynanmaz; onizleme: true ise haritası gezilir ama savaşılamaz, false ise hiç görünmez. Kapalı gezegenler haritada Yakında yazar. Yeni gezegen listenin sonuna eklenir, sırası değişmez: kayıt ve sıralama bu sıraya bağlıdır. Yeni eşya seviyeleri öncekilerden büyük olur: Steam numarası seviyenin sırasından gelir.",
+  "acik": true,
   "onizleme": true,
+  "seviye": { "aciklama": "En yüksek gemi seviyesi: ilk açık gezegen `ilk`, sonraki her biri `sonraki` ekler. Beşi birden 150.", "ilk": 15, "sonraki": 9 },
   "asamalar": ["yuzey", "tuneller", "cekirdek"],
   "asamaBolumu": 10,
   "gezegenler": [
     {
       "ad": "organix", "acik": true, "x": 10.4, "y": 46, "en": 122,
+      "seri": "organik", "esyaSeviyeleri": [100, 105, 110],
       "etki": { "zehir": { "oran": 0.005, "sure": 5 } },
       "yaratiklar": {
         "yuzey": ["larva", "raptor", "asit_bocegi", "dokunac", "kese", "diken_surungeni", "asit_tukurucu"],

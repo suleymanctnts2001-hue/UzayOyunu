@@ -115,7 +115,8 @@
     "buzul",
     "kovan",
     "gunes",
-    "bosluk"
+    "bosluk",
+    "organik"
   ],
   "setler": [
     "nova",
@@ -242,7 +243,8 @@
       "yanma",
       "zehir",
       "yavaslama",
-      "zayiflama"
+      "zayiflama",
+      "zehir"
     ]
   },
   "setBonuslari": {

@@ -2,5 +2,6 @@
   "aciklama": "Seviye eşikleri bununla hesaplanır: oyuncunun her 30 bölümün sonunda beklenen seviyesi. Değişirse tecrübe hızı değişir.",
   "adim": 30,
   "ilkSeviye": 1,
-  "adimSonuSeviye": [35, 55, 72, 87, 99]
+  "adimSonuSeviye": [35, 55, 72, 87, 99],
+  "galaksi2Bolumu": 2
 }

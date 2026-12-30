@@ -2,7 +2,7 @@ import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/ekonomi.json';
 import savasVerisi from '../veri/savas.json';
 import type { DusmanTipi } from './formuller';
-import { beklenenBolum } from './gelisimProfili';
+import { beklenenBolum, EN_YUKSEK_SEVIYE } from './gelisimProfili';
 import type { HayatBonusu } from './hayat';
 import type { Rastgele } from './rastgele';
 
@@ -93,16 +93,16 @@ export function bolumKazanci(n: number, dalgalar: readonly (readonly DusmanTipi[
 }
 
 /** `[i]`: i+1. seviyeye ulaşmak için gereken toplam tecrübe. */
-function esikTablosu({ saat, seviye, us, acemiSeviye, saniyedeBirim }: Record<'saat' | 'seviye' | 'us' | 'acemiSeviye' | 'saniyedeBirim', number>): number[] {
+function esikTablosu({ saat, seviye, us, acemiSeviye, saniyedeBirim }: Record<'saat' | 'seviye' | 'us' | 'acemiSeviye' | 'saniyedeBirim', number>, son: number = veri.enYuksekSeviye): number[] {
   const sure = (l: number) => saat * 3600 * ((l - 1) / (seviye - 1)) ** us * Math.min(1, (l - 1) / acemiSeviye); // İlk seviyeler hızlı gelir
   const liste = [0];
-  for (let l = 1; l < veri.enYuksekSeviye; l++) {
+  for (let l = 1; l < son; l++) {
     const hiz = saniyedeBirim * kazancArtisi(beklenenBolum(l), 0);
     liste.push(liste[l - 1]! + Math.max(1, Math.round((sure(l + 1) - sure(l)) * hiz)));
   }
   return liste;
 }
-const esikler = esikTablosu(veri.tecrube);
+const esikler = esikTablosu(veri.tecrube, EN_YUKSEK_SEVIYE);
 const eskiEsikler = esikTablosu({ ...veri.tecrube, saat: 24, us: 2.56, acemiSeviye: 1 });
 const SURUM_ESIKLERI = { 13: { saat: 130, us: 1.7 }, 14: { saat: 40, us: 1.8 } }; // 0.34.0 ve 0.38.0
 /** O kayıt sürümünün eşiğiyle seviye, yalnızca kayıt taşırken. */
@@ -136,6 +136,6 @@ export function seviyeBul(tecrube: number): number {
 /** Sonraki seviyeye giden yol, 0-1. En yüksek seviyede hep 1. */
 export function seviyeYolu(tecrube: number): number {
   const s = seviyeBul(tecrube);
-  if (s >= veri.enYuksekSeviye) return 1;
+  if (s >= EN_YUKSEK_SEVIYE) return 1;
   return (tecrube - seviyeEsigi(s)) / (seviyeEsigi(s + 1) - seviyeEsigi(s));
 }

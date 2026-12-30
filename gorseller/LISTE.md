@@ -309,6 +309,23 @@ Her bossun yanında parlayan yerlerini gösteren `_isik.png` durur. Hareket değ
 - `uretec.png` 128×128
 - `zirh.png` 128×128
 
+## esyalar/6_organik
+
+- `agir_top.png` 128×128
+- `bomba_atar.png` 128×128
+- `devre.png` 128×128
+- `fuze_rampasi.png` 128×128
+- `guc_cekirdegi.png` 128×128
+- `halka_reaktor.png` 128×128
+- `kalkan.png` 128×128
+- `lazer.png` 128×128
+- `motor.png` 128×128
+- `plazma_topu.png` 128×128
+- `radar.png` 128×128
+- `sok_yayici.png` 128×128
+- `uretec.png` 128×128
+- `zirh.png` 128×128
+
 ## esyalar/dlc_silahlari
 
 - `ark_yayici.png` 128×128

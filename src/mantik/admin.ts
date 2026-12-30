@@ -9,6 +9,7 @@ import { bolumSeviyesi, sandikSeviyesi, SEVIYELER } from './esyaSeviyesi';
 import type { Kademe } from './bossSavasi';
 import type { DusmanTipi } from './formuller';
 import { materyalEkle, MATERYALLER, seviyeEsigi } from './ekonomi';
+import { EN_YUKSEK_SEVIYE } from './gelisimProfili';
 import { esyaYap, sec, SETLER, YUVALAR, type SandikTuru, type SetAdi } from './esya';
 import { DUGUMLER } from './hayat';
 import type { Oyun } from './oyun';
@@ -88,7 +89,7 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       savas.adminDalga(savas.dalgaSayisi - 1);
       break;
     case 'seviye': {
-      if (!Number.isInteger(k.seviye) || k.seviye < 1 || k.seviye > 99) return false;
+      if (!Number.isInteger(k.seviye) || k.seviye < 1 || k.seviye > EN_YUKSEK_SEVIYE) return false;
       durum.tecrube[durum.sinif] = seviyeEsigi(k.seviye);
       // Seviye düşünce harcanmış puan fazla kalmasın.
       if (oyun.yetenekFazla) Object.assign(oyun.yetenek, bosYetenek());

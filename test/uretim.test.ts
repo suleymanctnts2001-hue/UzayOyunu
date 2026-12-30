@@ -217,7 +217,8 @@ describe('birleştirme', () => {
     expect(Math.abs(ust / 2000 - 0.2)).toBeLessThan(0.03);
   });
   it('seviye grupları ikişerlidir', () => {
-    expect(SEVIYE_GRUPLARI).toHaveLength(10);
+    expect(SEVIYE_GRUPLARI).toHaveLength(12);
+    expect(SEVIYE_GRUPLARI.slice(10)).toEqual([[100, 105], [110, 110]]);
     expect(SEVIYE_GRUPLARI[0]).toEqual([1, 5]);
     expect(SEVIYE_GRUPLARI[9]).toEqual([90, 95]);
     expect(SEVIYELER.map(seviyeGrubu)).toEqual(SEVIYELER.map((_, i) => Math.floor(i / 2)));

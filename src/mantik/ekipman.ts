@@ -47,7 +47,7 @@ export function ekipmanEtkisi(takili: Kusanilan): EkipmanEtkisi {
   const sonuc = { ...bosEkipman(), kritikPatlama: set['kritikPatlama'] ?? 0, ciftYetenek: set['ciftYetenek'] ?? 0 };
   const { parca, enCok, etkiler } = veri.seriDirenci;
   etkiler.forEach((etki, i) => {
-    if (etki) sonuc.direnc[etki as SektorEtkisi] = Math.min(enCok, parca * seriSayisi(takili, i + 1));
+    if (etki) sonuc.direnc[etki as SektorEtkisi] = Math.min(enCok, sonuc.direnc[etki as SektorEtkisi] + parca * seriSayisi(takili, i + 1));
   });
   return sonuc;
 }

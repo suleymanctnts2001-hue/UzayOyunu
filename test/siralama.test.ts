@@ -92,7 +92,7 @@ describe('hile kontrolü', () => {
     expect(supheler(yeniDurum(PAZARTESI).istatistik, PAZARTESI)).toEqual([]);
   });
   it.each<[string, (i: ReturnType<typeof oynanmis>['istatistik']) => void]>([
-    ['seviye', (i) => (i.sinif.avci!.seviye = 100)],
+    ['seviye', (i) => (i.sinif.avci!.seviye = 115)],
     ['bölüm', (i) => (i.sinif.avci!.bolum = 151)],
     ['hasar', (i) => (i.sinif.avci!.hasar = i.tum.hasar = 40_000)],
     ['hasar toplamı', (i) => (i.tum.hasar = 5001)],

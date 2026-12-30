@@ -1,4 +1,5 @@
 import type { Anahtar } from '../dil';
+import ekonomi from '../veri/ekonomi.json';
 import veri from '../veri/yetenekler.json';
 import type { Bonus } from './formuller';
 
@@ -101,7 +102,8 @@ export function yetenekYeri(a: Agac, id: Yetenek): YetenekYeri | null {
 export const enYuksekPuan = (tur: YetenekTuru) => veri.enYuksek[tur];
 
 export const harcananPuan = (y: YetenekDurumu) => Object.values(y.puan).reduce((a, b) => a + b, 0);
-export const bosPuan = (y: YetenekDurumu, seviye: number) => seviye - harcananPuan(y);
+/** Seviye başına 1 puan. 2. galaksinin seviyeleri puan vermez. */
+export const bosPuan = (y: YetenekDurumu, seviye: number) => Math.min(seviye, ekonomi.enYuksekSeviye) - harcananPuan(y);
 /** Boş puanlardan şu an bir yeteneğe verilebilecek olanlar, ağaç dolduysa 0. */
 export function harcanabilirPuan(a: Agac, y: YetenekDurumu, seviye: number): number {
   const bos = bosPuan(y, seviye);

@@ -122,7 +122,7 @@ export function ekUret(e: Esya, yuva: number, rastgele: Rastgele): EkOzellik {
   const havuz = (Object.keys(veri.ekOzellikler) as EkAdi[]).filter((ad) => !olan.has(ad));
   const ad = sec(havuz, rastgele);
   const [az, cok] = veri.ekOzellikler[ad] as [number, number];
-  const oran = seviyeYolu(e.seviye) / 8 + rastgele() / 2;
+  const oran = Math.min(1, seviyeYolu(e.seviye) / 8 + rastgele() / 2); // Kayıt da en çok değere kısar
   return { ad, deger: Math.round((az + (cok - az) * oran) * 1000) / 1000 };
 }
 

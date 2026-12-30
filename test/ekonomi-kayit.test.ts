@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cevirici, sayiYaz, sureYaz } from '../src/dil';
 import { YerelKaynak } from '../src/mantik/esyaKaynagi';
+import { EN_YUKSEK_SEVIYE } from '../src/mantik/gelisimProfili';
 import { eskiSeviyeEsigi, eskiTecrubeyiCevir, surumSeviyesi, oldurmeAltini, sansliYuvarla, seviyeBul, seviyeEsigi, seviyeYolu } from '../src/mantik/ekonomi';
 import { kapaliKazancHesapla } from '../src/mantik/kapaliKazanc';
 import { kayitCoz, SEZON, surumeTasi, yeniDurum, YeniSurumHatasi, type OyunDurumu } from '../src/mantik/kayit';
@@ -19,20 +20,21 @@ const oynanmis = (): OyunDurumu => ({
 });
 
 describe('seviye', () => {
-  it('eşikler artar, 99 seviye vardır', () => {
-    for (let s = 2; s <= 99; s++) {
+  it('eşikler artar, Organix ile 114 seviye vardır', () => {
+    expect(EN_YUKSEK_SEVIYE).toBe(114);
+    for (let s = 2; s <= 114; s++) {
       expect(seviyeEsigi(s)).toBeGreaterThan(seviyeEsigi(s - 1));
       expect(seviyeBul(seviyeEsigi(s))).toBe(s);
       expect(seviyeBul(seviyeEsigi(s) - 1)).toBe(s - 1);
     }
-    expect(seviyeBul(1e30)).toBe(99);
+    expect(seviyeBul(1e30)).toBe(114);
     expect([seviyeYolu(0), seviyeYolu(1e30)]).toEqual([0, 1]);
   });
-  it('seviye atlayınca öz verir, 99da tecrübe birikmez', () => {
+  it('seviye atlayınca öz verir, en yüksekte tecrübe birikmez', () => {
     const o = oyunKur(yeniDurum(0), rastgeleKur(1));
     const olaylar = o['kazan']({ altin: 0, tecrube: 1e30, materyal: {} });
-    expect(olaylar).toEqual([{ tur: 'seviye', seviye: 99 }]);
-    expect([o.seviye, o.durum.yasamOzu, o.durum.tecrube.avci]).toEqual([99, 98, seviyeEsigi(99)]);
+    expect(olaylar).toEqual([{ tur: 'seviye', seviye: 114 }]);
+    expect([o.seviye, o.durum.yasamOzu, o.durum.tecrube.avci]).toEqual([114, 113, seviyeEsigi(114)]);
   });
 });
 

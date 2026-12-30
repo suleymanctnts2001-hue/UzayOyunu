@@ -29,7 +29,7 @@ import type { EsyaKaynagi } from './esyaKaynagi';
 import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type DusmanTipi, type Ozellikler } from './formuller';
 import { DUGUMLER, dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
-import { beklenenBolum } from './gelisimProfili';
+import { beklenenBolum, EN_YUKSEK_SEVIYE } from './gelisimProfili';
 import { HAFTALIK_URUNLER, KALICI_URUNLER, korsanEsyaSeviyesi, korsanFiyati, korsanParcasi, korsanSandigi, korsanStogu, yeniStok, type AvGoruntusu, type KorsanAlimi, type KorsanGemisi, type KorsanGoruntusu } from './korsan';
 import korsanVerisi from '../veri/korsan.json';
 import { kapiOzellikleri, type KapiEkleri } from './karaDelik';
@@ -483,7 +483,7 @@ export class Oyun {
     durum.sinif = sinif;
     durum.kararli = null;
     this.hayatiHesapla();
-    this.savasBaslat(durum.sinifBolumu[sinif] ?? Math.min(durum.n, Math.floor(beklenenBolum(this.seviye))));
+    this.savasBaslat(durum.sinifBolumu[sinif] ?? Math.min(durum.n, BOLUM_SAYISI - 1, Math.floor(beklenenBolum(this.seviye))));
     if (this.av) this.avKur();
     return { tamam: true };
   }
@@ -626,7 +626,7 @@ export class Oyun {
     materyalEkle(durum.materyal, k.materyal);
     durum.tecrube[durum.sinif] = Math.min(
       (durum.tecrube[durum.sinif] ?? 0) + k.tecrube,
-      seviyeEsigi(ekonomi.enYuksekSeviye),
+      seviyeEsigi(EN_YUKSEK_SEVIYE),
     );
     const sonra = this.seviye;
     if (sonra === once) return [];

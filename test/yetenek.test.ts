@@ -76,6 +76,10 @@ describe('ağaç', () => {
     expect(pasifBonuslari({ puan: { saldiri_1: 5, saldiri_2: 3, kacinma: 2, seri_atis: 4, cift_atis: 1 }, yuvalar: [] }))
       .toEqual({ saldiriOrani: expect.closeTo(0.12), kacinma: expect.closeTo(0.01) });
   });
+  it('99dan sonraki seviyeler yetenek puanı vermez', () => {
+    const y = kur(99).yetenek;
+    expect([98, 99, 100, 114].map((sv) => bosPuan(y, sv) - bosPuan(y, 99))).toEqual([-1, 0, 0, 0]);
+  });
   it('usta 99. seviyeyi ve dalın 9. pasifini ister, yalnızca biri seçilir', () => {
     expect(kur(98).yetenekArtir('cift_atis')).toEqual({ tamam: false, hata: 'hata.seviyeYetmez' });
     const o = kur(99);

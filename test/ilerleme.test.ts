@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { adminUygula } from '../src/mantik/admin';
-import { zorlukDurumlari, BOLUM_SAYISI, bolumBul } from '../src/mantik/bolum';
+import { zorlukDurumlari, BOLUM_SAYISI, bolumBul, Galaksi2 } from '../src/mantik/bolum';
 import savas from '../src/veri/savas.json';
 import { eskiSeviyeEsigi, seviyeEsigi } from '../src/mantik/ekonomi';
 import { esyaGucu, esyaSerisi, type Esya } from '../src/mantik/esya';
@@ -58,12 +58,12 @@ describe('yeni sıra', () => {
 });
 
 describe('eşya seviyeleri', () => {
-  it('20 seviyenin her biri düşer, bölüm ilerledikçe hiç geriye gitmez', () => {
-    const dusen = N.map(bolumSeviyesi);
-    expect(SEVIYELER).toHaveLength(20);
+  it('23 seviyenin her biri düşer, bölüm ilerledikçe hiç geriye gitmez', () => {
+    const dusen = [...N, ...Array.from({ length: Galaksi2.son - 150 }, (_, i) => 150 + i)].map(bolumSeviyesi);
+    expect(SEVIYELER).toHaveLength(23);
     expect([...new Set(dusen)]).toEqual(SEVIYELER);
     expect(dusen).toEqual([...dusen].sort((a, b) => a - b));
-    expect([0, 4, 5, 9, 45, 100, 105, 149].map(bolumSeviyesi)).toEqual([1, 1, 5, 5, 30, 65, 70, 95]);
+    expect([0, 4, 5, 9, 45, 100, 105, 149, 150, 160, 170, 180].map(bolumSeviyesi)).toEqual([1, 1, 5, 5, 30, 65, 70, 95, 100, 105, 110, 110]);
   });
   it('normal sandığın %30u bir alt seviyedendir, boss sandığı hep bölümün seviyesinde', () => {
     const r = rastgeleKur(3);
@@ -74,10 +74,11 @@ describe('eşya seviyeleri', () => {
     expect(say('boss', 50, 35)).toBe(1);
   });
   it('görünüş seviyeden gelir, ulaşılan bölüme kadar üretilir', () => {
-    expect([35, 65, 70, 10, 95].map((seviye) => esyaSerisi(esya('a', { seviye })))).toEqual([1, 1, 1, 2, 5]);
+    expect([35, 65, 70, 10, 95, 100, 110].map((seviye) => esyaSerisi(esya('a', { seviye })))).toEqual([1, 1, 1, 2, 5, 6, 6]);
     expect(ulasilanSeviyeler(0)).toEqual([1]);
     expect(ulasilanSeviyeler(20)).toEqual([1, 5, 10, 15]);
-    expect(ulasilanSeviyeler(149)).toEqual(SEVIYELER);
+    expect(ulasilanSeviyeler(149)).toEqual(SEVIYELER.slice(0, 20));
+    expect(ulasilanSeviyeler(180)).toEqual(SEVIYELER);
   });
   it('eşya geminin seviyesi yetince takılır, bölüm önemsizdir', () => {
     const oyun = kur();
@@ -115,12 +116,13 @@ describe('eşya seviyeleri', () => {
 });
 
 describe('Steam tanımları', () => {
-  it('3.680 çeşidin numarası ayrıdır ve 1.000.000 altındadır, adı seviyeyi içerir', () => {
+  it('4.232 çeşidin numarası ayrıdır ve 1.000.000 altındadır, adı seviyeyi içerir', () => {
     const { items } = steamTanimlari(0, 0, cevirici('tr'), cevirici('en'));
-    expect(items).toHaveLength(3680 + 13);
-    expect(new Set(items.map((x) => x.itemdefid)).size).toBe(3680 + 13);
+    expect(items).toHaveLength(4232 + 13);
+    expect(new Set(items.map((x) => x.itemdefid)).size).toBe(4232 + 13);
     expect(Math.max(...items.map((x) => x.itemdefid))).toBeLessThan(1_000_000);
     expect(items.find((x) => x.itemdefid === steamNo({ model: 'plazma_topu', seviye: 90, nadirlik: 4, set: null }))).toMatchObject({ name_turkish: 'Boşluk Plazma Topu (Sv 90)', marketable: true });
+    expect(steamNo({ model: 'plazma_topu', seviye: 95, nadirlik: 4, set: null })).toBe(92020); // Yeni seviyeler eski numaraları değiştirmez
   });
   it('her sınıfın silahı ve her ortak parça vardır, satılmayan çeşidin numarası yoktur', () => {
     const modeller = new Set(steamCesitleri().map((c) => c.model));
