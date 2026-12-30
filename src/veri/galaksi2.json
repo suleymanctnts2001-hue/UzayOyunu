@@ -7,6 +7,7 @@
   "gezegenler": [
     {
       "ad": "organix", "acik": true, "x": 10.4, "y": 46, "en": 122,
+      "etki": { "zehir": { "oran": 0.005, "sure": 5 } },
       "yaratiklar": {
         "yuzey": ["larva", "raptor", "asit_bocegi", "dokunac", "kese", "diken_surungeni", "asit_tukurucu"],
         "tuneller": ["ucan_parazit", "asit_bocegi", "zirhli_kovan", "damar_emici", "golge_avcisi", "dokunac", "kese"],

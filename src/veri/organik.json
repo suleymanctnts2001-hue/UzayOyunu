@@ -1,0 +1,28 @@
+{
+  "aciklama": "2. galaksinin yaratıkları. Uzunluklar şerit pikseli (885x220), süreler saniye, hızlar saniyede piksel. Can, saldırı ve atış hızı görevden (dusmanlar.json) gelir. Sayılar DENEME.",
+  "zemin": 197,
+  "dogus": { "x": 925, "ara": 34, "gorunur": 862 },
+  "birikimSiniri": 6,
+  "yaratiklar": {
+    "larva": { "gorev": "suru", "yer": "yer", "olcek": 0.55, "hiz": 235, "dur": 372, "bekle": 0.7, "geri": 48, "ziplama": 62 },
+    "raptor": { "gorev": "hizli", "yer": "yer", "olcek": 1, "hiz": 330, "dur": 455, "bekle": 0.7, "geri": 92, "ziplama": 72 },
+    "asit_bocegi": { "gorev": "kamikaze", "yer": "yer", "olcek": 1.08, "hiz": 215, "dur": 358, "sis": 1.7 },
+    "ucan_parazit": { "gorev": "suru", "yer": "hava", "olcek": 0.42, "hiz": 300, "dur": 470, "bekle": 0.35, "dal": 0.45, "don": 0.8 },
+    "zirhli_kovan": { "gorev": "kalkanci", "yer": "yer", "olcek": 1.32, "hiz": 260, "dur": 372, "bekle": 0.7, "vur": 1.05, "temas": [0.42] },
+    "damar_emici": { "gorev": "elit", "yer": "hava", "olcek": 0.95, "hiz": 230, "dur": 690, "bekle": 1.4, "iyi": 1.2, "iyilestirme": 0.16, "esik": 0.8 },
+    "golge_avcisi": { "gorev": "hizli", "yer": "hava", "olcek": 1.02, "hiz": 340, "dur": 560, "bekle": 0.7, "dal": 0.95, "temas": [0.68], "don": 0.8 },
+    "ravager": { "gorev": "agir", "yer": "yer", "olcek": 1.42, "hiz": 210, "dur": 660, "kuk": 0.75, "son": 392, "vur": 1.25, "temas": [0.4], "atilim": 46, "cek": 1.3, "cekilme": 610 },
+    "dokunac": { "gorev": "agir", "yer": "zemin", "olcek": 1.15, "dur": 344, "tankla": 418, "buyu": 4, "bekle": 0.8, "vur": 1.2, "temas": [0.4] },
+    "kese": { "gorev": "yuva", "yer": "zemin", "olcek": 0.62, "dur": 590, "buyu": 4, "olgun": 6, "larva": 4, "firla": 0.9 },
+    "diken_surungeni": { "gorev": "kalkanci", "yer": "yer", "olcek": 1.28, "hiz": 235, "dur": 500, "bekle": 1.5, "atis": 1.25, "mermi": { "tur": "diken", "anlar": [0.5, 0.6, 0.7, 0.8, 0.9], "sure": 0.62, "yay": 47, "x": -15, "y": -82 } },
+    "asit_tukurucu": { "gorev": "nisanci", "yer": "yer", "olcek": 1.12, "hiz": 235, "dur": 770, "bekle": 1.6, "atis": 1.25, "mermi": { "tur": "asit", "anlar": [0.62], "sure": 0.8, "yay": 60, "x": -46, "y": -56 } }
+  },
+  "buyumeHizi": 3,
+  "yerineGelen": { "agir": "hizli", "elit": "hizli", "nisanci": "hizli", "yuva": "suru", "kalkanci": "suru", "kamikaze": "suru", "suru": "hizli", "hizli": "suru" },
+  "kalabalik": {
+    "aciklama": "Her bölümün son dalgası, boss yerine. Harfler savas.json harfleridir. 5 ve 10, orta ve ana boss kadar güçlüdür.",
+    "dalgalar": ["SSSSHH", "SSKSHH", "QSSSHH", "SSSHHY", "QSSSHHNK", "SSSHHA", "QSSHHN", "SSSKHHY", "QSSSHHE", "QSSSHHHAEN"],
+    "keseBeklenen": 0.35,
+    "saldiri": { "miniboss": 1.2, "ortaboss": 1.2, "boss": 1.2 }
+  }
+}

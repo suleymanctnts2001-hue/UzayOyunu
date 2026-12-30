@@ -12,7 +12,9 @@ import { KorsanAvi, type AvOlayi, type AvOyuncusu, type KorsanGemisi } from './k
 import karaDelik from '../veri/karaDelik.json';
 import yildizYiyen from '../veri/yildizYiyen.json';
 import { bolumBul, type Bolum } from './bolum';
-import { bolumDalgalari, dalgaOlcegi, dalgaYerleri, hizliKesim, type Guc } from './dalga';
+import { bolumDalgalari, dalgaOlcegi, dalgaYerleri, hizliKesim, organikDalgalari, sonDalgaTuru, type Guc } from './dalga';
+import { gorevi, OrganikSavasi, type Organik, type OrganikAdi, type OrganikOlayi } from './organik';
+import galaksi2 from '../veri/galaksi2.json';
 import { alinanHasar, dusmanCan, dusmanSaldiri, type DusmanTipi, type Ozellikler } from './formuller';
 import { bozmaOrani, destekGucu, ilkDestekSeviyeleri, yagmaOrani, type Destek } from './destek';
 import {
@@ -96,6 +98,10 @@ export interface Dusman {
   yaratik?: Yaratik;
   /** Korsan avının gemisi: yerini `KorsanAvi` yürütür, ateş etmez. */
   korsan?: KorsanGemisi;
+  /** 2. galaksinin yaratığı: gücü `tip`inden gelir, yerini ve vuruşunu `OrganikSavasi` yürütür. */
+  organik?: Organik;
+  /** Ödülü bu tipinkidir: 2. galaksinin son dalgası bossun ödülünü paylaşır. */
+  odulTipi?: DusmanTipi;
 }
 export interface Mermi {
   id: number;
@@ -147,7 +153,7 @@ export type SavasOlayi =
   /** Güçlendirici'nin gücü ana gemiye ulaştı. */
   | { tur: 'guc'; oran: number }
   | { tur: 'sifa'; hedef: number; miktar: number }
-  | { tur: 'olum'; hedef: number; tip?: DusmanTipi; odulsuz?: boolean; /** Ödülün verilecek kısmı, yoksa tamamı. */ pay?: number }
+  | { tur: 'olum'; hedef: number; tip?: DusmanTipi; odulsuz?: boolean; /** Ödülün verilecek kısmı, yoksa tamamı. */ pay?: number; odulTipi?: DusmanTipi; /** 2. galaksinin son dalgasının son yaratığı: bossun yerine geçer. */ sonuncu?: boolean }
   /** Canı biten destek savaşa döndü. */
   | { tur: 'donus'; hedef: number }
   | { tur: 'cagirma' }
@@ -155,6 +161,7 @@ export type SavasOlayi =
   | TitanOlayi
   | KapiOlayi
   | AvOlayi
+  | OrganikOlayi
   /** Kamikaze gemiye çarptı. */
   | { tur: 'carpma'; hedef: number }
   /** Kalkancının kalkanı mermiyi karşıladı. */
@@ -172,6 +179,8 @@ const sirasi = (d: Pick<Dusman, 'yuva'>) => (d.yuva === BOSS_YUVASI ? Infinity :
 
 /** Kara Delik'ten çıkanlar yuvada durmaz. */
 const YUVASIZ = 100;
+/** 2. galaksinin yaratıkları yuvada durmaz, numaraları yalnızca vuruş sırasıdır. */
+const ORGANIK_YUVASI = 20;
 const bosDusman = (id: number): Dusman => ({
   id, tip: 'suru', yuva: YUVASIZ, can: 1, enCokCan: 1, saldiri: 0, giris: 0, atisaKalan: 0, yavas: 0, yavasOrani: 0, sersem: 0,
   yanik: { hasar: 0, kalan: 0 }, zehir: { kat: 0, kalan: 0, hasar: 0 }, zayif: { oran: 0, kalan: 0 }, kalkan: 0, enCokKalkan: 0,
@@ -203,6 +212,9 @@ export class Savas {
   readonly kapi: KaraDelikSavasi | null = null;
   /** Korsan avı, normal savaşta null. */
   readonly av: KorsanAvi | null = null;
+  /** 2. galaksinin yaratıkları, 1. galakside null. */
+  private readonly organik: OrganikSavasi | null = null;
+  private readonly organikler: OrganikAdi[][] = [];
 
   private readonly dalgalar: DusmanTipi[][];
   private olaylar: SavasOlayi[] = [];
@@ -284,7 +296,8 @@ export class Savas {
     const { sektor, zorluk } = this.bolum;
     const s = sektorler[sektor - 1]!;
     const kapida = kapiGirisi !== null;
-    this.etkiler = dunya || kapida || avOyuncusu ? {} : s.etki;
+    const { yer } = this.bolum;
+    this.etkiler = dunya || kapida || avOyuncusu ? {} : yer ? (galaksi2.gezegenler.find((g) => g.ad === yer.gezegen)!.etki ?? {}) : s.etki;
     this.dalgalar = kapida || avOyuncusu ? [] : dunya ? [['boss']] : bolumDalgalari(n);
     if (!dunya && sektor === ozelAv.sektor) {
       // Nadir av, dalganın ilk küçük düşmanının yerine gelir.
@@ -298,6 +311,21 @@ export class Savas {
     this.bossCani = tur === 'boss' ? bossKunyesi(this.bolum).can : s[tur === 'normal' ? 'miniboss' : 'ortaboss'].can;
     this.bossMekanikleri = tur === 'ortaboss' && !dunya && !kapida && !avOyuncusu ? s.ortaboss.mekanikler.slice(0, zorluk) : [];
     this.dalgaSayisi = kapida ? karaDelik.dalgaSayisi : avOyuncusu ? 1 : this.dalgalar.length;
+    if (yer && !dunya && !kapida && !avOyuncusu) {
+      this.organikler = organikDalgalari(n);
+      this.organik = new OrganikSavasi({
+        rastgele, destekler,
+        hedefSec: (on) => {
+          const hedef = this.atisHedefi();
+          return on && hedef !== TANK ? OYUNCU : hedef;
+        },
+        destekSirasi: (kimlik) => destekler.findIndex((d) => DESTEK_KIMLIGI[d] === kimlik),
+        vur: (d, hedef, atis) => this.isabet(hedef, this.dusmanGucu(d) * atis, d.id),
+        patla: (d) => this.carp(d),
+        dogur: (d, adet) => this.keseAcildi(d, adet),
+        olay: (o) => this.olaylar.push(o),
+      });
+    }
     this.can = oyuncu.can;
     for (const d of destekler) this.destekCani[d] = 1;
     this.yetenekleriKur(yetenekler);
@@ -427,7 +455,7 @@ export class Savas {
       this.kalkan = Math.max(this.kalkan, this.oyuncu.can * (this.hayat.dalgaKalkani + this.oyuncu.kalkanGucu * yetenekVerisi.kalkanGucuDalgaPayi) * this.kalkanCarpani);
     }
 
-    for (const d of this.dusmanlar) if (!d.yaratik && !d.korsan) d.giris = Math.min(1, d.giris + (dt * (d.tip === 'boss' ? 1 : 1 + this.hayat.dalgaHizi)) / girisSuresi(d));
+    for (const d of this.dusmanlar) if (!d.yaratik && !d.korsan && !d.organik) d.giris = Math.min(1, d.giris + (dt * (d.tip === 'boss' ? 1 : 1 + this.hayat.dalgaHizi)) / girisSuresi(d));
     this.etkileriIlerlet(dt);
     this.kalkanIlerle(dt);
     this.alanIlerle(dt);
@@ -522,11 +550,30 @@ export class Savas {
     const dalga = this.dalgalar[this.dalga]!;
     this.olcek = dalgaOlcegi(this.bolum.n, this.dalga);
     this.ana = this.dunya ? this.titanKur() : dalga[0] === 'boss' ? this.bossKur() : null;
+    if (this.organik) return this.organikGetir(this.organikler[this.dalga]!);
     const yerler = dalgaYerleri(dalga);
     dalga.forEach((tip, i) => {
       const { parca, can } = hizliKesim(this.bolum.n, tip, (dusmanCan(this.bolum.n, tip, this.reset) * this.olcek.can) / this.oyuncu.saldiri);
       this.dusmanEkle(tip, tipler[tip].boss ? BOSS_YUVASI : yerler[i]!, false, { yedek: parca - 1, pay: 1 / parca, canPayi: can / parca, cabuk: false });
     });
+  }
+
+  /** 2. galaksinin dalgası. Kalkancı en önde durur, iyileştiren ve tükürücü en son vurulur. */
+  private organikGetir(dalga: readonly OrganikAdi[]): void {
+    const sira = (tip: DusmanTipi) => (tip === 'kalkanci' ? 0 : tip === 'elit' ? 2 : tip === 'nisanci' ? 3 : 1);
+    const son = this.dalga === this.dalgaSayisi - 1;
+    const odul = son ? { odulTipi: sonDalgaTuru(this.bolum), pay: 1 / dalga.length } : {};
+    [...dalga].sort((a, b) => sira(gorevi(a)) - sira(gorevi(b))).forEach((ad, i) => this.organikEkle(gorevi(ad), this.organik!.yeni(ad, i), i, odul));
+  }
+  private organikEkle(tip: DusmanTipi, organik: Organik, yuva: number, ek: Partial<Dusman> = {}): void {
+    this.dusmanEkle(tip, yuva + ORGANIK_YUVASI);
+    Object.assign(this.dusmanlar.find((d) => d.id === this.sonKimlik)!, { organik, ...ek });
+  }
+  /** Olgunlaşan kese patlar, ödülünü verir, larvaları vermez. */
+  private keseAcildi(d: Dusman, adet: number): void {
+    this.olaylar.push({ tur: 'organikDogdu', kaynak: d.id, x: d.organik!.sx });
+    for (let i = 0; i < adet; i++) this.organikEkle('suru', this.organik!.firlat(d.organik!.sx, i), 10 + i, { odulsuz: true });
+    this.oldur([d]);
   }
 
   /** Yıldız Yiyen'e saldırının sonucu, normal savaşta null. */
@@ -1107,6 +1154,7 @@ export class Savas {
     this.olcek = { can: 1, saldiri: 1 };
     this.dalgaBasi = true;
     const dalga: DusmanTipi[] = tip === 'kalkanci' ? [tip, 'suru', 'suru'] : [tip];
+    if (this.organik) return this.organikGetir(this.organikler[this.dalga]!);
     const yerler = dalgaYerleri(dalga);
     dalga.forEach((t, i) => this.dusmanEkle(t, yerler[i]!));
   }
@@ -1214,6 +1262,7 @@ export class Savas {
       if (d.yaratik && d.giris < 1) this.kapi?.yurut(d, dt, this.dusmanlar);
       if (d.giris < 1) continue;
       d.zayif.kalan = Math.max(0, d.zayif.kalan - dt);
+      if (d.organik) continue;
       if (d.sersem > 0) {
         d.sersem = Math.max(0, d.sersem - dt);
         continue;
@@ -1238,6 +1287,25 @@ export class Savas {
       this.atesEt(d.id, d.nisan ?? this.atisHedefi(), this.dusmanGucu(d), false);
       d.nisan = null;
     }
+    this.organikIlerle(dt);
+  }
+
+  private organikIlerle(dt: number): void {
+    if (!this.organik) return;
+    const hizi = (d: Dusman) => (d.sersem > 0 ? 0 : d.yavas > 0 ? 1 - d.yavasOrani : 1);
+    this.organik.ilerle(dt, [...this.dusmanlar], hizi, 1 + this.hayat.dalgaHizi);
+    this.organik.ucanlariYurut(dt);
+    for (const d of this.dusmanlar) {
+      d.sersem = Math.max(0, d.sersem - dt);
+      d.yavas = Math.max(0, d.yavas - dt);
+    }
+  }
+  /** Düşmanın vuruşu gemiye vardı. */
+  private isabet(hedef: number, hasar: number, vuran: number): void {
+    const destek = this.destekler.find((d) => DESTEK_KIMLIGI[d] === hedef);
+    if (!destek) this.oyuncuyuVur(hasar, vuran);
+    else if (this.isabetsiz()) this.olaylar.push({ tur: 'kacinma', hedef });
+    else this.destegiVur(destek, hasar);
   }
 
   /** Gemiyle gezen dronların sayısı. */
@@ -1297,10 +1365,7 @@ export class Savas {
     this.mermiler = this.mermiler.filter((m) => m.yol < 1);
     for (const m of varanlar) {
       const destek = this.destekler.find((d) => DESTEK_KIMLIGI[d] === m.hedef);
-      if (destek) {
-        if (this.isabetsiz()) this.olaylar.push({ tur: 'kacinma', hedef: m.hedef });
-        else this.destegiVur(destek, m.hasar);
-      }
+      if (destek) this.isabet(m.hedef, m.hasar, m.kaynak);
       else if (m.kaynak === SIFACI) {
         if (this.yasiyor('sifaci')) this.sifaVer(m.hasar);
       }
@@ -1415,6 +1480,7 @@ export class Savas {
     const d = this.dusmanlar.find((e) => e.id === m.hedef);
     if (!d) return 0;
     const bossMu = d.yuva === BOSS_YUVASI;
+    if (d.organik && d.giris < 1) return 0; // Büyürken dokunulmaz
     const ana = bossMu ? this.ana : null;
     if (ana && (ana.korunma > 0 || d.giris < 1)) return 0;
     // Düşmanın ayrı bir savunma sayısı yoktur, savunması düşünce aldığı hasar o kadar artar.
@@ -1435,8 +1501,11 @@ export class Savas {
   }
 
   private oldur(olenler: readonly Dusman[]): void {
-    for (const e of olenler) this.olaylar.push({ tur: 'olum', hedef: e.id, tip: e.tip, ...(e.odulsuz && { odulsuz: true }), ...(e.pay < 1 && { pay: e.pay }) });
     this.dusmanlar = this.dusmanlar.filter((e) => !olenler.includes(e));
+    for (const e of olenler) {
+      const sonuncu = e.odulTipi && !this.dusmanlar.some((d) => d.odulTipi);
+      this.olaylar.push({ tur: 'olum', hedef: e.id, tip: e.tip, ...(e.odulsuz && { odulsuz: true }), ...(e.pay < 1 && { pay: e.pay }), ...(e.odulTipi && { odulTipi: e.odulTipi }), ...(sonuncu && { sonuncu }) });
+    }
     for (const e of olenler) if (e.yedek > 0) this.dusmanEkle(e.tip, e.yuva, false, { yedek: e.yedek - 1, pay: e.pay, canPayi: e.canPayi, cabuk: true });
     if (this.kapi) for (const e of olenler) this.kapi.oldu(e);
     if (this.usta === 'geri_donusum') this.can = Math.min(this.oyuncu.can, this.can + this.oyuncu.can * yetenekVerisi.ustalar.geri_donusum.can * olenler.length * this.iyilestirme);

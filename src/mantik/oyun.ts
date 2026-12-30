@@ -41,6 +41,7 @@ import {
   type Aktif, type Yetenek, type SinifKurallari, type YetenekDurumu,
 } from './yetenek';
 import type { KapiGoruntusu, YaratikGoruntusu } from './karaDelikSavasi';
+import type { OrganikGoruntusu } from './organik';
 import { OYUNCU, Savas, type YetenekGoruntusu, type BossDurumu, type OyuncuDurumu, type Dusman, type Mermi, type SavasOlayi, type SavasSonucu } from './savas';
 import type { EtkinlikGoruntusu } from './yildizYiyen';
 import type { DunyaBossu } from './titanSavasi';
@@ -78,7 +79,7 @@ export interface Goruntu {
   can: number;
   enCokCan: number;
   kalkan: number;
-  dusmanlar: (Pick<Dusman, 'sersem' | 'yanik' | 'zehir' | 'kalkan' | 'enCokKalkan' | 'cabuk' | 'ucus' | 'nisan' | 'atisaKalan' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'> & { yaratik?: YaratikGoruntusu; korsan?: KorsanGemisi })[];
+  dusmanlar: (Pick<Dusman, 'sersem' | 'yanik' | 'zehir' | 'kalkan' | 'enCokKalkan' | 'cabuk' | 'ucus' | 'nisan' | 'atisaKalan' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'> & { yaratik?: YaratikGoruntusu; korsan?: KorsanGemisi; organik?: OrganikGoruntusu })[];
   mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol' | 'yetenek' | 'dron'>[];
   bossDurumlari: BossDurumu[];
   /** 3 barlı boss sahnede değilse null. */
@@ -524,7 +525,7 @@ export class Oyun {
       if (olay.tur === 'vurus' && olay.hedef > OYUNCU && !olay.yanma) vurusIsle(durum.istatistik, durum.sinif, olay.hasar);
       if (olay.tur !== 'olum' || !olay.tip || olay.odulsuz) continue;
       this.oldurmeSay(olay.tip);
-      const kazanc = oldurmeKazanci(durum.n, olay.tip, this.rastgele, durum.reset, this.hayat, savas.yagma, olay.pay);
+      const kazanc = oldurmeKazanci(durum.n, olay.odulTipi ?? olay.tip, this.rastgele, durum.reset, this.hayat, savas.yagma, olay.pay);
       kazanc.altin *= (1 + this.filoBilgisi.altin) * yagma;
       kazanc.tecrube *= yagma;
       olaylar.push(...this.kazan(kazanc), { tur: 'altin', miktar: kazanc.altin });
@@ -542,7 +543,11 @@ export class Oyun {
         }
         depo.sandikDene('boss');
       }
-      depo.sandikDene('normal');
+      if (olay.sonuncu && (olay.odulTipi === 'ortaboss' || olay.odulTipi === 'boss')) {
+        this.bossOdulu(olay.odulTipi); // 2. galakside orta ve ana bossun yerini kalabalık son dalga tutar
+        depo.sandikDene('boss');
+      }
+      if (!olay.odulTipi || olay.sonuncu) depo.sandikDene('normal'); // Kalabalık dalga tek boss sayılır
     }
     if (this.savas.bitti('kazandi')) {
       durum.kararli = { n: durum.n, sure: savas.sure + veri.bolumArasi };

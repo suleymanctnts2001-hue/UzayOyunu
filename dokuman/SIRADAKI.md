@@ -11,6 +11,9 @@
 ## Yayın bekleyenler (0.47.1'den sonra)
 - Organix 1. adım (oyunda gizli). Sırada 2. adım, harita ekranları.
 
+## Organix bitince: tanıtım videosu (kullanıcı, 30 Aralık)
+- "Oyunumuzun içinden detaylı video klip": site ve Steam sayfası için, mutlaka oyunun kendi görüntüsünden, arkada müzik, aralarda geçişler. Müzik oyunun kendi müzikleri olsun (telif). Steam için 1920×1080, sitede ayrıca küçük boy.
+
 ## Organix bitince: Korsan gemileri zorlaşacak (kullanıcı, 30 Aralık)
 - "Korsan gemileri çok hızlı ölüyor, biraz zor olsun, her seferinde garanti patlatmayalım." Önceki hedefler (ortalama 85/65/45/20, güçlü 100/90/75/50) bunun altına iner, güçlü gemi de bazen kaçırmalı.
 - Can oyuncunun kendi hasarına bakmaz kuralı sürer: önce can aralığı (0,7-1,3) genişletilip ortalaması yükseltilir. Saatlik para 55-70 hedefine etkisi ölçülür.
