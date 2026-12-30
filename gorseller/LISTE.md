@@ -972,4 +972,5 @@ Kara Delik Geçidi (TASARIM.md 22). Kareler 1'den başlar, düşmanlar sola baka
 2. galaksi, `dokuman/ORGANIX.md`.
 - `arka_plan.png` 1672×940, `asama_{yuzey,tuneller,cekirdek}.png` 96×96, `gezegen_{buz,mantar,lav,hiclik}.png` 256×256
 - `organix/{yuzey,tuneller,cekirdek}.png` 2172×720 sahneler, `organix/gezegen_{saglam,catlak,enkaz}.png` 360×360
+- `organix/kare/*.png` savaştaki yaratıkların ve efektlerin kareleri, yan yana dizili. Kare sayısı ve boyları `src/veri/organikKareler.json`
 - `organix/yaratik/*.png` haritadaki 12 yaratık simgesi, en çok 104×88

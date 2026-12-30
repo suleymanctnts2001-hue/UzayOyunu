@@ -1,3 +1,4 @@
+import { konum } from '../mantik/organik';
 import { bolumBul, zorlukAdi, type Bolum } from '../mantik/bolum';
 import { salinim } from '../mantik/hareket';
 import { DESTEKLER, type Destek } from '../mantik/destek';
@@ -14,6 +15,7 @@ import ayar from '../veri/serit.json';
 import { agac, agacAktifleri, aktifTanimi, type Aktif } from '../mantik/yetenek';
 import { bossOdasiMi } from '../mantik/sesler';
 import { KapiSahnesi, yaratikli } from './karaDelik';
+import { organikMi, organikOnde, OrganikSahnesi } from './organikSahne';
 import { AvSahnesi } from './korsanAvi';
 import korsan from '../veri/korsan.json';
 import karaDelik from '../veri/karaDelik.json';
@@ -30,7 +32,7 @@ import { OyuncuPaneli, type PanelParcasi, type Yaz } from './oyuncuPaneli';
 import type { BossKati } from './bossSkilleri';
 import { BossCizimi, KADEME_RENGI } from './bossCizimi';
 import { KAPI_X } from './bossSkilleri';
-import { BOSS_BARI, sektorSahnesiYukle, type DusmanResmi, type SahneTipi, type SektorSahnesi } from './sektorSahnesi';
+import { BOSS_BARI, bosSektor, sektorSahnesiYukle, type DusmanResmi, type SahneTipi, type SektorSahnesi } from './sektorSahnesi';
 import { efektSiniri, EfektResimleri, vurusDagilimi, karaDelikKaresi, kavisliYol, sarsintiKaymasi, simsek, skillEfekti, isinHali, isinlanmaHali, GECIS_SURESI, type EfektResmi, type Katman, type Nokta, type SkillEfekti } from './skillEfektleri';
 import { Carpismalar, govdeIsigi, ortakRenk } from './carpisma';
 import { MermiYolu, temasNoktasi } from './mermiYolu';
@@ -237,6 +239,9 @@ export class SavasCizimi {
   private kapiSahnesi: KapiSahnesi | Promise<void> | null = null;
   /** Korsan avının sahnesi, ilk çıkışta yüklenir. */
   private avSahnesi: AvSahnesi | Promise<void> | null = null;
+  /** 2. galaksinin sahnesi, aşama değişince yenisi yüklenir. */
+  private organikSahnesi: OrganikSahnesi | null = null;
+  private organikIstenen = '';
   private izler = new Map<number, DusmanIzi>();
   private efektler: Efekt[] = [];
   private yazilar: Yazi[] = [];
@@ -276,6 +281,7 @@ export class SavasCizimi {
     if (this.etkinlikSahnesi instanceof EtkinlikSahnesi) this.etkinlikSahnesi.azalt = efektAzalt;
     if (this.kapiSahnesi instanceof KapiSahnesi) this.kapiSahnesi.azalt = efektAzalt;
     if (this.avSahnesi instanceof AvSahnesi) this.avSahnesi.azalt = efektAzalt;
+    if (this.organikSahnesi) this.organikSahnesi.azalt = efektAzalt;
   }
 
   static async yukle(filo: Filo, olcek: number, t: Cevir, dil: Dil, sahne = SERIT): Promise<SavasCizimi> {
@@ -285,12 +291,26 @@ export class SavasCizimi {
   }
 
   /** Yeni sektörün görselleri gelene kadar eskisi çizilir. */
-  private sektoruHazirla({ sektor, zorluk }: Bolum): void {
-    const anahtar = zorluk * 10 + sektor;
+  private sektoruHazirla({ sektor, zorluk, yer }: Bolum): void {
+    const anahtar = yer ? 1 : zorluk * 10 + sektor;
     if (this.yuklenen === anahtar) return;
     this.yuklenen = anahtar;
-    void sektorSahnesiYukle(sektor, zorluk, this.olcek, this.sahne.yerlesim.dusmanOlcegi, this.sahne.yalin).then((s) => {
+    void (yer ? bosSektor(sektor, this.olcek) : sektorSahnesiYukle(sektor, zorluk, this.olcek, this.sahne.yerlesim.dusmanOlcegi, this.sahne.yalin)).then((s) => {
       if (this.yuklenen === anahtar) this.sektor = s;
+    });
+  }
+
+  /** 2. galaksideki aşamanın sahnesi. 1. galaksiye dönünce bellekten çıkar. */
+  private organigiHazirla({ yer }: Bolum): void {
+    const anahtar = yer ? `${yer.gezegen}/${yer.asama}` : '';
+    if (this.organikIstenen === anahtar) return;
+    this.organikIstenen = anahtar;
+    if (!yer) this.organikSahnesi = null;
+    else void OrganikSahnesi.yukle(yer.gezegen, yer.asama, this.olcek, this.t).then((s) => {
+      if (this.organikIstenen !== anahtar) return;
+      s.azalt = this.azalt;
+      this.organikSahnesi = s;
+      if (this.g) s.al(this.g, this.simdi);
     });
   }
 
@@ -320,6 +340,7 @@ export class SavasCizimi {
     if (this.kapi) return this.kapi.zeminCiz(c, saniye);
     if (this.av) return this.av.zeminCiz(c, saniye);
     if (this.etkinlik) return this.etkinlik.sahne.zeminCiz(c, saniye, this.etkinlik.g);
+    if (this.organik) return this.organik.zeminCiz(c, saniye);
     (this.bossOdasi ? this.sektor?.bossHaritasi : this.sektor?.harita)?.ciz(c, saniye);
   }
 
@@ -334,13 +355,17 @@ export class SavasCizimi {
   private get av(): AvSahnesi | null {
     return this.g?.av && this.avSahnesi instanceof AvSahnesi ? this.avSahnesi : null;
   }
+  /** 2. galaksinin sahnesi, savaş oradaysa ve hazırsa. */
+  private get organik(): OrganikSahnesi | null {
+    return this.g && !this.g.kapi && !this.g.av && !this.g.etkinlik ? this.organikSahnesi : null;
+  }
   /** Etkinlik sahneleri daha akıcı çizilir. Avda yalnızca gemi varken. */
   get akici(): boolean {
     return !!this.etkinlik || !!this.kapi || !!this.av?.akici;
   }
   /** Zemin değişince değişen ad. */
   get zeminAdi(): string {
-    return this.av ? 'av' : this.etkinlik || this.kapi ? 'etkinlik' : this.bossOdasi ? 'boss' : 'sektor';
+    return this.av ? 'av' : this.etkinlik || this.kapi ? 'etkinlik' : this.bossOdasi ? 'boss' : this.organik ? this.organik.anahtar : 'sektor';
   }
   private get bossOdasi(): boolean {
     return this.g !== null && bossOdasiMi(this.g);
@@ -356,6 +381,7 @@ export class SavasCizimi {
       this.etkinlik?.sahne.temizle();
       if (this.kapiSahnesi instanceof KapiSahnesi) this.kapiSahnesi.temizle();
       if (this.avSahnesi instanceof AvSahnesi) this.avSahnesi.temizle();
+      this.organikSahnesi?.temizle();
       const { oyuncu } = ayar.yerlesim;
       const durus = goruntu.kapi ? karaDelik.gemi : goruntu.av ? korsan.sahne.oyuncu : oyuncu;
       this.filo.oteleme = { x: durus.x - oyuncu.x, y: durus.y - oyuncu.y };
@@ -400,7 +426,10 @@ export class SavasCizimi {
     if (goruntu.kapi) this.kapi?.al(goruntu.kapi, goruntu.dusmanlar, saniye);
     const oda = bolumBul(goruntu.n);
     this.sektoruHazirla(oda);
-    this.boss.hazirla(oda);
+    this.organigiHazirla(oda);
+    if (this.organik) for (const o of olaylar) if (o.tur === 'olum') this.organik.oldu(o.hedef, saniye);
+    this.organik?.al(goruntu, saniye);
+    if (!oda.yer) this.boss.hazirla(oda);
     this.boss.al(goruntu.etkinlik ? { ...goruntu, boss: null, dusmanlar: [] } : goruntu, saniye);
     this.gelisAni = saniye;
     this.skill.hazirla([...goruntu.yetenekler.map((y) => y.id), ...goruntu.etkinSkiller]);
@@ -414,6 +443,11 @@ export class SavasCizimi {
       if (olay.tur === 'altin') continue; // Sayaç görüntüden okunur
       if (olay.tur === 'yaratikVurdu' || olay.tur === 'kapiDalgasi') {
         this.kapi?.olay(olay, saniye);
+        continue;
+      }
+      if (olay.tur === 'organikAtis' || olay.tur === 'organikVurdu' || olay.tur === 'organikDogdu') {
+        this.organik?.olay(olay, saniye);
+        if (olay.tur === 'organikVurdu' && olay.guc === 2) this.sarsinti = { bas: saniye, guc: 3.5, sure: 0.3 };
         continue;
       }
       if (olay.tur === 'korsanUyari' || olay.tur === 'korsanCikti' || olay.tur === 'korsanKacti' || olay.tur === 'korsanPatladi') {
@@ -536,7 +570,7 @@ export class SavasCizimi {
           if (efekt?.vurus) {
             this.vurusEkle(efekt.vurus, kimlik, yer, olay.yetenek === 'hali_bombardimani' ? 2 : 1);
             this.carpma.ekle(kimlik, yuzey, this.skilRengi(olay.yetenek!), Math.min(govde.en, 120 * this.olcek), buyuk ? 2 : 1, Math.PI, saniye);
-          } else if ((!olay.yetenek || olay.yetenek === 'hayalet_kopya') && !(bizden && goruntu.kapi)) {
+          } else if ((!olay.yetenek || olay.yetenek === 'hayalet_kopya') && !(bizden && (goruntu.kapi || this.organik))) {
             const resim = bizden ? this.r.vurusTuruncu : olay.kritik ? this.r.kritik : this.r.vurusMavi;
             this.efektler.push({ resim, kare: 1, boy: resim.width, gecen: 0, sure: 0.18, kat: 'katli', ...(bizden ? { ...yuzey, gemi: kimlik } : { x: yer.x + yuzey.x, y: yer.y + yuzey.y, hedef: kimlik }) });
             this.carpma.ekle(kimlik, yuzey, ortakRenk(resim), Math.min(govde.en, 120 * this.olcek), olay.kritik ? 1 : 0, bizden ? 0 : Math.PI, saniye);
@@ -547,7 +581,7 @@ export class SavasCizimi {
             // Ayna Zırh: gelen mermi geri döner.
             this.efektler.push({ resim: this.sektor.mermi, kare: 1, boy: this.sektor.mermi.width, ...this.filo.ana.burun(saniye), gecen: 0, sure: 0.5, hiz: { x: 720 * this.olcek, y: this.sapma(160) } });
           }
-          if (goruntu.kapi && kimlik === OYUNCU) {
+          if ((goruntu.kapi || this.organik) && kimlik === OYUNCU) {
             // Çok düşman aynı anda ısırır: yakın gelen vuruşlar tek sayıda toplanır
             const son = this.yazilar.findLast((y) => y.toplam !== undefined && y.gecen < 0.45);
             if (son) son.metin = `-${this.sayi.format(Math.max(1, Math.round((son.toplam! += olay.hasar))))}`;
@@ -625,7 +659,7 @@ export class SavasCizimi {
           break;
         case 'olum': {
           const tip = olay.tip;
-          if ((goruntu.kapi || goruntu.av) && iz) break; // Dağılmasını kapı sahnesi çizer
+          if ((goruntu.kapi || goruntu.av || (this.organik && tip)) && iz) break; // Dağılmasını kapı sahnesi çizer
           if (iz && tip && this.sektor && this.delik?.bitis === null && !dusmanVerisi.tipler[tip].boss) {
             iz.yutuluyor = { gecen: 0, resim: this.sektor.dusman[tip as SahneTipi].resim };
             break;
@@ -692,6 +726,7 @@ export class SavasCizimi {
     if (!bossIzi) this.boss.cekim = 0;
     this.etkinlik?.sahne.titanCiz(c, saniye);
     this.kapi?.delikleriCiz(c, saniye);
+    this.organik?.yiginCiz(c, saniye);
     this.av?.sonCiz(c, saniye);
     bossSkilleri('dip');
     this.cizilen.clear();
@@ -708,7 +743,7 @@ export class SavasCizimi {
     // Ölenin patlaması da aynı sıradadır, öndeki düşmanın üstüne binmez.
     const yasayan = new Set(g.dusmanlar.map((d) => d.id));
     const patlamalar = this.efektler.filter((e) => e.derin || (e.hedef !== undefined && !yasayan.has(e.hedef)));
-    for (const { d, e } of [...kucukler.filter((d) => d.yaratik?.hal !== 'saldiriyor' && d.yaratik?.tur !== 'binici').map((d) => ({ y: this.dusmanYeri(d, saniye).y, d, e: null })), ...patlamalar.map((e) => ({ y: e.y, d: null, e }))].sort((x, y) => x.y - y.y)) {
+    for (const { d, e } of [...kucukler.filter((d) => !organikOnde(d) && d.yaratik?.hal !== 'saldiriyor' && d.yaratik?.tur !== 'binici').map((d) => ({ y: this.dusmanYeri(d, saniye).y, d, e: null })), ...patlamalar.map((e) => ({ y: e.y, d: null, e }))].sort((x, y) => x.y - y.y)) {
       if (d) this.derindekiDusman(c, d, saniye, dt, gecen);
       else for (const kat of ['arka', 'on'] as const) this.efektCiz(c, e, kat);
     }
@@ -732,6 +767,8 @@ export class SavasCizimi {
     // Gemiye yapışanlar onun, biniciler herkesin önündedir
     for (const d of kucukler) if (d.yaratik?.hal === 'saldiriyor' && d.yaratik.tur !== 'binici') this.derindekiDusman(c, d, saniye, dt, gecen);
     for (const d of kucukler) if (d.yaratik?.tur === 'binici') this.derindekiDusman(c, d, saniye, dt, gecen);
+    for (const d of kucukler) if (organikOnde(d)) this.derindekiDusman(c, d, saniye, dt, gecen);
+    this.organik?.ustCiz(c, saniye, (kimlik) => this.gemiYeri(kimlik, saniye));
     this.kapi?.olenleriCiz(c, saniye);
     this.kapi?.ustCiz(c, saniye, this.kapiKaymasi(saniye));
     this.tamir.ust(c, this.filo, saniye, g);
@@ -800,7 +837,7 @@ export class SavasCizimi {
     }
     this.dusmanCiz(c, d, saniye, dt, gecen);
     const { yer } = this.izler.get(d.id)!;
-    if (d.tip !== 'boss' && !d.yaratik && !d.korsan) {
+    if (d.tip !== 'boss' && !d.yaratik && !d.korsan && !d.organik) {
       const { beyaz } = this.sektor!.dusman[d.tip];
       const [sol, ust] = [Math.round(yer.x - beyaz.width / 2), Math.round(yer.y - beyaz.height / 2)];
       for (const i of this.carpma.isiklar(d.id, saniye)) govdeIsigi(c, beyaz, sol, ust, { x: beyaz.width / 2 + i.yer.x, y: beyaz.height / 2 + i.yer.y }, i.renk, i.alfa, i.yaricap);
@@ -860,6 +897,7 @@ export class SavasCizimi {
     const d = g.dusmanlar.find((x) => x.id === kimlik);
     if (this.kapi && kimlik > OYUNCU) return this.kapi.boyut(kimlik);
     if (this.av && kimlik > OYUNCU) return this.av.boyut();
+    if (this.organik && kimlik > OYUNCU) return this.organik.boyut(kimlik);
     if (d?.tip === 'boss' && g.etkinlik) return { en: 150 * this.olcek, boy: 150 * this.olcek };
     if (d?.tip === 'boss') return { en: this.boss.boyut.x, boy: this.boss.boyut.y };
     const govde = this.sektor && this.govde(d ?? { tip: 'suru' });
@@ -949,6 +987,23 @@ export class SavasCizimi {
       this.kapi?.yaratikCiz(c, d, saniye, dt, iz.parlama, this.kapiKaymasi(saniye));
       if (d.sersem > 0) this.kivilcim(c, iz.yer, 40 * olcek, saniye, d.id);
       if (d.yanik.kalan > 0) this.alev(c, iz.yer, 20 * olcek, saniye, d.id);
+      iz.can += (d.can / d.enCokCan - iz.can) * Math.min(1, dt * 12);
+      iz.hayalet = izle(iz.hayalet, iz.can, dt);
+      return;
+    }
+    if (organikMi(d)) {
+      const yer = this.dusmanYeri(d, saniye);
+      const kayma = { x: iz.tepme * 2 * olcek, y: 0 };
+      if (this.cekim > 0.01 && d.giris >= 1) {
+        kayma.x += (this.delikYeri.x - yer.x) * 0.4 * this.cekim + Math.sin(saniye * 41 + d.id) * 1.8 * olcek * this.cekim;
+        kayma.y += (this.delikYeri.y - yer.y) * 0.4 * this.cekim;
+      }
+      iz.yer = { x: yer.x + kayma.x, y: yer.y + kayma.y };
+      this.organik?.yaratikCiz(c, d, saniye, iz.parlama, kayma);
+      const govde = this.govde(d);
+      if (d.sersem > 0) this.kivilcim(c, iz.yer, govde.width, saniye, d.id);
+      if (d.enCokKalkan > 0) this.kalkanYayi(c, d, iz.yer, govde, dt);
+      if (d.yanik.kalan > 0 && d.giris >= 1) this.alev(c, iz.yer, govde.height, saniye, d.id);
       iz.can += (d.can / d.enCokCan - iz.can) * Math.min(1, dt * 12);
       iz.hayalet = izle(iz.hayalet, iz.can, dt);
       return;
@@ -1095,7 +1150,7 @@ export class SavasCizimi {
 
   /** Düşmanın can barının üst kenarı, tuval pikseli. */
   private barUstu(d: Pick<Goruntu['dusmanlar'][number], 'id' | 'tip'>): number {
-    return Math.max(2 * this.olcek, this.izler.get(d.id)!.yer.y - this.govde(d).height / 2 - (this.g?.kapi ? 5 : this.g?.av ? 24 : 9) * this.olcek);
+    return Math.max((this.organik ? 6 : 2) * this.olcek, this.izler.get(d.id)!.yer.y - this.govde(d).height / 2 - (this.g?.kapi ? 5 : this.g?.av ? 24 : 9) * this.olcek);
   }
   private barEni(tip: Goruntu['dusmanlar'][number]['tip']): number {
     return dusmanVerisi.tipler[tip].genislik >= DUSMAN_BARI.genisGemi ? DUSMAN_BARI.genisEn : DUSMAN_BARI.en;
@@ -1115,8 +1170,9 @@ export class SavasCizimi {
   }
 
   private dusmanBariCiz(c: CanvasRenderingContext2D, d: Goruntu['dusmanlar'][number], dt: number): void {
+    if (organikMi(d)) this.organik?.cubukCiz(c, d, this.simdi, (...a) => this.yaz(c, ...a));
     if (dusmanVerisi.tipler[d.tip].boss || d.giris < 1 || d.korsan) return;
-    if (d.yaratik && d.can >= d.enCokCan) return; // Kalabalıkta yalnızca yaralıların barı görünür
+    if ((d.yaratik || (d.organik?.ad === 'larva' || d.organik?.ad === 'ucan_parazit')) && d.can >= d.enCokCan) return; // Kalabalıkta yalnızca yaralıların barı görünür
     const o = this.olcek;
     const iz = this.izler.get(d.id)!;
     const en = d.yaratik ? 26 * Math.sqrt(d.yaratik.boy) : this.barEni(d.tip);
@@ -1835,6 +1891,10 @@ export class SavasCizimi {
   /** Kara Delik'ten çıkanın yeri mantıktan gelir, ötekiler yuvasındadır. */
   private dusmanYeri(d: Goruntu['dusmanlar'][number], saniye: number): Nokta {
     if (d.korsan) return this.av?.merkez(saniye) ?? { x: korsan.sahne.gemi.x * this.olcek, y: korsan.sahne.gemi.y * this.olcek };
+    if (d.organik) {
+      const { x, y } = konum(d.organik);
+      return this.organik?.merkez(d.id, saniye) ?? { x: x * this.olcek, y: y * this.olcek };
+    }
     if (!yaratikli(d)) return this.yuvaYeri(d.yuva);
     return this.kapi?.merkez(d.id, saniye, this.kapiKaymasi(saniye)) ?? { x: d.yaratik.x * this.olcek, y: d.yaratik.y * this.olcek };
   }
@@ -1860,7 +1920,7 @@ export class SavasCizimi {
     return (ana && this.izler.get(ana.id)?.yer) ?? this.yuvaYeri(2);
   }
   private govde(d: Pick<Goruntu['dusmanlar'][number], 'tip'> & { id?: number }): Pick<DusmanResmi['govde'], 'width' | 'height'> {
-    const ozel = this.kapi ?? this.av;
+    const ozel = this.kapi ?? this.av ?? this.organik;
     if (ozel) {
       const { en, boy } = ozel.boyut(d.id ?? -1);
       return { width: en, height: boy };

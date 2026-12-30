@@ -30,6 +30,9 @@ function olaySesi(olay: OyunOlayi, sinif: Sinif): Efekt | null {
     case 'titanSkilli': return olay.kademe === 2 ? 'bossUyarisi' : null;
     case 'titanDarbesi': return olay.kademe === 0 ? 'kucukPatlama' : olay.kademe === 1 || olay.sira === 0 ? 'buyukPatlama' : null;
     case 'yaratikVurdu': return olay.efekt === 'tukuruk' ? null : 'vurus';
+    case 'organikAtis': return 'dusmanAtisi';
+    case 'organikVurdu': return olay.guc === 2 ? 'kucukPatlama' : null;
+    case 'organikDogdu': return 'kucukPatlama';
     case 'kapiDalgasi': return 'yetenek';
     case 'korsanUyari': return 'bossUyarisi';
     case 'korsanPatladi': return 'buyukPatlama';

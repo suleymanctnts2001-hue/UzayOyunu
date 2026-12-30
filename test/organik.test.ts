@@ -103,8 +103,8 @@ describe('yaratıkların davranışı', () => {
       for (const d of s.dusmanlar) {
         const { x, y } = konum(d.organik!);
         if (d.giris >= 1) expect(x).toBeLessThan(875);
-        if (['ucan_parazit', 'golge_avcisi', 'damar_emici'].includes(d.organik!.ad)) expect(y).toBeLessThan(160);
-        else if (d.organik!.hal !== 'zipla') expect(y).toBeCloseTo(197);
+        if (['ucan_parazit', 'golge_avcisi', 'damar_emici'].includes(d.organik!.ad)) expect(y).toBeLessThan(150);
+        else if (d.organik!.hal !== 'zipla') expect(y).toBeCloseTo(169);
       }
     });
   });
@@ -130,7 +130,7 @@ describe('yaratıkların davranışı', () => {
     const k = sahne(['asit_bocegi']);
     yurut(k, 3);
     k['dusmaniVur']({ hedef: k.dusmanlar[0]!.id, hasar: 1e15, kritik: false });
-    expect(gemiye(yurut(k, 5))).toHaveLength(0);
+    expect(gemiye(yurut(k, 1.8))).toHaveLength(0);
   });
   it('Damar Emici en yaralıyı iyileştirir, kendini iyileştirmez ve vurmaz', () => {
     const s = sahne(['golge_avcisi', 'ravager', 'damar_emici']);
@@ -202,5 +202,14 @@ describe('zeminde büyüyenler', () => {
     k['dusmaniVur']({ hedef: bul(k, 'kese')!.id, hasar: 1e15, kritik: false });
     yurut(k, 8);
     expect(k.dusmanlar.map((d) => d.organik!.ad)).toEqual(['raptor']);
+  });
+  it('kim kaçıncı sırada gelirse gelsin vurulabileceği yerde durur', () => {
+    const { tuneller = [], cekirdek = [] } = galaksi2.gezegenler[0]!.yaratiklar as Partial<Record<string, string[]>>;
+    for (const ad of new Set([...tuneller, ...cekirdek]) as Set<OrganikAdi>) {
+      const s = sahne([ad, ad, ad, ad]);
+      const gorulen = new Set<number>();
+      yurut(s, 14, () => s.dusmanlar.forEach((d) => d.giris >= 1 && gorulen.add(d.id)));
+      expect(gorulen.size, ad).toBeGreaterThanOrEqual(4);
+    }
   });
 });

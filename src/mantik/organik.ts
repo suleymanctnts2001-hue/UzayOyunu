@@ -12,7 +12,9 @@ export const ORGANIKLER = Object.keys(veri.yaratiklar) as OrganikAdi[];
 export type Hal = 'gel' | 'bek' | 'zipla' | 'dal' | 'don' | 'vur' | 'sis' | 'atis' | 'kuk' | 'kos' | 'cek' | 'iyi' | 'buyu' | 'olgun' | 'firla';
 interface Tanim {
   gorev: string; yer: string; olcek: number; dur: number;
-  hiz?: number; bekle?: number; geri?: number; ziplama?: number; sis?: number; dal?: number; don?: number; vur?: number; temas?: number[];
+  hiz?: number; bekle?: number; geri?: number;
+  /** Aynı anda gelenlerin durma yerlerinin arası. */
+  aralik?: number; ziplama?: number; sis?: number; dal?: number; don?: number; vur?: number; temas?: number[];
   iyi?: number; iyilestirme?: number; esik?: number; kuk?: number; son?: number; atilim?: number; cek?: number; cekilme?: number; tankla?: number;
   buyu?: number; olgun?: number; larva?: number; firla?: number; atis?: number;
   mermi?: { tur: string; anlar: number[]; sure: number; yay: number; x: number; y: number };
@@ -35,8 +37,9 @@ export interface Organik {
   sy: number;
   hx: number;
   hy: number;
-  /** Uçanın kendi yüksekliği. */
+  /** Uçanın kendi yüksekliği ve döndüğü yer: dalan yaratıklar birbirinin üstüne binmez. */
   y0: number;
+  durak: number;
   /** Zamanın akışı: yavaşlayınca 1'den küçük, büyürken 3 olabilir. Çizim bununla ilerletir. */
   akis: number;
   tohum: number;
@@ -47,7 +50,7 @@ export interface Organik {
   /** Art arda kaçıncı vuruşu. */
   sira: number;
 }
-export type OrganikGoruntusu = Omit<Organik, 'birikim' | 'y0'>;
+export type OrganikGoruntusu = Omit<Organik, 'birikim' | 'y0' | 'durak'>;
 
 export type OrganikOlayi =
   /** Kodla çizilen mermi yola çıktı. */
@@ -100,7 +103,8 @@ export function konum(o: Pick<Organik, 'ad' | 'hal' | 'an' | 'sure' | 'sx' | 'sy
       const gidis = sinirla((an - ZIPLAMA.cok) / (ZIPLAMA.temas - ZIPLAMA.cok));
       const donus = sinirla((an - ZIPLAMA.temas) / (ZIPLAMA.in - ZIPLAMA.temas));
       if (donus <= 0) return { x: ara(sx, hx, gidis), y: ara(sy, hy, gidis) - t.ziplama! * 0.35 * Math.sin(Math.PI * gidis) };
-      return { x: hx + t.geri! * donus, y: ara(hy, sy, donus * donus) - t.ziplama! * 0.4 * Math.sin(Math.PI * donus) };
+      // Arkadaki gemiyi ısıran da öne döner
+      return { x: ara(hx, Math.max(hx + t.geri!, t.dur - 45), donus), y: ara(hy, sy, donus * donus) - t.ziplama! * 0.4 * Math.sin(Math.PI * donus) };
     }
     case 'dal': {
       if (t.temas) { // Önce gerilir, sonra süzülür
@@ -112,7 +116,7 @@ export function konum(o: Pick<Organik, 'ad' | 'hal' | 'an' | 'sure' | 'sx' | 'sy
     case 'don': return { x: ara(sx, hx, u), y: ara(sy, hy, u) - 22 * Math.sin(Math.PI * u) };
     case 'kos': return { x: Math.max(hx, sx - hucumYolu(an)), y: sy };
     case 'vur': return { x: sx - (t.atilim ?? 0) * (sinirla(an / 0.4) - sinirla((an - 0.9) / 0.3)), y: sy };
-    case 'firla': return { x: ara(sx, hx, u), y: ara(sy, hy, u) - 70 * 4 * u * (1 - u) };
+    case 'firla': return { x: ara(sx, hx, u), y: ara(sy, hy, u) - (38 + ((Math.abs(hx - sx) * 7) % 44)) * 4 * u * (1 - u) };
     default: return { x: sx, y: sy };
   }
 }
@@ -137,21 +141,23 @@ export class OrganikSavasi {
     const t = TANIM[ad];
     const { rastgele, destekler } = this.cevre;
     const tohum = rastgele();
-    const o: Organik = { ad, hal: 'gel', an: 0, sure: 0, sx: 0, sy: veri.zemin, hx: 0, hy: veri.zemin, y0: 0, akis: 1, tohum, hedef: null, birikim: 0, sira: 0 };
+    const o: Organik = { ad, hal: 'gel', an: 0, sure: 0, sx: 0, sy: veri.zemin, hx: 0, hy: veri.zemin, y0: 0, durak: 0, akis: 1, tohum, hedef: null, birikim: 0, sira: 0 };
     if (zeminde(ad)) {
       o.sx = o.hx = (t.tankla && destekler.includes('tank') ? t.tankla : t.dur) + (tohum - 0.5) * 16;
       this.gec(o, 'buyu', t.buyu!);
       return o;
     }
     o.sx = veri.dogus.x + sira * veri.dogus.ara;
-    if (ucar(ad)) o.sy = o.hy = o.y0 = 48 + ((sira * 0.41 + tohum * 0.35) % 1) * 62;
-    this.yuru(o, t.dur + (tohum - 0.5) * 44 + (ad === 'golge_avcisi' ? (sira % 2) * 66 : 0));
+    if (ucar(ad)) o.sy = o.hy = o.y0 = 46 + ((sira * 0.41 + tohum * 0.3) % 1) * 56;
+    // Görünür alanın dışında duran vurulamaz, savaş kilitlenir
+    o.durak = Math.min(veri.dogus.gorunur - 40, t.dur + (tohum - 0.5) * 30 + (sira % 3) * (t.aralik ?? 0));
+    this.yuru(o, o.durak);
     return o;
   }
   /** Patlayan keseden fırlayan larva. */
   firlat(x: number, i: number): Organik {
     const t = TANIM.kese;
-    const o: Organik = { ad: 'larva', hal: 'firla', an: 0, sure: t.firla!, sx: x, sy: veri.zemin - 34, hx: x + SACILMA[i % SACILMA.length]!, hy: veri.zemin, y0: 0, akis: 1, tohum: this.cevre.rastgele(), hedef: null, birikim: 0, sira: 0 };
+    const o: Organik = { ad: 'larva', hal: 'firla', an: 0, sure: t.firla!, sx: x, sy: veri.zemin - 34, hx: x + SACILMA[i % SACILMA.length]!, hy: veri.zemin, y0: 0, durak: 0, akis: 1, tohum: this.cevre.rastgele(), hedef: null, birikim: 0, sira: 0 };
     return o;
   }
 
@@ -224,12 +230,12 @@ export class OrganikSavasi {
       case 'ucan_parazit':
         if (o.hal === 'dal') {
           this.degdi(d, o, 'isirik', 0);
-          this.gec(o, 'don', t.don!, t.dur + (o.tohum - 0.5) * 60, o.y0);
+          this.gec(o, 'don', t.don!, o.durak, o.y0);
         } else if (o.hal === 'don') bekle();
         else this.saldir(o, 'dal', t.dal!);
         break;
       case 'golge_avcisi':
-        if (o.hal === 'dal') this.gec(o, 'don', t.don!, t.dur + (o.tohum - 0.5) * 60, o.y0);
+        if (o.hal === 'dal') this.gec(o, 'don', t.don!, o.durak, o.y0);
         else if (o.hal === 'gel' || o.hal === 'don') bekle();
         else this.saldir(o, 'dal', t.dal!);
         break;
@@ -240,13 +246,13 @@ export class OrganikSavasi {
         break;
       case 'ravager':
         if (o.hal === 'gel' || o.hal === 'cek') this.gec(o, 'kuk', t.kuk!);
-        else if (o.hal === 'kuk') this.gec(o, 'kos', hucumSuresi(o.sx - t.son!), t.son!);
+        else if (o.hal === 'kuk') this.gec(o, 'kos', hucumSuresi(o.sx - t.son!), t.son! + (o.durak - t.dur) * 0.5);
         else if (o.hal === 'kos' || o.sira === 1) {
           o.sira = o.hal === 'kos' ? 1 : 2;
           this.saldir(o, 'vur', t.vur!, true);
         } else {
           o.sira = 0;
-          this.gec(o, 'cek', t.cek!, t.cekilme!);
+          this.gec(o, 'cek', t.cek!, o.durak - t.dur + t.cekilme!);
         }
         break;
       case 'diken_surungeni': case 'asit_tukurucu':

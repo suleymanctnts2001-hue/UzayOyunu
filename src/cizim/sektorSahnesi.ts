@@ -3,7 +3,7 @@ import dusmanVerisi from '../veri/dusmanlar.json';
 import ilerleme from '../veri/ilerleme.json';
 import sektorler from '../veri/sektorler.json';
 import ayar from '../veri/serit.json';
-import { boyutlandir, disCizgi, gorselYukle, siluet } from './gorseller';
+import { boyutlandir, disCizgi, gorselYukle, siluet, tuvalAc } from './gorseller';
 import { kayanHarita, sabitHarita, type Zemin } from './harita';
 
 /** 3 barlı bossun görseli zorluğa göre değişir, `bossCizimi.ts` yükler. */
@@ -63,4 +63,12 @@ export async function sektorSahnesiYukle(no: number, zorluk: number, olcek: numb
     ...TIPLER.map(dusman),
   ]);
   return { no, harita, bossHaritasi: bossOdasi ?? harita, mermi, dusman: Object.fromEntries(dusmanlar) as Record<SahneTipi, DusmanResmi> };
+}
+
+/** 2. galakside sektörün haritası ve düşmanları kullanılmaz, yüklenmez. */
+export async function bosSektor(no: number, olcek: number): Promise<SektorSahnesi> {
+  const [bos] = tuvalAc(1, 1);
+  const zemin: Zemin = { ciz: () => {} };
+  const dusman = Object.fromEntries(TIPLER.map((tip) => [tip, { resim: bos, beyaz: bos, govde: { width: 60 * olcek, height: 50 * olcek } }])) as Record<SahneTipi, DusmanResmi>;
+  return { no, harita: zemin, bossHaritasi: zemin, dusman, mermi: boyutlandir(await gorselYukle(`efektler/mermi/${sektorler[no - 1]!.mermi}.png`), 26 * olcek, true) };
 }

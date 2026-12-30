@@ -61,4 +61,8 @@ Buz, Mantar, Lav ve Hiçlik henüz hazır değil ama yapı onlar gelecekmiş gib
    - Bu ekranlarda alt çubuk (altın, sandıklar) görünmez.
    - Yaratık listesi hazırdır ama şeritte henüz Zor Boşluk düşmanları vardır. Kazançlar ve eşya seviyesi 7. adımda yerini bulur.
    - Kullanıcı isteğiyle önizleme olarak yayında (`onizleme: true`): harita ve üç aşama ekranı gezilir, savaş "Yakında"dır. `acik: true` olunca önizleme kendiliğinden biter.
-3. Yüzey: sırada.
+3-5. Yüzey, Tüneller, Çekirdek: YAPILDI (30.12.2026). Mantık `src/mantik/organik.ts`, sayılar `src/veri/organik.json`, çizim `src/cizim/organikSahne.ts`, kareler `gorseller/galaksi2/organix/kare/`.
+   - Şeridin alt paneli zemini örttüğü için sahne ve yaratıklar örnek videodan %14 küçüktür, zemin panelin hemen üstündedir.
+   - Bölüm etkisi zehirdir: Organik seri zehre dirençlidir.
+   - Son dalga en kalabalık dalgadır. 5. bölümün son dalgası orta boss, 10.'nunki ana boss gücünde ve ödülündedir.
+6. Gezegen savaşı: sırada.
