@@ -269,7 +269,10 @@ function organixYaz(oyun: Oyun, sure: number) {
   if (savas.sonuc === 'yenildi') return void k.yenilgi++;
   k.sureler.push(savas.sure);
   if (k.ilk === null) Object.assign(k, { ilk: sure / 3600, seviye: oyun.seviye, saldiri: savas.oyuncu.saldiri, can: savas.oyuncu.can, esya: Object.values(durum.kusanilan[SINIF] ?? {}).map((e) => e.seviye) });
+  if (k.sureler.length === 1) console.log(organixSatiri(savas.bolum.n, k));
 }
+const organixSatiri = (n: number, k: { ilk: number | null; seviye: number; sureler: number[]; yenilgi: number; saldiri?: number; can?: number; esya?: number[] }) =>
+  `${bolumYazisi(n).padEnd(6)} gün ${k.ilk === null ? '-' : (k.ilk / GUNLUK_SAAT).toFixed(1)}\tsv ${k.seviye}\t${k.sureler.length ? ort(k.sureler).toFixed(0) : '-'} sn\tzafer ${k.sureler.length} yenilgi ${k.yenilgi}\tsaldırı ${Math.round(k.saldiri ?? 0)} can ${Math.round(k.can ?? 0)}\teşya ${k.esya ? Math.round(ort(k.esya)) : '-'}`;
 const ort = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
 
 async function oyna(tohum: number) {
@@ -360,10 +363,8 @@ if (process.env.GEMI) {
   process.exit();
 }
 if (process.env.ORGANIX) {
-  for (const [n, k] of [...organix].sort((a, b) => a[0] - b[0])) {
-    const s = k as typeof k & { saldiri?: number; can?: number; esya?: number[] };
-    console.log(`${bolumYazisi(n).padEnd(6)} gün ${k.ilk === null ? '-' : (k.ilk / GUNLUK_SAAT).toFixed(1)}\tsv ${k.seviye}\t${k.sureler.length ? ort(k.sureler).toFixed(0) : '-'} sn\tzafer ${k.sureler.length} yenilgi ${k.yenilgi}\tsaldırı ${Math.round(s.saldiri ?? 0)} can ${Math.round(s.can ?? 0)}\teşya ${s.esya ? Math.round(ort(s.esya)) : '-'}`);
-  }
+  console.log('\nToplam');
+  for (const [n, k] of [...organix].sort((a, b) => a[0] - b[0])) console.log(organixSatiri(n, k));
   console.log(`Son: seviye ${oyunlar[0]!.oyun.seviye}, ${(oyunlar[0]!.sure / 3600 / GUNLUK_SAAT).toFixed(1)} gün`);
   process.exit();
 }

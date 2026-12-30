@@ -1,6 +1,7 @@
 import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/ekonomi.json';
 import savasVerisi from '../veri/savas.json';
+import { BOLUM_SAYISI } from './bolum';
 import type { DusmanTipi } from './formuller';
 import { beklenenBolum, EN_YUKSEK_SEVIYE } from './gelisimProfili';
 import type { HayatBonusu } from './hayat';
@@ -30,8 +31,9 @@ export const oldurmeAltini = (n: number, tip: DusmanTipi, reset = 0) =>
   veri.altin.taban * kazancArtisi(n, reset) * veri.odul[tip];
 
 /** Tecrübe düşmanın canıyla orantılıdır, böylece zor düşman daha çok verir. */
+/** 2. galaksi tecrübeyi katıyla verir: 99'dan sonraki uzun seviyeler orada hızlanır. */
 export const oldurmeTecrubesi = (n: number, tip: DusmanTipi, reset = 0) =>
-  kazancArtisi(n, reset) * dusmanVerisi.tipler[tip].can;
+  (n >= BOLUM_SAYISI ? veri.tecrube.galaksi2Kati : 1) * kazancArtisi(n, reset) * dusmanVerisi.tipler[tip].can;
 
 type Oranlar = (typeof veri.materyal)['normal'];
 
@@ -98,7 +100,7 @@ function esikTablosu({ saat, seviye, us, acemiSeviye, saniyedeBirim }: Record<'s
   const liste = [0];
   for (let l = 1; l < son; l++) {
     const hiz = saniyedeBirim * kazancArtisi(beklenenBolum(l), 0);
-    liste.push(liste[l - 1]! + Math.max(1, Math.round((sure(l + 1) - sure(l)) * hiz)));
+    liste.push(liste[l - 1]! + Math.max(1, Math.round((l < veri.enYuksekSeviye ? sure(l + 1) - sure(l) : veri.tecrube.sonrakiSaat * 3600) * hiz)));
   }
   return liste;
 }

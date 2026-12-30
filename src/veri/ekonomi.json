@@ -6,7 +6,9 @@
     "aciklama": "Seviye L'ye toplam süre = saat * ((L-1)/(seviye-1))^us. Oyuncunun seviyesi düşen eşyanın önünde gider. Günde 8 saat açık, kalanında en çok 8 saat %50 kazanç, yani günde 12 saatlik kazanç.",
     "saat": 30, "seviye": 35, "us": 2.2,
     "acemiSeviye": 14,
-    "saniyedeBirim": 0.31
+    "saniyedeBirim": 0.31,
+    "sonrakiAciklama": "99'dan sonra her seviye, 99. seviyedeki hızla bu kadar saattir ve profille birlikte büyür. 2. galaksi tecrübeyi katıyla verir, yani asıl hız oradadır.",
+    "sonrakiSaat": 30, "galaksi2Kati": 4
   },
   "altin": { "taban": 5, "artis": 1.03 },
   "odul": { "suru": 1, "hizli": 1, "agir": 1, "elit": 2, "kamikaze": 1, "nisanci": 1, "kalkanci": 1, "yuva": 2, "dikenliAv": 3, "miniboss": 5, "ortaboss": 10, "boss": 20 },

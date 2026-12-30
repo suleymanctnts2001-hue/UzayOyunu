@@ -117,7 +117,7 @@ export function uretimPaneli(ortak: UretimOrtak, a: UretimArayuzu): HTMLElement 
     className: `hucre kutu ekutu${!a.sonuc && a.secilen.includes(e.id) ? ' konmus' : ''}`, stil: ortak.esyaStili(e), title: ortak.esyaAdi(e), onclick: tikla(e),
   }, ...ortak.esyaIci(e)));
   while (hucreler.length < EN_AZ_GOZ || hucreler.length % SUTUN) hucreler.push(el('div', { className: 'hucre kutu ekutu bos' }));
-  const grupYazisi = ([x, y]: readonly [number, number]) => t('uretim.grup', { a: x, b: y });
+  const grupYazisi = ([x, y]: readonly [number, number]) => (x === y ? t('esya.seviye', { seviye: x }) : t('uretim.grup', { a: x, b: y }));
   const liste = el('div', { className: 'uliste kutu' },
     el('h2', {}, nadirlikTasi(nadirlik, ''), t('uretim.adet', { adet: adaylar.length })),
     el('button', { className: 'dugme kutu usec', disabled: mesgul, onclick: () => { a.menu = a.menu === 'grup' ? null : 'grup'; ciz(); } }, grupYazisi([dusuk, yuksek]), el('i')),
