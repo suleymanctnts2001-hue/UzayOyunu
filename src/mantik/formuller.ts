@@ -1,7 +1,8 @@
 import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/savas.json';
 import bossVerisi from '../veri/bosslar.json';
-import { bolumBul } from './bolum';
+import galaksi2 from '../veri/galaksi2.json';
+import { BOLUM_SAYISI, bolumBul } from './bolum';
 
 export interface Ozellikler {
   saldiri: number;
@@ -46,17 +47,20 @@ const carpan = (n: number, tip: DusmanTipi) => (tip === 'boss' ? bossVerisi.zorl
 const f = veri.formul;
 const resetCarpani = (reset: number) => 1 + f.resetArtisi * reset;
 
-export const dusmanCan = (n: number, tip: DusmanTipi, reset = 0) =>
-  f.canTaban * f.canArtis ** n * resetCarpani(reset) * carpan(n, tip).can;
+/** Düşman gücünün basamağı. 1. galakside bölümün kendisi, 2. galakside daha yavaş artar. `duz`: Kara Delik'in dalgası 150'yi aşsa da 1. galaksi gibi artar. */
+const basamak = (n: number, duz = false) => duz ? n : Math.min(n, BOLUM_SAYISI - 1) + Math.max(0, n - BOLUM_SAYISI + 1) * galaksi2.gucEgimi.oran;
+
+export const dusmanCan = (n: number, tip: DusmanTipi, reset = 0, duz = false) =>
+  f.canTaban * f.canArtis ** basamak(n, duz) * resetCarpani(reset) * carpan(n, tip).can;
 
 /** İlk bölümlerde düşman yumuşak vurur, `acemiBolumu`nda tam gücüne ulaşır. */
 const acemilik = (n: number) => f.acemiPayi + (1 - f.acemiPayi) * Math.min(1, n / f.acemiBolumu);
 
-export const dusmanSaldiri = (n: number, tip: DusmanTipi, reset = 0) =>
-  f.saldiriTaban * acemilik(n) * f.saldiriArtis ** n * resetCarpani(reset) * carpan(n, tip).saldiri;
+export const dusmanSaldiri = (n: number, tip: DusmanTipi, reset = 0, duz = false) =>
+  f.saldiriTaban * acemilik(n) * f.saldiriArtis ** basamak(n, duz) * resetCarpani(reset) * carpan(n, tip).saldiri;
 
-export const alinanHasar = (saldiri: number, savunma: number, n: number) => {
-  const k = f.kTaban * f.kArtis ** n;
+export const alinanHasar = (saldiri: number, savunma: number, n: number, duz = false) => {
+  const k = f.kTaban * f.kArtis ** basamak(n, duz);
   return (saldiri * k) / (k + savunma);
 };
 

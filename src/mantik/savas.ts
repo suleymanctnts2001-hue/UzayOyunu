@@ -733,7 +733,7 @@ export class Savas {
     if (!this.yasiyor(d)) return;
     const { can, savunma } = destekVerisi[d];
     const hedef = DESTEK_KIMLIGI[d];
-    const hasar = alinanHasar(gelen, this.oyuncu.savunma * savunma, this.savunmaBolumu);
+    const hasar = alinanHasar(gelen, this.oyuncu.savunma * savunma, this.savunmaBolumu, !!this.kapi);
     let kalan = this.destekOrani(d) - hasar / (this.oyuncu.can * can * (1 + this.hayat.destekCani));
     // #yonetici
     if (this.olumsuz) kalan = Math.max(0.01, kalan);
@@ -1464,7 +1464,7 @@ export class Savas {
     }
     const { kat, dusmanSansi } = karaDelik.kurallar.kritikFirtina;
     const kritik = this.kapiGirisi?.kural === 'kritikFirtina' && this.rastgele() < dusmanSansi;
-    const hasar = alinanHasar(gelen, this.oyuncu.savunma * this.etki('kale_modu', 'savunmaCarpani', 1), this.savunmaBolumu) * this.azaltma * (kritik ? kat : 1);
+    const hasar = alinanHasar(gelen, this.oyuncu.savunma * this.etki('kale_modu', 'savunmaCarpani', 1), this.savunmaBolumu, !!this.kapi) * this.azaltma * (kritik ? kat : 1);
     const emilen = Math.min(this.kalkan, hasar);
     this.kalkan -= emilen;
     this.gecici.miktar = Math.max(0, this.gecici.miktar - emilen);

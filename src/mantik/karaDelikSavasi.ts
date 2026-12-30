@@ -126,8 +126,8 @@ export const baslangicDalgasi = (enIyi: number) => Math.max(1, enIyi - veri.basl
 export function yaratikGucu(tur: YaratikTuru, dalga: number): { can: number; saldiri: number } {
   const oran = veri.gucOrani[tur];
   return {
-    can: (dusmanCan(esBolum(dalga), 'suru') * veri.gucKati.can * oran.can) / 100,
-    saldiri: (dusmanSaldiri(esBolum(dalga), 'suru') * veri.gucKati.saldiri * oran.yakin) / 100,
+    can: (dusmanCan(esBolum(dalga), 'suru', 0, true) * veri.gucKati.can * oran.can) / 100,
+    saldiri: (dusmanSaldiri(esBolum(dalga), 'suru', 0, true) * veri.gucKati.saldiri * oran.yakin) / 100,
   };
 }
 /** Kurtçuğun o dalgada yapışabildiği yerlerin sıraları. Arı ve binici gelince bazıları onlara kalır. */

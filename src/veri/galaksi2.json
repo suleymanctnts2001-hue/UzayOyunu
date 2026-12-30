@@ -3,6 +3,7 @@
   "acik": true,
   "onizleme": true,
   "seviye": { "aciklama": "En yüksek gemi seviyesi: ilk açık gezegen `ilk`, sonraki her biri `sonraki` ekler. Beşi birden 150.", "ilk": 15, "sonraki": 9 },
+  "gucEgimi": { "aciklama": "Bu galaksinin bir bölümü, düşmanı 1. galaksinin bölümünün bu kadarı güçlendirir. Seviye ve eşya burada daha yavaş artar.", "oran": 0.6 },
   "asamalar": ["yuzey", "tuneller", "cekirdek"],
   "asamaBolumu": 10,
   "gezegenler": [

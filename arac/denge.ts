@@ -12,7 +12,7 @@
  * 2) Her bölüm, o oyuncunun bölümü ilk geçtiği andaki gücüyle tekrar tekrar denenir.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BOLUM_SAYISI, Galaksi2, bolumBul, bolumYazisi as yazi, ZORLUK_BOLUMU, ZORLUK_SAYISI } from '../src/mantik/bolum';
+import { BOLUM_SAYISI, enIleriBolum, Galaksi2, bolumBul, bolumYazisi as yazi, ZORLUK_BOLUMU, ZORLUK_SAYISI } from '../src/mantik/bolum';
 import { cevirici } from '../src/dil';
 import { bolumSeviyesi } from '../src/mantik/esyaSeviyesi';
 import { destekBedeli, DESTEKLER, VARSAYILAN_DESTEKLER, type DestekSecimi, type DestekSeviyeleri } from '../src/mantik/destek';
@@ -124,7 +124,7 @@ const dereceGoruldu = (nadirlik: number) => { zaman.ilkDerece[nadirlik] ??= zama
 /** Aynı gruptan 9 eşya biriktirir, şanslı basamakları da dener, iki gruptan eskileri parçalar. */
 async function birlestirVeParcala(oyun: Oyun): Promise<void> {
   const { depo, durum } = oyun;
-  const son = seviyeGrubu(bolumSeviyesi(durum.enYuksek));
+  const son = seviyeGrubu(bolumSeviyesi(enIleriBolum(durum)));
   for (let nadirlik = 0; nadirlik < 6; nadirlik++) {
     for (let grup = Math.max(0, son - 1); grup <= son; grup++) {
       for (;;) {
@@ -365,6 +365,7 @@ if (process.env.GEMI) {
 if (process.env.ORGANIX) {
   console.log('\nToplam');
   for (const [n, k] of [...organix].sort((a, b) => a[0] - b[0])) console.log(organixSatiri(n, k));
+  console.log(Object.values(oyunlar[0]!.oyun.durum.kusanilan[SINIF] ?? {}).map((e) => `${e.seviye}/${e.nadirlik}`).join(' '));
   console.log(`Son: seviye ${oyunlar[0]!.oyun.seviye}, ${(oyunlar[0]!.sure / 3600 / GUNLUK_SAAT).toFixed(1)} gün`);
   process.exit();
 }

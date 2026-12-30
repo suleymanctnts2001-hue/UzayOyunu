@@ -23,6 +23,6 @@
     "aciklama": "Her bölümün son dalgası, boss yerine. Harfler savas.json harfleridir. 5 ve 10, orta ve ana boss kadar güçlüdür.",
     "dalgalar": ["SSSSHH", "SSKSHH", "QSSSHH", "SSSHHY", "QSSSHHNK", "SSSHHA", "QSSHHN", "SSSKHHY", "QSSSHHE", "QSSSHHHAEN"],
     "keseBeklenen": 0.35,
-    "saldiri": { "miniboss": 1.2, "ortaboss": 1.2, "boss": 1.2 }
+    "saldiri": { "miniboss": 1.2, "ortaboss": 1.2, "boss": 1.0 }
   }
 }

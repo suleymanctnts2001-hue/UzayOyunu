@@ -1,3 +1,4 @@
+import { dusmanCan } from '../src/mantik/formuller';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import veri from '../src/veri/galaksi2.json';
 import { galaksiKur, type Gecilenler } from '../src/mantik/galaksi2';
@@ -200,4 +201,11 @@ describe('harita', () => {
       for (const y of liste) expect(tr).toHaveProperty([`yaratik.${y}`]);
     }
   });
+});
+
+it('2. galakside düşman daha yavaş güçlenir, Kara Delik dalgası değişmez', () => {
+  const artis = (a: number, b: number) => dusmanCan(b, 'suru') / dusmanCan(a, 'suru');
+  expect(artis(150, 160)).toBeGreaterThan(1);
+  expect(artis(150, 160)).toBeLessThan(artis(130, 140));
+  expect(dusmanCan(160, 'suru', 0, true) / dusmanCan(140, 'suru', 0, true)).toBeCloseTo(artis(120, 140));
 });

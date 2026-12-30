@@ -1,7 +1,7 @@
 {
   "aciklama": "2. galaksideki gezegen savaşı, dokuman/ORGANIX.md. Hasarlar gezegenin saldırısının katıdır. Süreler saniye, saldırının başından ölçülür.",
-  "can": 3.4,
-  "saldiri": 1,
+  "can": 7.3,
+  "saldiri": 0.5,
   "ilk": 1.8,
   "bekleme": [1.5, 1.35, 1.1],
   "korunma": 1.4,
