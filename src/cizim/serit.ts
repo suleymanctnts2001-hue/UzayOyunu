@@ -111,6 +111,7 @@ let gorunurluk = (_gorunur: boolean) => {};
 window.serit.sesGelince((sesler) => sesler.forEach((s) => ses.cal(s)));
 /** Sahne yeniden kurulunca da geçerli kalan efekt ayarı. */
 let efektAyari = { efektAzalt: VARSAYILAN_AYARLAR.efektAzalt, sarsinti: VARSAYILAN_AYARLAR.sarsinti };
+let korsanAlarmi = VARSAYILAN_AYARLAR.korsanAlarmi;
 let bildirimAcik = VARSAYILAN_AYARLAR.menuBildirimleri;
 let sahneyiAyarla = () => {};
 /** "Sonra" denince kutu bu kadar dakika sonra yeniden çıkar. */
@@ -149,13 +150,14 @@ window.serit.ayarGelince((gelen) => {
   guncellemeyiGoster(gelen.guncelleme);
   for (const d of document.querySelectorAll<HTMLElement>('#menu :is(.dunya, .filo)')) d.hidden = !gelen.etkinlik;
   document.querySelector<HTMLElement>('#menu .karaDelik')!.hidden = !gelen.karaDelik;
-  const { gorunur, etkinlik: _e, karaDelik: _k, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, guncelleme: _, ...ayari } = gelen;
+  const { gorunur, etkinlik: _e, karaDelik: _k, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, korsanAlarmi: alarm, korsanGorunumu: _g, guncelleme: _, ...ayari } = gelen;
   // #yonetici
   const adminDugmesi = document.querySelector<HTMLElement>('#menu .admin');
   if (adminDugmesi) adminDugmesi.hidden = !gelen.admin;
   // #son
   fareAyarla(oyunFaresi);
   bildirimAcik = menuBildirimleri;
+  korsanAlarmi = alarm;
   ses.ayarla(ayari);
   efektAyari = { efektAzalt, sarsinti };
   sahneyiAyarla();
@@ -172,6 +174,12 @@ async function basla(): Promise<void> {
   const ipucu = document.querySelector<HTMLElement>('#ipucu')!;
   const bildirimYaz = menuKur();
   koseKur();
+  const avdanCik = document.querySelector<HTMLButtonElement>('#avdanCik')!;
+  avdanCik.textContent = t('av.cik');
+  avdanCik.onclick = () => {
+    ses.cal({ ad: 'dugme' });
+    window.serit.avdanCik();
+  };
   let olcek = 0;
   let sahne: Awaited<ReturnType<typeof sahneKur>> | null = null;
   let dis = new Path2D();
@@ -182,7 +190,7 @@ async function basla(): Promise<void> {
   const boyutla = async () => {
     const daralma = innerWidth / ayar.genislik;
     const oran = Math.abs(daralma - 1) < 0.01 ? 1 : daralma;
-    for (const e of [menu, ipucu, ...document.querySelectorAll<HTMLElement>('#guncelleme, #kose, #etkinlikKarti')]) e.style.zoom = String(oran);
+    for (const e of [menu, ipucu, ...document.querySelectorAll<HTMLElement>('#guncelleme, #kose, #avdanCik, #etkinlikKarti')]) e.style.zoom = String(oran);
     const yeni = window.devicePixelRatio * oran;
     if (yeni === olcek) return;
     olcek = yeni;
@@ -207,7 +215,8 @@ async function basla(): Promise<void> {
   yuklenen.degisince = () => {};
   window.serit.kareGelince((kare) => {
     if (!sahne) return;
-    for (const ad of kareSesleri(sahne.goruntu, kare.goruntu, kare.olaylar)) ses.cal({ ad });
+    for (const ad of kareSesleri(sahne.goruntu, kare.goruntu, kare.olaylar, korsanAlarmi)) ses.cal({ ad });
+    avdanCik.hidden = !kare.goruntu.av;
     bildirimYaz(bildirimAcik ? kare.goruntu.bildirimler : null);
     ses.muzikCal(muzikSec(kare.goruntu));
     sahne.al(kare, performance.now() / 1000);
@@ -248,6 +257,7 @@ async function basla(): Promise<void> {
   let onceki = performance.now() / 1000;
   let oncekiOda = 'sektor';
   let odaDegisimi = -1;
+  let oncekiAkici = false;
   const ciz = () => {
     if (!sahne) return;
     const saniye = performance.now() / 1000;
@@ -260,6 +270,9 @@ async function basla(): Promise<void> {
     if (oda !== oncekiOda) {
       oncekiOda = oda;
       odaDegisimi = saniye;
+    }
+    if (sahne.akici !== oncekiAkici) {
+      oncekiAkici = sahne.akici;
       gorunurluk(acik); // Etkinlik sahnesi daha akıcı çizilir
     }
     sahne.zeminCiz(c, saniye);
@@ -279,7 +292,7 @@ async function basla(): Promise<void> {
   let cizici: number | undefined = window.setInterval(ciz, 1000 / kareHizi);
   gorunurluk = (gorunur) => {
     clearInterval(cizici);
-    cizici = gorunur ? window.setInterval(ciz, 1000 / (oncekiOda === 'etkinlik' ? etkinlikVerisi.kareHizi : kareHizi)) : undefined;
+    cizici = gorunur ? window.setInterval(ciz, 1000 / (oncekiAkici ? etkinlikVerisi.kareHizi : kareHizi)) : undefined;
   };
   gorunurluk(acik);
   window.serit.yuklendi();

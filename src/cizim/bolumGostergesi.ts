@@ -42,6 +42,7 @@ export class BolumGostergesi {
   ciz(c: CanvasRenderingContext2D, g: Goruntu, saniye: number, yaz: Yaz): void {
     const o = this.olcek;
     if (g.kapi) return this.kapiCiz(c, g.kapi, yaz);
+    if (g.av) return this.avCiz(c, g.av, yaz);
     if (g.etkinlik) return this.etkinlikCiz(c, g.etkinlik, yaz);
     const { sektor, zorluk, bolum } = bolumBul(g.n);
     const ortala = (resim: HTMLCanvasElement, x: number, y: number) => c.drawImage(resim, Math.round(x * o - resim.width / 2), Math.round(y * o - resim.height / 2));
@@ -86,6 +87,14 @@ export class BolumGostergesi {
       c.fillStyle = renk;
       if (oran > 0.01) c.fill(egik(o, sol, CIZGI.ust, (CIZGI.sol + CIZGI.en - sol) * oran, CIZGI.boy, 2));
     }
+  }
+
+  /** Korsan avında: ad ve sahnedeki gemi. Sıradaki geminin süresi hiçbir yerde yazmaz. */
+  private avCiz(c: CanvasRenderingContext2D, { gemi, asama }: NonNullable<Goruntu['av']>, yaz: Yaz): void {
+    const o = this.olcek;
+    const sol = GEZEGEN.x - 10;
+    yaz(this.t('av.ad'), sol * o, 201 * o, 12.5, '#ffb45a', 'left');
+    yaz(gemi && asama !== 'uyari' ? this.t(`av.gemi.${gemi}`) : this.t('av.bekleniyor'), YAZI_SAG * o, 201 * o, 11, '#ffe2b0', 'right');
   }
 
   /** Dünya bossunda: ad, bu saldırının hasarı ve kalan süre. */

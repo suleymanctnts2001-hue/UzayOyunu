@@ -31,6 +31,12 @@ export interface Ayarlar {
   dlcSinifDeneme: boolean;
   /** Geliştirme: Pazar DLC'si varmış gibi davranır. */
   pazarDeneme: boolean;
+  /** Geliştirme: Korsan DLC'si varmış gibi davranır. */
+  korsanDeneme: boolean;
+  /** Korsan gemisi çıkarken kısa alarm. */
+  korsanAlarmi: boolean;
+  /** Alınan Korsan kaplaması ve Ganimet izi şeritte görünür. */
+  korsanGorunumu: boolean;
 }
 export const DIL_SECENEKLERI = ['sistem', 'tr', 'en'] as const;
 export const KARE_HIZLARI = [15, 30, 60] as const;
@@ -42,12 +48,12 @@ export type SeritYeri = (typeof SERIT_YERLERI)[number];
 export type AyarIstegi = Partial<Ayarlar> & { konum?: SeritYeri };
 
 export const VARSAYILAN_AYARLAR: Ayarlar = {
-  dil: 'sistem', kareHizi: 30, seritBoyutu: 1, pencereBoyutu: 1, efektSesi: 30, muzikSesi: 30, tamEkrandaSustur: true, tamEkrandaGizle: true, efektAzalt: false, sarsinti: true, menuBildirimleri: true, oyunFaresi: true, acilisAnimasyonu: true, acilistaBaslat: false, ozelDepoDeneme: false, dlcSinifDeneme: false, pazarDeneme: false,
+  dil: 'sistem', kareHizi: 30, seritBoyutu: 1, pencereBoyutu: 1, efektSesi: 30, muzikSesi: 30, tamEkrandaSustur: true, tamEkrandaGizle: true, efektAzalt: false, sarsinti: true, menuBildirimleri: true, oyunFaresi: true, acilisAnimasyonu: true, acilistaBaslat: false, ozelDepoDeneme: false, dlcSinifDeneme: false, pazarDeneme: false, korsanDeneme: false, korsanAlarmi: true, korsanGorunumu: true,
 };
 
 /** Bozuk ya da eksik değerlerin yerine `taban`daki gelir. */
 export function ayarCoz(ham: unknown, taban: Ayarlar = VARSAYILAN_AYARLAR): Ayarlar {
-  const { dil, kareHizi, seritBoyutu, pencereBoyutu, efektSesi, muzikSesi, tamEkrandaSustur, tamEkrandaGizle, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, acilisAnimasyonu, acilistaBaslat, ozelDepoDeneme, dlcSinifDeneme, pazarDeneme } = (typeof ham === 'object' && ham !== null ? ham : {}) as Partial<Ayarlar>;
+  const { dil, kareHizi, seritBoyutu, pencereBoyutu, efektSesi, muzikSesi, tamEkrandaSustur, tamEkrandaGizle, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, acilisAnimasyonu, acilistaBaslat, ozelDepoDeneme, dlcSinifDeneme, pazarDeneme, korsanDeneme, korsanAlarmi, korsanGorunumu } = (typeof ham === 'object' && ham !== null ? ham : {}) as Partial<Ayarlar>;
   const boyut = (x: unknown, yedek: number) => (BOYUTLAR as readonly unknown[]).includes(x) ? (x as number) : yedek;
   const ses = (x: unknown, yedek: number) => {
     if (typeof x === 'string' && Object.hasOwn(ESKI_SES, x)) return ESKI_SES[x]!;
@@ -72,5 +78,8 @@ export function ayarCoz(ham: unknown, taban: Ayarlar = VARSAYILAN_AYARLAR): Ayar
     ozelDepoDeneme: anahtar(ozelDepoDeneme, taban.ozelDepoDeneme),
     dlcSinifDeneme: anahtar(dlcSinifDeneme, taban.dlcSinifDeneme),
     pazarDeneme: anahtar(pazarDeneme, taban.pazarDeneme),
+    korsanDeneme: anahtar(korsanDeneme, taban.korsanDeneme),
+    korsanAlarmi: anahtar(korsanAlarmi, taban.korsanAlarmi),
+    korsanGorunumu: anahtar(korsanGorunumu, taban.korsanGorunumu),
   };
 }

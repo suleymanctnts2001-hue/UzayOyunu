@@ -1794,5 +1794,19 @@
   "hurdaci.satildiBildirim": "{ad} satıldı: +{altin} altın",
   "hurdaci.satOnay": "{ad} {altin} altına satılacak, geri alınmaz. Emin misin?",
   "hurdaci.satEvet": "Sat",
-  "etkinlik.dlc.aciklama": "Giriş Hakkı DLC'siyle günde {n} saldırı"
+  "etkinlik.dlc.aciklama": "Giriş Hakkı DLC'siyle günde {n} saldırı",
+  "av.ad": "Korsan Avı",
+  "av.bekleniyor": "Gemi bekleniyor",
+  "av.isikHizi": "IŞIK HIZI",
+  "av.kacti": "KAÇTI!",
+  "av.yaklasiyor": "Korsan gemisi yaklaşıyor!",
+  "av.cik": "Avdan çık",
+  "av.gemi.mekik": "Kaçak Mekiği",
+  "av.gemi.avci": "Korsan Akıncısı",
+  "av.gemi.yuk": "Ganimet Yük Gemisi",
+  "av.gemi.amiral": "Korsan Amiral Gemisi",
+  "ayar.korsanAlarmi": "Korsan gemisi alarmı",
+  "ayar.korsanDlc": "Korsan DLC (deneme)",
+  "ayar.korsanGorunumu": "Korsan görünümü",
+  "ayar.korsanGorunumu.aciklama": "Korsan kaplaması ve Ganimet izi"
 }

@@ -1,3 +1,4 @@
+import { korsanCoz, yeniKorsan, type KorsanKaydi } from './korsan';
 import { hurdaciCoz, yeniHurdaci, type HurdaciKaydi } from './hurdaci';
 import { bagliSandik, bosEtkinlikKaydi, etkinlikKaydiCoz, type EtkinlikKaydi } from './dunyaEtkinligi';
 import siniflar from '../veri/siniflar.json';
@@ -53,6 +54,8 @@ export interface OyunDurumu {
   /** Dünya Bossu'ndan alınan ve bekleyen ödüller. */
   etkinlik: EtkinlikKaydi;
   hurdaci: HurdaciKaydi;
+  /** Korsan parası, av kaydı ve mağaza. */
+  korsan: KorsanKaydi;
   /** Açılmamış sandıklar, her biri içindeki eşyanın seviyesiyle. Etkinlikten gelenler eksi işaretlidir. */
   sandiklar: Record<SandikTuru, number[]>;
   otomatikAcma: boolean;
@@ -108,6 +111,7 @@ export const yeniDurum = (simdi: number): OyunDurumu => ({
   reset: 0,
   etkinlik: bosEtkinlikKaydi(),
   hurdaci: yeniHurdaci(),
+  korsan: yeniKorsan(),
   ozelDepo: bosOzelDepo(),
 });
 
@@ -343,6 +347,7 @@ export function kayitCoz(metin: string): OyunDurumu {
     hayat: hayatCoz(k['hayat']),
     etkinlik: etkinlikKaydiCoz(k['etkinlik']),
     hurdaci: hurdaciCoz(k['hurdaci'], esya),
+    korsan: korsanCoz(k['korsan']),
     istatistik: istatistikCoz(k['istatistik'], sayi(k['sonZaman'], 'sonZaman'), SINIFLAR),
     reset: tamSayi(k['reset'], 0, Number.MAX_SAFE_INTEGER, 'reset'),
     ozelDepo: bosOzelDepo().map((_, i) => (ozelDepo?.[i] ? esya(ozelDepo[i]) : null)),

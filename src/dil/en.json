@@ -1794,5 +1794,19 @@
   "hurdaci.satildiBildirim": "Sold {ad}: +{altin} gold",
   "hurdaci.satOnay": "Sell {ad} for {altin} gold? This can't be undone.",
   "hurdaci.satEvet": "Sell",
-  "etkinlik.dlc.aciklama": "{n} attacks a day with the Extra Entry DLC"
+  "etkinlik.dlc.aciklama": "{n} attacks a day with the Extra Entry DLC",
+  "av.ad": "Pirate Hunt",
+  "av.bekleniyor": "Waiting for a ship",
+  "av.isikHizi": "LIGHT SPEED",
+  "av.kacti": "IT ESCAPED!",
+  "av.yaklasiyor": "A pirate ship is approaching!",
+  "av.cik": "Leave hunt",
+  "av.gemi.mekik": "Smuggler Shuttle",
+  "av.gemi.avci": "Pirate Raider",
+  "av.gemi.yuk": "Loot Freighter",
+  "av.gemi.amiral": "Pirate Flagship",
+  "ayar.korsanAlarmi": "Pirate ship alarm",
+  "ayar.korsanDlc": "Pirate DLC (test)",
+  "ayar.korsanGorunumu": "Pirate look",
+  "ayar.korsanGorunumu.aciklama": "Pirate skin and Loot trail"
 }

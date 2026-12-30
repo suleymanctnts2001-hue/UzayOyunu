@@ -17,6 +17,7 @@ export const KANAL = {
   cik: 'serit:cik',
   tikla: 'serit:tikla',
   terfi: 'serit:terfi',
+  avdanCik: 'serit:avdan-cik',
   sandikHazirla: 'serit:sandik-hazirla',
   sandikAc: 'serit:sandik-ac',
   sandik: 'sandik:ac',
@@ -91,7 +92,7 @@ export interface YeniSurum {
 }
 
 /** Şeridin sayfa yenilenmeden değişen ayarları. */
-export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri' | 'oyunFaresi'> & {
+export type SeritAyari = Pick<Ayarlar, 'efektSesi' | 'muzikSesi' | 'efektAzalt' | 'sarsinti' | 'menuBildirimleri' | 'oyunFaresi' | 'korsanAlarmi' | 'korsanGorunumu'> & {
   gorunur: boolean;
   /** Dünya Bossu ve Filo yalnızca arkadaş denemesinde vardır. */
   etkinlik: boolean;
@@ -134,6 +135,8 @@ export interface SeritKoprusu {
   surukleBitir(): void;
   gizle(): void;
   cik(): void;
+  /** Korsan avını bitirir, normal savaş sürer. */
+  avdanCik(): void;
   /** İnen sürümü kurar, oyun yeniden açılır. */
   guncelle(): void;
   /** Menü çubuğundan bölüm, savaş alanından boş gelir (son açık bölüm). */

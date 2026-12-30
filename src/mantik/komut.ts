@@ -12,6 +12,7 @@ import { seviyeBul, type Materyaller } from './ekonomi';
 import { YUVALAR, type Esya, type Kusanilan, type SandikTuru, type Yuva } from './esya';
 import { sandiginSeviyesi } from './dunyaEtkinligi';
 import type { HayatBonusu } from './hayat';
+import type { KorsanGemisi } from './korsan';
 import type { Alim, HurdaciGoruntusu, Satis } from './hurdaci';
 import type { Ozellikler } from './formuller';
 import type { Aktif, Yetenek, YetenekDurumu } from './yetenek';
@@ -42,7 +43,9 @@ export type Komut =
   | { tur: 'steamYenile' }
   // #gelistirici
   | { tur: 'sahteSteam'; is: SahteIslem }
+  | { tur: 'korsanHemen'; gemi?: KorsanGemisi; kolay?: boolean }
   // #son
+  | { tur: 'av'; cik: boolean }
   | { tur: 'hurdaciAl'; al: Alim }
   | { tur: 'hurdaciSat'; sat: Satis }
   | { tur: 'reset'; onay: true }
@@ -195,12 +198,17 @@ export async function komutUygula(oyun: Oyun, k: Komut): Promise<KomutSonucu> {
     case 'oyunaAl':
       return oyun.steam ? oyun.steam.oyunaAl(String(k.no)) : { tamam: false, hata: 'hata.steamYok' };
     // #gelistirici
+    case 'korsanHemen':
+      oyun.av?.av?.hemen(k.gemi, k.kolay);
+      return { tamam: true };
     case 'sahteSteam':
       return oyun.sahteSteam?.dene(k.is) ? { tamam: true } : gecersiz;
     // #son
     case 'steamYenile':
       await oyun.steam?.esitle();
       return { tamam: true };
+    case 'av':
+      return k.cik === true ? oyun.avBaslat() : oyun.avdanCik();
     case 'hurdaciAl':
       return k.al ? oyun.hurdacidanAl(k.al) : gecersiz;
     case 'hurdaciSat':

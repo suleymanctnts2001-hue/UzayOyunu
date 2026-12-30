@@ -49,6 +49,8 @@ export class Filo {
   isin = { x: 0, y: 0 };
   /** Ana geminin yerleşimdeki yerinden uzaklığı: Kara Delik'te daha solda ve aşağıda durur. Şerit birimi. */
   oteleme = { x: 0, y: 0 };
+  /** Desteklerin bu sahnedeki yerleri, null ise yerleşimdekiler. Şerit birimi. */
+  destekYerleri: Pick<Yerlesim, 'tankOnde'> & { destekler: readonly { x: number; y: number }[] } | null = null;
   /** Filonun yatay kayması, dronlar da onunla gider. */
   kayma = 0;
 
@@ -78,11 +80,11 @@ export class Filo {
         this.cikis.sonuc === 'kazandi' ? YOL * sinirla((t - TOPLANMA) / KALKIS) ** 2 : -GERI * sinirla((t - 0.3) / 1) ** 2;
     }
     kayma += this.cekilme * 0.55;
-    const [ilk, ikinci] = this.yerlesim.destekler;
+    const [ilk] = this.yerlesim.destekler;
+    const { destekler: yerler, tankOnde } = this.destekYerleri ?? this.yerlesim;
     secim.forEach((d, i) => {
-      const yer = i === 0 ? ilk! : ikinci!;
+      const yer = yerler[i]!;
       const onde = d === 'tank' ? one : 0;
-      const { tankOnde } = this.yerlesim;
       this.gemiler[d].kayma = {
         x: yer.x - ilk!.x + kayma + (tankOnde.x - yer.x) * onde,
         y: yer.y - ilk!.y + (tankOnde.y - yer.y) * onde,
@@ -93,7 +95,7 @@ export class Filo {
     // Canı biten destek yerinde enkaz olarak kalır, süresi dolunca döner
     const destekCiz = (d: Destek) => (canlar[secim.indexOf(d)]! > 0 ? this.gemiler[d].ciz(c, saniye) : enkaz(d));
     // Yukarıdaki uzakta, aşağıdaki yakındadır. Her geminin efektleri kendi derinliğinde kalır.
-    const derinlik = (d: Destek | null) => (d === null ? this.yerlesim.oyuncu.y : ilk!.y + this.gemiler[d].kayma.y);
+    const derinlik = (d: Destek | null) => (d === null ? this.yerlesim.oyuncu.y + this.oteleme.y : ilk!.y + this.gemiler[d].kayma.y);
     for (const d of [...secim, null].sort((a, b) => derinlik(a) - derinlik(b))) {
       katman(d, 'arka');
       if (d !== null) destekCiz(d);

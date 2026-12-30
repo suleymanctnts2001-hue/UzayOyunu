@@ -27,6 +27,8 @@ import { bonuslariTopla, bonuslariUygula, hepsiniArtir, seviyeOzellikleri, type 
 import { DUGUMLER, dugumBedeli, hayatOzellikleri, kosulEngeli, seviyesi, type HayatBonusu } from './hayat';
 import { kapaliKazancHesapla, type KapaliKazanc } from './kapaliKazanc';
 import { beklenenBolum } from './gelisimProfili';
+import type { AvGoruntusu, KorsanGemisi } from './korsan';
+import korsanVerisi from '../veri/korsan.json';
 import { kapiOzellikleri, type KapiEkleri } from './karaDelik';
 import { SINIFLAR, type OyunDurumu, type Sinif } from './kayit';
 import type { Rastgele } from './rastgele';
@@ -74,7 +76,7 @@ export interface Goruntu {
   can: number;
   enCokCan: number;
   kalkan: number;
-  dusmanlar: (Pick<Dusman, 'sersem' | 'yanik' | 'zehir' | 'kalkan' | 'enCokKalkan' | 'cabuk' | 'ucus' | 'nisan' | 'atisaKalan' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'> & { yaratik?: YaratikGoruntusu })[];
+  dusmanlar: (Pick<Dusman, 'sersem' | 'yanik' | 'zehir' | 'kalkan' | 'enCokKalkan' | 'cabuk' | 'ucus' | 'nisan' | 'atisaKalan' | 'id' | 'tip' | 'yuva' | 'can' | 'enCokCan' | 'giris'> & { yaratik?: YaratikGoruntusu; korsan?: KorsanGemisi })[];
   mermiler: Pick<Mermi, 'id' | 'kaynak' | 'hedef' | 'yol' | 'yetenek' | 'dron'>[];
   bossDurumlari: BossDurumu[];
   /** 3 barlı boss sahnede değilse null. */
@@ -101,6 +103,8 @@ export interface Goruntu {
   bildirimler: Bildirimler;
   /** Kara Delik Geçidi, açık değilse null. Açıkken normal savaş kaldığı yerde bekler. */
   kapi: KapiGoruntusu | null;
+  /** Korsan avı, avda değilse null. Avdayken normal savaş kaldığı yerde bekler. */
+  av: AvGoruntusu | null;
   /** Yıldız Yiyen sahnesi. Açıkken normal savaş kaldığı yerde bekler. */
   etkinlik: EtkinlikGoruntusu | null;
   /** Geçen haftanın ilk üçünün gemi izi: 1 altın, 2 gümüş, 3 bronz, 0 yok. */
@@ -149,6 +153,10 @@ export class Oyun {
   /** Süren Kara Delik girişi. */
   kapi: KapiGirisi | null = null;
   kapiBitti: (savas: Savas) => void = () => {};
+  /** Süren korsan avının savaşı. */
+  av: Savas | null = null;
+  /** Korsan DLC'si: gemi çıkmadan önce uyarı yazısı. Sahipliği `src/pencere/dlc.ts` bilir. */
+  korsanDlc = false;
   /** Saldırı bitip normal oyuna dönülünce. */
   dunyaBitti: (savas: Savas) => void = () => {};
   /** Sunucudan gelen etkinlik bilgisi: bugün kalan saldırı ve gemi izi. */
@@ -232,6 +240,8 @@ export class Oyun {
     this.hayatiHesapla();
     this.savas.ozellikGuncelle(this.ozellikler);
     this.savas.yetenekleriKur(this.savasYetenekleri());
+    this.av?.ozellikGuncelle(this.ozellikler);
+    this.av?.yetenekleriKur(this.savasYetenekleri());
     this.savasiAyarla();
   }
 
@@ -308,6 +318,7 @@ export class Oyun {
     if (!resetAcik(durum)) return { tamam: false, hata: 'hata.resetKilitli' };
     const sonuc = await this.depo.hepsiniBozdur(() => {
       yeniTur(durum, this.hayat);
+      this.av = null;
       this.hayatiHesapla();
       this.savasBaslat(0);
     });
@@ -454,6 +465,7 @@ export class Oyun {
     durum.kararli = null;
     this.hayatiHesapla();
     this.savasBaslat(durum.sinifBolumu[sinif] ?? Math.min(durum.n, Math.floor(beklenenBolum(this.seviye))));
+    if (this.av) this.avKur();
     return { tamam: true };
   }
 
@@ -461,6 +473,7 @@ export class Oyun {
   destekSec(secim: DestekSecimi): void {
     this.durum.destekler = secim;
     this.savasBaslat(this.durum.n);
+    if (this.av) this.avKur();
   }
 
   /** Oyun kapalıyken ya da bilgisayar uykudayken geçen süreyi işler. */
@@ -479,6 +492,7 @@ export class Oyun {
     this.depoOlaylari = [];
     if (this.kapi) return [...depodan, ...this.kapiIlerle(this.kapi, dt)];
     if (this.dunya) return [...depodan, ...this.dunyaIlerle(this.dunya, dt)];
+    if (this.av) return [...depodan, ...this.avIlerle(this.av, dt)];
     if (this.etkinlik) return depodan;
     if (savas.sonuc !== 'suruyor') {
       this.ara += dt;
@@ -540,8 +554,8 @@ export class Oyun {
   }
 
   goruntu(): Goruntu {
-    const { durum, dunya, kapi } = this;
-    const s = kapi?.savas ?? dunya?.savas ?? this.savas;
+    const { durum, dunya, kapi, av } = this;
+    const s = kapi?.savas ?? dunya?.savas ?? av ?? this.savas;
     return {
       savasNo: this.savasNo,
       n: durum.n,
@@ -551,6 +565,7 @@ export class Oyun {
       sinif: (kapi ?? dunya)?.sinif ?? durum.sinif,
       yuvalar: (kapi ?? dunya)?.yuvalar ?? this.yuvaGoruntusu,
       iz: this.dunyaBilgisi.iz,
+      av: av?.av?.goruntu(durum.korsan.para, this.korsanDlc) ?? null,
       seviye: this.seviye,
       seviyeYolu: seviyeYolu(durum.tecrube[durum.sinif] ?? 0),
       altin: durum.altin,
@@ -605,6 +620,7 @@ export class Oyun {
   /** Yıldız Yiyen'i açar, `null` normal savaşa döner. */
   etkinligiAc(etkinlik: EtkinlikGoruntusu | null): void {
     this.etkinlik = etkinlik;
+    if (etkinlik) this.av = null;
     this.savasNo++;
   }
 
@@ -623,6 +639,7 @@ export class Oyun {
     savas.destekSeviyeleri = { ...durum.destekSeviye };
     savas.hayat = this.hayat;
     savas.ekipman = ekipmanEtkisi(this.takili);
+    this.av = null;
     this.dunya = { savas, asama, sinif: durum.sinif, destekler: durum.destekler, yuvalar: this.yuvaGoruntusu, ara: 0 };
     this.savasNo++;
   }
@@ -635,8 +652,46 @@ export class Oyun {
     // #yonetici
     savas.olumsuz = this.admin.olumsuz;
     // #son
+    this.av = null;
     this.kapi = { savas, sinif: durum.sinif, yuvalar: this.yuvaGoruntusu, ara: 0 };
     this.savasNo++;
+  }
+  /** Korsan avına çıkar. Sıradaki geminin süresi her çıkışta baştan çekilir. */
+  avBaslat(): Sonuc {
+    if (this.kapi || this.dunya || this.etkinlik) return { tamam: false, hata: 'hata.islemOlmadi' };
+    this.avKur();
+    return { tamam: true };
+  }
+  private avKur(): void {
+    const { durum } = this;
+    this.av = new Savas(durum.n, this.ozellikler, this.rastgele, durum.destekler, this.savasYetenekleri(), durum.reset, null, null, () => this.seviye);
+    this.savasiAyarla();
+    this.savasNo++;
+  }
+  /** Avdan çıkar, normal savaş kaldığı yerden sürer. Sahnedeki gemi kaçmış sayılır. */
+  avdanCik(): Sonuc {
+    if (this.av) {
+      this.av = null;
+      this.savasNo++;
+    }
+    return { tamam: true };
+  }
+  private avKazanci: { an: number; para: number }[] = [];
+  private avIlerle(savas: Savas, dt: number): OyunOlayi[] {
+    const olaylar = savas.ilerle(dt);
+    const { korsan } = this.durum;
+    for (const o of olaylar) {
+      if (o.tur !== 'korsanPatladi') continue;
+      // Bir saatte olamayacak kadar para sayılmaz
+      const an = this.durum.sayac.oynanan;
+      this.avKazanci = this.avKazanci.filter((k) => an - k.an < 3600);
+      if (this.avKazanci.reduce((t, k) => t + k.para, o.para) > korsanVerisi.saatlikSinir) continue;
+      this.avKazanci.push({ an, para: o.para });
+      korsan.para += o.para;
+      korsan.toplam += o.para;
+      korsan.avlar[o.gemi]++;
+    }
+    return olaylar;
   }
   private kapiIlerle(k: KapiGirisi, dt: number): OyunOlayi[] {
     if (k.savas.sonuc === 'suruyor') return k.savas.ilerle(dt);
@@ -683,8 +738,10 @@ export class Oyun {
     // #yonetici
     this.savas.olumsuz = this.admin.olumsuz;
     // #son
-    this.savas.destekSeviyeleri = this.durum.destekSeviye;
-    this.savas.hayat = this.hayat;
-    this.savas.ekipman = ekipmanEtkisi(this.takili);
+    for (const s of this.av ? [this.savas, this.av] : [this.savas]) {
+      s.destekSeviyeleri = this.durum.destekSeviye;
+      s.hayat = this.hayat;
+      s.ekipman = ekipmanEtkisi(this.takili);
+    }
   }
 }

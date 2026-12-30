@@ -22,6 +22,7 @@ const serit: SeritKoprusu = {
   surukleBitir: () => ipcRenderer.send(KANAL.surukleBitir),
   gizle: () => ipcRenderer.send(KANAL.gizle),
   cik: () => ipcRenderer.send(KANAL.cik),
+  avdanCik: () => ipcRenderer.send(KANAL.avdanCik),
   guncelle: () => ipcRenderer.send(KANAL.guncelle),
   tikla: (sekme) => ipcRenderer.send(KANAL.tikla, sekme),
   terfiAc: () => ipcRenderer.send(KANAL.terfi),

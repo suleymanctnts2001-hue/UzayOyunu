@@ -31,6 +31,9 @@ function olaySesi(olay: OyunOlayi, sinif: Sinif): Efekt | null {
     case 'titanDarbesi': return olay.kademe === 0 ? 'kucukPatlama' : olay.kademe === 1 || olay.sira === 0 ? 'buyukPatlama' : null;
     case 'yaratikVurdu': return olay.efekt === 'tukuruk' ? null : 'vurus';
     case 'kapiDalgasi': return 'yetenek';
+    case 'korsanUyari': return 'bossUyarisi';
+    case 'korsanPatladi': return 'buyukPatlama';
+    case 'korsanKacti': return 'yetenek';
     case 'titanKesildi': return 'bossOlumu';
     case 'kalkanVurusu': return olay.kirildi ? 'kalkan' : 'vurus';
     case 'setPatlamasi': return 'kucukPatlama';
@@ -49,9 +52,10 @@ function olaySesi(olay: OyunOlayi, sinif: Sinif): Efekt | null {
 const bosslar = (g: Goruntu) => g.dusmanlar.filter((d) => dusmanVerisi.tipler[d.tip].boss);
 
 /** Bir oyun adımında duyulacak sesler. Aynı ses bir kez geçer. */
-export function kareSesleri(onceki: Goruntu | null, g: Goruntu, olaylar: OyunOlayi[]): Efekt[] {
+export function kareSesleri(onceki: Goruntu | null, g: Goruntu, olaylar: OyunOlayi[], korsanAlarmi = true): Efekt[] {
   const sesler = new Set<Efekt>();
   for (const olay of olaylar) {
+    if (olay.tur === 'korsanUyari' && !korsanAlarmi) continue;
     const ses = olaySesi(olay, g.sinif);
     if (ses) sesler.add(ses);
   }
@@ -61,10 +65,10 @@ export function kareSesleri(onceki: Goruntu | null, g: Goruntu, olaylar: OyunOla
 }
 
 /** Orta ve ana bossun geldiği son dalgada boss odası açılır. */
-export const bossOdasiMi = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'>) =>
-  bolumBul(g.n).tur !== 'normal' && g.dalga === g.dalgaSayisi - 1;
+export const bossOdasiMi = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'> & { av?: unknown }) =>
+  !g.av && bolumBul(g.n).tur !== 'normal' && g.dalga === g.dalgaSayisi - 1;
 
-export const muzikSec = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'> & { etkinlik?: unknown; kapi?: unknown }): Muzik =>
+export const muzikSec = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'> & { etkinlik?: unknown; kapi?: unknown; av?: unknown }): Muzik =>
   g.etkinlik || g.kapi || bossOdasiMi(g) ? 'boss' : `sektor${bolumBul(g.n).sektor}`;
 
 /** Ana penceredeki işlemin sesi. `eskiNadirlik`: birleştirilen eşyaların nadirliği. */

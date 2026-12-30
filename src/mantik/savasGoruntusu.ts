@@ -14,7 +14,7 @@ export function savasGoruntusu(s: Savas, destekler: readonly Destek[]) {
     can: s.can,
     enCokCan: s.oyuncu.can,
     kalkan: s.kalkan,
-    dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, zehir, kalkan, enCokKalkan, cabuk, ucus, nisan, atisaKalan, yaratik: y }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, cabuk, ucus, nisan, atisaKalan, yanik: { ...yanik }, zehir: { ...zehir }, ...(y && { yaratik: { tur: y.tur, x: y.x, y: y.y, aci: y.aci, ters: y.ters, hal: y.hal, an: y.an, boy: y.boy, vurus: y.vurus } }) })),
+    dusmanlar: s.dusmanlar.map(({ id, tip, yuva, can, enCokCan, giris, sersem, yanik, zehir, kalkan, enCokKalkan, cabuk, ucus, nisan, atisaKalan, yaratik: y, korsan }) => ({ id, tip, yuva, can, enCokCan, giris, sersem, kalkan, enCokKalkan, cabuk, ucus, nisan, atisaKalan, yanik: { ...yanik }, zehir: { ...zehir }, ...(korsan && { korsan }), ...(y && { yaratik: { tur: y.tur, x: y.x, y: y.y, aci: y.aci, ters: y.ters, hal: y.hal, an: y.an, boy: y.boy, vurus: y.vurus } }) })),
     mermiler: s.mermiler.map(({ id, kaynak, hedef, yol, yetenek, dron }) => ({ id, kaynak, hedef, yol, yetenek, dron })),
     bossDurumlari: s.bossDurumlari,
     boss: s.bossGoruntusu,

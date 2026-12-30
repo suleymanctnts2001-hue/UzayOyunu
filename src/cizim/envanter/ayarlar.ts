@@ -40,7 +40,7 @@ export function ayarPaneli({ d, t, gonder, yuzde, yedekAl }: Ortak, ayarlar: Aya
     e.setAttribute('aria-checked', String(acik));
     return e;
   };
-  const acikAyar = (ad: 'tamEkrandaSustur' | 'efektAzalt' | 'sarsinti' | 'tamEkrandaGizle' | 'menuBildirimleri' | 'acilistaBaslat' | 'oyunFaresi' | 'acilisAnimasyonu', aciklama = true) =>
+  const acikAyar = (ad: 'tamEkrandaSustur' | 'efektAzalt' | 'sarsinti' | 'tamEkrandaGizle' | 'menuBildirimleri' | 'acilistaBaslat' | 'oyunFaresi' | 'acilisAnimasyonu' | 'korsanAlarmi' | 'korsanGorunumu', aciklama = true) =>
     satir(t(`ayar.${ad}`), aciklama ? t(`ayar.${ad}.aciklama` as Anahtar) : null, ackapa(t(`ayar.${ad}`), ayarlar[ad], (x) => ayarla({ [ad]: x })));
   const ses = (ad: SesAdi) => {
     const s = surguler[ad];
@@ -60,7 +60,7 @@ export function ayarPaneli({ d, t, gonder, yuzde, yedekAl }: Ortak, ayarlar: Aya
     satir(t(`ayar.${ad}`), null, secenekler(BOYUTLAR, ayarlar[ad] as (typeof BOYUTLAR)[number], (n) => t(`ayar.boyut.${n}`), (n) => ayarla({ [ad]: n })));
 
   return el('div', { className: 'ayarlarEkrani' },
-    kutu('ases', 'menu/ses.png', 'ayar.grup.ses', ses('efektSesi'), ses('muzikSesi'), acikAyar('tamEkrandaSustur', false)),
+    kutu('ases', 'menu/ses.png', 'ayar.grup.ses', ses('efektSesi'), ses('muzikSesi'), acikAyar('tamEkrandaSustur', false), acikAyar('korsanAlarmi', false)),
     kutu('agoruntu', 'menu/harita.png', 'ayar.grup.goruntu',
       satir(t('ayar.kare'), t('ayar.kare.aciklama'), secenekler(KARE_HIZLARI, ayarlar.kareHizi as (typeof KARE_HIZLARI)[number],
         (n) => (n === KARE_HIZLARI.at(-1) ? t('ayar.kare.deger', { n }) : String(n)), (n) => ayarla({ kareHizi: n }))),
@@ -80,6 +80,7 @@ export function ayarPaneli({ d, t, gonder, yuzde, yedekAl }: Ortak, ayarlar: Aya
       satir(t('ayar.ozelDepo'), t('ayar.ozelDepo.aciklama'), ackapa(t('ayar.ozelDepo'), ayarlar.ozelDepoDeneme, (acik) => ayarla({ ozelDepoDeneme: acik }))),
       satir(t('ayar.dlcSinif'), t('ayar.dlcSinif.aciklama'), ackapa(t('ayar.dlcSinif'), ayarlar.dlcSinifDeneme, (acik) => ayarla({ dlcSinifDeneme: acik }))),
       satir(t('ayar.pazar'), t('ayar.dlcSinif.aciklama'), ackapa(t('ayar.pazar'), ayarlar.pazarDeneme, (acik) => ayarla({ pazarDeneme: acik }))),
+      satir(t('ayar.korsanDlc'), t('ayar.dlcSinif.aciklama'), ackapa(t('ayar.korsanDlc'), ayarlar.korsanDeneme, (acik) => ayarla({ korsanDeneme: acik }))),
       // #son
       el('div', { className: 'ahakkinda' }, resim('logo/starbelt_logo_isikli.png'), el('span', {}, t('ayar.hakkinda', { surum: d.surum }))),
     ));

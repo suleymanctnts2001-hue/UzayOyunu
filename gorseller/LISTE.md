@@ -959,3 +959,11 @@ Kara Delik Geçidi (TASARIM.md 22). Kareler 1'den başlar, düşmanlar sola baka
 - `efekt/kara_delik.png` 222×152, `efekt/tukuruk.png` 185×95
 - `efekt/isirik_1-16.png` 268×290, `efekt/patlama_1-6.png` 300×320, `efekt/sokma_1-8.png` 132×122
 - `efekt/darbe_1-8.png` 128×71, `efekt/igne_1-4.png` 126×76, `efekt/mizrak_1-2.png` 126×52
+
+## korsan_avi
+- `arka_plan.png` 1774×887, `gezegen.png` 720×720 (gözler ve liman 1254'lük kaynağın pikseliyle `src/veri/korsan.json`'da)
+- `gemi_mekik.png`, `gemi_avci.png`, `gemi_yuk.png`, `gemi_amiral.png`: şeritteki boyunun 2 katı, sola bakar
+- `kacis/{gemi}_1..12.png` 240×240: 2-7 sırtını döner, 7-9 ısınır, 10-12 derinliğe atlar
+- `patlama/normal_1..8.png` 330×330, `patlama/sandikli_1..8.png` 400×400 (yalnızca Amiral Gemisi)
+- `para/para.png`, `para/don_1..8.png` dönen para, `para/cuval.png`, `para/sandik.png`, `para/amiral_sandigi.png`, `para/para_yigin.png`, `para/para_kule.png`
+- `ekran/korsan_sahne.png`, `ekran/korsan_kaplama.png`: pencerenin görselleri

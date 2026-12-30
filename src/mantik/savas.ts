@@ -8,6 +8,7 @@ import { BOSS_GIRISI, bossKunyesi, BossSavasi, type BossGoruntusu, type BossOlay
 import { TitanSavasi, type AnaBoss, type DunyaBossu, type TitanOlayi } from './titanSavasi';
 import type { KapiEkleri } from './karaDelik';
 import { esBolum, KaraDelikSavasi, type KapiOlayi, type Yaratik } from './karaDelikSavasi';
+import { KorsanAvi, type AvOlayi, type KorsanGemisi } from './korsan';
 import karaDelik from '../veri/karaDelik.json';
 import yildizYiyen from '../veri/yildizYiyen.json';
 import { bolumBul, type Bolum } from './bolum';
@@ -93,6 +94,8 @@ export interface Dusman {
   cabuk: boolean;
   /** Kara Delik Geçidi'nin düşmanı: yerini ve saldırısını `KaraDelikSavasi` yürütür, `tip`i kullanılmaz. */
   yaratik?: Yaratik;
+  /** Korsan avının gemisi: yerini `KorsanAvi` yürütür, ateş etmez. */
+  korsan?: KorsanGemisi;
 }
 export interface Mermi {
   id: number;
@@ -151,6 +154,7 @@ export type SavasOlayi =
   | BossOlayi
   | TitanOlayi
   | KapiOlayi
+  | AvOlayi
   /** Kamikaze gemiye çarptı. */
   | { tur: 'carpma'; hedef: number }
   /** Kalkancının kalkanı mermiyi karşıladı. */
@@ -197,6 +201,8 @@ export class Savas {
   readonly bossMekanikleri: string[];
   /** Kara Delik Geçidi, normal savaşta null. */
   readonly kapi: KaraDelikSavasi | null = null;
+  /** Korsan avı, normal savaşta null. */
+  readonly av: KorsanAvi | null = null;
 
   private readonly dalgalar: DusmanTipi[][];
   private olaylar: SavasOlayi[] = [];
@@ -271,13 +277,15 @@ export class Savas {
     private readonly dunya: DunyaBossu | null = null,
     /** Verilirse savaş Kara Delik Geçidi'dir, bu dalgadan başlar. Sektörün etkileri ve bölümün düşmanları gelmez. */
     private readonly kapiGirisi: ({ dalga: number } & Partial<KapiEkleri>) | null = null,
+    /** Verilirse savaş korsan avıdır: gemi bu seviyenin ortalamasına göredir, bölümün düşmanları gelmez, av kendiliğinden bitmez. */
+    avSeviyesi: (() => number) | null = null,
   ) {
     this.bolum = bolumBul(n);
     const { sektor, zorluk } = this.bolum;
     const s = sektorler[sektor - 1]!;
     const kapida = kapiGirisi !== null;
-    this.etkiler = dunya || kapida ? {} : s.etki;
-    this.dalgalar = kapida ? [] : dunya ? [['boss']] : bolumDalgalari(n);
+    this.etkiler = dunya || kapida || avSeviyesi ? {} : s.etki;
+    this.dalgalar = kapida || avSeviyesi ? [] : dunya ? [['boss']] : bolumDalgalari(n);
     if (!dunya && sektor === ozelAv.sektor) {
       // Nadir av, dalganın ilk küçük düşmanının yerine gelir.
       for (const d of this.dalgalar) {
@@ -288,11 +296,28 @@ export class Savas {
     const { tur } = this.bolum;
     // Orta boss 1. zorlukta 1, sonrakilerde 2 mekanik kullanır. 3 barlı bossun kuralları BossSavasi'ndadır.
     this.bossCani = tur === 'boss' ? bossKunyesi(this.bolum).can : s[tur === 'normal' ? 'miniboss' : 'ortaboss'].can;
-    this.bossMekanikleri = tur === 'ortaboss' && !dunya && !kapida ? s.ortaboss.mekanikler.slice(0, zorluk) : [];
-    this.dalgaSayisi = kapida ? karaDelik.dalgaSayisi : this.dalgalar.length;
+    this.bossMekanikleri = tur === 'ortaboss' && !dunya && !kapida && !avSeviyesi ? s.ortaboss.mekanikler.slice(0, zorluk) : [];
+    this.dalgaSayisi = kapida ? karaDelik.dalgaSayisi : avSeviyesi ? 1 : this.dalgalar.length;
     this.can = oyuncu.can;
     for (const d of destekler) this.destekCani[d] = 1;
     this.yetenekleriKur(yetenekler);
+    if (avSeviyesi) {
+      this.av = new KorsanAvi({
+        rastgele, seviye: avSeviyesi,
+        ekle: (can) => this.korsanEkle(can),
+        hazir: (id) => { for (const d of this.dusmanlar) if (d.id === id) d.giris = 1; },
+        kaldir: (id) => {
+          this.dusmanlar = this.dusmanlar.filter((d) => d.id !== id);
+          this.mermiler = this.mermiler.filter((m) => m.hedef !== id);
+        },
+        yasiyor: (id) => this.dusmanlar.some((d) => d.id === id),
+        // #gelistirici
+        zayiflat: (id) => { for (const d of this.dusmanlar) if (d.id === id) d.can = d.enCokCan = this.oyuncu.saldiri * 2.5; },
+        // #son
+        olay: (o) => this.olaylar.push(o),
+      });
+      return;
+    }
     if (!kapida) {
       this.dalgaGetir();
       return;
@@ -402,7 +427,7 @@ export class Savas {
       this.kalkan = Math.max(this.kalkan, this.oyuncu.can * (this.hayat.dalgaKalkani + this.oyuncu.kalkanGucu * yetenekVerisi.kalkanGucuDalgaPayi) * this.kalkanCarpani);
     }
 
-    for (const d of this.dusmanlar) if (!d.yaratik) d.giris = Math.min(1, d.giris + (dt * (d.tip === 'boss' ? 1 : 1 + this.hayat.dalgaHizi)) / girisSuresi(d));
+    for (const d of this.dusmanlar) if (!d.yaratik && !d.korsan) d.giris = Math.min(1, d.giris + (dt * (d.tip === 'boss' ? 1 : 1 + this.hayat.dalgaHizi)) / girisSuresi(d));
     this.etkileriIlerlet(dt);
     this.kalkanIlerle(dt);
     this.alanIlerle(dt);
@@ -435,6 +460,7 @@ export class Savas {
       this.olaylar.push({ tur: 'olum', hedef: OYUNCU });
     } else if (this.dunya && this.kalanSure <= 0) this.sonuc = 'kazandi';
     else if (this.kapi) this.kapiIlerle(this.kapi, dt);
+    else if (this.av) this.av.ilerle(dt);
     else if (this.dusmanlar.length === 0) {
       if (this.araSayaci === 0 && this.hayat.dalgaSifasi > 0 && this.can < this.oyuncu.can) this.gemiyiIyilestir(this.oyuncu.can * this.hayat.dalgaSifasi);
       this.araSayaci += dt * (1 + this.hayat.dalgaHizi);
@@ -579,6 +605,13 @@ export class Savas {
   private yaratikEkle(yaratik: Yaratik, can: number, saldiri: number, giris: number): number {
     const id = ++this.sonKimlik;
     this.dusmanlar.push({ ...bosDusman(id), can, enCokCan: can, saldiri, giris, odulsuz: true, yaratik });
+    return id;
+  }
+
+  private korsanEkle(can: number): number {
+    const id = ++this.sonKimlik;
+    this.dalgaBasi = this.ilkAtis = true; // Her gemi yeni bir dalga gibidir
+    this.dusmanlar.push({ ...bosDusman(id), can, enCokCan: can, odulsuz: true, korsan: this.av!.gemi! });
     return id;
   }
 
@@ -1185,6 +1218,7 @@ export class Savas {
         d.sersem = Math.max(0, d.sersem - dt);
         continue;
       }
+      if (d.korsan) continue;
       const adim = dt * (d.yavas > 0 ? 1 - d.yavasOrani : 1);
       d.yavas = Math.max(0, d.yavas - dt);
       if (d.yaratik) {

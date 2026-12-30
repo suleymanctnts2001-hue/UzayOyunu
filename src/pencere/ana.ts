@@ -76,8 +76,9 @@ async function baslat(): Promise<void> {
     oyun.depo.ozelDepoAcik = sahip.ozelDepo;
     oyun.dlcAyarla(sahip.siniflar);
     oyun.pazarAcik = sahip.pazar;
+    oyun.korsanDlc = sahip.korsan;
     // #gelistirici
-    if (ayarlar.ozelDepoDeneme || ayarlar.dlcSinifDeneme || ayarlar.pazarDeneme) oyun.durum.istatistik.testli = true;
+    if (ayarlar.ozelDepoDeneme || ayarlar.dlcSinifDeneme || ayarlar.pazarDeneme || ayarlar.korsanDeneme) oyun.durum.istatistik.testli = true;
     // #son
   };
   dlcDenetle();
@@ -199,12 +200,12 @@ async function baslat(): Promise<void> {
   const ayariBildir = () => {
     if (p.isDestroyed()) return;
     const sessiz = tamEkranda && ayarlar.tamEkrandaSustur;
-    const { efektAzalt, sarsinti, menuBildirimleri, oyunFaresi } = ayarlar;
+    const { efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, korsanAlarmi, korsanGorunumu } = ayarlar;
     p.webContents.send(KANAL.seritAyari, {
       // #yonetici
       admin: oyun.admin.yetki !== 'yok',
       // #son
-      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, gorunur: p.isVisible(), etkinlik: etkinlik !== null, karaDelik: karaDelik.acik, guncelleme: guncelleme.yeni,
+      efektSesi: sessiz ? 0 : ayarlar.efektSesi, muzikSesi: sessiz ? 0 : ayarlar.muzikSesi, efektAzalt, sarsinti, menuBildirimleri, oyunFaresi, korsanAlarmi, korsanGorunumu, gorunur: p.isVisible(), etkinlik: etkinlik !== null, karaDelik: karaDelik.acik, guncelleme: guncelleme.yeni,
     } satisfies SeritAyari);
   };
   karaDelik.acilinca = ayariBildir;
@@ -329,6 +330,9 @@ async function baslat(): Promise<void> {
     gizlemeAnlatildi = true;
   });
   ipcMain.on(KANAL.cik, () => app.quit());
+  ipcMain.on(KANAL.avdanCik, () => {
+    oyun.avdanCik();
+  });
 
   let tutma: Nokta | null = null; // İmlecin pencerenin sol üst köşesine uzaklığı
   ipcMain.on(KANAL.surukleBasla, () => {
