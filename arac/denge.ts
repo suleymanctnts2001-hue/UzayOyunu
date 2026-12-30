@@ -27,6 +27,7 @@ import { agac, agacPasifleri, bosPuan, savasYetenekleri, type Aktif, type PasifT
 import destekVerisi from '../src/veri/destekler.json';
 import { birlestirmeAdaylari, seviyeGrubu } from '../src/mantik/uretim';
 import { kalanStok, SATILABILIR, satisHakki, satisTutari, yuvaAdedi, type Alim } from '../src/mantik/hurdaci';
+import hurdaci from '../src/veri/hurdaci.json';
 import veri from '../src/veri/savas.json';
 import siniflar from '../src/veri/siniflar.json';
 import yetenekVerisi from '../src/veri/yetenekler.json';
@@ -159,6 +160,8 @@ async function sandiklariAc(oyun: Oyun): Promise<void> {
 }
 
 const MARKET = process.env.MARKET ?? 'hic';
+// Haftalık stok denemesi: STOK='{"yasamOzu":1}'
+for (const [ad, stok] of Object.entries(JSON.parse(process.env.STOK ?? '{}'))) hurdaci.materyal[ad as keyof typeof hurdaci.materyal].stok = stok as number;
 /** Oyuncu haftanın bir gününde başlar, tohuma göre değişir. Oyunun 12 saati takvimde bir gündür. */
 const marketAni = (saat: number, tohum: number) => (4 + (tohum * 3) % 7) * 86_400_000 + 6 * 3_600_000 + (saat / GUNLUK_SAAT) * 86_400_000;
 /** Satarken elde bırakılan: desteklere ve yuvalara lazım olanı satmaz. */
@@ -371,5 +374,6 @@ for (const { oyun, gecis: g, sure, yenilgi, hesap } of oyunlar) {
     `Tur ${g.has(BOLUM_SAYISI - 1) ? 'bitti' : `BİTMEDİ (${bolumYazisi(oyun.durum.enYuksek)})`}: ${(sure / 3600).toFixed(1)} saat, ` +
       `seviye ${oyun.seviye}, ${yenilgi} yenilgi, altın ${Math.round(altin)}, öz ${yasamOzu}, ağaçta ${hayatOzu(oyun)} öz, ${JSON.stringify(materyal)}`,
   );
+  console.log('  Duraklar:', [49, 99, 119, 129, 139, 144, 148].map((n) => `${bolumYazisi(n)} ${g.get(n)?.saat.toFixed(0) ?? '-'}`).join(', '));
   if (MARKET !== 'hic') console.log(`  Market: kazanılan altın ${Math.round(oyun.durum.istatistik.tum.altin)}, harcanan ${Math.round(hesap.harcanan)}, satıştan ${hesap.satis}, alınan ${JSON.stringify(hesap.alinan)}`);
 }
