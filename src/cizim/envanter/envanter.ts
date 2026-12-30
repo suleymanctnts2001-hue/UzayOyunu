@@ -543,7 +543,7 @@ function ciz(): void {
   yeniOlcu &&= sekme !== 'admin';
   // #son
   if (toplu) secili = null; // Bu sırada açılan sandığın eşyası
-  kok.className = `kutu${yeniOlcu ? ' yeni' : ''}${toplu ? ' topluda' : ''}`;
+  kok.className = `kutu${yeniOlcu ? ' yeni' : ''}${toplu ? ' topluda' : ''}${d.ayarlar.efektAzalt ? ' sakin' : ''}`;
   kok.replaceChildren(el('header', {}, resim(terfide ? 'menu/reset.png' : SEKME_IKONU[sekme]), el('h1', {}, t(terfide ? 'reset.ekran' : sekme === 'dunya' ? 'etkinlik.baslik' : `sekme.${sekme}`))), ...(basDugme ? [basDugme] : []), kapat, el('main', {}, ...icerik),
     sekme === 'yetenek' || sekme === 'siralama' || sekme === 'dunya' || sekme === 'filo' ? bildirimYazisi() : altBar());
   const islenen = esyaBul(islemeArayuzu.id);

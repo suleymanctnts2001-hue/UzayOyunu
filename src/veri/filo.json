@@ -17,6 +17,18 @@
   "simgeler": ["kartal", "aslan", "yildiz", "kurukafa", "cark", "gezegen"],
   "dlcSimgeler": ["kanat", "kartal_basi", "kurt", "kobra", "kizil_kurukafa", "disli_anahtar", "atom", "kristal", "filiz", "terazi", "ejderha", "tacli_aslan", "ahtapot", "mizrak", "hilal", "petek", "kara_delik", "yumruk", "asa", "nisangah"],
   "renkler": { "mavi": "#4aa8ff", "altin": "#ffb43c", "kirmizi": "#ff5046", "yesil": "#46dc82", "mor": "#a864ff", "beyaz": "#dfeaff" },
+  "stiller": {
+    "buz": { "sol": "❮", "sag": "❯", "renk": ["#e8fbff", "#6fd8ff", "#3f8dff"], "isik": "#4fc3ff" },
+    "lav": { "sol": "«", "sag": "»", "renk": ["#fff0a0", "#ff8a1f", "#ff3410"], "isik": "#ff5a1a" },
+    "neon": { "sol": "⟨", "sag": "⟩", "renk": ["#5effe6", "#ff5cf0", "#ffb3fa"], "isik": "#ff4fe8" },
+    "altin": { "sol": "★", "sag": "★", "renk": ["#fff8cf", "#ffc93a", "#d98a10"], "isik": "#ffb52e" },
+    "zumrut": { "sol": "◆", "sag": "◆", "renk": ["#dcffe8", "#38e88a", "#0fae74"], "isik": "#2fe08a" },
+    "nebula": { "sol": "✦", "sag": "✦", "renk": ["#ffd0f6", "#c86bff", "#6f6bff"], "isik": "#a45cff" },
+    "gokkusagi": { "sol": "[", "sag": "]", "renk": ["#ff6b6b", "#ffd84a", "#5cf08c", "#56c4ff", "#c98aff"], "isik": "#ffffff" },
+    "kizil": { "sol": "❰", "sag": "❱", "renk": ["#ffd3cf", "#ff4b5c", "#d3123f"], "isik": "#ff2e4d" },
+    "gumus": { "sol": "◈", "sag": "◈", "renk": ["#ffffff", "#b9c8de", "#7f92b3"], "isik": "#cfe0ff" },
+    "yildizTozu": { "sol": "✧", "sag": "✧", "renk": ["#fff3c4", "#7df0ff", "#ff9df2"], "isik": "#9fe8ff" }
+  },
   "katilim": ["acik", "basvuru", "davet"],
   "yetkiler": {
     "kabul": ["amiral", "kaptan"],
@@ -31,6 +43,7 @@
     "ad": ["amiral"],
     "etiket": ["amiral"],
     "simge": ["amiral"],
+    "filoStil": ["amiral"],
     "katilim": ["amiral"],
     "devret": ["amiral"],
     "dagit": ["amiral"]

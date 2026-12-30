@@ -52,6 +52,9 @@ export interface EtkinlikSatiri {
   rozet?: true;
   /** Filosunun etiketi. */
   etiket?: string;
+  /** Filosunun adının ve kendi adının stili. */
+  stil?: string;
+  adStil?: string;
   ben?: true;
 }
 export interface EtkinlikListesi {

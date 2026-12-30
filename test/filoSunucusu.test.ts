@@ -11,11 +11,12 @@ let depo: { filo?: unknown };
 let oyuncular: Record<string, { ad: string; son: number; bot?: boolean; engelli?: boolean }>;
 let bolum: Record<string, number>;
 let dlc: boolean;
+let [filoStilDlc, adStilDlc] = [false, false];
 let s: ReturnType<typeof filoKur>;
 const kur = () => filoKur(ayar, depo, {
   degisti: () => {}, kendisi: (b) => oyuncular[b.id] ?? 404, oyuncu: (id) => oyuncular[id] ?? null,
   oyuncuBul: (ad) => Object.keys(oyuncular).find((id) => oyuncular[id]!.ad === ad) ?? null,
-  bolum: (id) => bolum[id] ?? 50, seviye: () => 40, gorunus: () => ({ gemi: 'avci', rutbe: 0 }), haftalik: () => ({ hasar: 0, saldiri: 0 }), dlc: () => dlc,
+  bolum: (id) => bolum[id] ?? 50, seviye: () => 40, gorunus: () => ({ gemi: 'avci', rutbe: 0 }), haftalik: () => ({ hasar: 0, saldiri: 0 }), dlc: (_b, ad) => ({ filoSimge: dlc, filoStil: filoStilDlc, adStil: adStilDlc })[ad],
 }, () => an);
 const yap = (id: string, is: string, ek: object = {}) => s.islem({ id, is, ...ek }) as FiloDurumu & Ret;
 const hata = (id: string, is: string, ek: object = {}) => yap(id, is, ek).hata;
@@ -38,7 +39,7 @@ function filoAc(ek: object = {}): number {
 beforeEach(() => {
   an = Date.parse('2027-01-05T12:00:00+03:00');
   depo = {};
-  dlc = false;
+  dlc = filoStilDlc = adStilDlc = false;
   bolum = {};
   oyuncular = Object.fromEntries(['amiral', 'kaptan', 'kaptan2', 'pilot', 'pilot2', ...Array.from({ length: 30 }, (_, i) => `o${i}`)].map((id) => [id, { ad: id, son: an }]));
   s = kur();
@@ -59,6 +60,7 @@ describe('yetki tablosu', () => {
     ['ad', 'ad', 'ad', { ad: 'Nova Süvarileri' }, true, false, false],
     ['etiket', 'etiket', 'etiket', { etiket: 'NOVA' }, true, false, false],
     ['simge', 'simge', 'simge', { simge: 'aslan', renk: 'altin' }, true, false, false],
+    ['filo adının rengi', 'filoStil', 'filoStil', { stil: '' }, true, false, false],
     ['katılım türü', 'katilim', 'katilim', { katilim: 'davet' }, true, false, false],
     ['amiralliği devret', 'devret', 'devret', { kim: 'kaptan2' }, true, false, false],
     ['filoyu dağıt', 'dagit', 'dagit', { ad: YENI.ad }, true, false, false],
@@ -123,6 +125,32 @@ describe('kurma ve katılma', () => {
     dlc = true;
     expect(hata('amiral', 'simge', { simge: 'kurt', renk: 'mavi' })).toBeUndefined();
     expect(ayar.dlcSimgeler).toHaveLength(20);
+  });
+  it('filo adının rengini yalnızca amiral seçer, Filo Simgeleri DLC\'si onu da açar', () => {
+    const no = filoAc();
+    hata('o1', 'katil', { no });
+    expect(hata('amiral', 'filoStil', { stil: 'buz' })).toBe('filoStilDlcGerek');
+    adStilDlc = true; // Oyuncu adı DLC'si filoyu açmaz
+    expect(hata('amiral', 'filoStil', { stil: 'buz' })).toBe('filoStilDlcGerek');
+    dlc = true;
+    expect(hata('o1', 'filoStil', { stil: 'lav' })).toBe('yetkiYok');
+    expect(hata('amiral', 'filoStil', { stil: 'buz' })).toBeUndefined();
+    [dlc, filoStilDlc] = [false, true];
+    expect(hata('amiral', 'filoStil', { stil: 'lav' })).toBeUndefined();
+    expect(hata('amiral', 'simge', { simge: 'kurt', renk: 'mavi' })).toBe('dlcGerek'); // Ucuz olan ötekini açmaz
+    expect(s.etiketi('o1')).toEqual({ etiket: 'STAR', stil: 'lav' }); // Bütün üyelerin etiketi
+    for (const stil of ['yok', '__proto__', 5]) expect(hata('amiral', 'filoStil', { stil })).toBe('gecersiz');
+  });
+  it('kendi adının rengini her oyuncu kendisi seçer, filosu olmasa da', () => {
+    [dlc, filoStilDlc] = [true, true];
+    expect(hata('o1', 'adStil', { stil: 'lav' })).toBe('adStilDlcGerek');
+    adStilDlc = true;
+    expect(hata('o1', 'adStil', { stil: 'lav' })).toBeUndefined();
+    expect([s.etiketi('o1'), s.etiketi('o2')]).toEqual([{ adStil: 'lav' }, {}]);
+    expect(s.durum({ id: 'o1' })).toMatchObject({ adStil: 'lav' });
+    adStilDlc = false;
+    expect(hata('o1', 'adStil', { stil: '' })).toBeUndefined();
+    expect(s.etiketi('o1')).toEqual({});
   });
   it('aynı anda tek filo; açık, başvuru ve davet türleri', () => {
     const no = filoAc();

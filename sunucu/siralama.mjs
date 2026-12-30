@@ -126,7 +126,7 @@ const filo = filoKur(JSON.parse(readFileSync(FILO_AYARI, 'utf8')), veri, {
   },
   haftalik: (id) => etkinlik.haftalik(id),
   /** Arkadaş denemesinde bütün DLC'ler açıktır. Steam'e geçince sahiplik burada Steam'e sorulur, oyunun sözüne güvenilmez. */
-  dlc: () => true,
+  dlc: (_b, _ad) => true,
 });
 /** Admin kendi hesabını sıfırlar, adı kalır. */
 function sifirla(b) {

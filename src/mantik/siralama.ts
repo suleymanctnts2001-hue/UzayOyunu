@@ -144,6 +144,9 @@ export interface Satir {
   rozet?: boolean;
   /** Filosunun etiketi. */
   etiket?: string;
+  /** Filosunun adının ve kendi adının stili. */
+  stil?: string;
+  adStil?: string;
 }
 export interface HamListe {
   satirlar: Satir[];

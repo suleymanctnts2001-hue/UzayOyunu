@@ -1,0 +1,26 @@
+{
+ "aciklama": "Sayilar DENEME. Fiyat = saat * saatlikAltin(sv), iki anlamli basamaga yuvarlanir.",
+ "saatlikAltin": "6100 * 1.051^sv (parcaSecme ile ayni taban, tek yerden okunsun)",
+ "alis": [
+  { "materyal": "disli", "adet": 100, "haftalik_stok": 5, "saat": 1 },
+  { "materyal": "kristalMavi", "adet": 10, "haftalik_stok": 5, "saat": 0.75 },
+  { "materyal": "kristalMor", "adet": 5, "haftalik_stok": 4, "saat": 1 },
+  { "materyal": "veriKarti", "adet": 1, "haftalik_stok": 3, "saat": 2 },
+  { "materyal": "yasamOzu", "adet": 1, "haftalik_stok": 3, "saat": 3 }
+ ],
+ "esya": {
+  "yerler": [ { "nadir": 1 }, { "epik": 1 }, { "epik": 1 }, { "epik": 0.8, "efsanevi": 0.2 } ],
+  "stok": 1,
+  "saat": { "nadir": 3, "epik": 12, "efsanevi": 48 }
+ },
+ "haftanin_firsati": { "urun_sayisi": 1, "indirim": 0.30 },
+ "satis": {
+  "oran": 0.20,
+  "yuva_adedi": { "disli": 100, "kristalMavi": 10, "kristalMor": 5, "veriKarti": 1 },
+  "satilamaz": ["yasamOzu"],
+  "gunluk_hak": { "normal": 2, "dlc": 5 },
+  "vergi": { "normal": 0.05, "dlc": 0.03 }
+ },
+ "yenilenme": { "tezgah": "pazartesi 09.00", "satis_hakki": "her gun 09.00", "saat_dilimi": "Europe/Istanbul" },
+ "panel": { "genislik": 250, "yukseklik": 462, "olcek": 0.319, "kaydirma_x": -150, "adam": { "x": 152, "y": 245, "genislik": 800 }, "sira": ["hurdaci_dukkan", "hurdaci_adam", "hurdaci_tezgah"] }
+}

@@ -6,7 +6,7 @@ import veri from '../../veri/yildizYiyen.json';
 import { gorselAdresi } from '../gorseller';
 import { PencereSahnesi, type Kesit } from '../yildizYiyen/pencereSahnesi';
 import { el, resim, type Cocuk } from './el';
-import { filoEtiketi } from './filoEkrani';
+import { filoEtiketi, stilliAd } from './filoEkrani';
 import type { EsyaOrtak } from './isleme';
 import { bossSandigi, normalSandik, odulParcalari } from './odul';
 
@@ -81,7 +81,7 @@ export function dunyaPaneli(o: EsyaOrtak & { bildir(metin: string, kotu?: boolea
   const ilk = (n: number) => t(n <= 3 ? 'etkinlik.sirada' : 'etkinlik.ilk', { n });
 
   const gemi = (s: Pick<EtkinlikSatiri, 'sinif' | 'unvan'>) => el('span', { className: `dbgemi${s.unvan ? ` iz${s.unvan}` : ''}` }, resim(siniflar[s.sinif].gorselYan));
-  const adi = (s: EtkinlikSatiri, unvanli = true) => el('span', { className: 'dad', title: s.unvan ? t(`etkinlik.unvan${s.unvan as 1 | 2 | 3}`) : '' }, filoEtiketi(s.etiket), el('em', {}, s.ben ? t('siralama.sen') : s.ad),
+  const adi = (s: EtkinlikSatiri, unvanli = true) => el('span', { className: 'dad', title: s.unvan ? t(`etkinlik.unvan${s.unvan as 1 | 2 | 3}`) : '' }, filoEtiketi(s.etiket, s.stil, s.ben || !unvanli), stilliAd('em', s.ben ? t('siralama.sen') : s.ad, s.adStil, s.ben || !unvanli),
     s.rozet === true && el('span', { className: 'drozet', title: t('etkinlik.rozet') }, resim('yildiz_yiyen/amblem.png')),
     unvanli && !!s.unvan && el('small', { stil: `color:${MADALYA[s.unvan - 1]}` }, t(`etkinlik.unvan${s.unvan as 1 | 2 | 3}`)));
   const basamakYazisi = (sira: number, saldiri: number): Cocuk[] => {

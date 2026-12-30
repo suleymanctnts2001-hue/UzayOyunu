@@ -4,6 +4,7 @@ import type { Sinif } from './kayit';
 export type FiloRolu = 'amiral' | 'kaptan' | 'pilot';
 export type FiloYetkisi = keyof typeof veri.yetkiler;
 export type FiloRengi = keyof typeof veri.renkler;
+export type FiloStili = keyof typeof veri.stiller;
 export type KatilimTuru = 'acik' | 'basvuru' | 'davet';
 
 export interface FiloOzeti {
@@ -15,6 +16,8 @@ export interface FiloOzeti {
   katilim: KatilimTuru;
   duyuru: string;
   uye: number;
+  /** Filo adının renkli stili, amiral seçer. */
+  stil?: FiloStili;
 }
 interface FiloKisisi {
   id: string;
@@ -24,6 +27,8 @@ interface FiloKisisi {
   bolum: number;
   gemi: Sinif;
   rutbe: number;
+  /** Oyuncunun kendi adının stili. */
+  adStil?: FiloStili;
 }
 export interface FiloUyesi extends FiloKisisi {
   rol: FiloRolu;
@@ -58,8 +63,15 @@ export interface Filo extends FiloOzeti {
 }
 export type FiloDurumu = {
   simdi: number;
+  /** Oyuncunun kendi adı. */
+  ad: string;
   /** DLC simgelerini seçebilir mi? */
   dlc: boolean;
+  /** Filo adı stili DLC'si. Filo Simgeleri DLC'si de bunu açar. */
+  filoStilDlc: boolean;
+  adStilDlc: boolean;
+  /** Kendi adının stili. */
+  adStil?: FiloStili;
 } & (
   | { filo: Filo }
   | { filo: null; bekleme: number; kurabilir: boolean; davetler: FiloOzeti[]; basvurular: number[] }
@@ -83,6 +95,7 @@ export type FiloIslemi =
   | { is: 'duyuru'; yazi: string }
   | { is: 'simge'; simge: string; renk: FiloRengi }
   | { is: 'katilim'; katilim: KatilimTuru }
+  | { is: 'filoStil' | 'adStil'; stil: FiloStili | '' }
   | { is: 'ayril' };
 export type FiloIstegi = { tur: 'durum' } | { tur: 'islem'; islem: FiloIslemi } | { tur: 'ara'; q: string; yeriOlan: boolean };
 export interface FiloCevabi {
@@ -125,3 +138,5 @@ export function uyeIslemleri(f: Filo, u: FiloUyesi): ('terfi' | 'dusur' | 'devre
 }
 /** Sıralamadaki `[STAR]`. Sunucudan gelen yazı ekrana girmeden denetlenir. */
 export const etiketCoz = (x: unknown): string | undefined => (typeof x === 'string' && /^\p{Lu}{3,4}$/u.test(x) ? x : undefined);
+/** Sunucudan gelen ad stili. */
+export const stilCoz = (x: unknown): FiloStili | undefined => (typeof x === 'string' && Object.hasOwn(veri.stiller, x) ? x as FiloStili : undefined);

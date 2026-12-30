@@ -79,7 +79,22 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     if (!Object.hasOwn(ayar.renkler, String(renk))) return ret('gecersiz', 400);
     if (ayar.simgeler.includes(simge)) return null;
     if (!ayar.dlcSimgeler.includes(simge)) return ret('gecersiz', 400);
-    return ortam.dlc(b) ? null : ret('dlcGerek', 403);
+    return ortam.dlc(b, 'filoSimge') ? null : ret('dlcGerek', 403);
+  }
+  /** DLC adları. Filo Simgeleri DLC'si filo adı renklerini de içerir. */
+  const dlcleri = (b) => ({ dlc: ortam.dlc(b, 'filoSimge'), filoStilDlc: ortam.dlc(b, 'filoStil') || ortam.dlc(b, 'filoSimge'), adStilDlc: ortam.dlc(b, 'adStil') });
+  const gecerliStil = (x) => typeof x === 'string' && Object.hasOwn(ayar.stiller, x);
+  /** Oyuncunun kendi adı için seçtiği stil. Oyuncuya bağlıdır, filosu olmasa da kalır. */
+  const adStili = (id) => {
+    const adStil = ortam.oyuncu(id)?.adStil;
+    return gecerliStil(adStil) ? { adStil } : {};
+  };
+  /** Boş stil düz görünüşe döner, bunun için DLC gerekmez. */
+  function stilSec(yer, alan, stil, dlcVar, hata) {
+    if (stil === '') delete yer[alan];
+    else if (!gecerliStil(stil)) return ret('gecersiz', 400);
+    else if (!dlcVar) return ret(hata, 403);
+    else yer[alan] = stil;
   }
   const duzelt = (x) => (typeof x === 'string' ? x.normalize('NFC').replace(/\s+/g, ' ').trim() : x);
   const buyuk = (x) => (typeof x === 'string' ? duzelt(x).toUpperCase() : x);
@@ -139,15 +154,17 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
       if (!f) return ret('filoYok', 404);
       if (f.duyuru && !f.bildirenler.includes(id)) f.bildirenler.push(id);
     },
+    adStil: (b, id) => stilSec(ortam.oyuncu(id), 'adStil', b.stil, dlcleri(b).adStilDlc, 'adStilDlcGerek'),
   };
 
   // Üyenin işleri. Yetki istekten önce `iceride` içinde denetlenir. (f, b, id) → ret ya da boş
   const YETKI = {
     kabul: 'kabul', ret: 'ret', davet: 'davet', terfi: 'terfi', dusur: 'dusur', duyuru: 'duyuru', yenile: 'yenile',
-    ad: 'ad', etiket: 'etiket', simge: 'simge', katilim: 'katilim', devret: 'devret', dagit: 'dagit',
+    ad: 'ad', etiket: 'etiket', simge: 'simge', filoStil: 'filoStil', katilim: 'katilim', devret: 'devret', dagit: 'dagit',
     at: (f, b) => (uyesi(f, b.kim)?.rol === 'pilot' ? 'pilotAt' : 'kaptanAt'),
   };
   const isler = {
+    filoStil: (f, b) => stilSec(f, 'stil', b.stil, dlcleri(b).filoStilDlc, 'filoStilDlcGerek'),
     kabul(f, b, id) {
       if (typeof b.kim !== 'string' || !Object.hasOwn(f.basvurular, b.kim)) return ret('basvuruYok', 404);
       const aday = ortam.oyuncu(b.kim);
@@ -287,16 +304,17 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     }
   }
 
-  const ozet = (f) => ({ no: f.no, ad: f.ad, etiket: f.etiket, simge: f.simge, renk: f.renk, katilim: f.katilim, duyuru: f.duyuru, uye: uyeSayisi(f) });
-  const kisi = (id) => ({ id, ad: adi(id), seviye: ortam.seviye(id), bolum: ortam.bolum(id), ...ortam.gorunus(id) });
+  const ozet = (f) => ({ no: f.no, ad: f.ad, etiket: f.etiket, simge: f.simge, renk: f.renk, katilim: f.katilim, duyuru: f.duyuru, uye: uyeSayisi(f), ...(gecerliStil(f.stil) && { stil: f.stil }) });
+  const kisi = (id) => ({ id, ad: adi(id), seviye: ortam.seviye(id), bolum: ortam.bolum(id), ...ortam.gorunus(id), ...adStili(id) });
   /** Oyuncunun gördüğü her şey. Yönetim bilgisi yalnızca yetkilisine gider. */
   function durumu(b) {
     const { id } = b;
-    const [an, dlc] = [simdi(), ortam.dlc(b)];
+    const ust = { simdi: simdi(), ad: adi(id), ...dlcleri(b), ...adStili(id) };
+    const an = ust.simdi;
     const f = filosu(id);
     if (!f) {
       return {
-        simdi: an, dlc, filo: null, bekleme: v.cezalar[id] ?? 0, kurabilir: ortam.bolum(id) > ayar.kurma.bolum,
+        ...ust, filo: null, bekleme: v.cezalar[id] ?? 0, kurabilir: ortam.bolum(id) > ayar.kurma.bolum,
         davetler: Object.values(v.filolar).filter((x) => Object.hasOwn(x.davetler, id)).map(ozet),
         basvurular: Object.values(v.filolar).filter((x) => Object.hasOwn(x.basvurular, id)).map((x) => x.no),
       };
@@ -304,7 +322,7 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     const yetkiler = Object.keys(ayar.yetkiler).filter((is) => yetkili(f, id, is));
     const { rol } = f.uyeler[id];
     return {
-      simdi: an, dlc,
+      ...ust,
       filo: {
         ...ozet(f), tecrube: f.tecrube, kuruldu: f.kuruldu, rol, yetkiler,
         uyeler: Object.entries(f.uyeler).map(([x, u]) => {
@@ -366,10 +384,10 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     return { filolar: liste.slice(0, 50).map((f) => ({ ...ozet(f), tecrube: f.tecrube, ...(Object.hasOwn(f.basvurular, b.id) && { basvurdun: true }), ...(Object.hasOwn(f.davetler, b.id) && { davetli: true }) })) };
   }
 
-  /** Oyuncu adının önünde görünen etiket. */
+  /** Sıralamalarda oyuncunun etiketi ve ad stilleri. */
   const etiketi = (id) => {
     const f = filosu(id);
-    return f ? { etiket: f.etiket } : {};
+    return { ...(f && { etiket: f.etiket, ...(gecerliStil(f.stil) && { stil: f.stil }) }), ...adStili(id) };
   };
   /** Oyuncu hesabı silinince çağrılır. */
   function oyuncuSil(id) {

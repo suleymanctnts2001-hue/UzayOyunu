@@ -8,7 +8,7 @@ import ayar from '../src/veri/filo.json';
 
 const uye = (id: string, ek: Partial<FiloUyesi> = {}): FiloUyesi => ({ id, ad: id, seviye: 1, bolum: 1, gemi: 'avci', rutbe: 0, rol: 'pilot', katildi: 0, katki: 0, son: 0, cevrimici: false, hasar: 0, saldiri: 0, ...ek });
 const filo = (ek: Partial<Filo> = {}): Filo => ({ no: 1, ad: 'Nova', etiket: 'NOVA', simge: 'kartal', renk: 'mavi', katilim: 'acik', duyuru: '', uye: 1, tecrube: 0, kuruldu: 0, rol: 'amiral', yetkiler: [], uyeler: [], olaylar: [], ...ek });
-const disarida: FiloDurumu = { simdi: 0, dlc: false, filo: null, bekleme: 0, kurabilir: true, davetler: [], basvurular: [] };
+const disarida: FiloDurumu = { simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, filo: null, bekleme: 0, kurabilir: true, davetler: [], basvurular: [] };
 const KUR = { is: 'kur', ad: 'Nova', etiket: 'NOVA', simge: 'kartal', renk: 'mavi', katilim: 'acik' } as const;
 
 describe('filo servisi', () => {
@@ -33,7 +33,7 @@ describe('filo servisi', () => {
     cevaplar.push({ kod: 409, govde: { hata: 'adAlinmis' } }, { kod: 200, govde: disarida });
     expect((await servis.getir({ tur: 'islem', islem: KUR })).hata).toBe('adAlinmis');
     expect(oyun.durum.altin).toBe(30_000);
-    cevaplar.push({ kod: 200, govde: { simdi: 0, dlc: false, filo: filo() } });
+    cevaplar.push({ kod: 200, govde: { simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, filo: filo() } });
     expect((await servis.getir({ tur: 'islem', islem: KUR })).hata).toBeUndefined();
     expect([oyun.durum.altin, kayit]).toEqual([30_000 - ayar.kurma.altin, 1]);
   });
@@ -43,12 +43,12 @@ describe('filo servisi', () => {
     expect(istekler).toEqual(['durum']);
   });
   it('cevap yolda kaybolursa filo kuruldu mu diye bakılır', async () => {
-    cevaplar.push({ kod: 0, govde: null }, { kod: 200, govde: { simdi: 0, dlc: false, filo: filo() } });
+    cevaplar.push({ kod: 0, govde: null }, { kod: 200, govde: { simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, filo: filo() } });
     expect((await servis.getir({ tur: 'islem', islem: KUR })).hata).toBeUndefined();
     expect(oyun.durum.altin).toBe(30_000 - ayar.kurma.altin);
   });
   it('ret gelince ekran güncel bilgiyle yenilenir', async () => {
-    cevaplar.push({ kod: 404, govde: { hata: 'basvuruYok' } }, { kod: 200, govde: { simdi: 0, dlc: false, filo: filo({ basvurular: [] }) } });
+    cevaplar.push({ kod: 404, govde: { hata: 'basvuruYok' } }, { kod: 200, govde: { simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, filo: filo({ basvurular: [] }) } });
     const c = await servis.getir({ tur: 'islem', islem: { is: 'kabul', kim: 'x' } });
     expect([c.hata, c.durum?.filo?.basvurular]).toEqual(['basvuruYok', []]);
   });
@@ -58,15 +58,15 @@ describe('filo servisi', () => {
   });
   it('ad değişikliğinin cevabı kaybolsa da bedel doğru işler', async () => {
     oyun.durum.altin = 120_000;
-    cevaplar.push({ kod: 0, govde: null }, { kod: 200, govde: { simdi: 0, dlc: false, filo: filo({ ad: 'Yeni Ad' }) } });
+    cevaplar.push({ kod: 0, govde: null }, { kod: 200, govde: { simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, filo: filo({ ad: 'Yeni Ad' }) } });
     expect((await servis.getir({ tur: 'islem', islem: { is: 'ad', ad: 'Yeni Ad' } })).hata).toBeUndefined();
     expect(oyun.durum.altin).toBe(120_000 - ayar.ad.altin);
-    cevaplar.push({ kod: 0, govde: null }, { kod: 200, govde: { simdi: 0, dlc: false, filo: filo() } });
+    cevaplar.push({ kod: 0, govde: null }, { kod: 200, govde: { simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, filo: filo() } });
     expect((await servis.getir({ tur: 'islem', islem: { is: 'etiket', etiket: 'BSK' } })).hata).toBe('baglantiYok');
     expect(oyun.durum.altin).toBe(120_000 - ayar.ad.altin);
   });
   it('iki kez basılınca istekler sırayla gider, bedel bir kez düşer', async () => {
-    cevaplar.push({ kod: 200, govde: { simdi: 0, dlc: false, filo: filo() } });
+    cevaplar.push({ kod: 200, govde: { simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, filo: filo() } });
     const [a, b] = await Promise.all([servis.getir({ tur: 'islem', islem: KUR }), servis.getir({ tur: 'islem', islem: KUR })]);
     expect([a.hata, b.hata, oyun.durum.altin]).toEqual([undefined, 'altinYok', 5000]);
   });
@@ -79,8 +79,8 @@ describe('filo mantığı', () => {
   });
   it('menü sayısı: yetkiliye başvuru, filosuza davet', () => {
     expect(filoBildirimi(null)).toBe(0);
-    expect(filoBildirimi({ simdi: 0, dlc: false, filo: filo({ rol: 'pilot' }) })).toBe(0);
-    expect(filoBildirimi({ simdi: 0, dlc: false, filo: filo({ basvurular: [{ ...uye('a'), an: 0 }] }) })).toBe(1);
+    expect(filoBildirimi({ simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, filo: filo({ rol: 'pilot' }) })).toBe(0);
+    expect(filoBildirimi({ simdi: 0, ad: 'x', dlc: false, filoStilDlc: false, adStilDlc: false, filo: filo({ basvurular: [{ ...uye('a'), an: 0 }] }) })).toBe(1);
     expect(filoBildirimi({ ...disarida, davetler: [filo()] } as FiloDurumu)).toBe(1);
   });
   it('filo hasarı en iyi 10 üyenin toplamıdır, sıralama doğrudur', () => {
@@ -113,6 +113,7 @@ describe('filo mantığı', () => {
       for (const n of nedenler) expect(dil[`filo.hata.${n}`], n).toBeTruthy();
       for (const o of olaylar) expect(dil[`filo.olay.${o}`], o).toBeTruthy();
       for (const y of yonetim) for (const ek of y === 'amiralGecti' ? [''] : ['', '.ben']) expect(dil[`filo.islem.${y}${ek}`], y).toBeTruthy();
+      for (const s of Object.keys(ayar.stiller)) expect(dil[`filo.stil.${s}`], s).toBeTruthy();
       for (const s of [...ayar.simgeler, ...ayar.dlcSimgeler]) expect(dil[`filo.simge.${s}`], s).toBeTruthy();
     }
   });

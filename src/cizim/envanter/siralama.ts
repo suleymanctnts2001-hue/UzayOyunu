@@ -8,7 +8,7 @@ import { gorselAdresi } from '../gorseller';
 import { zorlukSimgesi } from '../zorluk';
 import { rutbeAdi, rutbeGorseli } from '../rutbe';
 import { el, resim, type Cocuk } from './el';
-import { filoEtiketi } from './filoEkrani';
+import { filoEtiketi, stilliAd } from './filoEkrani';
 
 export interface SiralamaArayuzu {
   istek: SiralamaIstegi;
@@ -150,7 +150,7 @@ export function siralamaPaneli(t: Cevir, dil: Dil, a: SiralamaArayuzu, ciz: () =
       return [
         el('div', { className: 'skursuGemi', stil: `left:${x}px;top:${gemi}px;--m:${renk}` }, el('b', {}, String(s.sira)), el('span', { className: iz(s), title: unvanAdi(s) }, g)),
         el('div', { className: `skursuYazi${benMi(s) ? ' ben' : ''}`, stil: `left:${x}px;top:${yazi}px;--m:${renk}` },
-          el('span', {}, s.ek && resim(rutbeGorseli(s.ek.rutbe)), avatar(s), filoEtiketi(s.etiket), el('em', {}, adi(s)), etiket(s), rozeti(s)), el('b', {}, ...deger(s))),
+          el('span', {}, s.ek && resim(rutbeGorseli(s.ek.rutbe)), avatar(s), filoEtiketi(s.etiket, s.stil, true), stilliAd('em', adi(s), s.adStil, true), etiket(s), rozeti(s)), el('b', {}, ...deger(s))),
       ];
     }));
 
@@ -160,7 +160,7 @@ export function siralamaPaneli(t: Cevir, dil: Dil, a: SiralamaArayuzu, ciz: () =
   ] : [];
   const satir = (s: Satir) => el('div', { className: `ssatir kutu${benMi(s) ? ' ben' : ''}` },
     el('b', { className: 'ssira' }, String(s.sira)), el('span', { className: `sgemi${iz(s)}` }, gemiResmi(s)),
-    el('span', { className: 'sad' }, avatar(s), filoEtiketi(s.etiket), el('em', {}, adi(s)), etiket(s), ...susu(s)), ...rutbeVeSinif(s), el('b', { className: 'sdeger' }, ...deger(s)));
+    el('span', { className: 'sad' }, avatar(s), filoEtiketi(s.etiket, s.stil), stilliAd('em', adi(s), s.adStil), etiket(s), ...susu(s)), ...rutbeVeSinif(s), el('b', { className: 'sdeger' }, ...deger(s)));
   const yok = cevap?.durum === 'baglantiYok';
   const yokYazisi = cevap?.isim === undefined ? 'siralama.baglantiYok' : cevap.isim === '' ? 'isim.baslik' : 'siralama.sunucuYok';
   const bosluk = !cevap ? t('siralama.yukleniyor') : yok ? t(yokYazisi) : satirlar.length === 0 ? t('siralama.bos') : null;
@@ -169,7 +169,7 @@ export function siralamaPaneli(t: Cevir, dil: Dil, a: SiralamaArayuzu, ciz: () =
   const degisim = cevap?.degisim ?? 0;
   const benimSiram = el('section', { className: `sben kutu${ben ? '' : ' yok'}` }, ...(ben ? [
     el('div', { className: 'ssira' }, el('b', {}, String(ben.sira)), el('small', {}, t('siralama.seninSiran'))),
-    el('span', { className: `sgemi${iz(ben)}` }, gemiResmi(ben)), el('span', { className: 'sad' }, avatar(ben), filoEtiketi(ben.etiket), el('em', {}, adi(ben)), etiket(ben), ...susu(ben)), ...rutbeVeSinif(ben),
+    el('span', { className: `sgemi${iz(ben)}` }, gemiResmi(ben)), el('span', { className: 'sad' }, avatar(ben), filoEtiketi(ben.etiket, ben.stil, true), stilliAd('em', adi(ben), ben.adStil, true), etiket(ben), ...susu(ben)), ...rutbeVeSinif(ben),
     el('div', { className: 'sdeger' }, el('b', {}, ...deger(ben)),
       degisim !== 0 && el('small', { className: degisim > 0 ? 'arti' : 'eksi' }, degisim > 0 ? t('siralama.yukseldin', { n: degisim }) : t('siralama.dustun', { n: -degisim }))),
   ] : [el('p', {}, !cevap ? t('siralama.yukleniyor') : t(yok ? yokYazisi : 'siralama.degilsin'))]));

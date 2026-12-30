@@ -851,7 +851,7 @@ Kendi sunucumuz yok. Steam, çekilen eşyanın oyunda gerçekten düştüğünü
 - AppID gelene kadar geliştirici sürümünde `SahteSteam` çalışır ve kuralları yüklenecek tanımlardan okur. Gerçek bağlantı `src/pencere/steamKur.ts` içinde kurulacak; o zamana kadar satış sürümünde sekme "Steam bağlı değil" der.
 - AppID gelince denenecekler: takas edilen eşyanın satılabilir gelmesi, `drop_interval` 1 dakika, belgenin takasta geri gelmesi, ilandaki eşyanın envanter listesindeki hâli, 7 günlük takas kilidinin olup olmadığı.
 - Mağaza sayfasında **yapay zekâ kullanımı beyan edilir**: görseller yapay zekâ ile üretildi.
-- DLC: 4 ek sınıf, Özel Depo.
+- DLC: 4 ek sınıf, Özel Depo, Filo Simgeleri (Filo Adı Renkleri'ni içerir), Filo Adı Renkleri, Ad Renkleri. Sırada: giriş hakkı ve Pazar (`SIRADAKI.md`).
 
 ## 14. Sıralama (KURAL, 28.12.2026)
 
@@ -1072,7 +1072,9 @@ Kaynak: `referans/filo/PROMPT.md` ve `referans/filo/ekranlar/`. Görseller `gors
 - Kurmak için 1. sektör (Hurda, Kolay, 10 bölüm) geçilmiş olmalı ve **25.000 altın** ödenir. Altın oyuncunun kaydındadır: sunucu filoyu kurduktan sonra oyunda düşülür.
 - Ad 3-20 karakter, etiket 3-4 harf, ikisi de benzersizdir. Büyük-küçük harf, aksan ve ayraç farkı aynı ad sayılır. Küfür ve yasaklı ad süzgecinden geçer. Etiket sıralamada adın önünde görünür: `[STAR] Atmaca`.
 - Simge 6 hazır simgeden biri ve 6 ışık renginden biridir. Dosya yüklenmez.
-- **DLC simgeleri:** 20 ek simge (`gorseller/filo/simgeler/dlc/`) yalnızca DLC sahibine açıktır. Kurarken ve değiştirirken seçen amiralin sahipliğine bakılır. DLC'si olmayan görür ama seçemez. Seçilmiş simge, amirallik DLC'siz birine geçse de kalır. Yalnızca görünüştür. Sahipliği sunucu denetler, arkadaş denemesinde bütün DLC'ler gibi açıktır.
+- **DLC simgeleri:** 20 ek simge (`gorseller/filo/simgeler/dlc/`) yalnızca **Filo Simgeleri** DLC'si olan amirale açıktır. Kurarken ve değiştirirken seçen amiralin sahipliğine bakılır. DLC'si olmayan görür ama seçemez. Seçilmiş simge, amirallik DLC'siz birine geçse de kalır. Yalnızca görünüştür. Sahipliği sunucu denetler, arkadaş denemesinde bütün DLC'ler gibi açıktır.
+- **Filo adının rengi (KURAL, 30.12.2026):** filonun adı ve bütün üyelerin etiketi, amiralin seçtiği renkli ve parlak stille görünür (10 stil, `filo.json` `stiller`). **Yalnızca amiral** değiştirir, amiralde **Filo Adı Renkleri** ya da onu da içeren **Filo Simgeleri** DLC'si olmalıdır.
+- **Oyuncu adının rengi (KURAL, 30.12.2026):** her oyuncu kendi adı için aynı 10 stilden birini seçer, **Ad Renkleri** DLC'si gerekir. Filosu olmayan da seçebilir. İki renk de yalnızca görünüştür, DLC'si olmayan dener ama kaydedemez. Uzun listelerde ışık hareket etmez, "Hareketi azalt" açıksa hiçbir yerde etmez.
 - Katılım türü: Açık, Başvuru, Yalnızca davet. Davet edilen, tür ne olursa olsun girer. Davet 7 gün geçerlidir. Bir oyuncu aynı anda en çok 5 filoya başvurur, birine girince ötekiler silinir.
 - Ayrılan ya da atılan 24 saat başka filoya giremez ve filo kuramaz. Dağıtılan filonun üyeleri beklemez.
 
