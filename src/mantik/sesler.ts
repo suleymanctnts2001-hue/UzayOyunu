@@ -1,5 +1,6 @@
 import dusmanVerisi from '../veri/dusmanlar.json';
 import veri from '../veri/sesler.json';
+import { gezegenSavasiMi } from './gezegenSavasi';
 import { bolumBul } from './bolum';
 import type { Sinif } from './kayit';
 import type { Komut, KomutSonucu } from './komut';
@@ -33,6 +34,9 @@ function olaySesi(olay: OyunOlayi, sinif: Sinif): Efekt | null {
     case 'organikAtis': return 'dusmanAtisi';
     case 'organikVurdu': return olay.guc === 2 ? 'kucukPatlama' : null;
     case 'organikDogdu': return 'kucukPatlama';
+    case 'gezegenAtisi': return olay.saldiri === 'isin' || olay.saldiri === 'diken' ? 'bossUyarisi' : 'dusmanAtisi';
+    case 'gezegenDarbesi': return olay.saldiri === 'isin' && olay.sira > 0 ? null : olay.saldiri === 'spor' ? 'kucukPatlama' : 'buyukPatlama';
+    case 'gezegenCoktu': return 'bossOlumu';
     case 'kapiDalgasi': return 'yetenek';
     case 'korsanUyari': return 'bossUyarisi';
     case 'korsanPatladi': return 'buyukPatlama';
@@ -70,7 +74,7 @@ export function kareSesleri(onceki: Goruntu | null, g: Goruntu, olaylar: OyunOla
 
 /** Orta ve ana bossun geldiği son dalgada boss odası açılır. */
 export const bossOdasiMi = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'> & { av?: unknown }) =>
-  !g.av && bolumBul(g.n).tur !== 'normal' && g.dalga === g.dalgaSayisi - 1;
+  !g.av && (bolumBul(g.n).tur !== 'normal' || gezegenSavasiMi(bolumBul(g.n))) && g.dalga === g.dalgaSayisi - 1;
 
 export const muzikSec = (g: Pick<Goruntu, 'n' | 'dalga' | 'dalgaSayisi'> & { etkinlik?: unknown; kapi?: unknown; av?: unknown }): Muzik =>
   g.etkinlik || g.kapi || bossOdasiMi(g) ? 'boss' : `sektor${bolumBul(g.n).sektor}`;

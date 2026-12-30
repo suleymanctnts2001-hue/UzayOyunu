@@ -5,6 +5,7 @@ import { kartAdi, MATERYALLER, materyalEkle, materyalKimligi, seviyeBul, type Ma
 import { bedelEngeli, birlestirmeEngeli, birlestirmeSansi, ekYuvaSayisi, islemeBedeli, islemeEngeli, kristalBedeli, parcaUcreti, type Bedel } from './uretim';
 import { cantadakiler, ekUret, esyaGucu, esyaYap, gozleriDuzelt, parcalamaKazanci, rastgeleMateryal, sec, takilabilir, YUVALAR, type Esya, type SandikTuru, type SinifSilahi, type Yuva } from './esya';
 import { sandikSeviyesi } from './esyaSeviyesi';
+import { bagliSandik } from './dunyaEtkinligi';
 import type { EsyaKaynagi } from './esyaKaynagi';
 import { sandiginSeviyesi, sandikBagliMi } from './dunyaEtkinligi';
 import { bosHayatBonusu, type HayatBonusu } from './hayat';
@@ -120,6 +121,14 @@ export class Depo {
       durum.sandiklar[tur].push(seviye);
       this.olay({ tur: 'sandik', sandik: tur, seviye });
     });
+  }
+
+  /** Kesin gelen sandık, sınıra ve bekleme süresine bakmaz. Steam'den istenmediği için etkinlik ödülleri gibi içinden çıkan satılamaz. */
+  sandikKoy(tur: SandikTuru): void {
+    const { durum } = this;
+    const seviye = sandikSeviyesi(tur, durum.n, this.rastgele);
+    durum.sandiklar[tur].push(bagliSandik(seviye));
+    this.olay({ tur: 'sandik', sandik: tur, seviye });
   }
 
   async sandikAc(tur: SandikTuru): Promise<Sonuc<{ esya: Esya; materyal: Materyaller }>> {

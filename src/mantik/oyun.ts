@@ -4,6 +4,8 @@ import siniflar from '../veri/siniflar.json';
 import hurdaci from '../veri/hurdaci.json';
 import { esyaFiyati, gunSonu, haftaSonu, HURDA_URUNLERI, hurdaciGunu, hurdaciHaftasi, kalanStok, SATILABILIR, satisHakki, satisTutari, tezgahKur, urunFiyati, yuvaAdedi, type Alim, type HurdaciGoruntusu, type Satis, type Tezgah } from './hurdaci';
 import { savasGoruntusu } from './savasGoruntusu';
+import gezegenVerisi from '../veri/gezegenSavasi.json';
+import { gezegenSavasiMi } from './gezegenSavasi';
 import { BOLUM_SAYISI, bolumAcik, bolumBul, bolumPuani, enIleriBolum, Galaksi2, galaksi2Acik, sonrakiBolum, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
 import { ekle, gemiGucu, haftayiIsle, rekor, vurusIsle } from './istatistik';
@@ -151,6 +153,8 @@ export type OyunOlayi =
   | { tur: 'zorlukAcildi'; zorluk: number }
   /** Zor Boşluk Efendisi ilk kez yenildi, 2. galaksi açıldı. */
   | { tur: 'galaksiAcildi' }
+  /** 2. galaksinin bir gezegeni ilk kez yok edildi. */
+  | { tur: 'gezegenYokEdildi'; gezegen: string }
   /** Amiral Gemisi'nin sandığından eşya çıktı. */
   | { tur: 'korsanEsyasi'; esya: Esya };
 
@@ -511,7 +515,7 @@ export class Oyun {
     if (this.etkinlik) return depodan;
     if (savas.sonuc !== 'suruyor') {
       this.ara += dt;
-      if (this.ara >= veri.bolumArasi) {
+      if (this.ara >= this.bolumArasi) {
         if (durum.kal) this.bolumeGit(durum.n);
         else this.bolumeGit(savas.sonuc === 'kazandi' ? sonrakiBolum(durum, durum.n) : yenilgiBolumu(durum.n, veri.yenilgideGeri - this.hayat.yenilgiGeri));
       }
@@ -541,7 +545,8 @@ export class Oyun {
             olaylar.push({ tur: 'zorlukAcildi', zorluk: bolumBul(durum.n + 1).zorluk });
           }
         }
-        depo.sandikDene('boss');
+        const { yer } = bolumBul(durum.n);
+        if (!yer || Galaksi2.gezegenHali(durum.galaksi2, yer.gezegen) === 'enkaz') depo.sandikDene('boss');
       }
       if (olay.sonuncu && (olay.odulTipi === 'ortaboss' || olay.odulTipi === 'boss')) {
         this.bossOdulu(olay.odulTipi); // 2. galakside orta ve ana bossun yerini kalabalık son dalga tutar
@@ -550,7 +555,12 @@ export class Oyun {
       if (!olay.odulTipi || olay.sonuncu) depo.sandikDene('normal'); // Kalabalık dalga tek boss sayılır
     }
     if (this.savas.bitti('kazandi')) {
-      durum.kararli = { n: durum.n, sure: savas.sure + veri.bolumArasi };
+      durum.kararli = { n: durum.n, sure: savas.sure + this.bolumArasi };
+      const { yer } = bolumBul(durum.n);
+      if (yer && gezegenSavasiMi({ yer }) && Galaksi2.gezegenHali(durum.galaksi2, yer.gezegen) !== 'enkaz') {
+        depo.sandikKoy('boss'); // İlk zaferde kesin gelir
+        olaylar.push({ tur: 'gezegenYokEdildi', gezegen: yer.gezegen });
+      }
       if (Galaksi2.var(durum.n)) Galaksi2.gec(durum.galaksi2, durum.n);
       ekle(durum.istatistik, 'gecilen', 1);
     }
@@ -632,6 +642,11 @@ export class Oyun {
     if (tip !== 'boss' || n !== BOLUM_SAYISI - 1) return;
     const r = rekor(istatistik, sinif);
     r.hizliBoss = Math.min(r.hizliBoss ?? Infinity, Math.round(this.savas.bossSuresi * 1000));
+  }
+
+  /** Savaş bitince sonrakine kadar geçen süre. Patlayan gezegenin parçaları izlenir. */
+  private get bolumArasi(): number {
+    return this.savas.sonuc === 'kazandi' && gezegenSavasiMi(bolumBul(this.durum.n)) ? gezegenVerisi.sonra : veri.bolumArasi;
   }
 
   /** Orta ve ana boss: turdaki ilk yenilişte kesin ödül, sonrakilerde şansla Veri Kartı. İlk yenilişse true döner. */

@@ -65,4 +65,8 @@ Buz, Mantar, Lav ve Hiçlik henüz hazır değil ama yapı onlar gelecekmiş gib
    - Şeridin alt paneli zemini örttüğü için sahne ve yaratıklar örnek videodan %14 küçüktür, zemin panelin hemen üstündedir.
    - Bölüm etkisi zehirdir: Organik seri zehre dirençlidir.
    - Son dalga en kalabalık dalgadır. 5. bölümün son dalgası orta boss, 10.'nunki ana boss gücünde ve ödülündedir.
-6. Gezegen savaşı: sırada.
+6. Gezegen savaşı: YAPILDI (30.12.2026). Kurallar `src/mantik/gezegenSavasi.ts`, sayılar `src/veri/gezegenSavasi.json`, çizim `src/cizim/gezegenCizimi.ts`, görseller `gorseller/galaksi2/organix/savas/`.
+   - Saldırılar sırayla gelir, gezegen ayrıca lazer atmaz. Spor topu ve yer dikenleri kodla çizilir (pakette görselleri yoktu).
+   - Çökerken gemi hasar almaz. Patlamadan sonra 7,5 saniye parçalar izlenir.
+   - İlk zaferin kesin boss sandığı etkinlik sandıkları gibidir: içinden çıkan Steam'de satılamaz.
+7. Seviye, eşya ve denge: sırada.

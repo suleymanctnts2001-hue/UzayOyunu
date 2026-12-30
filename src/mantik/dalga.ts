@@ -6,6 +6,7 @@ import organik from '../veri/organik.json';
 import bosslar from '../veri/bosslar.json';
 import { bolumBul, SEKTOR_BOLUMU, type Bolum } from './bolum';
 import type { DusmanTipi } from './formuller';
+import { gezegenSavasiMi } from './gezegenSavasi';
 import { gorevi, organikTanimi, zeminde, type OrganikAdi } from './organik';
 
 const { tipler, kamikaze, kalkanci, yuva } = dusmanVerisi;
@@ -36,6 +37,7 @@ export function sonDalgaTuru({ tur, yer, bolum }: Bolum): (typeof BOSS_TURU)[key
 /** Her bölümün son dalgası bosstur: normalde mini boss, 5'te orta boss, 10'da o zorluğun bossu. Ödüller buna göre hesaplanır. */
 export function bolumDalgalari(n: number): DusmanTipi[][] {
   const b = bolumBul(n);
+  if (gezegenSavasiMi(b)) return [['boss']];
   const oncekiler = b.yer ? organikDalgalari(n).slice(0, -1).map((d) => d.map(gorevi)) : dalgaMetinleri(n).map(oku);
   return [...oncekiler, [sonDalgaTuru(b)]];
 }
@@ -46,7 +48,7 @@ export function bolumDalgalari(n: number): DusmanTipi[][] {
  */
 export function organikDalgalari(n: number): OrganikAdi[][] {
   const { yer, bolum } = bolumBul(n);
-  if (!yer) return [];
+  if (!yer || gezegenSavasiMi({ yer })) return [];
   const asamadakiler = (g: { yaratiklar: object } | undefined) => (g?.yaratiklar as Partial<Record<string, string[]>>)[yer.asama] as OrganikAdi[] | undefined;
   // Kendi yaratığı henüz girilmemiş gezegende Organix'inkiler gelir
   const liste = asamadakiler(galaksi2.gezegenler.find((g) => g.ad === yer.gezegen)) ?? asamadakiler(galaksi2.gezegenler[0])!;
@@ -111,6 +113,7 @@ function organikOlcegi(n: number, dalga: number): Guc {
 
 /** Yeni düşmanlar dalgayı güçlendirmesin: dalgadaki herkesin canı ve saldırısı bununla çarpılır. */
 export function dalgaOlcegi(n: number, dalga: number): Guc {
+  if (gezegenSavasiMi(bolumBul(n))) return { can: 1, saldiri: 1 };
   if (bolumBul(n).yer) return organikOlcegi(n, dalga);
   const eski = veri.dalgalar[bolumBul(n).bolum - 1]![dalga];
   if (eski === undefined) return { can: 1, saldiri: 1 }; // Boss dalgası

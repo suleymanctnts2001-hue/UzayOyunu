@@ -19,12 +19,12 @@ import type { Nokta } from './skillEfektleri';
 type C = CanvasRenderingContext2D;
 
 /** Kalan barın sayısına göre renk. */
-const BAR: Record<number, { dolgu: Dolgu; yazi: string }> = {
+export const BAR: Record<number, { dolgu: Dolgu; yazi: string }> = {
   3: { dolgu: 'mor', yazi: '#b79bff' },
   2: { dolgu: 'turuncu', yazi: '#ffa64d' },
   1: { dolgu: 'kirmizi', yazi: '#ff5c4d' },
 };
-const BAR_ENI = 262; // Şeridin tam ortasında durur. Boss, barın ve ×3 yazısının sağında kalır (`enCokEn`).
+export const BAR_ENI = 262; // Şeridin tam ortasında durur. Boss, barın ve ×3 yazısının sağında kalır (`enCokEn`).
 const KENAR = 4;
 const ON = 0.19; // Ağzın ve vuruş yerinin gövdedeki yatay yeri
 const IZ_BEKLEME = 0.25;
@@ -54,11 +54,11 @@ interface Resimler {
 }
 /** 15 bossun görüntüsü: gövde, 3 katlı can barı, aşama yazıları ve skiller. Kural bilmez. */
 export class BossCizimi {
-  private r: Resimler | null = null;
-  private istenen = '';
-  private iz = { can: 1, hayalet: 1, bekle: 0, bar: veri.bar };
-  private kirilma = -Infinity;
-  private girisAni = -Infinity;
+  protected r: Resimler | null = null;
+  protected istenen = '';
+  protected iz = { can: 1, hayalet: 1, bekle: 0, bar: veri.bar };
+  protected kirilma = -Infinity;
+  protected girisAni = -Infinity;
   // Hareket: faz sürekli ilerler, hız değişince (RAGE) sıçramaz
   private faz = 0;
   private evre = { hiz: 1, siddet: 1, parcacik: 1 };
@@ -71,9 +71,9 @@ export class BossCizimi {
   /** Çekilen gemilerin bossa doğru kayması, 0-1 yumuşak. */
   cekim = 0;
 
-  private readonly kenar: HTMLCanvasElement;
+  protected readonly kenar: HTMLCanvasElement;
 
-  constructor(private readonly olcek: number, private readonly t: Cevir) {
+  constructor(protected readonly olcek: number, protected readonly t: Cevir) {
     this.kenar = ofkeKenari(olcek);
   }
 
@@ -284,11 +284,18 @@ export class BossCizimi {
     r.skiller.ciz(c, agiz, gemi, r.ana.width, g, saniye, azalt, kat);
   }
 
+  protected get cerceve(): Bar | null {
+    return this.r?.bar ?? null;
+  }
+  protected asamaYazisi(bar: number): string {
+    return this.t(bar === 1 ? 'serit.rage' : 'serit.ozelFaz');
+  }
+
   /** Üstte çerçeveli bar, altında ad, sağında kalan bar sayısı. Bar bossun solunda biter. */
   bariCiz(c: C, g: Goruntu, ad: string, yaz: Yaz, saniye: number, dt: number, ikonlar: readonly HTMLCanvasElement[]): void {
-    const { r, iz, olcek: o } = this;
+    const { cerceve, iz, olcek: o } = this;
     const boss = g.dusmanlar.find((d) => d.tip === 'boss');
-    if (!r || !g.boss || !boss) return;
+    if (!cerceve || !g.boss || !boss) return;
     const { bar } = g.boss;
     if (iz.bar !== bar) Object.assign(iz, { bar, can: 1, hayalet: 1, bekle: 0 });
     const barCani = boss.enCokCan / veri.bar;
@@ -298,24 +305,24 @@ export class BossCizimi {
     iz.can = oran;
     if ((iz.bekle -= dt) <= 0) iz.hayalet = Math.max(iz.can, iz.hayalet - dt * Math.max(0.12, (iz.hayalet - iz.can) * 4));
 
-    const x = Math.round((ayar.genislik * o - r.bar.en) / 2);
-    const sag = x + r.bar.en;
+    const x = Math.round((ayar.genislik * o - cerceve.en) / 2);
+    const sag = x + cerceve.en;
     const y = 2 * o;
     const { dolgu, yazi } = BAR[bar]!;
-    r.bar.ciz(c, x, y, [{ oran: iz.can, iz: iz.hayalet, renk: dolgu, arka: BAR[bar - 1]?.dolgu ?? null, izRengi: '#fff0c8' }]);
+    cerceve.ciz(c, x, y, [{ oran: iz.can, iz: iz.hayalet, renk: dolgu, arka: BAR[bar - 1]?.dolgu ?? null, izRengi: '#fff0c8' }]);
     const gecen = saniye - this.kirilma;
     const p = gecen / KIRILMA;
-    if (p < 1) r.bar.parlat(c, x, y, 0.95 * (1 - p));
-    yaz(ad.toLocaleUpperCase(document.documentElement.lang || 'tr'), x + r.bar.en / 2, r.bar.boy + 10 * o, 12, '#fff3e6');
-    yaz(`×${bar}`, sag + 20 * o, y + r.bar.boy * 0.62, 19 * (p < 1 ? 1 + 0.9 * Math.sin(Math.max(0, p) * Math.PI) : 1), yazi);
-    ikonlar.forEach((ikon, i) => c.drawImage(ikon, x + i * 18 * o, r.bar.boy + 2 * o));
+    if (p < 1) cerceve.parlat(c, x, y, 0.95 * (1 - p));
+    yaz(ad.toLocaleUpperCase(document.documentElement.lang || 'tr'), x + cerceve.en / 2, cerceve.boy + 10 * o, 12, '#fff3e6');
+    yaz(`×${bar}`, sag + 20 * o, y + cerceve.boy * 0.62, 19 * (p < 1 ? 1 + 0.9 * Math.sin(Math.max(0, p) * Math.PI) : 1), yazi);
+    ikonlar.forEach((ikon, i) => c.drawImage(ikon, x + i * 18 * o, cerceve.boy + 2 * o));
     const orta = (ayar.genislik / 2) * o;
     const { skil } = g.boss;
     if (skil) {
       const renk = KADEME_RENGI[skil.kademe];
-      yaz(this.t(`bossSkilli.${skil.ad}` as Anahtar).toLocaleUpperCase(document.documentElement.lang || 'tr'), orta, r.bar.boy + 27 * o, 15, renk, 'center', 5);
+      yaz(this.t(`bossSkilli.${skil.ad}` as Anahtar).toLocaleUpperCase(document.documentElement.lang || 'tr'), orta, cerceve.boy + 27 * o, 15, renk, 'center', 5);
       if (skil.hazirlik < 1) {
-        const [en, ust] = [130 * o, r.bar.boy + 38 * o];
+        const [en, ust] = [130 * o, cerceve.boy + 38 * o];
         c.fillStyle = '#050a18cc';
         c.fillRect(orta - en / 2 - o, ust - o, en + 2 * o, 5.5 * o);
         c.fillStyle = renk;
@@ -325,7 +332,7 @@ export class BossCizimi {
     if (gecen < ASAMA_YAZISI) {
       const boy = (bar === 1 ? 38 : 32) * (1 + 0.35 * Math.max(0, 1 - gecen / 0.22));
       c.globalAlpha = Math.min(1, (ASAMA_YAZISI - gecen) * 4);
-      yaz(this.t(bar === 1 ? 'serit.rage' : 'serit.ozelFaz'), orta, 112 * o, boy, KADEME_RENGI[bar === 1 ? 2 : 1], 'center', 7);
+      yaz(this.asamaYazisi(bar), orta, 112 * o, boy, KADEME_RENGI[bar === 1 ? 2 : 1], 'center', 7);
       c.globalAlpha = 1;
     }
     const giris = saniye - this.girisAni;

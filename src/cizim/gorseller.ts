@@ -9,7 +9,7 @@ const adresler = import.meta.glob<string>(
     '!../../gorseller/yildiz_yiyen/{el_isaret,el_yumruk,bas_kukreme}.png',
     '!../../gorseller/sandiklar/*_kapali.png', // Büyük boy, oyunda `_kucuk` olanlar kullanılır
     '../../gorseller/hurdaci/*.png',
-    '../../gorseller/galaksi2/{,organix/,organix/yaratik/,organix/kare/}*.png',
+    '../../gorseller/galaksi2/{,organix/,organix/yaratik/,organix/kare/,organix/savas/}*.png',
     '../../gorseller/korsan_avi/{,ekran/,kacis/,para/,patlama/}*.png',
     '../../gorseller/kara_delik/{,ari/,binici/,kurtcuk/,efekt/,ekran/}*.png',
     '../../gorseller/filo/{simgeler/,simgeler/dlc/,roller/,cerceveler/}*.png',

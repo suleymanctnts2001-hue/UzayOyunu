@@ -73,6 +73,8 @@ export interface BossGoruntusu {
   skil: { ad: string; kademe: Kademe; hazirlik: number; ceker: boolean } | null;
   /** Kalkanı duran kademe, yoksa null. */
   kalkan: Kademe | null;
+  /** Yalnızca gezegen savaşında: çöküşün başından beri geçen saniye, çökmüyorsa null. */
+  gezegen?: { cokus: number | null };
 }
 
 /** Bossun savaştan istedikleri. Hasar `kat` olarak verilir, kuralları savaş uygular. */

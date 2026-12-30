@@ -5,6 +5,8 @@ import veri from '../veri/savas.json';
 import yetenekVerisi from '../veri/yetenekler.json';
 import sektorler from '../veri/sektorler.json';
 import { BOSS_GIRISI, bossKunyesi, BossSavasi, type BossGoruntusu, type BossOlayi, type GemiEtkisi, type Kademe } from './bossSavasi';
+import { GezegenSavasi, gezegenSavasiMi, type GezegenOlayi } from './gezegenSavasi';
+import gezegenVerisi from '../veri/gezegenSavasi.json';
 import { TitanSavasi, type AnaBoss, type DunyaBossu, type TitanOlayi } from './titanSavasi';
 import type { KapiEkleri } from './karaDelik';
 import { esBolum, KaraDelikSavasi, type KapiOlayi, type Yaratik } from './karaDelikSavasi';
@@ -158,7 +160,7 @@ export type SavasOlayi =
   | { tur: 'donus'; hedef: number }
   | { tur: 'cagirma' }
   | BossOlayi
-  | TitanOlayi
+  | TitanOlayi | GezegenOlayi
   | KapiOlayi
   | AvOlayi
   | OrganikOlayi
@@ -308,10 +310,11 @@ export class Savas {
     }
     const { tur } = this.bolum;
     // Orta boss 1. zorlukta 1, sonrakilerde 2 mekanik kullanır. 3 barlı bossun kuralları BossSavasi'ndadır.
-    this.bossCani = tur === 'boss' ? bossKunyesi(this.bolum).can : s[tur === 'normal' ? 'miniboss' : 'ortaboss'].can;
+    const gezegenle = gezegenSavasiMi(this.bolum);
+    this.bossCani = gezegenle ? gezegenVerisi.can : tur === 'boss' ? bossKunyesi(this.bolum).can : s[tur === 'normal' ? 'miniboss' : 'ortaboss'].can;
     this.bossMekanikleri = tur === 'ortaboss' && !dunya && !kapida && !avOyuncusu ? s.ortaboss.mekanikler.slice(0, zorluk) : [];
     this.dalgaSayisi = kapida ? karaDelik.dalgaSayisi : avOyuncusu ? 1 : this.dalgalar.length;
-    if (yer && !dunya && !kapida && !avOyuncusu) {
+    if (yer && !gezegenle && !dunya && !kapida && !avOyuncusu) {
       this.organikler = organikDalgalari(n);
       this.organik = new OrganikSavasi({
         rastgele, destekler,
@@ -534,7 +537,7 @@ export class Savas {
 
   /** Kaçış Manevrası gibi skiller, ölümcül vuruşta dayanma ve bossun girişi sırasında hiç hasar alınmaz. */
   private dokunulmaz(): boolean {
-    return this.dayanmaKalan > 0 || this.isleyenler.some((a) => a.etki > 0 && aktifTanimi(a.id).dokunulmaz) || this.bossGiriyor;
+    return this.dayanmaKalan > 0 || this.isleyenler.some((a) => a.etki > 0 && aktifTanimi(a.id).dokunulmaz) || this.bossGiriyor || (this.ana instanceof GezegenSavasi && this.ana.cokuyor);
   }
 
   private get bossGiriyor(): boolean {
@@ -549,7 +552,7 @@ export class Savas {
     this.bossEtkileri = {};
     const dalga = this.dalgalar[this.dalga]!;
     this.olcek = dalgaOlcegi(this.bolum.n, this.dalga);
-    this.ana = this.dunya ? this.titanKur() : dalga[0] === 'boss' ? this.bossKur() : null;
+    this.ana = this.dunya ? this.titanKur() : dalga[0] !== 'boss' ? null : gezegenSavasiMi(this.bolum) ? this.gezegenKur() : this.bossKur();
     if (this.organik) return this.organikGetir(this.organikler[this.dalga]!);
     const yerler = dalgaYerleri(dalga);
     dalga.forEach((tip, i) => {
@@ -587,9 +590,21 @@ export class Savas {
   private titanKur(): TitanSavasi {
     return new TitanSavasi({ vur: (kat, kademe) => this.bossVurdu(OYUNCU, kat, kademe), olay: (o) => this.olaylar.push(o) });
   }
+  private gezegenKur(): GezegenSavasi {
+    return new GezegenSavasi({
+      hedefSec: (hedef) => this.bossHedefi(hedef),
+      vur: (yer, kat, kademe) => this.bossVurdu(yer, kat * gezegenVerisi.saldiri, kademe),
+      olay: (o) => this.olaylar.push(o),
+      patla: () => this.oldur([...this.dusmanlar]),
+    });
+  }
+  /** null: bütün gemiler. */
+  private bossHedefi(hedef: 'gemi' | 'hepsi' | 'karisik'): number | null {
+    return hedef === 'hepsi' ? null : hedef === 'gemi' ? OYUNCU : this.atisHedefi();
+  }
   private bossKur(): BossSavasi {
     return new BossSavasi(bossKunyesi(this.bolum), {
-      hedefSec: (hedef) => (hedef === 'hepsi' ? null : hedef === 'gemi' ? OYUNCU : this.atisHedefi()),
+      hedefSec: (hedef) => this.bossHedefi(hedef),
       vur: (yer, kat, kademe, etki) => this.bossVurdu(yer, kat, kademe, etki),
       canOrani: () => this.can / this.oyuncu.can,
       bosYuvalar: ({ adet, enFazla }) => this.bosYuvalar(CAGRI_YUVALARI.slice(0, enFazla), adet),
@@ -1267,7 +1282,7 @@ export class Savas {
         d.sersem = Math.max(0, d.sersem - dt);
         continue;
       }
-      if (d.korsan) continue;
+      if (d.korsan || this.ana instanceof GezegenSavasi) continue; // Gezegenin saldırıları kendi sırasıyladır
       const adim = dt * (d.yavas > 0 ? 1 - d.yavasOrani : 1);
       d.yavas = Math.max(0, d.yavas - dt);
       if (d.yaratik) {

@@ -1,0 +1,18 @@
+{
+  "aciklama": "2. galaksideki gezegen savaşı, dokuman/ORGANIX.md. Hasarlar gezegenin saldırısının katıdır. Süreler saniye, saldırının başından ölçülür.",
+  "can": 3.4,
+  "saldiri": 1,
+  "ilk": 1.8,
+  "bekleme": [1.5, 1.35, 1.1],
+  "korunma": 1.4,
+  "cokus": 2.6,
+  "sonra": 7.5,
+  "sira": [["spor", "kes"], ["spor", "isin", "kes"], ["diken", "kaya", "isin", "kes"]],
+  "saldirilar": {
+    "spor": { "hedef": "karisik", "hasar": 1.35, "cikis": [0, 0.45, 0.9], "darbe": [0.95, 1.4, 1.85], "sure": 1.95 },
+    "kes": { "hedef": "gemi", "hasar": 1.6, "cikis": [0], "darbe": [0.42], "sure": 1.25 },
+    "isin": { "hedef": "gemi", "hasar": 2.2, "cikis": [0], "darbe": [1.25, 1.42, 1.6, 1.78, 1.95], "sure": 2.3 },
+    "diken": { "hedef": "hepsi", "hasar": 1.5, "cikis": [0], "darbe": [0.95], "sure": 1.9 },
+    "kaya": { "hedef": "karisik", "hasar": 1.9, "cikis": [0, 0.4, 0.8], "darbe": [0.95, 1.35, 1.75], "sure": 1.85 }
+  }
+}
