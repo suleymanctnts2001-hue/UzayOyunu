@@ -91,7 +91,7 @@ async function baslat(): Promise<void> {
     join(app.isPackaged ? process.resourcesPath : app.getAppPath(), 'steamworks_sdk'));
   const etkinlik = siralama.deneme && new EtkinlikServisi(oyun, siralama.deneme, join(app.getPath('userData'), 'etkinlik.json'), kaydet);
   const filo = siralama.deneme && new FiloServisi(oyun, siralama.deneme, kaydet, join(app.getPath('userData'), 'filo.json'));
-  const karaDelik = new KaraDelikServisi(oyun, null, null);
+  const karaDelik = new KaraDelikServisi(oyun, siralama.deneme, join(app.getPath('userData'), 'karaDelik.json'), kaydet);
   // #yonetici
   oyun.kapiGunuSec = (gun) => karaDelik.kaynakDegistir(gun && kapiDenemesi(gun, () => oyun.durum.reset));
   // #son

@@ -514,6 +514,11 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     const f = filosu(id);
     return { ...(f && { etiket: f.etiket, ...(gecerliStil(f.stil) && { stil: f.stil }) }), ...adStili(id) };
   };
+  /** Filodakilerin kimlikleri, filosu yoksa null. */
+  const uyeleri = (id) => {
+    const f = filosu(id);
+    return f && Object.keys(f.uyeler);
+  };
   /** Oyuncu hesabı silinince çağrılır. */
   function oyuncuSil(id) {
     basvurulariSil(id);
@@ -533,5 +538,5 @@ export function filoKur(ayar, depo, ortam, simdi = Date.now) {
     Object.assign(f, { duyuru: '', bildirenler: [] });
     ortam.degisti();
   }
-  return { filosu: (id) => yeri.get(id) ?? null, filoOzeti: (no) => { const f = filoBul(no); return f && ozet(f); }, saldirdi, hasarVerdi, durum, islem, ara, etiketi, oyuncuSil, bildirilenler, duyuruSil, guncelle };
+  return { filosu: (id) => yeri.get(id) ?? null, filoOzeti: (no) => { const f = filoBul(no); return f && ozet(f); }, saldirdi, hasarVerdi, durum, islem, ara, etiketi, uyeleri, oyuncuSil, bildirilenler, duyuruSil, guncelle };
 }

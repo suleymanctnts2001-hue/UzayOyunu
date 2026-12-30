@@ -65,6 +65,13 @@ describe('deneme sıralama sunucusu', () => {
     const l = await (await fetch(`${kok}/etkinlik/liste?id=${oyuncu(2).id}`)).json();
     expect(l).toEqual({ filolar: [], filom: null, kisi: 0, satirlar: [], cevre: [] });
   });
+  it('Kara Delik istekleri yalnızca kimliğini kanıtlayana açıktır', async () => {
+    expect(await yolla('karaDelik/durum', oyuncu(2))).toBe(200);
+    expect(await yolla('karaDelik/durum', { ...oyuncu(2), anahtar: '9'.repeat(64) })).toBe(403);
+    expect(await yolla('karaDelik/basla', oyuncu(7))).toBe(404);
+    expect(await yolla('karaDelik/dalga', { ...oyuncu(2), hafta: 1, no: 1, dalga: 5 })).toBe(409);
+    expect(await yolla('karaDelik/sil', oyuncu(2))).toBe(404);
+  });
   it('yönetici şifresiz giremez, oyuncuyu gizler ve geri açar', async () => {
     const yonet = async (b: object) => { const y = await fetch(`${kok}/yonetim`, { method: 'POST', body: JSON.stringify(b) }); return { kod: y.status, ...(await y.json()) as { oyuncular?: { ad: string; engelli: boolean }[] } }; };
     for (const b of [{}, { sifre: '' }, { sifre: 'yanlis' }]) expect(await yonet(b)).toEqual({ kod: 403 });

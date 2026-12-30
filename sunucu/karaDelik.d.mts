@@ -2,7 +2,7 @@ import type veri from '../src/veri/karaDelik.json';
 import type { KapiDurumu } from '../src/mantik/karaDelik';
 import type { Sinif } from '../src/mantik/kayit';
 
-type Istek = { id: string; anahtar?: string; guc?: unknown; hafta?: unknown; no?: unknown; dalga?: unknown };
+type Istek = { id: string; anahtar?: string; guc?: unknown; istek?: unknown; hafta?: unknown; no?: unknown; dalga?: unknown };
 interface Ortam {
   degisti(): void;
   kendisi(b: Istek): object | number;
@@ -14,4 +14,5 @@ export function karaDelikKur(ayar: typeof veri, depo: { karaDelik?: unknown }, o
   durum(b: Istek): KapiDurumu | number;
   basla(b: Istek): KapiDurumu | number;
   dalga(b: Istek): KapiDurumu | number;
+  sil(id: string): void;
 };

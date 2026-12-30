@@ -80,10 +80,13 @@ export function karaDelikKur(ayar, depo, ortam, simdi = Date.now) {
       const gun = gunNo(an);
       if (!gucler(v.hafta, gun).includes(b.guc)) return 400;
       const k = (v.oyuncular[b.id] ??= bos());
+      // Cevap yolda kaybolduysa oyun aynı istek numarasıyla yeniden sorar, ikinci hak düşmez
+      const istek = Number.isInteger(b.istek) && b.istek > 0 ? b.istek : 0;
+      if (istek && k.giris?.istek === istek && k.giris.dalga === 0) return cevap(b.id);
       if (k.gun !== gun) Object.assign(k, { gun, kullanilan: 0 });
       if (k.kullanilan >= zaman.gunlukHak) return 429;
       k.kullanilan++;
-      k.giris = { no: ++k.girisSayisi, an, baslangic: Math.max(1, enIyi(b.id) - ayar.baslangicGeri), reset: ortam.reset(b.id), dalga: 0, eski: k.dalga, rekorlar: [] };
+      k.giris = { no: ++k.girisSayisi, istek, an, baslangic: Math.max(1, enIyi(b.id) - ayar.baslangicGeri), reset: ortam.reset(b.id), dalga: 0, eski: k.dalga, rekorlar: [] };
       ortam.degisti();
       return cevap(b.id);
     },
@@ -116,6 +119,14 @@ export function karaDelikKur(ayar, depo, ortam, simdi = Date.now) {
         ortam.degisti();
       }
       return cevap(b.id);
+    },
+
+    /** Skorlar silinirken rekorlar da gider. Haklar ve alınmış ödüller geri gelmez. */
+    sil(id) {
+      const v = d();
+      delete v.enler[id];
+      if (v.oyuncular[id]) Object.assign(v.oyuncular[id], { dalga: 0, giris: null });
+      ortam.degisti();
     },
   };
 }

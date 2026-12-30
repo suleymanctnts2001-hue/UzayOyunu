@@ -1135,7 +1135,7 @@ Görünüş `referans/filo/ekranlar/ekran_4_filo_siralama.png`. Sayılar `src/ve
 
 ## 22. KARA DELİK GEÇİDİ (KURAL, 30.12.2026, sayılar DENEME)
 
-Hafta sonu etkinliği. Kaynak `referans/kara_delik/PROMPT.md` ve `dalgalar.json`, oyundaki sayılar `src/veri/karaDelik.json`. Yalnızca arkadaş denemesinde görünür (Yıldız Yiyen ve Filo gibi). Adımlar: 1) kara delik ve kurtçuk (yapıldı), 2) arı ve binici (yapıldı), 3) ekranlar (yapıldı), 4) sunucu ve altın, 5) denge.
+Hafta sonu etkinliği. Kaynak `referans/kara_delik/PROMPT.md` ve `dalgalar.json`, oyundaki sayılar `src/veri/karaDelik.json`. Yalnızca arkadaş denemesinde görünür (Yıldız Yiyen ve Filo gibi). Adımlar: 1) kara delik ve kurtçuk (yapıldı), 2) arı ve binici (yapıldı), 3) ekranlar (yapıldı), 4) sunucu ve altın (yapıldı), 5) denge.
 
 ### Zaman ve giriş
 Cumartesi 09.00 - pazartesi 08.00 (Türkiye saati, sunucudan). Günde 2 giriş, 09.00'da yenilenir, birikmez. Pazartesi 08.00'e kadar pazar sayılır. Üç güç o gün herkeste aynıdır. Giriş başında 6 güçten o gün için sabit 3'ünden biri seçilir. Her hafta sonu 4 kuraldan biri sırayla geçerlidir.
@@ -1165,6 +1165,13 @@ Cumartesi 09.00 - pazartesi 08.00 (Türkiye saati, sunucudan). Günde 2 giriş, 
 - Giriş ekranı (`karaDelikEkrani.ts`): güç seçimi, hak, rekor ödülleri, filonun ya da oyuncunun kendi rekorları. "Ulaştığın dalga" temizlenen son dalgadır.
 - Sonuç ekranı giriş bitince kendiliğinden açılır, klavyeyi başka programdan almaz. Şerit gizliyse görününce, oyun kapandıysa sonraki açılışta çıkar.
 - Saat, hak ve rekor hesabı `sunucu/karaDelik.mjs` içindedir. Admin panelindeki örnek hafta sonu aynı hesabı bellekte çalıştırır.
+
+### Sunucu ve altın
+- Haklar, güçler, kural ve rekorlar sunucudadır (`/api/karaDelik/...`, `sunucu/karaDelik.mjs`). Oyun her dalgayı bildirir. Dalga başına 3 saniyeden hızlı ilerleme, başlangıcın altı ve 60'ın üstü reddedilir.
+- Geçilen dalga aynı anda diske de yazılır (`karaDelik.json`). Oyun kapanırsa sonraki açılışta sunucuya gider ve sonuç gösterilir, hak geri gelmez. Yeni hafta sonu başladıysa eski giriş kabul edilmez.
+- Altın AL'a basınca hesaba geçer. Girişin numarası oyun kaydına altınla birlikte yazılır, aynı giriş ikinci kez ödenmez.
+- Admin kendini sıfırlayınca rekorları silinir, hakları ve alınmış rekor ödülleri geri gelmez.
+- Steam sürümünde sunucu olmadığı için etkinlik kapalı görünür.
 
 ### Ödül
 Yalnızca altın. Geçilen her dalga `0,5 + 0,05 × dalga` dakikalık altın, hafta sonunda bir kez 10/20/30/40/50/60. dalga rekoru 15/30/45/60/90/180 dakikalık altın. Dakikalık altın kapalıyken kazançtaki kazancın tamamıdır, giriş başında sabitlenir.

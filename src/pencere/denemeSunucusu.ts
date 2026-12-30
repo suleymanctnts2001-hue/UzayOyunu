@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { app } from 'electron';
 import type { EtkinlikListesi } from '../mantik/dunyaEtkinligi';
+import type { KapiDurumu } from '../mantik/karaDelik';
 import { etiketCoz, stilCoz } from '../mantik/filo';
 import { SEZON } from '../mantik/kayit';
 import { ekOku, type HamListe, type IsimSonucu, type Satir, type SiralamaKaynagi, type Skor, type SkorYazici } from '../mantik/siralama';
@@ -80,10 +81,18 @@ export class DenemeSunucusu implements SiralamaKaynagi, SkorYazici {
     return { satirlar: satirlar.map(satirYap), ben: ben && satirYap(ben) };
   }
 
-  /** Dünya Bossu istekleri. Cevap ya da ret kodu döner, sunucuya ulaşılamazsa 0. */
-  async etkinlik<T>(yol: 'durum' | 'basla' | 'hasar' | 'odul', icerik: object = {}): Promise<T | number> {
+  /** Dünya Bossu istekleri. */
+  etkinlik<T>(yol: 'durum' | 'basla' | 'hasar' | 'odul', icerik: object = {}): Promise<T | number> {
+    return this.sor(`etkinlik/${yol}`, icerik);
+  }
+  /** Kara Delik istekleri. */
+  istek(yol: 'durum' | 'basla' | 'dalga', icerik: object): Promise<KapiDurumu | number> {
+    return this.sor(`karaDelik/${yol}`, icerik);
+  }
+  /** Cevap ya da ret kodu döner, sunucuya ulaşılamazsa 0. */
+  private async sor<T>(yol: string, icerik: object): Promise<T | number> {
     try {
-      const yanit = await this.iste(`etkinlik/${yol}`, icerik);
+      const yanit = await this.iste(yol, icerik);
       const govde = (await yanit.json()) as T;
       return yanit.ok ? govde : yanit.status;
     } catch {

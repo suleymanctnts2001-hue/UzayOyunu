@@ -16,7 +16,7 @@
     "dalga": {"temel": 0.5, "artis": 0.05},
     "rekor": [{"dalga": 10, "dakika": 15}, {"dalga": 20, "dakika": 30}, {"dalga": 30, "dakika": 45}, {"dalga": 40, "dakika": 60}, {"dalga": 50, "dakika": 90}, {"dalga": 60, "dakika": 180}]
   },
-  "sunucu": {"aciklama": "Bir dalga bu saniyeden kısa sürede geçilemez. pay: ağ gecikmesi.", "enAzDalgaSuresi": 1.5, "pay": 10},
+  "sunucu": {"aciklama": "Bir dalga bu saniyeden kısa sürede geçilemez (tek vuruşta öldüren gemiyle ölçülen en kısa 4,8). pay: ağ gecikmesi.", "enAzDalgaSuresi": 3, "pay": 10},
   "baslangicGeri": 10,
   "gemi": {"x": 132, "y": 98, "vurus": [52, 10]},
   "karisim": [

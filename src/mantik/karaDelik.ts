@@ -76,6 +76,16 @@ export function kapiSonucu(giris: NonNullable<KapiDurumu['giris']>, dakikalik: n
   return { dalga: giris.dalga, eski: giris.eski, dalgaAltini, rekorlar: giris.rekorlar, rekorAltini: rekor, toplam: dalgaAltini + rekor };
 }
 
+/** Girişin sırayla büyüyen numarası. */
+export const kapiNo = (hafta: number, no: number) => hafta * 1000 + no;
+/** Altını hesaba bir kez ekler. Bu giriş ya da sonrası alınmışsa false. */
+export function kapiAltiniAl(d: OyunDurumu, no: number, altin: number): boolean {
+  if (no <= d.etkinlik.kapiAlinan) return false;
+  d.etkinlik.kapiAlinan = no;
+  d.altin += altin;
+  return true;
+}
+
 export type KapiIstegi = { is: 'durum' } | { is: 'basla'; guc: KapiGucu } | { is: 'al' };
 export interface KapiCevabi {
   baglanti: 'var' | 'yok' | 'isimYok';

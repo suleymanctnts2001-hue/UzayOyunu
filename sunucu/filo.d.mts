@@ -25,6 +25,7 @@ export function filoKur(ayar: typeof veri, depo: { filo?: unknown }, ortam: Orta
   ara(b: Istek): FiloAramasi | number;
   etiketi(id: string): { etiket?: string; stil?: string; adStil?: string };
   filosu(id: string): number | null;
+  uyeleri(id: string): string[] | null;
   filoOzeti(no: number): FiloOzeti | null;
   /** Yıldız Yiyen'e saldırı başladı, hasarı arttı. */
   saldirdi(id: string): void;

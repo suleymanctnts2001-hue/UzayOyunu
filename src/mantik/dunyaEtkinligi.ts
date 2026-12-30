@@ -98,8 +98,10 @@ export interface EtkinlikKaydi {
   rozet: boolean;
   /** Filo sandığı alınan haftalar. */
   filoAlinan: number[];
+  /** Altını alınan son Kara Delik girişi (`kapiNo`). */
+  kapiAlinan: number;
 }
-export const bosEtkinlikKaydi = (): EtkinlikKaydi => ({ alinan: [], bekleyen: { normal: 0, boss: 0 }, rozet: false, filoAlinan: [] });
+export const bosEtkinlikKaydi = (): EtkinlikKaydi => ({ alinan: [], bekleyen: { normal: 0, boss: 0 }, rozet: false, filoAlinan: [], kapiAlinan: 0 });
 export function etkinlikKaydiCoz(ham: unknown): EtkinlikKaydi {
   const k = (ham ?? {}) as Partial<EtkinlikKaydi>;
   const adet = (x: unknown) => (Number.isInteger(x) && (x as number) > 0 ? (x as number) : 0);
@@ -108,6 +110,7 @@ export function etkinlikKaydiCoz(ham: unknown): EtkinlikKaydi {
     bekleyen: { normal: adet(k.bekleyen?.normal), boss: adet(k.bekleyen?.boss) },
     rozet: k.rozet === true,
     filoAlinan: (Array.isArray(k.filoAlinan) ? k.filoAlinan : []).filter((x) => Number.isInteger(x)),
+    kapiAlinan: adet(k.kapiAlinan),
   };
 }
 

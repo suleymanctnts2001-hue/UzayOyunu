@@ -1,5 +1,5 @@
 import type { Anahtar } from '../dil';
-import { kapiDakikaligi, kapiGucu, kapiSonucu, type KapiCevabi, type KapiDurumu, type KapiGucu, type KapiIstegi, type KapiSonucu } from '../mantik/karaDelik';
+import { kapiAltiniAl, kapiDakikaligi, kapiGucu, kapiNo, kapiSonucu, type KapiCevabi, type KapiDurumu, type KapiGucu, type KapiIstegi, type KapiSonucu } from '../mantik/karaDelik';
 import type { Oyun } from '../mantik/oyun';
 import { oku, saglamYaz } from './kucukKayit';
 
@@ -19,7 +19,8 @@ interface Giris {
 }
 interface Dosya {
   giris: Giris | null;
-  sonuc: KapiSonucu | null;
+  /** Altını alınmayı bekleyen sonuç, `kimlik` girişin numarasıdır. */
+  sonuc: (KapiSonucu & { kimlik: number }) | null;
   kazanc: { hafta: number; altin: number };
 }
 const sayiMi = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -27,7 +28,7 @@ function dosyaCoz(ham: unknown): Dosya {
   const { giris: g, sonuc: s, kazanc: k } = (ham ?? {}) as Partial<Dosya>;
   return {
     giris: g && [g.hafta, g.no, g.dakikalik, g.dalga].every(sayiMi) && kapiGucu(g.guc) ? g : null,
-    sonuc: s && [s.dalga, s.eski, s.dalgaAltini, s.rekorAltini, s.toplam].every(sayiMi) && Array.isArray(s.rekorlar) ? s : null,
+    sonuc: s && [s.kimlik, s.dalga, s.eski, s.dalgaAltini, s.rekorAltini, s.toplam].every(sayiMi) && Array.isArray(s.rekorlar) ? s : null,
     kazanc: k && sayiMi(k.hafta) && sayiMi(k.altin) ? k : { hafta: 0, altin: 0 },
   };
 }
@@ -52,10 +53,23 @@ export class KaraDelikServisi {
   /** Giriş bitti, sonuç ekranı açılabilir. */
   sonucGelince: () => void = () => {};
 
-  constructor(private readonly oyun: Oyun, private kaynak: KapiKaynagi | null, private readonly yol: string | null) {
+  /** Üst üste binen iki istek aynı hakkı kullansın diye, cevap gelene kadar değişmez. */
+  private istekNo = 0;
+
+  constructor(
+    private readonly oyun: Oyun,
+    private kaynak: KapiKaynagi | null,
+    /** Kayıt dosyası. Örnek hafta sonunda null'dır, hiçbir şey diske yazılmaz. */
+    private yol: string | null,
+    /** Kaydı diske yazar, yazılamazsa false. */
+    private readonly kaydet: () => boolean,
+  ) {
     this.dosya = yol ? oku(yol, dosyaCoz) : dosyaCoz(null);
     oyun.kapiBitti = (savas) => void this.bitir(savas.kapi!.sonGecilen);
     this.sayaclar = [setInterval(() => void this.yenile(), YENILEME), setInterval(() => this.tazele(), TAZELEME)];
+    // #yonetici
+    this.asil = { kaynak, yol };
+    // #son
     void this.yenile();
   }
 
@@ -67,9 +81,12 @@ export class KaraDelikServisi {
     return this.dosya.sonuc !== null;
   }
   // #yonetici
-  /** Denemede örnek hafta sonuna geçer, kayıt dosyasına dokunulmaz. */
-  kaynakDegistir(kaynak: KapiKaynagi | null): void {
-    Object.assign(this, { kaynak, yol: null, dosya: dosyaCoz(null), durum: null, kapanis: -Infinity });
+  private readonly asil: { kaynak: KapiKaynagi | null; yol: string | null };
+  /** Denemede örnek hafta sonuna geçer, kayıt dosyasına dokunulmaz. null gerçek sunucuya döner. */
+  kaynakDegistir(ornek: KapiKaynagi | null): void {
+    if (this.suruyor || this.basliyor) return;
+    const { kaynak, yol } = ornek ? { kaynak: ornek, yol: null } : this.asil;
+    Object.assign(this, { kaynak, yol, dosya: yol ? oku(yol, dosyaCoz) : dosyaCoz(null), durum: null, kapanis: -Infinity });
     void this.yenile();
   }
   // #son
@@ -127,7 +144,9 @@ export class KaraDelikServisi {
     if (this.basliyor || this.suruyor || oyun.kapi || oyun.dunya || this.dosya.giris || this.dosya.sonuc) return 'hata.bekle';
     this.basliyor = true;
     try {
-      const cevap = await kaynak.istek('basla', { guc });
+      this.istekNo ||= 1 + Math.floor(Math.random() * 1e9);
+      const cevap = await kaynak.istek('basla', { guc, istek: this.istekNo });
+      if (cevap !== 0) this.istekNo = 0;
       if (!this.al(cevap)) return HATA[cevap as number] ?? 'hata.islemOlmadi';
       this.dosyaYaz({ giris: { hafta: cevap.hafta, no: cevap.giris!.no, guc, dakikalik: kapiDakikaligi(oyun.durum), dalga: 0 } });
       this.suruyor = true;
@@ -149,19 +168,33 @@ export class KaraDelikServisi {
     const cevap = await this.dalgaYolla();
     if (this.dosya.giris !== g) return;
     if (!this.al(cevap)) {
-      if (cevap !== 0 && cevap !== 500) this.dosyaYaz({ giris: null }); // Ret kesindir, yinelenmez
+      if (cevap !== 0 && cevap !== 429 && (cevap as number) < 500) this.dosyaYaz({ giris: null }); // Ret kesindir, yinelenmez
       return;
     }
     const sonuc = kapiSonucu(cevap.giris!, g.dakikalik, g.guc);
     const { kazanc } = this.dosya;
-    this.dosyaYaz({ giris: null, sonuc, kazanc: { hafta: g.hafta, altin: (kazanc.hafta === g.hafta ? kazanc.altin : 0) + sonuc.toplam } });
+    this.dosyaYaz({ giris: null, sonuc: { ...sonuc, kimlik: kapiNo(g.hafta, g.no) }, kazanc: { hafta: g.hafta, altin: (kazanc.hafta === g.hafta ? kazanc.altin : 0) + sonuc.toplam } });
     this.sonucGelince();
+  }
+
+  /** Önce oyunun kaydına yazılır, sonra sonuç silinir: arada oyun kapanırsa altın ne kaybolur ne de iki kez verilir. */
+  private altiniAl(): Anahtar | null {
+    const { sonuc } = this.dosya;
+    if (!sonuc) return null;
+    const { durum, depo } = this.oyun;
+    if (depo.islem) return 'hata.bekle';
+    if (this.yol) {
+      kapiAltiniAl(durum, sonuc.kimlik, sonuc.toplam);
+      if (!this.kaydet()) return 'hata.islemOlmadi';
+    } else durum.altin += sonuc.toplam;
+    this.dosyaYaz({ sonuc: null });
+    return null;
   }
 
   async getir(istek: KapiIstegi): Promise<KapiCevabi> {
     let hata: Anahtar | null = null;
     if (istek?.is === 'basla') hata = await this.basla(istek.guc);
-    else if (istek?.is === 'al') this.dosyaYaz({ sonuc: null });
+    else if (istek?.is === 'al') hata = this.altiniAl();
     else if (performance.now() - this.alindi > 5000) await this.yenile();
     const { durum, dosya: { sonuc, kazanc } } = this;
     return {

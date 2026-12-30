@@ -96,6 +96,9 @@ Güncellemede eski sürümün kaldırıcısı ve ekranı çalışır: bu değiş
 | POST `/api/etkinlik/basla` | Bir hak düşer, saldırı numarası verir. Hak yoksa 429, pazartesi arasında 423 |
 | POST `/api/etkinlik/hasar` | O saldırının o ana kadarki hasarı, 5 saniyede bir gelir. Yinelenen istek iki kez sayılmaz, olamayacak hasar 422 alır |
 | POST `/api/etkinlik/odul` | Ödül oyunda kayda geçti, sunucudaki silinir |
+| POST `/api/karaDelik/durum` | Kara Delik: sunucu saati, kalan hak, günün güçleri, haftanın kuralı, rekorlar |
+| POST `/api/karaDelik/basla` | Bir hak düşer, giriş numarası verir. Hak yoksa 429, kapalıyken 423 |
+| POST `/api/karaDelik/dalga` | O girişte temizlenen son dalga. Yinelenebilir, olamayacak dalga 400, eski giriş 409 alır |
 | GET `/api/etkinlik/liste?id=` | İlk 100, oyuncu ve komşuları |
 
 Sunucu bir pazartesi kapalı kalırsa ödüller açıldığında dağıtılır.

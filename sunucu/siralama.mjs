@@ -8,12 +8,14 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { etkinlikKur } from './etkinlik.mjs';
 import { filoKur } from './filo.mjs';
+import { karaDelikKur } from './karaDelik.mjs';
 
 const DOSYA = process.env.SIRALAMA_DOSYASI ?? 'siralama.json';
 const KAPI = Number(process.env.SIRALAMA_KAPISI ?? 8090);
 const { siniflar, sezon: SEZON } = JSON.parse(readFileSync(new URL('../src/veri/siralama.json', import.meta.url), 'utf8'));
 const ETKINLIK_AYARI = new URL('../src/veri/yildizYiyen.json', import.meta.url);
 const FILO_AYARI = new URL('../src/veri/filo.json', import.meta.url);
+const KAPI_AYARI = new URL('../src/veri/karaDelik.json', import.meta.url);
 const LISTE = new RegExp(`^(seviye|bolum|hasar|sure|rutbe|guc|boss|dusman|altin|efsanevi|hizli_boss|sandik)(_(${siniflar.join('|')}|h\\d{8}))?$`);
 const artanMi = (liste) => liste.startsWith('hizli_boss');
 const AD = /^[\p{L}\p{N}](?:[\p{L}\p{N} _.-]{1,14})[\p{L}\p{N}]$/u;
@@ -97,6 +99,7 @@ function ben(b) {
 const skorSil = (id) => {
   for (const l of Object.values(veri.listeler)) delete l[id];
   etkinlik.sil(id);
+  karaDelik.sil(id);
 };
 const puani = (ad, id) => Math.floor((veri.listeler[ad]?.[id]?.puan ?? 0) / 1000);
 const ortam = {
@@ -118,22 +121,27 @@ const ortam = {
   saldirdi: (id) => filo.saldirdi(id),
   hasarVerdi: (id, kimlik, hasar) => filo.hasarVerdi(id, kimlik, hasar),
 };
+/** Gemi ve rütbe, seviye listesinin ek verisinden (`ekYaz`, src/mantik/siralama.ts). */
+const gorunus = (id) => {
+  const ek = veri.listeler.seviye?.[id]?.ek ?? [];
+  return { gemi: siniflar[ek[4]] ?? 'avci', rutbe: ek[3] ?? 0 };
+};
 const etkinlik = etkinlikKur(JSON.parse(readFileSync(ETKINLIK_AYARI, 'utf8')), veri, ortam);
 const filo = filoKur(JSON.parse(readFileSync(FILO_AYARI, 'utf8')), veri, {
   ...ortam,
   oyuncuBul: (ad) => Object.keys(veri.oyuncular).find((id) => sade(veri.oyuncular[id].ad) === sade(ad)) ?? null,
   bolum: (id) => puani('bolum', id),
-  /** Gemi ve rütbe, seviye listesinin ek verisinden (`ekYaz`, src/mantik/siralama.ts). */
-  gorunus: (id) => {
-    const ek = veri.listeler.seviye?.[id]?.ek ?? [];
-    return { gemi: siniflar[ek[4]] ?? 'avci', rutbe: ek[3] ?? 0 };
-  },
+  gorunus,
   haftalik: (id, no) => etkinlik.haftalik(id, no),
   filoSiralari: () => etkinlik.filoSiralari(),
   cercevesi: (no) => etkinlik.cercevesi(no),
   hafta: () => etkinlik.hafta(),
   /** Arkadaş denemesinde bütün DLC'ler açıktır. Steam'e geçince sahiplik burada Steam'e sorulur, oyunun sözüne güvenilmez. */
   dlc: (_b, _ad) => true,
+});
+const karaDelik = karaDelikKur(JSON.parse(readFileSync(KAPI_AYARI, 'utf8')), veri, {
+  ...ortam,
+  filoDaslari: (id) => filo.uyeleri(id)?.filter((x) => ortam.oyuncu(x) && !ortam.oyuncu(x).engelli).map((x) => ({ id: x, ad: ortam.oyuncu(x).ad, sinif: gorunus(x).gemi })) ?? null,
 });
 /** Admin kendi hesabını sıfırlar, adı kalır. */
 function sifirla(b) {
@@ -248,6 +256,7 @@ const sunucu = createServer(async (istek, yanit) => {
     }
     const is = istek.method === 'POST' && { '/api/isim': isim, '/api/skor': skor, '/api/ben': ben, '/api/sifirla': sifirla,
       '/api/etkinlik/durum': etkinlik.durum, '/api/etkinlik/basla': etkinlik.basla, '/api/etkinlik/hasar': etkinlik.hasar, '/api/etkinlik/odul': etkinlik.odul,
+      '/api/karaDelik/durum': karaDelik.durum, '/api/karaDelik/basla': karaDelik.basla, '/api/karaDelik/dalga': karaDelik.dalga,
       '/api/filo/durum': filo.durum, '/api/filo/islem': filo.islem, '/api/filo/ara': filo.ara }[pathname];
     if (!is) return cevapla(404);
     const b = await govde(istek);
@@ -276,6 +285,6 @@ const kapan = () => {
 process.on('SIGTERM', kapan);
 process.on('SIGINT', kapan);
 // Yeni sürüm yayınlanınca bu dosya değişirse kapanır, systemd yenisini açar
-for (const dosya of [import.meta.url, new URL('./etkinlik.mjs', import.meta.url), new URL('./filo.mjs', import.meta.url), new URL('./suzgec.mjs', import.meta.url), ETKINLIK_AYARI, FILO_AYARI]) watchFile(fileURLToPath(dosya), { interval: 10_000 }, kapan);
+for (const dosya of [import.meta.url, new URL('./etkinlik.mjs', import.meta.url), new URL('./filo.mjs', import.meta.url), new URL('./karaDelik.mjs', import.meta.url), new URL('./suzgec.mjs', import.meta.url), ETKINLIK_AYARI, FILO_AYARI, KAPI_AYARI]) watchFile(fileURLToPath(dosya), { interval: 10_000 }, kapan);
 // Oyunun yeni sürümünde botlar da yeni kurallarla oynasın
 watchFile(`${kok}package.json`, { interval: 10_000 }, () => botlar?.kill('SIGTERM'));
