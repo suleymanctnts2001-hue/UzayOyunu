@@ -9,56 +9,33 @@ import dusmanVerisi from '../../veri/dusmanlar.json';
 import sektorler from '../../veri/sektorler.json';
 import galaksiler from '../../veri/galaksiler.json';
 import harita from '../../veri/harita.json';
-import { gorselAdresi } from '../gorseller';
+import veri2 from '../../veri/galaksi2.json';
 import { anahtar } from './ayarlar';
 import { el, materyalGorseli, resim } from './el';
+import { asamaEkrani, galaksi2Ekrani } from './galaksi2Haritasi';
+import { arkaPlan, yol } from './haritaOrtak';
 import type { PanelOrtak } from './yetenekler';
 import { zorlukMenusu } from './zorlukMenusu';
 
 const DUGUM = 'harita_ekrani/dugum_';
 
 export interface HaritaArayuzu {
-  gorunum: 'galaksi' | 'sektor';
+  gorunum: 'galaksi' | 'sektor' | 'asama';
   /** Seçilenler. Boşsa oyunun o anki yeri gösterilir. */
   sektor: number | null; // 1-5
   zorluk: number | null; // 1-3
   /** Bakılan galaksinin sırası, 0'dan başlar. Boşsa seçili sektörünki. */
   galaksi: number | null;
   n: number | null;
+  /** 2. galakside bakılan aşama. Boşsa oyunun o anki yeri ya da en ileri açık aşama. */
+  asama: string | null;
+  gezegen: string | null;
 }
-export const yeniHaritaArayuzu = (): HaritaArayuzu => ({ gorunum: 'galaksi', sektor: null, zorluk: null, galaksi: null, n: null });
+export const yeniHaritaArayuzu = (): HaritaArayuzu => ({ gorunum: 'galaksi', sektor: null, zorluk: null, galaksi: null, n: null, asama: null, gezegen: null });
 
 export function haritaPaneli(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
-  return a.gorunum === 'sektor' ? sektorEkrani(o, a) : galaksiEkrani(o, a);
+  return a.gorunum === 'asama' ? asamaEkrani(o, a) : a.gorunum === 'sektor' ? sektorEkrani(o, a) : galaksiEkrani(o, a);
 }
-
-/** Noktalardan geçen yumuşak çizgi, birimi kapladığı alanın yüzdesidir. `yay` iken noktaları tek bir yay gibi bağlar. */
-function yol(noktalar: readonly { x: number; y: number }[], gecilen: number, yay = false): SVGSVGElement {
-  const ad = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ad, 'svg');
-  svg.setAttribute('viewBox', '0 0 100 100');
-  svg.setAttribute('preserveAspectRatio', 'none');
-  noktalar.slice(1).forEach((b, i) => {
-    const c = noktalar[i]!;
-    const orta = (c.x + b.x) / 2;
-    // Yayda her noktanın eğimi iki komşusundan bulunur
-    const egim = (j: number, k: 'x' | 'y') => ((noktalar[j + 1] ?? noktalar[j]!)[k] - (noktalar[j - 1] ?? noktalar[j]!)[k]) / 6;
-    const p = document.createElementNS(ad, 'path');
-    p.setAttribute('d', yay
-      ? `M${c.x} ${c.y} C${c.x + egim(i, 'x')} ${c.y + egim(i, 'y')} ${b.x - egim(i + 1, 'x')} ${b.y - egim(i + 1, 'y')} ${b.x} ${b.y}`
-      : `M${c.x} ${c.y} C${orta} ${c.y} ${orta} ${b.y} ${b.x} ${b.y}`);
-    p.setAttribute('fill', 'none');
-    p.setAttribute('stroke', i < gecilen ? '#6fd3ff' : '#6b84ab');
-    p.setAttribute('stroke-width', '3.5');
-    p.setAttribute('vector-effect', 'non-scaling-stroke');
-    if (i >= gecilen) p.setAttribute('stroke-dasharray', '7 7');
-    svg.append(p);
-  });
-  return svg;
-}
-
-const arkaPlan = (gorsel: string, ...cocuklar: (Node | false)[]) =>
-  el('section', { className: 'harita', stil: `background-image:url("${gorselAdresi(gorsel)}")` }, ...cocuklar);
 
 /** Sektörün galaksisi, 0'dan başlar. */
 const galaksisi = (sektor: number) => galaksiler.findIndex((g) => (g.sektorler as number[]).includes(sektor));
@@ -67,7 +44,7 @@ function galaksiEkrani(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
   const { d, t, ciz } = o;
   const zorluk = a.zorluk ?? bolumBul(d.n).zorluk;
   const secili = a.sektor ?? bolumBul(d.n).sektor;
-  const no = a.galaksi ?? galaksisi(secili);
+  const no = a.galaksi ?? (bolumBul(d.n).yer ? 1 : galaksisi(secili));
   const galaksi = galaksiler[no]!;
   const icindekiler: readonly number[] = galaksi.sektorler;
   const bas = (s: number) => sektorBasi(zorluk, s);
@@ -84,10 +61,10 @@ function galaksiEkrani(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
   };
   const ok = (metin: string, hedef: number) =>
     el('button', { className: 'gok', disabled: !galaksiler[hedef], ariaLabel: t(metin === '‹' ? 'harita.oncekiGalaksi' : 'harita.sonrakiGalaksi'), onclick: () => gec(hedef) }, metin);
-  const baslik = el('div', { className: 'gbaslik kutu' }, ok('‹', no - 1),
-    el('div', {}, el('b', {}, t(`galaksi.${galaksi.ad}` as Anahtar)),
-      el('span', {}, icindekiler.length ? t('harita.galaksiYolu', { gecilen: bitenBolum, toplam: icindekiler.length * SEKTOR_BOLUMU }) : t('harita.yakindaKisa'))),
-    ok('›', no + 1));
+  const baslikYap = (altYazi: string) => el('div', { className: 'gbaslik kutu' }, ok('‹', no - 1),
+    el('div', {}, el('b', {}, t(`galaksi.${galaksi.ad}` as Anahtar)), el('span', {}, altYazi)), ok('›', no + 1));
+  if (galaksi.ad === 'ikinci' && veri2.acik) return galaksi2Ekrani(o, a, baslikYap);
+  const baslik = baslikYap(icindekiler.length ? t('harita.galaksiYolu', { gecilen: bitenBolum, toplam: icindekiler.length * SEKTOR_BOLUMU }) : t('harita.yakindaKisa'));
   if (icindekiler.length === 0) {
     const bos = arkaPlan('harita_ekrani/galaksi_arka_plan.png', baslik,
       el('div', { className: 'gyakinda' }, resim('menu/kilit.png'), el('h2', {}, t(`galaksi.${galaksi.ad}` as Anahtar)), el('p', {}, t('harita.galaksiYakinda'))));
@@ -191,7 +168,7 @@ function sektorEkrani(o: PanelOrtak, a: HaritaArayuzu): HTMLElement {
   return arkaPlan(h.harita,
     yol(YERLER, Math.min(d.enYuksek - bas, 9)), ...bolumler, isaretci,
     el('div', { className: 'hust' },
-      el('button', { className: 'dugme kutu', onclick: () => { Object.assign(a, yeniHaritaArayuzu(), { sektor, zorluk }); ciz(); } }, `‹ ${t('harita.geri')}`),
+      el('button', { className: 'dugme kutu', onclick: () => { Object.assign(a, yeniHaritaArayuzu(), { sektor, zorluk, galaksi: 0 }); ciz(); } }, `‹ ${t('harita.geri')}`),
       el('h2', {}, t(`sektor.${h.ad}` as Anahtar)), zorlukMenusu(o, zorluk, (z) => { a.zorluk = z; a.n = null; ciz(); })),
     alt);
 }

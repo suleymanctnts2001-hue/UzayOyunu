@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import veri from '../src/veri/galaksi2.json';
+import { galaksiKur, type Gecilenler } from '../src/mantik/galaksi2';
+import tr from '../src/dil/tr.json';
 
 const HEPSI = veri.gezegenler.map((g) => g.ad);
 /** Oyunu, verilen gezegenler açıkmış gibi baştan yükler. `null`: 2. galaksi kapalı. */
@@ -176,5 +178,26 @@ describe('sıralama', () => {
     expect(istatistik.sinif.avci?.bolum).toBe(208);
     expect(w.supheler(istatistik, Date.now()).filter((x) => x.includes('bölüm'))).toEqual([]);
     expect(w.skorlar(o.durum).find((s) => s.liste === 'bolum')?.puan).toBe(208_000);
+  });
+});
+
+describe('harita', () => {
+  const kur = (acik: number) => galaksiKur({ ...veri, acik: true, gezegenler: veri.gezegenler.map((g, i) => ({ ad: g.ad, acik: i < acik })) }, 150);
+  it('aşama satırları yalnızca açık gezegenleri sayar, gezegen savaşı bölüm sayılmaz', () => {
+    const satir = (g: number, k: Gecilenler) => kur(g).asamaDurumlari(k).map((s) => [s.acik, s.gecilen, s.toplam, s.bitti]);
+    expect(satir(1, { organix: { yuzey: 10, tuneller: 4 } })).toEqual([[true, 10, 10, true], [true, 4, 10, false], [false, 0, 10, false]]);
+    expect(satir(1, { organix: { yuzey: 10, tuneller: 10, cekirdek: 11 } })[2]).toEqual([true, 10, 10, true]);
+    expect(satir(2, { organix: { yuzey: 10 }, buz: { yuzey: 3 } })[0]).toEqual([true, 13, 20, false]);
+  });
+  it('gezegen son aşaması açılınca çatlar, savaşı kazanılınca enkaz olur', () => {
+    const hal = (o: Record<string, number>) => kur(1).gezegenHali({ organix: o }, 'organix');
+    expect([hal({}), hal({ yuzey: 10, tuneller: 9 }), hal({ cekirdek: 0 }), hal({ cekirdek: 10 }), hal({ cekirdek: 11 })]).toEqual(['saglam', 'saglam', 'catlak', 'catlak', 'enkaz']);
+  });
+  it('açık gezegenin her aşamasının yaratıkları ve adları vardır', () => {
+    for (const g of veri.gezegenler.filter((x) => x.acik)) for (const a of veri.asamalar) {
+      const liste = (g.yaratiklar as Record<string, string[]>)[a]!;
+      expect(liste.length).toBeGreaterThan(0);
+      for (const y of liste) expect(tr).toHaveProperty([`yaratik.${y}`]);
+    }
   });
 });

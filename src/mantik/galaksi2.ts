@@ -70,6 +70,18 @@ export function galaksiKur(v: GalaksiVerisi, ilk: number) {
     },
     ac,
     acikMi,
+    /** Haritadaki aşama satırları: bütün açık gezegenlerin toplamı. Gezegen savaşı bölüm sayılmaz. */
+    asamaDurumlari: (k: Gecilenler) => v.asamalar.map((asama, i) => {
+      const bunlar = bloklar.filter((b) => b.a === i);
+      const gecti = bunlar.reduce((x, b) => x + Math.min(gecilen(k, b) ?? 0, v.asamaBolumu), 0);
+      const toplam = bunlar.length * v.asamaBolumu;
+      return { asama, acik: bunlar.some((b) => gecilen(k, b) !== undefined), gecilen: gecti, toplam, bitti: toplam > 0 && gecti === toplam };
+    }),
+    /** Gezegenin haritadaki hâli: son aşaması açılınca çatlar, savaşı kazanılınca enkaz olur. */
+    gezegenHali: (k: Gecilenler, ad: string): 'saglam' | 'catlak' | 'enkaz' => {
+      const x = k[ad]?.[v.asamalar.at(-1)!];
+      return x === undefined ? 'saglam' : x > v.asamaBolumu ? 'enkaz' : 'catlak';
+    },
     /** Bölüm kazanıldı. */
     gec: (k: Gecilenler, n: number) => {
       const b = blok(n);

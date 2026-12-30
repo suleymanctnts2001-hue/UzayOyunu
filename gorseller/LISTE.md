@@ -967,3 +967,9 @@ Kara Delik Geçidi (TASARIM.md 22). Kareler 1'den başlar, düşmanlar sola baka
 - `patlama/normal_1..8.png` 330×330, `patlama/sandikli_1..8.png` 400×400 (yalnızca Amiral Gemisi)
 - `para/para.png`, `para/don_1..8.png` dönen para, `para/cuval.png`, `para/sandik.png`, `para/amiral_sandigi.png`, `para/para_yigin.png`, `para/para_kule.png`
 - `ekran/korsan_sahne.png`, `ekran/korsan_kaplama.png`: pencerenin görselleri
+
+## galaksi2
+2. galaksi, `dokuman/ORGANIX.md`.
+- `arka_plan.png` 1672×940, `asama_{yuzey,tuneller,cekirdek}.png` 96×96, `gezegen_{buz,mantar,lav,hiclik}.png` 256×256
+- `organix/{yuzey,tuneller,cekirdek}.png` 2172×720 sahneler, `organix/gezegen_{saglam,catlak,enkaz}.png` 360×360
+- `organix/yaratik/*.png` haritadaki 12 yaratık simgesi, en çok 104×88

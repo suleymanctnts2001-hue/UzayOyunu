@@ -4,10 +4,17 @@
   "asamalar": ["yuzey", "tuneller", "cekirdek"],
   "asamaBolumu": 10,
   "gezegenler": [
-    { "ad": "organix", "acik": true },
-    { "ad": "buz", "acik": false },
-    { "ad": "mantar", "acik": false },
-    { "ad": "lav", "acik": false },
-    { "ad": "hiclik", "acik": false }
+    {
+      "ad": "organix", "acik": true, "x": 10.4, "y": 46, "en": 122,
+      "yaratiklar": {
+        "yuzey": ["larva", "raptor", "asit_bocegi", "dokunac", "kese", "diken_surungeni", "asit_tukurucu"],
+        "tuneller": ["ucan_parazit", "asit_bocegi", "zirhli_kovan", "damar_emici", "golge_avcisi", "dokunac", "kese"],
+        "cekirdek": ["ucan_parazit", "asit_bocegi", "zirhli_kovan", "damar_emici", "golge_avcisi", "ravager"]
+      }
+    },
+    { "ad": "buz", "acik": false, "x": 23.9, "y": 60.5, "en": 94, "yaratiklar": {} },
+    { "ad": "mantar", "acik": false, "x": 38.8, "y": 66.2, "en": 98, "yaratiklar": {} },
+    { "ad": "lav", "acik": false, "x": 53.6, "y": 59.8, "en": 96, "yaratiklar": {} },
+    { "ad": "hiclik", "acik": false, "x": 67.2, "y": 43.6, "en": 112, "yaratiklar": {} }
   ]
 }

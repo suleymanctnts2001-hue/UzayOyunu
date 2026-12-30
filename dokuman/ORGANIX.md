@@ -55,4 +55,9 @@ Buz, Mantar, Lav ve Hiçlik henüz hazır değil ama yapı onlar gelecekmiş gib
    - Aşama bitince sırada bitmemiş olana geçilir, bitmiş aşamalar yeniden dolaşılmaz.
    - Sıralama puanı 1. galakside 1-150, 2. galakside 200 + aşama × 100 + gezegen × 20 + bölümdür.
    - Yaratıklar gelene kadar düşman ve sahne Zor Boşluk'unkidir, düşen eşya seviye 95'tir.
-2. Harita ekranları: sırada.
+2. Harita ekranları: YAPILDI, onay bekliyor (30.12.2026). `src/cizim/envanter/galaksi2Haritasi.ts`, görseller `gorseller/galaksi2/`.
+   - Galaksi: solda üç aşama satırı, ortada sayaç, 5 gezegen, sağda bilgi paneli. Zor Boşluk Efendisi yenilmeden aşamalar ve giriş kilitlidir.
+   - Gezegen: 10 bölüm, son aşamada ayrıca gezegen savaşı. "Bu bölümde kal" anahtarı sağ üstte kaldı, örnek resimde yoktu.
+   - Bu ekranlarda alt çubuk (altın, sandıklar) görünmez.
+   - Yaratık listesi hazırdır ama şeritte henüz Zor Boşluk düşmanları vardır. Kazançlar ve eşya seviyesi 7. adımda yerini bulur.
+3. Yüzey: sırada.
