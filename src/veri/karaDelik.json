@@ -33,9 +33,9 @@
     {"son": 60, "kurtcuk": 13, "ari": 27, "binici": 60, "zirhli": 30, "delik": 4, "dusman": 11}
   ],
   "sayi": {"temel": 8, "dalgaArtisi": 0.3, "baskinAraligi": 10, "baskinKati": 1.5},
-  "esBolum": {"ilk": 4, "artis": 4},
+  "esBolum": {"aciklama": "Dalganın denk geldiği bölüm. sonDalga geçilince artış yavaşlar (sonArtis), yoksa en güçlü gemi 47. dalgada takılıyordu.", "ilk": 4, "artis": 4, "sonDalga": 36, "sonArtis": 2.5},
   "gucKati": {"can": 1.2, "saldiri": 1},
-  "gucOrani": {"kurtcuk": {"can": 100, "yakin": 100, "uzak": 10}, "anaKurtcuk": {"can": 1500, "yakin": 300, "uzak": 30}, "ari": {"can": 85, "yakin": 100, "uzak": 40}, "zirhliAri": {"can": 170, "yakin": 120, "uzak": 50}, "binici": {"can": 300, "yakin": 200, "uzak": 80}},
+  "gucOrani": {"kurtcuk": {"can": 100, "yakin": 100, "uzak": 10}, "anaKurtcuk": {"can": 1500, "yakin": 300, "uzak": 30}, "ari": {"can": 85, "yakin": 100, "uzak": 40}, "zirhliAri": {"can": 170, "yakin": 120, "uzak": 50}, "binici": {"can": 210, "yakin": 140, "uzak": 56}},
   "anaKurtcuk": {"adet": {"30": 1, "60": 2}, "boy": 3, "cikan": 6, "delikBoyu": 2.4, "yerler": [{"dx": 98, "dy": 2, "aci": 0}, {"dx": 74, "dy": -46, "aci": 28}]},
   "delik": {
     "olcek": 0.43,

@@ -110,7 +110,10 @@ export interface KapiDusmani {
 type Canli = KapiDusmani & { yaratik: Yaratik };
 
 /** Dalganın normal oyundaki karşılığı. Zorluk herkese aynıdır, savunma da buna göre işler. */
-export const esBolum = (dalga: number) => veri.esBolum.ilk + veri.esBolum.artis * (dalga - 1);
+export function esBolum(dalga: number): number {
+  const { ilk, artis, sonDalga, sonArtis } = veri.esBolum;
+  return ilk + artis * (Math.min(dalga, sonDalga) - 1) + sonArtis * Math.max(0, dalga - sonDalga);
+}
 export const dalgaKarisimi = (dalga: number) => veri.karisim.find((k) => dalga <= k.son) ?? veri.karisim.at(-1)!;
 export const anaSayisi = (dalga: number) => (ANA.adet as Record<string, number>)[dalga] ?? 0;
 /** Delikten çıkacak düşman sayısı, Ana Kurtçuk ayrıdır. Her 10. dalga baskındır. */
