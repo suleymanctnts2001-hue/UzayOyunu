@@ -6,7 +6,10 @@ import { BOLUM_SAYISI, bolumBul, yenilgiBolumu, ZORLUK_BOLUMU } from './bolum';
 import { DESTEK_EN_YUKSEK, destekBedeli, type Destek, type DestekSecimi } from './destek';
 import { ekle, gemiGucu, haftayiIsle, rekor, vurusIsle } from './istatistik';
 // #yonetici
-import { yeniAdmin, type AdminDurumu, type KapiGunu } from './admin';
+import { yeniAdmin, type AdminDurumu } from './admin';
+// #son
+// #gelistirici
+import type { KapiGunu } from './admin';
 // #son
 import { Depo, type Sonuc } from './depo';
 import type { SteamCekme } from './steamCekme';
@@ -151,9 +154,11 @@ export class Oyun {
   // #gelistirici
   sahteSteam: SahteSteam | null = null;
   // #son
-  // #yonetici
+  // #gelistirici
   /** Örnek Kara Delik hafta sonunu açar, null kapatır. */
   kapiGunuSec: (gun: KapiGunu | null) => void = () => {};
+  // #son
+  // #yonetici
   readonly admin: AdminDurumu = yeniAdmin();
   // #son
   /** Hayat ağacının ve ekipmanın genel etkisi, `gucuYenile` tazeler. */

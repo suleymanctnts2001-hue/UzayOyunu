@@ -1,4 +1,4 @@
-// #yonetici
+// #gelistirici
 import { karaDelikKur } from '../../sunucu/karaDelik.mjs';
 import type { KapiGunu } from '../mantik/admin';
 import type { KapiDurumu } from '../mantik/karaDelik';

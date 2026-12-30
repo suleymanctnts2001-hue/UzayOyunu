@@ -8,7 +8,7 @@ const BOLGE = {
 };
 const ANAHTAR = {
   oyuncu: /^\s*"(?:admin\.|sekme\.admin"|ayar\.ozelDepo|ayar\.dlcSinif)[^\n]*\n/gm,
-  deneme: /^\s*"(?:admin\.steam|ayar\.ozelDepo|ayar\.dlcSinif)[^\n]*\n/gm,
+  deneme: /^\s*"(?:admin\.steam|admin\.kapiGunu|ayar\.ozelDepo|ayar\.dlcSinif)[^\n]*\n/gm,
 };
 
 /** `#gelistirici` ile `#son` arasını, Steam sürümünde `#yonetici` bölgelerini de, ve onların yazılarını siler. */

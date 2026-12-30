@@ -67,7 +67,7 @@ export class KaraDelikServisi {
     this.dosya = yol ? oku(yol, dosyaCoz) : dosyaCoz(null);
     oyun.kapiBitti = (savas) => void this.bitir(savas.kapi!.sonGecilen);
     this.sayaclar = [setInterval(() => void this.yenile(), YENILEME), setInterval(() => this.tazele(), TAZELEME)];
-    // #yonetici
+    // #gelistirici
     this.asil = { kaynak, yol };
     // #son
     void this.yenile();
@@ -80,7 +80,7 @@ export class KaraDelikServisi {
   get bekleyenSonuc(): boolean {
     return this.dosya.sonuc !== null;
   }
-  // #yonetici
+  // #gelistirici
   private readonly asil: { kaynak: KapiKaynagi | null; yol: string | null };
   /** Denemede örnek hafta sonuna geçer, kayıt dosyasına dokunulmaz. null gerçek sunucuya döner. */
   kaynakDegistir(ornek: KapiKaynagi | null): void {

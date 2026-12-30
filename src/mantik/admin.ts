@@ -39,10 +39,15 @@ export type AdminIslemi =
   | { is: 'titanSkilli'; kademe: Kademe }
   /** Sunucusuz Kara Delik girişi, hak harcamaz, altın vermez. */
   | { is: 'kapi'; dalga: number }
-  /** Örnek hafta sonu: ekranlar sunucusuz denenir, null kapatır. */
-  | { is: 'kapiGunu'; gun: KapiGunu | null };
+  // #gelistirici
+  /** Örnek hafta sonu: ekranlar sunucusuz denenir, null kapatır. Uydurma oyuncular içerir, arkadaş denemesine girmez. */
+  | { is: 'kapiGunu'; gun: KapiGunu | null }
+  // #son
+  ;
+// #gelistirici
 export const KAPI_GUNLERI = ['cumartesi', 'pazar', 'kopuk'] as const;
 export type KapiGunu = (typeof KAPI_GUNLERI)[number];
+// #son
 
 export interface AdminDurumu {
   /** `gecici`: geliştirici sürümü, kayıt durur. `kalici`: arkadaş denemesindeki admin hesabı. */
@@ -191,10 +196,12 @@ export function adminUygula(oyun: Oyun, k: AdminIslemi): boolean {
       if (!Number.isInteger(k.dalga) || k.dalga < 1 || k.dalga > karaDelik.dalgaSayisi) return false;
       oyun.kapiBaslat(k.dalga);
       break;
+    // #gelistirici
     case 'kapiGunu':
       if (k.gun !== null && !KAPI_GUNLERI.includes(k.gun)) return false;
       oyun.kapiGunuSec(k.gun);
       break;
+    // #son
     case 'oz':
       durum.yasamOzu += 500;
       durum.altin += 50_000_000;

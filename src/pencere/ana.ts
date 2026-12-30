@@ -24,7 +24,7 @@ import { WINDOWS_ILE } from './baslatmaEki';
 import { BellekTemizligi } from './bellek';
 import type { KapiIstegi } from '../mantik/karaDelik';
 import { KaraDelikServisi } from './karaDelikServisi';
-// #yonetici
+// #gelistirici
 import { kapiDenemesi } from './kapiDenemesi';
 // #son
 import type { EtkinlikIstegi } from '../mantik/dunyaEtkinligi';
@@ -92,7 +92,7 @@ async function baslat(): Promise<void> {
   const etkinlik = siralama.deneme && new EtkinlikServisi(oyun, siralama.deneme, join(app.getPath('userData'), 'etkinlik.json'), kaydet);
   const filo = siralama.deneme && new FiloServisi(oyun, siralama.deneme, kaydet, join(app.getPath('userData'), 'filo.json'));
   const karaDelik = new KaraDelikServisi(oyun, siralama.deneme, join(app.getPath('userData'), 'karaDelik.json'), kaydet);
-  // #yonetici
+  // #gelistirici
   oyun.kapiGunuSec = (gun) => karaDelik.kaynakDegistir(gun && kapiDenemesi(gun, () => oyun.durum.reset));
   // #son
   await acilisEkrani.adim('oyun');
