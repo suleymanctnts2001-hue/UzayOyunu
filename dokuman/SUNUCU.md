@@ -40,7 +40,7 @@ Steam gelene kadar sıralama bu sunucudadır (`sunucu/siralama.mjs`, oyunda `src
 - Admin paneli ya da test düğmesi kullanılmış kayıtların skoru gönderilmez (admin hesapları hariç).
 - Skorlar oyuncunun bilgisayarından gelir, hileye karşı korumalı değildir. Yalnızca deneme içindir.
 - İndirme sayfasındaki Steam geri sayımının tarihi `sunucu/site/index.html` içindeki `data-cikis` değeridir (şimdi 12.02.2027 20.00).
-- Tanıtım videosu indirme sayfasının altındadır: `sunucu/site/tanitim.mp4` (720p) ve kapağı `tanitim.webp`. Video değişirse dosya adı da değişsin, tarayıcılar eskisini saklar.
+- Tanıtım videosu indirme sayfasında ilk ekrandadır, kaydırmak gerekmez (kullanıcı kararı): `sunucu/site/tanitim.mp4` (720p) ve kapağı `tanitim.webp`. Video değişirse dosya adı da değişsin, tarayıcılar eskisini saklar.
 - **Yönetici sayfası** `/yonetim.html`: oyuncuları, son görülmelerini, seviyelerini gösterir, birini listeden gizler ya da skorlarını siler. Şifreyi `kur.sh` üretir (`/etc/starbelt-yonetici.conf`), depoda ve oyunda yoktur. Buradan hesap admin de yapılır.
 - Kayıtlar sunucuda `/home/starbelt/siralama.json` dosyasındadır.
 
