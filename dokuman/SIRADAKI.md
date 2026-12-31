@@ -11,8 +11,8 @@
 ## Tanıtım videosu (kullanıcı, 30 Aralık) — YAPILDI, videolar kullanıcıya gönderildi
 - "Oyunumuzun içinden detaylı video klip": site ve Steam sayfası için, mutlaka oyunun kendi görüntüsünden, arkada müzik, aralarda geçişler. Müzik oyunun kendi müzikleri olsun (telif). Steam için 1920×1080, sitede ayrıca küçük boy.
 
-## Korsan gemileri zorlaştı (kullanıcı, 30 Aralık) — YAPILDI, yayın onayı bekliyor
-- Ortalama oyuncunun saatlik parası 61'den 42'ye indi. Para ödülleri 5/10/30/100 yerine 7/14/42/140 olursa yeniden yaklaşık 60 olur, kullanıcıya soruldu.
+## Korsan gemileri zorlaştı (kullanıcı, 30 Aralık) — YAPILDI, 0.48.1
+- Ortalama oyuncunun saatlik parası 61'den 42'ye indi. Kullanıcı kararı (31.12.2026): ödüller artmaz, 5/10/30/100 kalır.
 - "Korsan gemileri çok hızlı ölüyor, biraz zor olsun, her seferinde garanti patlatmayalım." Önceki hedefler (ortalama 85/65/45/20, güçlü 100/90/75/50) bunun altına iner, güçlü gemi de bazen kaçırmalı.
 - Can oyuncunun kendi hasarına bakmaz kuralı sürer: önce can aralığı (0,7-1,3) genişletilip ortalaması yükseltilir. Saatlik para 55-70 hedefine etkisi ölçülür.
 
