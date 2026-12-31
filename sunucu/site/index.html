@@ -10,7 +10,15 @@
       @font-face { font-family: Michroma; src: url(michroma-latin-400-normal.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
       @font-face { font-family: Michroma; src: url(michroma-latin-ext-400-normal.woff2) format('woff2'); font-display: swap; unicode-range: U+0100-024F; }
       * { box-sizing: border-box; }
-      body { --b: min(1vw, 1.78vh); margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 20px; background: #02050f; color: #dbeaff; font-family: Michroma, 'Segoe UI', sans-serif; text-align: center; }
+      body { --b: min(1vw, 1.78vh); margin: 0; background: #02050f; color: #dbeaff; font-family: Michroma, 'Segoe UI', sans-serif; text-align: center; }
+      main { min-height: 93vh; min-height: 93dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 20px; }
+      .tanitim { padding: 10px 20px 56px; }
+      .tanitim h2 { margin: 0 0 20px; font-size: clamp(12px, 1.5vw, 20px); font-weight: 400; letter-spacing: .24em; color: #ffd88a; text-shadow: 0 0 10px #ffb84060; }
+      .tanitim div { position: relative; width: min(100%, 1120px, 142vh); margin: 0 auto; }
+      .tanitim button { position: absolute; left: 50%; top: 50%; width: clamp(64px, 9vw, 104px); aspect-ratio: 1; translate: -50% -50%; background: #071531d9; border: 2px solid #7fd4ff; border-radius: 50%; box-shadow: 0 0 26px #1487e0; cursor: pointer; transition: background .15s; }
+      .tanitim button::before { content: ''; position: absolute; inset: 28% 24% 28% 34%; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+      .tanitim button:hover, .tanitim button:focus-visible { background: #1487e0; outline: none; }
+      .tanitim video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border: 1px solid #2a78b8; box-shadow: 0 0 34px #1487e055; }
       #arka { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
       #arka div { position: absolute; inset: -5%; background: url(uzay.webp) center / cover no-repeat; animation: suzul 48s ease-in-out infinite alternate; }
       #arka canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -34,7 +42,7 @@
       li + li { border-left: 1.5px solid; border-image: linear-gradient(transparent, #2f8fd8, transparent) 1; }
       li svg { display: block; width: 2.4em; height: 2.4em; margin: 0 auto .5em; fill: none; stroke: #4fc0ff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px #2f9cf0); }
       footer { margin-top: calc(var(--b) * 1.5); max-width: 540px; font: 12.5px/1.5 'Segoe UI', system-ui, sans-serif; color: #a3b8d8; text-shadow: 0 1px 4px #000; }
-      @media (max-width: 640px) { #arka div { background-position: 78% center; } .slogan { gap: 12px; letter-spacing: .14em; } .slogan::before, .slogan::after { width: 26px; } }
+      @media (max-width: 640px) { main { min-height: 0; padding-bottom: 36px; } #arka div { background-position: 78% center; } .slogan { gap: 12px; letter-spacing: .14em; } .slogan::before, .slogan::after { width: 26px; } }
       .sakin #arka div { animation: none; }
       .hareket { position: fixed; right: 12px; bottom: 12px; padding: 7px 12px; background: #071531c0; border: 1px solid #2a78b8; color: #cfe6ff; font: 12px 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
       .hareket:hover, .hareket:focus-visible { background: #0d2a56; }
@@ -42,6 +50,7 @@
   </head>
   <body>
     <div id="arka" aria-hidden="true"><div><canvas id="tas"></canvas></div><canvas id="gok"></canvas></div>
+    <main>
     <img class="logo" src="logo.webp" alt="Starbelt" width="1407" height="605" />
     <p class="slogan">UZAYDA GÜÇ SAVAŞI BAŞLIYOR</p>
     <!-- Steam çıkışı: 29.12.2026'dan 45 gün sonra, Türkiye saatiyle 20.00. Tarih değişirse yalnızca burası değişir -->
@@ -68,6 +77,11 @@
       <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" /><path d="M6.600 14.500C3.300 16.800 1.300 18 1.800 18.900c.8 1.300 6.300-.8 12-4.200s9.300-7 8.500-8.300c-.5-.9-2.800-.2-6 1.300" /></svg>GALAKSİYİ<br />KEŞFET</li>
     </ul>
     <footer>Deneme sürümü {{SURUM}} · Windows 10 ve 11. Windows "bilgisayarınızı korudu" derse: Ek bilgi, sonra Yine de çalıştır. Oyun açıldıkça kendini günceller.</footer>
+    </main>
+    <section class="tanitim">
+      <h2>TANITIM VİDEOSU</h2>
+      <div><video src="tanitim.mp4" poster="tanitim.webp" width="1280" height="720" controls preload="none" playsinline></video><button type="button" aria-label="Videoyu oynat"></button></div>
+    </section>
     <script>
       const sayac = document.querySelector('.sayac'), cikis = Date.parse(sayac.dataset.cikis), kutular = sayac.querySelectorAll('b');
       function say() {
@@ -80,6 +94,10 @@
       }
       const saat = setInterval(say, 1000);
       say();
+
+      const video = document.querySelector('.tanitim video'), oynat = document.querySelector('.tanitim button');
+      oynat.onclick = () => video.play();
+      video.onplay = () => oynat.remove();
 
       // Hareketli arka plan: kuşakta süzülen meteorlar, akan yıldızlar, kayan yıldızlar ve arada geçen gemiler
       const tuval = document.querySelector('#gok'), c = tuval.getContext('2d');
